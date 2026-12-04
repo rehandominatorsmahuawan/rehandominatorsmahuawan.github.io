@@ -1,14 +1,14 @@
-/* RDM Squad Single-Row Executive Grid & Text Wrapping Guardrails (v17.0.0) */
-#players {
-  grid-template-columns: minmax(0, 1fr) !important;
-}
-#players .player {
+/* RDM Text Wrapping, Filter & Avatar Framing Guardrails (v21.0.0) */
+#players .player,
+.portalPlayerCard,
+.proDataCard {
   min-width: 0;
-  overflow: hidden;
 }
+
 #players .pbody {
   min-width: 0;
 }
+
 #players .pbody h3,
 #players .pbody b,
 #players .pbody p {
@@ -17,40 +17,13 @@
   word-break: normal;
   white-space: normal;
 }
+
 #players .pbody b {
   display: block;
 }
+
 .rdmInstall {
   display: none !important;
-}
-
-@media (max-width: 640px) {
-  #players {
-    grid-template-columns: minmax(0, 1fr) !important;
-  }
-}
-
-.heroPanoramaContent {
-  align-items: center !important;
-  text-align: center !important;
-}
-
-.heroPanoramaTop,
-.heroPanoramaMain,
-.actions.homeActions {
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-
-.heroPanoramaMain h1 {
-  font-size: clamp(1.16rem, 4.4vw, 3.5rem);
-  white-space: nowrap !important;
-  text-wrap: nowrap !important;
-}
-
-.heroPanoramaMain h1 span {
-  display: inline !important;
 }
 
 #players .photo,
@@ -58,7 +31,13 @@
 .leadPortrait,
 .leadPortrait img,
 .portalPlayerTop img {
-  border-radius: 50% !important;
+  border-radius: 50%;
   object-fit: cover;
   object-position: center top;
+}
+
+.rdmUpdatePreview,
+.updateCard p,
+.card p {
+  overflow-wrap: anywhere;
 }

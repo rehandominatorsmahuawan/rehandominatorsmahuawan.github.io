@@ -14,8 +14,13 @@ import {
 } from '../data/roster.js';
 import {
   checkAndApplyOtaUpdate,
-  getNativeAppVersionInfo
+  getNativeAppVersionInfo,
+  isNativePlatform
 } from './native-bridge.js';
+import {
+  fetchWebsiteMetadataVersion,
+  isApkVersionOutdated
+} from './version-check.js';
 
 const APK_ADMIN_PW_HASH = '73442ec47da8d19de47638438c8563bb266e880cf4ce8cafa5579ed20d2b94be';
 const APK_ADMIN_SESSION_KEY = 'rdm_apk_admin_unlocked_v1';
@@ -401,6 +406,9 @@ export function subscribeClubDataRealtime(onUpdate) {
   });
   watch('Matches', docs => {
     state.matches = docs.sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0));
+    if (typeof window !== 'undefined') {
+      try { window.dispatchEvent(new CustomEvent('rdm-matches-updated')); } catch (_) {}
+    }
   });
   watch('News', docs => {
     state.news = docs.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.createdMs || 0) - (a.createdMs || 0));
@@ -984,6 +992,37 @@ export async function adminUpsertDoc(collection, docId, payload) {
   }
 }
 
+export async function adminSaveLiveMatch(docId, payload) {
+  const db = getDB();
+  if (!db || !isVerifiedAdmin()) throw new Error('ADMIN_REQUIRED');
+
+  const data = sanitizePayload({ ...payload, updatedAt: serverStamp() });
+  const validId = docId && !String(docId).startsWith('loc_') ? String(docId) : '';
+
+  try {
+    let savedId = validId;
+    if (validId) {
+      await db.collection('Matches').doc(validId).set(data, { merge: true });
+    } else {
+      const ref = await db.collection('Matches').add({ ...data, createdMs: data.createdMs || Date.now() });
+      savedId = ref.id;
+    }
+
+    const idx = state.matches.findIndex(m => m._docId === savedId || (docId && m._docId === docId));
+    if (idx >= 0) {
+      state.matches[idx] = { ...state.matches[idx], ...payload, _docId: savedId };
+    } else {
+      state.matches.unshift({ ...payload, _docId: savedId, createdMs: payload.createdMs || Date.now() });
+    }
+    if (typeof window !== 'undefined') {
+      try { window.dispatchEvent(new CustomEvent('rdm-matches-updated')); } catch (_) {}
+    }
+    return savedId;
+  } catch (err) {
+    throw mapFirestoreWriteError(err);
+  }
+}
+
 export async function adminUpdatePlayer(playerId, fields) {
   const db = getDB();
   if (!db || !isVerifiedAdmin()) throw new Error('ADMIN_REQUIRED');
@@ -1132,9 +1171,12 @@ export function evaluateAvailableUpdate() {
     }
   });
 
-  const hasNewerVersion =
-    compareVersions(installedVersionName, best.versionName) < 0 ||
-    Number(best.versionCode) > Number(installedVersionCode);
+  const hasNewerVersion = isApkVersionOutdated({
+    installedVersionCode,
+    installedVersionName,
+    remoteVersionCode: best.versionCode,
+    remoteVersionName: best.versionName
+  });
 
   return {
     hasUpdate: hasNewerVersion,
@@ -1148,16 +1190,37 @@ export function evaluateAvailableUpdate() {
     apkUrl: best.apkDownloadUrl,
     releasesUrl: best.apkReleasesUrl,
     notes: best.notes || 'A newer version of RDM Official Android APK is ready with automatic in-app update support.',
-    forceUpdate: best.forceUpdate
+    forceUpdate: best.forceUpdate,
+    source: state.remoteVersionInfo?.source || 'metadata.json'
   };
 }
 
 export async function checkRemoteAppVersion() {
   await syncNativeVersionInfo().catch(() => null);
+
+  // Primary source: fetch latest versionCode and APK details from website metadata.json
+  const metadataVersion = await fetchWebsiteMetadataVersion({
+    isNative: isNativePlatform()
+  }).catch(() => null);
+
+  if (metadataVersion) {
+    state.remoteVersionInfo = {
+      versionName: metadataVersion.versionName,
+      versionCode: metadataVersion.versionCode,
+      apkDownloadUrl: metadataVersion.apkDownloadUrl,
+      apkReleasesUrl: metadataVersion.apkReleasesUrl,
+      notes: metadataVersion.notes,
+      forceUpdate: Boolean(metadataVersion.forceUpdate),
+      source: 'metadata.json'
+    };
+    return evaluateAvailableUpdate();
+  }
+
+  // Fallback: check legacy version.json if metadata.json was unreachable or lacked version metadata
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = controller ? setTimeout(() => controller.abort(), 5000) : null;
   const urls = [];
-  if (typeof window !== 'undefined' && /^https?:$/i.test(window.location.protocol)) {
+  if (!isNativePlatform() && typeof window !== 'undefined' && /^https?:$/i.test(window.location.protocol)) {
     urls.push(`./version.json?t=${Date.now()}`);
   }
   urls.push(`${REMOTE_VERSION_JSON_URL}?t=${Date.now()}`);
@@ -1177,7 +1240,8 @@ export async function checkRemoteAppVersion() {
           apkDownloadUrl: String(data.apkDownloadUrl || CLUB_INFO.apkDownloadUrl).trim(),
           apkReleasesUrl: String(data.apkReleasesUrl || CLUB_INFO.apkReleasesUrl).trim(),
           notes: String(data.notes || ''),
-          forceUpdate: Boolean(data.forceUpdate)
+          forceUpdate: Boolean(data.forceUpdate),
+          source: 'version.json'
         };
         break;
       }

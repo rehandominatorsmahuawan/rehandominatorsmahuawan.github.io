@@ -4,7 +4,12 @@ import path from 'node:path';
 
 function copyAndroidPublicAssetsPlugin() {
   const safeStaticFiles = [
-    'firebase-config.js'
+    'firebase-config.js',
+    'favicon-32x32.png',
+    'pwa-192x192.png',
+    'pwa-512x512.png',
+    'pwa-maskable-512x512.png',
+    'apple-touch-icon.png'
   ];
   const safeStaticDirs = [
     'assets',

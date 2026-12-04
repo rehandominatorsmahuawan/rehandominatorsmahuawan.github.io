@@ -399,24 +399,59 @@ window.rdmRenderHomeMatchHub = function () {
   const upcoming = liveMatch || rdmPickNextUpcomingMatch(matches);
   const recent = matches.find(x => rdmClassifyMatchStatus(x) === 'COMPLETED');
   const isLive = !!liveMatch;
+  const liveStrat = (isLive && upcoming && window.RdmLiveScore) ? window.RdmLiveScore.computeLiveMatchStrategy(upcoming) : null;
   const target = isLive ? null : rdmParseMatchDateTime(upcoming);
   const targetMs = target ? target.getTime() : 0;
+  const isAdm = typeof rdmAdmin === 'function' && rdmAdmin();
   const sig = JSON.stringify([
     isLive ? 'LIVE' : 'NEXT',
-    upcoming?.opponent || '', upcoming?.date || '', upcoming?.time || '', upcoming?.venueName || upcoming?.venue || '', upcoming?.ourScore || '', upcoming?.oppScore || '', targetMs,
+    isAdm ? '1' : '0',
+    upcoming?._docId || '', upcoming?.opponent || '', upcoming?.date || '', upcoming?.time || '', upcoming?.venueName || upcoming?.venue || '',
+    upcoming?.ourScore || '', upcoming?.oppScore || '', upcoming?.ourOvers || '', upcoming?.oppOvers || '',
+    upcoming?.updatedMs || 0, upcoming?.partnerships || '', targetMs,
     recent?.opponent || '', recent?.ourScore || '', recent?.oppScore || '', recent?.result || recent?.note || recent?.status || ''
   ]);
   if (hub.dataset.hubSig !== sig) {
     hub.dataset.hubSig = sig;
     const upVenue = upcoming?.venueName || upcoming?.venue || '';
     const upMeta = [upcoming?.date, upcoming?.time, upVenue].filter(Boolean).map(mini).join(' · ');
-    const upScore = isLive && (upcoming?.ourScore || upcoming?.oppScore) ? `RDM ${esc(upcoming.ourScore || '—')} vs ${esc(upcoming.oppScore || '—')}` : '';
+    const upScore = isLive
+      ? (liveStrat ? `RDM ${esc(liveStrat.ourDisplay)} · ${mini(upcoming.opponent || 'Opp')} ${esc(liveStrat.oppDisplay)}` : ((upcoming?.ourScore || upcoming?.oppScore) ? `RDM ${esc(upcoming.ourScore || '—')} vs ${esc(upcoming.oppScore || '—')}` : ''))
+      : '';
     const recentScore = recent && (recent.ourScore || recent.oppScore) ? `RDM ${esc(recent.ourScore || '—')} · ${mini(recent.opponent || 'Opp')} ${esc(recent.oppScore || '—')}` : '';
     const recentText = recent ? [recentScore, mini(recent.result || recent.note || recent.status || '')].filter(Boolean).join(' — ') : 'Latest scorecard updates will appear here';
-    hub.innerHTML = `<div class="miniMatch miniMatchNext">
-      <span>${isLive ? 'Live Fixture' : 'Next Match'}</span>
+
+    let liveDetailHtml = '';
+    if (isLive && liveStrat) {
+      const chipFn = window.RdmLiveScore?.renderBallChipHtml || (c => `<span class="rdmBallChip">${esc(c)}</span>`);
+      const creaseHtml = liveStrat.hasLiveState
+        ? `<div class="rdmHomeCreaseLine"><strong>${esc(liveStrat.live.str || 'Batter')}*</strong> ${liveStrat.strikerRow ? `${liveStrat.strikerRow.r}(${liveStrat.strikerRow.b})` : ''} · ${esc(liveStrat.live.nstr || 'Batter')} ${liveStrat.nonStrikerRow ? `${liveStrat.nonStrikerRow.r}(${liveStrat.nonStrikerRow.b})` : ''} · <strong>${esc(liveStrat.live.bwl || 'Bowler')}</strong></div>`
+        : '';
+      const overHtml = (liveStrat.thisOver && liveStrat.thisOver.length)
+        ? `<div class="rdmLiveOverRow rdmHomeOverRow"><span class="rdmLiveOverLabel">Over</span>${liveStrat.thisOver.map(chipFn).join('')}</div>`
+        : '';
+      liveDetailHtml = `
+        <div class="rdmLiveStrategyBanner rdmHomeLiveBanner ${liveStrat.tone === 'win' ? 'is-win' : liveStrat.tone === 'loss' ? 'is-loss' : ''}">
+          <div class="rdmLiveStrategyEquation">${esc(liveStrat.equation)}</div>
+          <div class="rdmLiveStrategyVerdict">CRR ${esc(liveStrat.crrText)}${liveStrat.target > 0 ? ` · RRR ${esc(liveStrat.rrrText)}` : ''} · ${esc(liveStrat.verdict)}</div>
+        </div>
+        ${creaseHtml}
+        ${overHtml}
+      `;
+    }
+
+    const nextActionsHtml = isLive && upcoming
+      ? `<div class="rdmHomeLiveActions">
+          <button type="button" class="miniMatchLink" onclick="window.rdmOpenLiveScorecard?.('${admEsc(upcoming._docId)}')">Live Scorecard &amp; Strategy ›</button>
+          ${isAdm ? `<button type="button" class="miniMatchLink is-scorer" onclick="window.rdmOpenLiveScorer?.('${admEsc(upcoming._docId)}')">Live Scorer</button>` : ''}
+        </div>`
+      : `<button type="button" class="miniMatchLink" data-go="matches">Open Match Centre ›</button>`;
+
+    hub.innerHTML = `<div class="miniMatch miniMatchNext ${isLive ? 'is-liveHub' : ''}">
+      <span>${isLive ? '<span class="rdmLiveTag"><span class="rdmLiveDot"></span>LIVE MATCH</span>' : 'Next Match'}</span>
       <b id="homeNextMatch">${upcoming ? 'RDM vs ' + mini(upcoming.opponent || 'Opponent') : 'No upcoming match'}</b>
-      ${upcoming ? (upScore ? `<small>${upScore}${upMeta ? ' · ' + upMeta : ''}</small>` : (upMeta ? `<small>${upMeta}</small>` : '<small>Date &amp; venue to be confirmed</small>')) : '<small>Check Match Centre for upcoming schedule</small>'}
+      ${upcoming ? (upScore ? `<small class="rdmHomeLiveScore">${upScore}</small>${upMeta ? `<small>${upMeta}</small>` : ''}` : (upMeta ? `<small>${upMeta}</small>` : '<small>Date &amp; venue to be confirmed</small>')) : '<small>Check Match Centre for upcoming schedule</small>'}
+      ${liveDetailHtml}
       <div class="countdownTimer" id="homeCountdown" data-target-ms="${targetMs || ''}" data-has-upcoming="${upcoming && !isLive ? '1' : '0'}" data-is-live="${isLive ? '1' : '0'}" hidden>
         <div class="cdUnit"><strong id="cdDays">00</strong><span>Days</span></div>
         <span class="cdSep" aria-hidden="true">:</span>
@@ -427,7 +462,7 @@ window.rdmRenderHomeMatchHub = function () {
         <div class="cdUnit"><strong id="cdSeconds">00</strong><span>Seconds</span></div>
       </div>
       <span class="countdown" id="homeCountdownNote" hidden></span>
-      <button type="button" class="miniMatchLink" data-go="matches">Open Match Centre ›</button>
+      ${nextActionsHtml}
     </div>
     <div class="miniMatch miniMatchRecent">
       <span>Latest Result</span>
@@ -594,13 +629,13 @@ function rdmBestMatchCardHtml(info, compact = false) {
   const m = info.match;
   const meta = [m.date, m.matchType, m.venueName || m.venue].filter(Boolean).map(mini).join(' · ');
   const verdict = [m.result, m.margin].filter(Boolean).map(mini).join(' · ') || mini(m.note || 'Completed Match');
-  const photoFn = typeof window.playerPhotoUrl === 'function' ? window.playerPhotoUrl : (u => u || 'assets/rdm-logo.png?v=7400');
+  const photoFn = typeof window.playerPhotoUrl === 'function' ? window.playerPhotoUrl : (u => u || 'assets/rdm-logo.png?v=21000');
   const potmPlayer = m.potm ? rdmResolvePotmPlayer(m.potm, (typeof D !== 'undefined' ? D.players : []) || []) : null;
   const potmName = potmPlayer ? mini(potmPlayer.name) : mini(m.potm || '');
-  const potmPhoto = potmPlayer ? photoFn(potmPlayer.image) : 'assets/rdm-logo.png?v=7400';
+  const potmPhoto = potmPlayer ? photoFn(potmPlayer.image) : 'assets/rdm-logo.png?v=21000';
   const potmRowHtml = m.potm ? `<div class="spotlightPotmRow${potmPlayer ? ' is-clickable' : ''}"${potmPlayer ? ` role="button" tabindex="0" onclick="openPlayerProfile?.('${esc(potmPlayer.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPlayerProfile?.('${esc(potmPlayer.id)}');}"` : ''}>
       <div class="rdmPortraitWrap spotlightPotmPortrait">
-        <img class="spotlightPotmAvatar" src="${esc(potmPhoto)}" alt="${esc(potmName)} — Player of the Match" onerror="this.onerror=null;this.src='assets/rdm-logo.png?v=7400'">
+        <img class="spotlightPotmAvatar" src="${esc(potmPhoto)}" alt="${esc(potmName)} — Player of the Match" onerror="this.onerror=null;this.src='assets/rdm-logo.png?v=21000'">
         ${rdmPotmCornerBadgeHtml(1, `Player of the Match: ${potmName}`)}
       </div>
       <div class="spotlightPotmMeta">
@@ -638,7 +673,7 @@ function rdmRenderHomeHighlights() {
   const bestMatchInfo = rdmComputeBestMatch(D.matches || []);
   const analytics = rdmComputePlayerAnalytics(D.players || [], (typeof XD !== 'undefined' ? XD.stats : []) || [], D.matches || [], (typeof XD !== 'undefined' ? XD.achievements : []) || []);
   const mvp = analytics.bestPlayer;
-  const photoFn = typeof window.playerPhotoUrl === 'function' ? window.playerPhotoUrl : (u => u || 'assets/rdm-logo.png?v=7400');
+  const photoFn = typeof window.playerPhotoUrl === 'function' ? window.playerPhotoUrl : (u => u || 'assets/rdm-logo.png?v=21000');
 
   const mvpPotmBadge = (mvp && mvp.potmCount > 0)
     ? rdmPotmCornerBadgeHtml(mvp.potmCount, `${mvp.potmCount}× Player of the Match`)
@@ -651,7 +686,7 @@ function rdmRenderHomeHighlights() {
     <span class="spotlightKicker">All-Time Best Performer · MVP</span>
     <div class="mvpHeroRow">
       <div class="rdmPortraitWrap mvpPortraitWrap">
-        <img class="mvpAvatar" src="${esc(photoFn(mvp.p.image))}" alt="${esc(mini(mvp.p.name))}" onerror="this.onerror=null;this.src='assets/rdm-logo.png?v=7400'">
+        <img class="mvpAvatar" src="${esc(photoFn(mvp.p.image))}" alt="${esc(mini(mvp.p.name))}" onerror="this.onerror=null;this.src='assets/rdm-logo.png?v=21000'">
         ${mvpPotmBadge}
       </div>
       <div class="mvpIdentity">
@@ -1215,22 +1250,72 @@ window.rdmEnhanceMatchCentre = function () {
     el.style.display = matchVisible ? '' : 'none';
     if (matchVisible) shown++;
 
-    const sig = JSON.stringify([m.tossWinner || '', m.tossDecision || '', m.potm || '', m.batting || '', m.bowling || '', m.partnerships || '', m.fow || '', m.venueName || m.venue || '']);
+    const isAdm = typeof rdmAdmin === 'function' && rdmAdmin();
+    const sig = JSON.stringify([st, isAdm ? '1' : '0', m.ourScore || '', m.oppScore || '', m.ourOvers || '', m.oppOvers || '', m.updatedMs || 0, m.tossWinner || '', m.tossDecision || '', m.potm || '', m.batting || '', m.bowling || '', m.partnerships || '', m.fow || '', m.venueName || m.venue || '']);
     if (el.dataset.rdmMatchSig === sig) return;
     el.dataset.rdmMatchSig = sig;
     el.querySelector('.matchDetails')?.remove();
+    el.querySelector('.rdmLiveMatchSummary')?.remove();
+    el.querySelector('.rdmLiveCardActions')?.remove();
     el.querySelector('.matchScorecardAccordion')?.remove();
     el.querySelector('.matchVenueMapRow')?.remove();
+
+    const stripMarker = window.rdmStripLiveMarker || (s => String(s || '').replace(/\[\[RDM_LIVE:[\s\S]*?\]\]/, '').trim());
+    const cleanPartnerships = stripMarker(m.partnerships || '');
+    const strat = window.RdmLiveScore ? window.RdmLiveScore.computeLiveMatchStrategy(m) : null;
+
+    if (badge && st === 'LIVE' && !badge.querySelector('.rdmLiveDot')) {
+      badge.innerHTML = `<span class="rdmLiveDot"></span>LIVE`;
+    }
+
+    const actionsEl = el.querySelector('.proCardActions');
+    if (strat && (st === 'LIVE' || strat.hasLiveState)) {
+      const chipFn = window.RdmLiveScore.renderBallChipHtml;
+      const creaseHtml = (st === 'LIVE' && strat.hasLiveState) ? `
+        <div class="rdmLiveCreaseRow rdmCardCrease">
+          <div class="rdmLiveCreaseCell"><span>Striker *</span><strong>${esc(strat.live.str || 'TBA')}</strong><small>${strat.strikerRow ? `${strat.strikerRow.r} (${strat.strikerRow.b}b)` : 'Batting'}</small></div>
+          <div class="rdmLiveCreaseCell"><span>Non-Striker</span><strong>${esc(strat.live.nstr || 'TBA')}</strong><small>${strat.nonStrikerRow ? `${strat.nonStrikerRow.r} (${strat.nonStrikerRow.b}b)` : 'Batting'}</small></div>
+          <div class="rdmLiveCreaseCell"><span>Bowler</span><strong>${esc(strat.live.bwl || 'TBA')}</strong><small>${strat.bowlerRow ? `${window.RdmLiveScore.ballsToOvers(strat.bowlerRow.b)}-${strat.bowlerRow.m}-${strat.bowlerRow.r}-${strat.bowlerRow.w}` : 'Bowling'}</small></div>
+        </div>` : '';
+      const overHtml = (st === 'LIVE' && strat.thisOver.length)
+        ? `<div class="rdmLiveOverRow"><span class="rdmLiveOverLabel">This Over</span>${strat.thisOver.map(chipFn).join('')}</div>`
+        : '';
+      const summaryHtml = `<div class="rdmLiveMatchSummary">
+        <div class="rdmLiveStrategyBanner ${strat.tone === 'win' ? 'is-win' : strat.tone === 'loss' ? 'is-loss' : ''}">
+          <div class="rdmLiveStrategyEquation">${esc(strat.equation)}</div>
+          <div class="rdmLiveStrategyVerdict">CRR ${esc(strat.crrText)}${strat.target > 0 ? ` · RRR ${esc(strat.rrrText)}` : ''} · ${esc(strat.verdict)}</div>
+        </div>
+        ${creaseHtml}
+        ${overHtml}
+      </div>`;
+      if (actionsEl) actionsEl.insertAdjacentHTML('beforebegin', summaryHtml);
+      else el.insertAdjacentHTML('beforeend', summaryHtml);
+    }
+
+    const showCardBtns = st === 'LIVE' || (strat && strat.hasLiveState) || (st === 'COMPLETED' && (m.batting || m.bowling || m.ourScore || m.oppScore)) || isAdm;
+    if (showCardBtns) {
+      const btns = [];
+      if (st === 'LIVE' || (strat && strat.hasLiveState) || (st === 'COMPLETED' && (m.batting || m.bowling || m.ourScore || m.oppScore))) {
+        btns.push(`<button type="button" class="secondary tinyBtn" onclick="window.rdmOpenLiveScorecard?.('${admEsc(m._docId)}')">${st === 'LIVE' ? 'Live Scorecard &amp; Strategy' : 'Full Scorecard &amp; Strategy'}</button>`);
+      }
+      if (isAdm && (st === 'LIVE' || st === 'UPCOMING')) {
+        btns.push(`<button type="button" class="primary tinyBtn" onclick="window.rdmOpenLiveScorer?.('${admEsc(m._docId)}')">Live Scorer</button>`);
+      }
+      if (btns.length) {
+        const barHtml = `<div class="rdmLiveCardActions">${btns.join('')}</div>`;
+        if (actionsEl) actionsEl.insertAdjacentHTML('beforebegin', barHtml);
+        else el.insertAdjacentHTML('beforeend', barHtml);
+      }
+    }
 
     const blocks = [];
     if (m.tossWinner && m.tossWinner !== 'NOT DECIDED' && !el.classList.contains('proDataCard')) blocks.push(`<div class="matchScorecardBlock"><b>Toss</b>${mini(m.tossWinner)}${m.tossDecision ? ' · ' + mini(m.tossDecision) : ''}</div>`);
     if (m.potm && !el.classList.contains('proDataCard')) blocks.push(`<div class="matchScorecardBlock"><b>Player of the Match</b>${mini(m.potm)}</div>`);
     if (m.batting) blocks.push(`<div class="matchScorecardBlock preserveLines"><b>Batting Scorecard</b>${mini(m.batting)}</div>`);
     if (m.bowling) blocks.push(`<div class="matchScorecardBlock preserveLines"><b>Bowling Scorecard</b>${mini(m.bowling)}</div>`);
-    if (m.partnerships) blocks.push(`<div class="matchScorecardBlock preserveLines"><b>Partnerships</b>${mini(m.partnerships)}</div>`);
+    if (cleanPartnerships) blocks.push(`<div class="matchScorecardBlock preserveLines"><b>Partnerships</b>${mini(cleanPartnerships)}</div>`);
     if (m.fow) blocks.push(`<div class="matchScorecardBlock preserveLines"><b>Fall of Wickets</b>${mini(m.fow)}</div>`);
 
-    const actionsEl = el.querySelector('.proCardActions');
     if (blocks.length) {
       const html = `<details class="matchScorecardAccordion"><summary>Full Scorecard &amp; Match Details</summary><div class="matchScorecardBody">${blocks.join('')}</div></details>`;
       if (actionsEl) actionsEl.insertAdjacentHTML('beforebegin', html);
@@ -1261,9 +1346,14 @@ async function v6EditMatch(id) {
     { name: 'potm', label: 'Player of the Match', value: m.potm || '' },
     { name: 'batting', label: 'Batting Scorecard', type: 'textarea', value: m.batting || '', rows: 4, full: true },
     { name: 'bowling', label: 'Bowling Scorecard', type: 'textarea', value: m.bowling || '', rows: 4, full: true },
-    { name: 'partnerships', label: 'Partnerships', type: 'textarea', value: m.partnerships || '', rows: 2, full: true },
+    { name: 'partnerships', label: 'Partnerships', type: 'textarea', value: (window.rdmStripLiveMarker ? window.rdmStripLiveMarker(m.partnerships || '') : (m.partnerships || '')), rows: 2, full: true },
     { name: 'fow', label: 'Fall of Wickets', type: 'textarea', value: m.fow || '', rows: 2, full: true }
   ], async d => {
+    const liveMatchToken = String(m.partnerships || '').match(/\[\[RDM_LIVE:[\s\S]*?\]\]/)?.[0] || '';
+    if (liveMatchToken && !/\[\[RDM_LIVE:[\s\S]*?\]\]/.test(String(d.partnerships || ''))) {
+      const txt = String(d.partnerships || '').trim();
+      d.partnerships = `${txt ? txt + '\n' : ''}${liveMatchToken}`.slice(0, 3980);
+    }
     Object.assign(m, d);
     try {
       const clean = v6Strip({ ...d, updatedAt: rdmStamp() });
@@ -1408,8 +1498,8 @@ function buildAdminManagerHtml(type) {
     return {
       title: 'Manage Matches & Scorecards',
       sub: 'Add, edit scorecards, match posters, toss, FOW, or delete fixtures',
-      top: `<div class="adminManagerTopBtns"><button type="button" class="primary" onclick="rdmProAddMatch()">+ Upcoming Match</button><button type="button" class="secondary" onclick="addScorecard()">+ Scorecard / Result</button></div>`,
-      body: listWrap(arr.map((m, i) => `<div class="adminManagerRow"><div class="adminManagerMeta"><strong>RDM vs ${mini(m.opponent || 'Opponent')}</strong><small>${admEsc([m.matchStatus || m.status || 'MATCH', m.date, m.venueName || m.venue].filter(Boolean).join(' · '))}${m.ourScore || m.oppScore ? ` · ${admEsc(m.ourScore || '—')} vs ${admEsc(m.oppScore || '—')}` : ''}</small></div><div class="adminManagerBtns"><button type="button" class="tinyBtn" onclick="rdmProAddMatch('${admEsc(m._docId)}')">Edit</button><button type="button" class="tinyBtn" onclick="addScorecard('${admEsc(m._docId)}')">Scorecard</button><button type="button" class="tinyBtn" onclick="v6EditMatch('${admEsc(m._docId)}')">Batting/Bowling</button><button type="button" class="tinyBtn" onclick="v6Poster('${admEsc(m._docId)}')">Poster</button><button type="button" class="tinyBtn deleteBtn" onclick="removeItem('matches',${i})">Delete</button></div></div>`), 'No matches added yet')
+      top: `<div class="adminManagerTopBtns"><button type="button" class="primary" onclick="window.rdmOpenLiveScorer?.()">Live Scorer</button><button type="button" class="secondary" onclick="rdmProAddMatch()">+ Upcoming Match</button><button type="button" class="secondary" onclick="addScorecard()">+ Scorecard / Result</button></div>`,
+      body: listWrap(arr.map((m, i) => `<div class="adminManagerRow"><div class="adminManagerMeta"><strong>RDM vs ${mini(m.opponent || 'Opponent')}</strong><small>${admEsc([m.matchStatus || m.status || 'MATCH', m.date, m.venueName || m.venue].filter(Boolean).join(' · '))}${m.ourScore || m.oppScore ? ` · ${admEsc(m.ourScore || '—')} vs ${admEsc(m.oppScore || '—')}` : ''}</small></div><div class="adminManagerBtns"><button type="button" class="tinyBtn" onclick="window.rdmOpenLiveScorer?.('${admEsc(m._docId)}')">Live Scorer</button><button type="button" class="tinyBtn" onclick="rdmProAddMatch('${admEsc(m._docId)}')">Edit</button><button type="button" class="tinyBtn" onclick="addScorecard('${admEsc(m._docId)}')">Scorecard</button><button type="button" class="tinyBtn" onclick="v6EditMatch('${admEsc(m._docId)}')">Batting/Bowling</button><button type="button" class="tinyBtn" onclick="v6Poster('${admEsc(m._docId)}')">Poster</button><button type="button" class="tinyBtn deleteBtn" onclick="removeItem('matches',${i})">Delete</button></div></div>`), 'No matches added yet')
     };
   }
   if (type === 'news') {
@@ -1671,10 +1761,8 @@ function v61Admin(force = false) {
         <button type="button" onclick="${jump('adminFirebaseEmailCard')}">Auth Email SDK</button>
       </nav>
       <div class="adminSideFooter">
-        <a class="secondary" href="./" target="_blank" rel="noopener">Public Site ↗</a>
         <a class="secondary" href="./portals.html" target="_blank" rel="noopener">Portals Hub ↗</a>
         <button type="button" class="primary" id="adminInstallAppBtn" data-rdm-install-btn>Install Admin App</button>
-        <button type="button" class="secondary dangerBtn" onclick="rdmLockAdmin()">Lock Admin Panel</button>
       </div>
     </aside>
 
@@ -1706,8 +1794,9 @@ function v61Admin(force = false) {
             <h3>Fixtures, Playing XI &amp; Availability</h3>
           </div>
           <div class="adminModuleActions">
+            <button type="button" class="primary" onclick="window.rdmOpenLiveScorer?.()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5 14.5 14.5"/><path d="M14.5 9.5 9.5 14.5"/></svg><span>Live Match Scorer</span></button>
             <button type="button" class="primary" data-add="match">+ Upcoming Match</button>
-            <button type="button" class="primary" onclick="addScorecard()">+ Scorecard / Result</button>
+            <button type="button" class="secondary" onclick="addScorecard()">+ Scorecard / Result</button>
             <button type="button" class="secondary" onclick="openAdminSectionManager('matches')">Manage Matches</button>
             <button type="button" class="secondary" onclick="addLineup()">+ Publish Playing XI</button>
             <button type="button" class="secondary" onclick="openAdminSectionManager('lineup')">Manage XI &amp; Swap</button>
@@ -1966,7 +2055,7 @@ function v6Records() {
   const ranked = analytics.ranked;
   const best = (k, low = false) => [...ranked].filter(x => x.s[k] > 0).sort((a, b) => low ? a.s[k] - b.s[k] : b.s[k] - a.s[k])[0];
   const potm = [...ranked].filter(x => x.potmCount > 0).sort((a, b) => b.potmCount - a.potmCount)[0];
-  const photoFn = typeof window.playerPhotoUrl === 'function' ? window.playerPhotoUrl : (u => u || 'assets/rdm-logo.png?v=7400');
+  const photoFn = typeof window.playerPhotoUrl === 'function' ? window.playerPhotoUrl : (u => u || 'assets/rdm-logo.png?v=21000');
 
   // Best Match + All-Match Best Player (MVP) Section
   const bestMatchRecEl = document.getElementById('bestMatchRecordShowcase');
@@ -1992,7 +2081,7 @@ function v6Records() {
       ${mvp ? `<article class="spotlightCard" style="margin-bottom:16px;">
         <div class="spotlightHeadRow">
           <div class="mvpHeroRow">
-            <img class="mvpAvatar" src="${esc(photoFn(mvp.p.image))}" alt="${esc(mini(mvp.p.name))}" onerror="this.onerror=null;this.src='assets/rdm-logo.png?v=7400'">
+            <img class="mvpAvatar" src="${esc(photoFn(mvp.p.image))}" alt="${esc(mini(mvp.p.name))}" onerror="this.onerror=null;this.src='assets/rdm-logo.png?v=21000'">
             <div class="mvpIdentity">
               <small>#1 Overall Performer · ${esc(miniId(mvp.p.id))}${typeof playerCode === 'function' ? ' · ' + esc(playerCode(mvp.p.id)) : ''}</small>
               <h3 class="spotlightTitle">${esc(mini(mvp.p.name))}</h3>
@@ -2016,7 +2105,7 @@ function v6Records() {
       ${performers.length ? `<div class="sectionHead subHead" style="margin-top:16px;"><div><span>Top Performers Ranking</span><h2>Best Performers Across All Matches</h2></div></div><div class="mvpRankedList">${performers.map((r, idx) => `
         <article class="mvpRankRow" onclick="openPlayerProfile?.('${esc(r.p.id)}')">
           <div class="mvpRankPos">#${idx + 1}</div>
-          <img class="mvpRankAvatar" src="${esc(photoFn(r.p.image))}" alt="${esc(mini(r.p.name))}" onerror="this.onerror=null;this.src='assets/rdm-logo.png?v=7400'">
+          <img class="mvpRankAvatar" src="${esc(photoFn(r.p.image))}" alt="${esc(mini(r.p.name))}" onerror="this.onerror=null;this.src='assets/rdm-logo.png?v=21000'">
           <div class="mvpRankMeta">
             <strong>${esc(mini(r.p.name))}</strong>
             <span>${r.s.matches} Mat · ${r.s.runs} Runs · ${r.s.wickets} Wkts · ${r.potmCount} POTM</span>
@@ -2108,14 +2197,14 @@ function v6Records() {
         </div>
         ${entryA && entryB ? `<div class="comparePlayersHeader">
           <div class="comparePlayerSide">
-            <img src="${esc(photoFn(entryA.p.image))}" alt="${esc(mini(entryA.p.name))}" onerror="this.onerror=null;this.src='assets/rdm-logo.png?v=7400'">
+            <img src="${esc(photoFn(entryA.p.image))}" alt="${esc(mini(entryA.p.name))}" onerror="this.onerror=null;this.src='assets/rdm-logo.png?v=21000'">
             <strong>${esc(mini(entryA.p.name))}</strong>
             <small>${esc(mini(entryA.p.role))}${entryA.p.jersey ? ' · #' + esc(entryA.p.jersey) : ''}</small>
             <button type="button" class="tinyBtn" onclick="openPlayerProfile?.('${esc(entryA.p.id)}')">View Profile</button>
           </div>
           <div class="compareVsTag">VS</div>
           <div class="comparePlayerSide">
-            <img src="${esc(photoFn(entryB.p.image))}" alt="${esc(mini(entryB.p.name))}" onerror="this.onerror=null;this.src='assets/rdm-logo.png?v=7400'">
+            <img src="${esc(photoFn(entryB.p.image))}" alt="${esc(mini(entryB.p.name))}" onerror="this.onerror=null;this.src='assets/rdm-logo.png?v=21000'">
             <strong>${esc(mini(entryB.p.name))}</strong>
             <small>${esc(mini(entryB.p.role))}${entryB.p.jersey ? ' · #' + esc(entryB.p.jersey) : ''}</small>
             <button type="button" class="tinyBtn" onclick="openPlayerProfile?.('${esc(entryB.p.id)}')">View Profile</button>

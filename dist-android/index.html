@@ -9,10 +9,11 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="RDM Official | Rehan Dominators Mahuawan (RDM)">
   <meta property="og:description" content="Official cricket team app for Rehan Dominators Mahuawan (RDM) · Mahuawan · Gopalganj · Bihar">
-  <meta property="og:image" content="assets/rdm-logo.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="pwa-192x192.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-  <link rel="manifest" href="./assets/site-BBnFuwkU.webmanifest">
+  <meta property="og:image" content="assets/rdm-logo.png?v=21000">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=21000">
+  <link rel="icon" type="image/png" sizes="192x192" href="pwa-192x192.png?v=21000">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=21000">
+  <link rel="manifest" href="./assets/site-Bj4nflPF.webmanifest?v=21000">
   <script>
     (function(){
       try {
@@ -31,8 +32,8 @@
         document.documentElement.setAttribute('data-theme', t);
         var meta = document.getElementById('rdmThemeMeta');
         if (meta) {
-          var metaMap = { royal: '#F5F7FB', floodlight: '#070C18', emerald: '#F6F9F7', crimson: '#FAF7F6' };
-          meta.content = metaMap[t] || '#F5F7FB';
+          var metaMap = { royal: '#F4F6FA', floodlight: '#090D16', emerald: '#F4F7F5', crimson: '#F8F6F5' };
+          meta.content = metaMap[t] || '#F4F6FA';
         }
       } catch (e) {}
       try {
@@ -63,11 +64,27 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Oswald:wght@600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script type="module" crossorigin src="./assets/index-Dw296QPf.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-R59pZcn1.css">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script type="module" crossorigin src="./assets/index-DWpSpsFs.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BebJjnZG.css">
 </head>
 <body>
+  <div id="rdmWelcomeSplash" class="welcomeSplash" role="presentation" aria-hidden="true">
+    <div class="welcomeStage">
+      <div class="welcomeCrestFrame">
+        <span class="welcomeHalo" aria-hidden="true"></span>
+        <img src="assets/rdm-logo.png?v=21000" alt="" width="112" height="112" decoding="sync">
+      </div>
+      <div class="welcomeTextGroup">
+        <span class="welcomeKicker">EST. 2024 · MAHUAWAN · GOPALGANJ</span>
+        <strong class="welcomeTitle">REHAN DOMINATORS</strong>
+        <span class="welcomeSubtitle">Official Cricket Team App</span>
+      </div>
+      <div class="welcomeProgressTrack" aria-hidden="true">
+        <span class="welcomeProgressFill"></span>
+      </div>
+    </div>
+  </div>
   <div id="rdmAppRoot" class="appShell">
     <main id="appViewport" class="appViewport" aria-live="polite"></main>
   </div>

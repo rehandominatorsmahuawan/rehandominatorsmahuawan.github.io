@@ -19,9 +19,10 @@
   const esc = s => String(s || '').replace(/[&<>"']/g, c => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
-  const DEFAULT_LOGO = 'assets/rdm-logo.png?v=7400';
-  const DEFAULT_FAVICON = 'pwa-192x192.png';
-  const DEFAULT_APPLE = 'apple-touch-icon.png';
+  const DEFAULT_LOGO = 'assets/rdm-logo.png?v=19000';
+  const DEFAULT_FAVICON = 'favicon-32x32.png?v=19000';
+  const DEFAULT_FAVICON_192 = 'pwa-192x192.png?v=19000';
+  const DEFAULT_APPLE = 'apple-touch-icon.png?v=19000';
 
   function isMissingPlayerPhoto(src) {
     const s = String(src || '').trim();
@@ -38,8 +39,8 @@
   function applyBrand() {
     const cleanLogo = (brand.logo && !LEGACY_LOGO.test(brand.logo)) ? brand.logo : DEFAULT_LOGO;
     const logo = cleanLogo;
-    const fav = brand.favicon || brand.appIcon || cleanLogo || DEFAULT_FAVICON;
-    const app = brand.appIcon || cleanLogo || DEFAULT_APPLE;
+    const customFav = brand.favicon || brand.appIcon || '';
+    const app = brand.appIcon || DEFAULT_APPLE;
     const social = brand.socialPreview || logo;
     document.querySelectorAll('header .brand img,.heroLogo img,footer img,.downloadAppCard>img,#brandLogoPreview,.installGuideHead img').forEach(x => {
       if (x.getAttribute('src') !== logo) x.src = logo;
@@ -50,7 +51,10 @@
         });
       }
     });
-    document.querySelectorAll('link[rel="icon"]').forEach(x => { if (x.getAttribute('href') !== fav) x.href = fav; });
+    document.querySelectorAll('link[rel="icon"]').forEach(x => {
+      const target = customFav || (x.getAttribute('sizes') === '192x192' ? DEFAULT_FAVICON_192 : DEFAULT_FAVICON);
+      if (x.getAttribute('href') !== target) x.href = target;
+    });
     document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(x => { if (x.getAttribute('href') !== app) x.href = app; });
     const og = document.querySelector('meta[property="og:image"]'); if (og && og.content !== social) og.content = social;
     const tw = document.querySelector('meta[name="twitter:image"]'); if (tw && tw.content !== social) tw.content = social;

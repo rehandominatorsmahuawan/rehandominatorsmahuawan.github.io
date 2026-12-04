@@ -20,12 +20,14 @@ function copyStaticFilesPlugin() {
     'rdm-v6900.js',
     'rdm-v6901.js',
     'rdm-v6902.js',
+    'live-score.js',
     'updates.js',
     'v6.js',
     'style.css',
     'rdm-v6890-fix.css',
     'site.webmanifest',
     'sw.js',
+    'favicon-32x32.png',
     'pwa-192x192.png',
     'pwa-512x512.png',
     'pwa-maskable-512x512.png',
@@ -33,6 +35,7 @@ function copyStaticFilesPlugin() {
     'robots.txt',
     'sitemap.xml',
     'version.json',
+    'metadata.json',
     'googlecd319e61dfe51dd1.html'
   ];
   const staticDirs = ['assets', 'src/assets', 'ota'];
@@ -65,17 +68,19 @@ function copyStaticFilesPlugin() {
       if (fs.existsSync(distIndex)) {
         let html = fs.readFileSync(distIndex, 'utf8');
         html = html
-          .replace(/(?:\.?\/)?assets\/site-[^"']+\.webmanifest(?:\?[^"']*)?/g, 'site.webmanifest?v=17300')
-          .replace(/(?:\.?\/)?assets\/pwa-192x192-[^"']+\.png(?:\?[^"']*)?/g, 'pwa-192x192.png?v=7400')
-          .replace(/(?:\.?\/)?assets\/apple-touch-icon-[^"']+\.png(?:\?[^"']*)?/g, 'apple-touch-icon.png?v=7400')
-          .replace(/(?:\.?\/)?assets\/rdm-logo-[^"']+\.png(?:\?[^"']*)?/g, 'assets/rdm-logo.png?v=7400')
-          .replace(/(?:\.?\/)?assets\/stadium_panorama_v16_[^"']+\.jpg(?:\?[^"']*)?/g, 'src/assets/images/stadium_panorama_v16_1795427580726.jpg')
-          .replace(/(?:\.?\/)?assets\/crimson_ball_gear_v16_[^"']+\.jpg(?:\?[^"']*)?/g, 'src/assets/images/crimson_ball_gear_v16_1795427581311.jpg')
-          .replace(/(?:\.?\/)?assets\/locker_pavilion_v16_[^"']+\.jpg(?:\?[^"']*)?/g, 'src/assets/images/locker_pavilion_v16_1795427581377.jpg');
+          .replace(/(?:\.?\/)?assets\/site-[^"']+\.webmanifest(?:\?[^"']*)?/g, 'site.webmanifest?v=20000')
+          .replace(/(?:\.?\/)?assets\/favicon-32x32-[^"']+\.png(?:\?[^"']*)?/g, 'favicon-32x32.png?v=20000')
+          .replace(/(?:\.?\/)?assets\/pwa-192x192-[^"']+\.png(?:\?[^"']*)?/g, 'pwa-192x192.png?v=20000')
+          .replace(/(?:\.?\/)?assets\/apple-touch-icon-[^"']+\.png(?:\?[^"']*)?/g, 'apple-touch-icon.png?v=20000')
+          .replace(/(?:\.?\/)?assets\/rdm-logo-[^"']+\.png(?:\?[^"']*)?/g, 'assets/rdm-logo.png?v=20000')
+          .replace(/(?:\.?\/)?assets\/hero_cricket_stadium_action_[^"']+\.jpg(?:\?[^"']*)?/g, 'src/assets/images/hero_cricket_stadium_action_1796305990277.jpg')
+          .replace(/(?:\.?\/)?assets\/craft_cricket_gear_editorial_[^"']+\.jpg(?:\?[^"']*)?/g, 'src/assets/images/craft_cricket_gear_editorial_1796305990590.jpg')
+          .replace(/(?:\.?\/)?assets\/club_victory_gallery_scene_[^"']+\.jpg(?:\?[^"']*)?/g, 'src/assets/images/club_victory_gallery_scene_1796305990889.jpg')
+          .replace(/(?:\.?\/)?assets\/portals_club_pavilion_[^"']+\.jpg(?:\?[^"']*)?/g, 'src/assets/images/portals_club_pavilion_1796305991604.jpg');
         if (!html.includes('style.css')) {
           html = html.replace(
             '</head>',
-            '  <link rel="stylesheet" href="style.css?v=17.4.6">\n  <link rel="stylesheet" href="rdm-v6890-fix.css?v=17.4.6">\n</head>'
+            '  <link rel="stylesheet" href="style.css?v=20.0.0">\n  <link rel="stylesheet" href="rdm-v6890-fix.css?v=20.0.0">\n</head>'
           );
         }
         fs.writeFileSync(distIndex, html, 'utf8');

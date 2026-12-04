@@ -522,7 +522,9 @@ export async function downloadPlayerProfileCard({ player, brandLogo }) {
 
 export function openAppUpdateSheet({
   currentVersion,
+  currentCode = 0,
   latestVersion,
+  latestCode = 0,
   notes,
   forceUpdate = false,
   isNative = false,
@@ -540,6 +542,14 @@ export function openAppUpdateSheet({
   const actionLabel = isNative
     ? (permMissing ? 'Allow App Updates Setting' : `Update App In-Place (v${escHtml(latestVersion)})`)
     : `Download APK v${escHtml(latestVersion)}`;
+  const curCodeSuffix = Number(currentCode) > 0 ? ` (Code ${Number(currentCode)})` : '';
+  const latCodeSuffix = Number(latestCode) > 0 ? ` (Code ${Number(latestCode)})` : '';
+  const dismissVersionCode = () => {
+    try {
+      sessionStorage.setItem(`rdm-dismiss-update-${latestVersion}-${Number(latestCode) || 0}`, '1');
+      sessionStorage.setItem(`rdm-dismiss-update-${latestVersion}`, '1');
+    } catch (_) {}
+  };
 
   overlay.innerHTML = `
     <div class="sheetCard confirmCard" role="dialog" aria-modal="true" aria-label="App Update Available">
@@ -551,8 +561,8 @@ export function openAppUpdateSheet({
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-        <span class="metaCode">Installed: v${escHtml(currentVersion)}</span>
-        <span class="metaCode" style="color:var(--brand-text);">Latest: v${escHtml(latestVersion)}</span>
+        <span class="metaCode">Installed: v${escHtml(currentVersion)}${escHtml(curCodeSuffix)}</span>
+        <span class="metaCode" style="color:var(--brand-text);">Latest: v${escHtml(latestVersion)}${escHtml(latCodeSuffix)}</span>
       </div>
       <p class="confirmMessage richText" style="margin-bottom:12px;">${escHtml(notes || 'A newer version of RDM Official Android App is ready to install right inside the app without uninstalling.')}</p>
       <div class="updatePermBox" id="rdmUpdatePermBox" style="${permMissing ? '' : 'display:none;'}">
@@ -612,14 +622,14 @@ export function openAppUpdateSheet({
 
   if (laterBtn) {
     laterBtn.onclick = () => {
-      try { sessionStorage.setItem(`rdm-dismiss-update-${latestVersion}`, '1'); } catch (_) {}
+      dismissVersionCode();
       close();
     };
   }
   if (!forceUpdate) {
     overlay.addEventListener('click', e => {
       if (e.target === overlay) {
-        try { sessionStorage.setItem(`rdm-dismiss-update-${latestVersion}`, '1'); } catch (_) {}
+        dismissVersionCode();
         close();
       }
     });

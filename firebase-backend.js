@@ -59,7 +59,7 @@ function rdmReportWriteError(err, label = 'Cloud sync') {
 window.rdmReportWriteError = rdmReportWriteError;
 
 function rdmHasOpenModalOrTyping() {
-  if (document.querySelector('#editor.show, #cropModal.show, #rdmUnifiedForm, #rdmProForm, #updateEditor, #v62Modal, #profileEditModal, #ownSocialManager, #rdmConfirmModal, #rdmAdminManagerModal.show, #adminPlayerProfileModal.show, #squadEditModal.show, #galleryMoveModal.show, #profileDownloadModal.show, #playerShareModal.show, #v6PosterModal.show')) {
+  if (document.querySelector('#editor.show, #cropModal.show, #rdmUnifiedForm, #rdmProForm, #updateEditor, #v62Modal, #profileEditModal, #ownSocialManager, #rdmConfirmModal, #rdmAdminManagerModal.show, #adminPlayerProfileModal.show, #squadEditModal.show, #galleryMoveModal.show, #profileDownloadModal.show, #playerShareModal.show, #v6PosterModal.show, #rdmLiveScorecardModal.show, #rdmLiveScorerModal.show')) {
     return true;
   }
   const ae = document.activeElement;
@@ -343,6 +343,7 @@ async function rdmLoadAll() {
     const ov = rdmGetOverrides();
     if (rdmHasPendingCollection('matches')) D.matches = ov.collections.matches;
     else { D.matches = ms.docs.map(rdmDocData).sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0)); rdmClearCollectionOverride('matches'); }
+    window.rdmRefreshOpenLiveModal?.();
 
     if (rdmHasPendingCollection('news')) D.news = ov.collections.news;
     else { D.news = ns.docs.map(rdmDocData).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.createdMs || 0) - (a.createdMs || 0)); rdmClearCollectionOverride('news'); }
@@ -399,6 +400,7 @@ function rdmStartRealtimeSync() {
     if (rdmHasPendingCollection('matches')) return;
     D.matches = docs.sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0));
     rdmClearCollectionOverride('matches');
+    window.rdmRefreshOpenLiveModal?.();
   });
   watch(RCOL.news, docs => {
     if (rdmHasPendingCollection('news')) return;
@@ -536,7 +538,7 @@ async function rdmProfileWrite(p, extra = {}) {
 function socialObj(x, i) {
   return typeof x === 'string' ? { name: 'Social ' + (i + 1), url: x } : (x || {});
 }
-const RDM_FALLBACK_LOGO = 'assets/rdm-logo.png?v=7400';
+const RDM_FALLBACK_LOGO = 'assets/rdm-logo.png?v=21000';
 function playerPhotoUrl(img) {
   const s = String(img || '').trim();
   if (!s || /^data:image\/svg\+xml/i.test(s) || /(?:logo\.jpg|CRICKET_YOUR_TAGLINE_HERE|rdm_crest_emblem|^assets\/(?:rehan\.png|players\/))/i.test(s)) {
@@ -590,10 +592,10 @@ function profileHtml(p, editable = false) {
     </div>
     ${editable ? `<div class="profileEditorActionGroup">
       <div class="profileEditHub">
-        <button type="button" class="primary profileEditMain" onclick="openFullProfileEdit()">Edit Profile Details</button>
-        <button type="button" class="secondary" onclick="chooseDP()">Change Photo</button>
+        <button type="button" class="primary profileEditMain" onclick="openFullProfileEdit()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Edit Profile Details</span></button>
+        <button type="button" class="secondary" onclick="chooseDP()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>Change Photo</span></button>
         <button type="button" class="secondary" onclick="resetOwnPhoto()">Use RDM Logo</button>
-        <button type="button" class="secondary profileDownloadMain" onclick="openProfileDownload()">Download Card</button>
+        <button type="button" class="secondary profileDownloadMain" onclick="openProfileDownload()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Download Card</span></button>
         <button type="button" class="secondary" id="playerInstallAppBtn" data-rdm-install-btn>Install My App</button>
       </div>
     </div>` : `<div class="publicProfileFooterActions" style="margin-top:4px;">
@@ -712,14 +714,16 @@ render = function () {
     const lead = n === 'REHAN AKHTAR' ? 'CAPTAIN' : n === 'SAIF ALI' ? 'VICE-CAPTAIN' : n === 'SOAIB AKHTAR' ? 'WICKET-KEEPER' : '';
     const expanded = !!window.__rdmExpandedStats?.has(p.id);
     return `<article class="player clickablePlayer ${expanded ? 'is-stats-open' : ''}" data-player-id="${esc(p.id)}" onclick="openPlayerProfile('${esc(p.id)}')">
-      <div class="photo"><img src="${esc(playerPhotoUrl(p.image))}" alt="${esc(mini(p.name))}" onerror="this.onerror=null;this.src='${RDM_FALLBACK_LOGO}'"></div>
-      <div class="pbody">
-        ${lead ? `<div class="leadershipBadge ${lead === 'VICE-CAPTAIN' ? 'vice' : lead === 'WICKET-KEEPER' ? 'keeper' : ''}">${esc(mini(lead))}</div>` : ''}
-        <span class="simplePlayerId">${esc(miniId(p.id))}${p.jersey ? ' · #' + esc(p.jersey) : ''}</span>
-        <h3>${esc(mini(p.name))}</h3>
-        <b>${esc(mini(p.role))}</b>
-        <p>${esc(mini(p.detail))}</p>
-        ${p.nick ? `<p class="squadNick">Nickname · ${esc(mini(p.nick))}</p>` : ''}
+      <div class="playerHeadWrap">
+        <div class="photo"><img src="${esc(playerPhotoUrl(p.image))}" alt="${esc(mini(p.name))}" onerror="this.onerror=null;this.src='${RDM_FALLBACK_LOGO}'"></div>
+        <div class="pbody">
+          ${lead ? `<div class="leadershipBadge ${lead === 'VICE-CAPTAIN' ? 'vice' : lead === 'WICKET-KEEPER' ? 'keeper' : ''}">${esc(mini(lead))}</div>` : ''}
+          <span class="simplePlayerId">${esc(miniId(p.id))}${p.jersey ? ' · #' + esc(p.jersey) : ''}</span>
+          <h3>${esc(mini(p.name))}</h3>
+          <b>${esc(mini(p.role))}</b>
+          <p>${esc(mini(p.detail))}</p>
+          ${p.nick ? `<p class="squadNick">Nickname · ${esc(mini(p.nick))}</p>` : ''}
+        </div>
       </div>
       <div class="squadCardActions">
         <button type="button" class="tinyBtn squadStatsToggleBtn ${expanded ? 'active' : ''}" data-toggle-stats="${esc(p.id)}" aria-expanded="${expanded}" aria-controls="squad-stats-${esc(p.id)}">
@@ -728,7 +732,7 @@ render = function () {
         <button type="button" class="tinyBtn squadShareBtn" data-share-player="${esc(p.id)}" aria-label="Share ${esc(mini(p.name))} profile">
           <span>Share</span>
         </button>
-        ${rdmAdmin() ? `<button type="button" class="tinyBtn" onclick="event.stopPropagation();editPlayer('${esc(p.id)}')">Edit</button>` : ''}
+        ${rdmAdmin() ? `<button type="button" class="tinyBtn squadEditFab" onclick="event.stopPropagation();openSquadEditMenu('${esc(p.id)}')">Edit</button>` : ''}
       </div>
       ${squadStatsHtml(p, expanded)}
     </article>`;
@@ -759,13 +763,17 @@ render = function () {
     const media = (o.image && !/CRICKET_YOUR_TAGLINE_HERE|logo\.jpg/i.test(o.image))
       ? `<img src="${esc(o.image)}" alt="${esc(o.name)}">`
       : (svg || `<span>${esc(o.icon || '↗')}</span>`);
+    const titleText = String(o.displayName || o.name || '').trim();
+    const rawName = String(o.name || '').trim();
+    const showPlatform = Boolean(rawName && titleText && rawName.toLowerCase() !== titleText.toLowerCase());
+    const extSvg = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>';
     const open = o.url
-      ? `<a class="primary socialAction" href="${esc(safeUrl(o.url))}" target="_blank" rel="noopener">Open Channel</a>`
-      : `<button class="secondary socialAction" disabled>Link Not Added</button>`;
+      ? `<a class="primary socialAction" href="${esc(safeUrl(o.url))}" target="_blank" rel="noopener">Open ${extSvg}</a>`
+      : `<button class="secondary socialAction" disabled>Pending</button>`;
     return `<article class="socialCard">
       <div class="socialIcon">${media}</div>
-      <h3>${esc(mini(o.displayName || o.name))}</h3>
-      <p class="socialPlatform">${esc(mini(o.name))}</p>
+      <h3>${esc(mini(titleText || 'Channel'))}</h3>
+      ${showPlatform ? `<p class="socialPlatform">${esc(mini(rawName))}</p>` : ''}
       <div class="socialActions">${open}${rdmAdmin() ? `<button class="tinyBtn socialAction" onclick="editSocial(${i})">Edit</button><button class="tinyBtn socialAction danger" onclick="removeItem('socials',${i})">Delete</button>` : ''}</div>
     </article>`;
   }).join('');
@@ -867,7 +875,6 @@ renderProfile = function () {
   body.innerHTML = `<div class="playerSyncStatusBanner">
     <span>${hasPending ? 'Saved Locally · Waiting for Cloud Sync Permissions' : 'Cloud Sync Connected · Changes update Website & Android APK'}</span>
     <div class="playerSyncStatusBtns">
-      <a class="tinyBtn" href="./">Public Website</a>
       <button type="button" class="tinyBtn" onclick="rdmLockPlayer('${esc(p.id)}')">Lock Profile</button>
     </div>
   </div>` + profileHtml(p, true) + extras;
@@ -1593,6 +1600,7 @@ function squadCardActionsHtml(p, expanded = false) {
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
       <span>Share</span>
     </button>
+    ${rdmAdmin() ? `<button type="button" class="tinyBtn squadEditFab" aria-label="Edit ${esc(p.name)}" title="Edit" onclick="event.stopPropagation();openSquadEditMenu('${esc(p.id)}')">Edit</button>` : ''}
   </div>`;
 }
 function renderSquadFullProfiles() {
@@ -1604,18 +1612,19 @@ function renderSquadFullProfiles() {
     const socials = (p.socials || []).map(socialObj).filter(s => s.url || s.name);
     const expanded = !!window.__rdmExpandedStats?.has(p.id);
     return `<article class="player squadFullProfile ${expanded ? 'is-stats-open' : ''}" data-player-id="${esc(p.id)}">
-      ${rdmAdmin() ? `<button type="button" class="squadEditFab" aria-label="Edit ${esc(p.name)}" title="Edit" onclick="openSquadEditMenu('${esc(p.id)}')">Edit</button>` : ''}
-      <div class="photo" onclick="openPlayerProfile('${esc(p.id)}')"><img src="${esc(playerPhotoUrl(p.image))}" alt="${esc(mini(p.name))}" onerror="this.onerror=null;this.src='${RDM_FALLBACK_LOGO}'"></div>
-      <div class="pbody">
-        ${lead ? `<div class="leadershipBadge ${lead === 'VICE-CAPTAIN' ? 'vice' : lead === 'WICKET-KEEPER' ? 'keeper' : ''}">${esc(mini(lead))}</div>` : ''}
-        <div class="squadIdentity"><span>${esc(miniId(p.id))}</span><span>${p.jersey ? '#' + esc(p.jersey) : '—'}</span></div>
-        <h3 onclick="openPlayerProfile('${esc(p.id)}')">${esc(mini(p.name))}</h3>
-        <b>${esc(mini(p.role))}</b>
-        <p>${esc(mini(p.detail))}</p>
-        ${p.nick ? `<p class="squadNick">Nickname · ${esc(mini(p.nick))}</p>` : ''}
-        ${p.bio ? `<div class="profileBio">${esc(mini(p.bio))}</div>` : ''}
-        ${socials.length ? `<div class="squadSocials">${socials.map((s, i) => `<a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">${esc(mini(s.name || ('Social ' + (i + 1))))}</a>`).join('')}</div>` : ''}
+      <div class="playerHeadWrap">
+        <div class="photo" onclick="openPlayerProfile('${esc(p.id)}')"><img src="${esc(playerPhotoUrl(p.image))}" alt="${esc(mini(p.name))}" onerror="this.onerror=null;this.src='${RDM_FALLBACK_LOGO}'"></div>
+        <div class="pbody">
+          ${lead ? `<div class="leadershipBadge ${lead === 'VICE-CAPTAIN' ? 'vice' : lead === 'WICKET-KEEPER' ? 'keeper' : ''}">${esc(mini(lead))}</div>` : ''}
+          <div class="squadIdentity"><span>${esc(miniId(p.id))}</span><span>${p.jersey ? '#' + esc(p.jersey) : '—'}</span></div>
+          <h3 onclick="openPlayerProfile('${esc(p.id)}')">${esc(mini(p.name))}</h3>
+          <b>${esc(mini(p.role))}</b>
+          <p>${esc(mini(p.detail))}</p>
+          ${p.nick ? `<p class="squadNick">Nickname · ${esc(mini(p.nick))}</p>` : ''}
+        </div>
       </div>
+      ${p.bio ? `<div class="profileBio">${esc(mini(p.bio))}</div>` : ''}
+      ${socials.length ? `<div class="squadSocials">${socials.map((s, i) => `<a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">${esc(mini(s.name || ('Social ' + (i + 1))))}</a>`).join('')}</div>` : ''}
       ${squadCardActionsHtml(p, expanded)}
       ${squadStatsHtml(p, expanded)}
     </article>`;

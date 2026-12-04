@@ -137,10 +137,12 @@ function renderHomeUpdate() {
     (mh || home.querySelector('.metrics'))?.insertAdjacentElement(mh ? 'afterend' : 'beforebegin', box);
   }
   const raw = String(x.text || '').trim();
-  box.innerHTML = `<div class="homeUpdateTag">Pinned Club Dispatch</div>
-    <h3>${mini(x.title || 'Update')}</h3>
-    <p class="homeUpdatePreview">${mini(raw)}</p>
-    <div class="homeUpdateTime">${updDateTime(x)}</div>
+  box.innerHTML = `<div class="homeUpdateMain">
+      <div class="homeUpdateTag">Pinned Club Dispatch</div>
+      <h3>${mini(x.title || 'Update')}</h3>
+      ${raw ? `<p class="homeUpdatePreview">${mini(raw)}</p>` : ''}
+      <div class="homeUpdateTime">${updDateTime(x)}</div>
+    </div>
     <button class="secondary homeUpdateOpen" data-go="updates" type="button">View Official Updates ›</button>`;
 }
 

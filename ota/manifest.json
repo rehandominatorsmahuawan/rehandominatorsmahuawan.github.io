@@ -1,8 +1,8 @@
 {
-  "otaBuild": 505,
+  "otaBuild": 510,
   "otaVersion": "1.3.0",
   "minNativeVersionCode": 5,
-  "sha256": "af8e025ba237a70d5c2bbf3fd3d6dd444903a2ff08af88886f2ef2cab111a4af",
+  "sha256": "01164c21976b2df4ebb53c3b95157968762ada9d96247f6d9c07becfc53123f7",
   "zipUrl": "https://rehandominatorsmahuawan.github.io/ota/android-ota.zip",
   "notes": "• Automatic silent OTA & in-app APK updates without uninstalling\n• Preserves Admin session, data & release signing across updates\n• Live Firestore sync and real-time Next Match countdown timer"
 }

@@ -2,8 +2,7 @@ import '@fontsource/plus-jakarta-sans/400.css';
 import '@fontsource/plus-jakarta-sans/500.css';
 import '@fontsource/plus-jakarta-sans/600.css';
 import '@fontsource/plus-jakarta-sans/700.css';
-import '@fontsource/oswald/600.css';
-import '@fontsource/oswald/700.css';
+import '@fontsource/outfit/500.css';
 import '@fontsource/outfit/600.css';
 import '@fontsource/outfit/700.css';
 import '@fontsource/outfit/800.css';
@@ -24,6 +23,7 @@ import {
   adminDeleteDoc,
   adminRemovePlayer,
   adminSaveBrandSettings,
+  adminSaveLiveMatch,
   adminSetPinned,
   adminUpdatePlayer,
   adminUpsertDoc,
@@ -71,6 +71,7 @@ import {
   syncStatusBarTheme,
   triggerWebPwaInstall
 } from './services/native-bridge.js';
+import { promptApkUpdateIfOutdated } from './services/version-check.js';
 import {
   closeTopOverlay,
   downloadPlayerProfileCard,
@@ -95,6 +96,18 @@ import {
   renderMatchTrendD3,
   resolvePotmPlayer
 } from './utils/analytics.js';
+import {
+  ballsToOvers,
+  buildMatchLivePatch,
+  computeLiveMatchStrategy,
+  createInitialLiveState,
+  parseLiveMatchState,
+  recordLiveBall,
+  setLiveCreasePlayers,
+  stripLiveStateMarker,
+  swapLiveStrike,
+  switchLiveInnings
+} from './utils/live-score.js';
 
 const THEMES = [
   { id: 'royal', label: 'Royal Cobalt', desc: 'Crisp Daylight Frost & Midnight Cobalt', swatches: ['#F5F7FB', '#FFFFFF', '#1D4ED8'] },
@@ -363,7 +376,8 @@ function renderTopBar({ title = 'RDM Official', showBack = false, showPublicNav 
          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
        </button>`;
 
-  const defaultRight = rightActionHtml || `<button type="button" class="topActionBtn" id="btnPickTheme">Theme</button>`;
+  const themeSvg = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-15.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2m-15.66 6.34 1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
+  const defaultRight = rightActionHtml || `<button type="button" class="topActionBtn" id="btnPickTheme">${themeSvg}<span>Theme</span></button>`;
 
   return `
     <header class="topBar">
@@ -470,6 +484,29 @@ function renderWebFooter() {
           <button type="button" class="webFooterLink" data-ext-url="${escHtml(CLUB_INFO.captainContactUrl)}">WhatsApp Captain ↗</button>
           ${PORTAL_ENABLED ? `<button type="button" class="webFooterLink" id="btnFooterPlayerPortal">${activePlayer ? 'My Player Portal' : 'Player Login'}</button>` : ''}
           ${ADMIN_CONSOLE_ENABLED ? `<button type="button" class="webFooterLink" id="btnFooterAdminPortal">Admin Panel</button>` : ''}
+        </div>
+      </div>
+    </footer>
+  `;
+}
+
+function renderPortalSingleFooter(mode = 'player') {
+  const isAdm = mode === 'admin';
+  const themeSvg = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-15.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2m-15.66 6.34 1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
+  const homeSvg = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>';
+  return `
+    <footer class="portalSingleFooter" aria-label="${isAdm ? 'Admin Console Footer' : 'Player Profile Footer'}">
+      <div class="portalSingleFooterInner">
+        <div class="portalSingleFooterBrand">
+          <img src="${escHtml(currentLogo())}" alt="RDM Crest" referrerPolicy="no-referrer" onerror="this.onerror=null;this.src='${CLUB_INFO.logoPath}'">
+          <div>
+            <strong>${isAdm ? 'RDM Admin Console' : 'RDM Player Profile'}</strong>
+            <span>One Team · One Dream · One Domination</span>
+          </div>
+        </div>
+        <div class="portalSingleFooterActions">
+          <button type="button" class="btnSecondary btnSm" data-portal-public="1">${homeSvg}<span>Public View</span></button>
+          <button type="button" class="btnSecondary btnSm" data-pick-theme="1">${themeSvg}<span>Theme</span></button>
         </div>
       </div>
     </footer>
@@ -638,8 +675,9 @@ function renderHomeHighlightsSection() {
 }
 
 function renderHomeTab() {
-  const upcoming = state.matches.find(m => !/RESULT|COMPLETED|FINISHED|WON|LOST|DRAW/i.test(`${m.matchStatus || ''} ${m.status || ''} ${m.note || ''}`));
-  const recent = state.matches.find(m => /RESULT|COMPLETED|FINISHED|WON|LOST|DRAW/i.test(`${m.matchStatus || ''} ${m.status || ''} ${m.note || ''}`));
+  const liveMatch = state.matches.find(m => classifyMatchStatus(m) === 'LIVE');
+  const upcoming = liveMatch || state.matches.find(m => classifyMatchStatus(m) === 'UPCOMING');
+  const recent = state.matches.find(m => classifyMatchStatus(m) === 'COMPLETED');
   const pinnedUpdate = state.updates.find(u => u.pinned) || state.updates[0];
   const latestNews = state.news.find(n => n.pinned) || state.news[0];
   const featuredItem = pinnedUpdate || latestNews;
@@ -740,8 +778,8 @@ function renderHomeTab() {
         <div>
           <div class="sectionHeader" style="margin-bottom:12px;">
             <div>
-              <span class="sectionKicker">Match Centre</span>
-              <h2 class="sectionTitle">${upcoming ? 'Upcoming Fixture' : recent ? 'Recent Match' : 'Match Schedule'}</h2>
+              <span class="sectionKicker">${liveMatch ? '<span class="liveTagInline"><span class="liveStreamDot"></span>Live Match</span>' : 'Match Centre'}</span>
+              <h2 class="sectionTitle">${liveMatch ? 'Live Match &amp; Strategy' : upcoming ? 'Upcoming Fixture' : recent ? 'Recent Match' : 'Match Schedule'}</h2>
             </div>
             <button type="button" class="btnGhost btnSm" data-public-tab="matches">Matches ›</button>
           </div>
@@ -802,26 +840,79 @@ function renderHomeTab() {
   `;
 }
 
+function renderBallChipHtml(tok) {
+  const raw = String(tok || '').trim();
+  const up = raw.toUpperCase();
+  let cls = 'ballChip num';
+  if (up.startsWith('W')) cls += ' is-wicket';
+  else if (up === '6' || up.includes('+6')) cls += ' is-six';
+  else if (up === '4' || up.includes('+4')) cls += ' is-four';
+  else if (/(WD|NB|LB|B)$/i.test(raw)) cls += ' is-extra';
+  return `<span class="${cls}">${escHtml(raw)}</span>`;
+}
+
 function renderMatchSummaryBlock(m) {
+  const st = classifyMatchStatus(m);
+  const isLive = st === 'LIVE';
   const status = formatTextCase(m.matchStatus || m.status || 'Match');
   const meta = [m.date, m.time, m.venueName || m.venue].filter(Boolean).map(formatTextCase).join(' · ');
   const potmPlayer = m.potm ? resolvePotmPlayer(m.potm, state.players) : null;
   const potmName = potmPlayer ? formatTextCase(potmPlayer.name) : formatTextCase(m.potm || '');
   const potmPhoto = potmPlayer ? portraitPhotoInfo(potmPlayer.image, currentLogo()) : null;
+  const strat = (isLive || m.ourScore || m.oppScore || m.batting || m.bowling || m.partnerships)
+    ? computeLiveMatchStrategy(m)
+    : null;
+  const showScorecardBtn = Boolean(m._docId && (isLive || strat?.hasLiveState || m.ourScore || m.oppScore || m.batting || m.bowling));
+  const showScorerBtn = Boolean(isVerifiedAdmin() && m._docId && (isLive || st === 'UPCOMING'));
+
+  const liveDetailsHtml = (strat && (isLive || strat.hasLiveState)) ? `
+    <div class="liveStrategyBanner ${strat.tone === 'win' ? 'is-win' : strat.tone === 'loss' ? 'is-loss' : ''}">
+      <div class="liveStrategyEquation">${escHtml(strat.equation)}</div>
+      <div class="liveStrategyVerdict">CRR ${escHtml(strat.crrText)}${strat.target > 0 ? ` · RRR ${escHtml(strat.rrrText)}` : ` · ${escHtml(strat.phase)}`} · ${escHtml(strat.verdict)}</div>
+    </div>
+    ${isLive ? `
+      <div class="liveCreaseRow">
+        <div class="liveCreaseCell">
+          <span>Striker *</span>
+          <strong>${escHtml(strat.live?.str || strat.strikerRow?.n || 'TBA')}</strong>
+          <small>${strat.strikerRow ? `${strat.strikerRow.r} (${strat.strikerRow.b})` : '—'}</small>
+        </div>
+        <div class="liveCreaseCell">
+          <span>Non-Striker</span>
+          <strong>${escHtml(strat.live?.nstr || strat.nonStrikerRow?.n || 'TBA')}</strong>
+          <small>${strat.nonStrikerRow ? `${strat.nonStrikerRow.r} (${strat.nonStrikerRow.b})` : '—'}</small>
+        </div>
+        <div class="liveCreaseCell">
+          <span>Bowler</span>
+          <strong>${escHtml(strat.live?.bwl || strat.bowlerRow?.n || 'TBA')}</strong>
+          <small>${strat.bowlerRow ? `${ballsToOvers(strat.bowlerRow.b)}-${strat.bowlerRow.m}-${strat.bowlerRow.r}-${strat.bowlerRow.w}` : '—'}</small>
+        </div>
+      </div>
+      ${strat.thisOver.length ? `
+        <div class="liveOverRow">
+          <span class="liveOverLabel">This Over</span>
+          ${strat.thisOver.map(renderBallChipHtml).join('')}
+        </div>
+      ` : ''}
+    ` : ''}
+  ` : '';
 
   return `
     <div>
       <div class="matchCardHead">
         <strong>RDM vs ${escHtml(formatTextCase(m.opponent || 'Opponent'))}</strong>
-        <span class="matchStatusText">${escHtml(status)}</span>
+        ${isLive
+          ? `<span class="liveTagInline"><span class="liveStreamDot"></span>LIVE</span>`
+          : `<span class="matchStatusText">${escHtml(status)}</span>`}
       </div>
       ${meta ? `<div class="num" style="font-size:0.78rem;color:var(--ink-muted);margin-bottom:8px;">${escHtml(meta)}</div>` : ''}
-      ${(m.ourScore || m.oppScore) ? `
+      ${(m.ourScore || m.oppScore || isLive) ? `
         <div class="matchScoreRow num">
-          <span>RDM: ${escHtml(m.ourScore || '—')}</span>
-          <span>${escHtml(formatTextCase(m.opponent || 'Opp'))}: ${escHtml(m.oppScore || '—')}</span>
+          <span>RDM: ${escHtml(m.ourScore || '0/0')}${m.ourOvers ? ` (${escHtml(m.ourOvers)})` : ''}</span>
+          <span>${escHtml(formatTextCase(m.opponent || 'Opp'))}: ${escHtml(m.oppScore || '0/0')}${m.oppOvers ? ` (${escHtml(m.oppOvers)})` : ''}</span>
         </div>
       ` : ''}
+      ${liveDetailsHtml}
       ${(m.result || m.note) ? `<p class="richText" style="margin:6px 0 0;font-size:0.84rem;color:var(--ink-secondary);">${escHtml(formatTextCase(m.result ? `${m.result}${m.margin ? ' · ' + m.margin : ''}` : m.note))}</p>` : ''}
       ${m.potm ? (potmPlayer ? `
         <div class="matchPotmCompact is-clickable" role="button" tabindex="0" data-open-player="${escHtml(potmPlayer.id)}">
@@ -835,6 +926,12 @@ function renderMatchSummaryBlock(m) {
           </div>
         </div>
       ` : `<p style="margin:8px 0 0;font-size:0.8rem;font-weight:700;color:var(--brand-text);">Player of the Match: ${escHtml(potmName)}</p>`) : ''}
+      ${(showScorecardBtn || showScorerBtn) ? `
+        <div class="liveActionBar">
+          ${showScorecardBtn ? `<button type="button" class="${isLive ? 'btnPrimary' : 'btnSecondary'} btnSm" data-open-live-scorecard="${escHtml(m._docId)}">${isLive ? 'Live Scorecard &amp; Strategy' : 'Full Scorecard'}</button>` : ''}
+          ${showScorerBtn ? `<button type="button" class="btnSecondary btnSm" data-open-live-scorer="${escHtml(m._docId)}">Live Scorer</button>` : ''}
+        </div>
+      ` : ''}
     </div>
   `;
 }
@@ -1430,16 +1527,38 @@ function renderTeamSubpage() {
   } else if (ui.morePage === 'honours') {
     body = renderHonoursList();
   } else if (ui.morePage === 'socials') {
+    const extSvg = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>';
+    const chIcon = name => {
+      const k = String(name || '').toLowerCase();
+      if (k.includes('whatsapp')) return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
+      if (k.includes('instagram')) return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>';
+      if (k.includes('facebook')) return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>';
+      if (k.includes('youtube')) return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 16 12 10 15 10 9"/></svg>';
+      if (k.includes('telegram')) return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>';
+      return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
+    };
+    const rows = [
+      { label: 'WhatsApp Captain', sub: 'Direct Team Desk', url: safeExternalUrl(CLUB_INFO.captainContactUrl) },
+      ...state.socials.filter(s => safeExternalUrl(s.url)).map(s => {
+        const title = formatTextCase(s.displayName || s.name);
+        const sub = s.displayName && s.name && s.displayName.toLowerCase() !== s.name.toLowerCase() ? formatTextCase(s.name) : '';
+        return { label: title, sub, url: safeExternalUrl(s.url) };
+      })
+    ].filter(x => x.url);
     body = `
-      <div class="surfaceCard">
-        <span class="sectionKicker">Direct Contact</span>
-        <h3 class="sectionTitle" style="font-size:1.3rem;margin-bottom:8px;">Team Channels &amp; Captain</h3>
-        <div class="linkRowWrap">
-          <button type="button" class="linkActionBtn" data-ext-url="${escHtml(CLUB_INFO.captainContactUrl)}">WhatsApp Captain ↗</button>
-          ${state.socials.filter(s => safeExternalUrl(s.url)).map(s => `
-            <button type="button" class="linkActionBtn" data-ext-url="${escHtml(safeExternalUrl(s.url))}">${escHtml(formatTextCase(s.displayName || s.name))} ↗</button>
-          `).join('')}
-        </div>
+      <div class="socialChannelList">
+        ${rows.map(r => `
+          <article class="socialRowCard">
+            <div class="socialRowLeft">
+              <div class="socialRowIcon" aria-hidden="true">${chIcon(r.label)}</div>
+              <div class="socialRowMeta">
+                <strong>${escHtml(r.label)}</strong>
+                ${r.sub ? `<span>${escHtml(r.sub)}</span>` : ''}
+              </div>
+            </div>
+            <button type="button" class="btnPrimary btnSm" data-ext-url="${escHtml(r.url)}"><span>Open</span>${extSvg}</button>
+          </article>
+        `).join('')}
       </div>
     `;
   } else if (ui.morePage === 'about') {
@@ -1477,8 +1596,8 @@ function renderTeamSubpage() {
         </p>
         ${upd.hasUpdate ? `<div class="infoBanner" style="margin-bottom:12px;"><span>Update v${escHtml(upd.latestVersion)} ready — ${escHtml(upd.notes)}</span></div>` : ''}
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
-          <span class="metaCode">${isNativePlatform() ? `Installed: v${escHtml(upd.currentVersion)}${escHtml(otaLabel)}` : `Web Version: v${escHtml(upd.currentVersion)}`}</span>
-          <span class="metaCode">Latest APK: v${escHtml(upd.latestVersion)}</span>
+          <span class="metaCode">${isNativePlatform() ? `Installed: v${escHtml(upd.currentVersion)} (Code ${Number(upd.currentCode) || APP_BUILD_INFO.versionCode})${escHtml(otaLabel)}` : `Web Version: v${escHtml(upd.currentVersion)}`}</span>
+          <span class="metaCode">Latest APK: v${escHtml(upd.latestVersion)} (Code ${Number(upd.latestCode) || APP_BUILD_INFO.versionCode})</span>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:10px;">
           ${isNativeAndroid()
@@ -1677,10 +1796,7 @@ function renderPlayerPortalScreen() {
         <span>${firebaseSynced
           ? `Cloud Sync Active (${escHtml(state.user?.email || 'Verified')}) — Edits update Website &amp; Android App live.`
           : `Player Session Unlocked (${escHtml(code)}) — Edits sync live to Website &amp; Android App.`}</span>
-        <div class="rowActions">
-          ${!firebaseSynced ? `<button type="button" class="btnSecondary btnSm" id="btnPlayerPortalVerify">Connect Sync</button>` : ''}
-          <button type="button" class="btnSecondary btnSm" id="btnPortalPublicView">Public View</button>
-        </div>
+        ${!firebaseSynced ? `<div class="rowActions"><button type="button" class="btnSecondary btnSm" id="btnPlayerPortalVerify">Connect Sync</button></div>` : ''}
       </div>
 
       <section class="fullProfileHero">
@@ -1693,9 +1809,9 @@ function renderPlayerPortalScreen() {
           ${player.nick ? `<p class="sectionSub" style="margin-top:6px;">Nickname: ${escHtml(formatTextCase(player.nick))}</p>` : ''}
         </div>
         <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;">
-          <button type="button" class="btnPrimary btnSm" id="btnPortalPhoto">Change Photo</button>
+          <button type="button" class="btnPrimary btnSm" id="btnPortalPhoto"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>Change Photo</span></button>
           <button type="button" class="btnSecondary btnSm" id="btnPortalResetPhoto">Use RDM Logo</button>
-          <button type="button" class="btnSecondary btnSm" id="btnDownloadPortalCard">Download Card</button>
+          <button type="button" class="btnSecondary btnSm" id="btnDownloadPortalCard"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Download Card</span></button>
         </div>
       </section>
 
@@ -1767,6 +1883,7 @@ function renderPlayerPortalScreen() {
         ` : '<p class="sectionSub">Career statistics are updated by team management after official matches.</p>'}
       </section>
     </div>
+    ${renderPortalSingleFooter('player')}
   `;
 }
 
@@ -1787,6 +1904,7 @@ function renderAdminDashboard() {
       <div class="surfaceCard">
         <h3 class="sectionTitle" style="font-size:1.25rem;margin-bottom:12px;">Quick Admin Actions</h3>
         <div class="adminActionGrid">
+          <button type="button" class="btnPrimary btnSm" data-admin-action="liveScorer"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 8.5c2 2 2 5 0 7"/><path d="M15.5 8.5c-2 2-2 5 0 7"/></svg><span>Live Match Scorer</span></button>
           <button type="button" class="btnPrimary btnSm" data-admin-action="addPlayer">+ Add Player</button>
           <button type="button" class="btnPrimary btnSm" data-admin-action="addMatch">+ Match / Result</button>
           <button type="button" class="btnPrimary btnSm" data-admin-action="addNews">+ Team News</button>
@@ -1850,15 +1968,19 @@ function renderAdminDashboard() {
       <div class="surfaceCard">
         <div class="sectionHeader" style="margin-bottom:10px;">
           <h3 class="sectionTitle" style="font-size:1.25rem;">Matches (${state.matches.length})</h3>
-          <button type="button" class="btnPrimary btnSm" data-admin-action="addMatch">+ Match</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btnPrimary btnSm" data-admin-action="liveScorer">Live Scorer</button>
+            <button type="button" class="btnSecondary btnSm" data-admin-action="addMatch">+ Match</button>
+          </div>
         </div>
         ${state.matches.length ? state.matches.map(m => `
           <div class="listRowItem">
             <div style="min-width:0;">
               <strong style="display:block;font-size:0.9rem;">RDM vs ${escHtml(formatTextCase(m.opponent || 'Opponent'))}</strong>
-              <span class="num" style="font-size:0.76rem;color:var(--ink-muted);">${escHtml(formatTextCase(m.matchStatus || m.status || 'Match'))} · ${escHtml(m.date || 'Date TBA')}</span>
+              <span class="num" style="font-size:0.76rem;color:var(--ink-muted);">${escHtml(formatTextCase(m.matchStatus || m.status || 'Match'))} · ${escHtml(m.date || 'Date TBA')}${m.ourScore || m.oppScore ? ` · ${escHtml(m.ourScore || '0/0')} vs ${escHtml(m.oppScore || '0/0')}` : ''}</span>
             </div>
             <div class="rowActions">
+              <button type="button" class="btnPrimary btnSm" data-open-live-scorer="${escHtml(m._docId)}">Scorer</button>
               <button type="button" class="btnSecondary btnSm" data-admin-edit-match="${escHtml(m._docId)}">Edit</button>
               <button type="button" class="btnDanger btnSm" data-admin-del="Matches:${escHtml(m._docId)}">Delete</button>
             </div>
@@ -2015,7 +2137,7 @@ function renderAdminDashboard() {
     ${renderTopBar({
       title: 'Admin Console',
       showBack: true,
-      showPublicNav: true,
+      showPublicNav: false,
       rightActionHtml: `<button type="button" class="topActionBtn" id="btnLogout">Logout</button>`
     })}
 
@@ -2036,7 +2158,7 @@ function renderAdminDashboard() {
       </div>
       ${tabBody}
     </div>
-    ${renderWebFooter()}
+    ${renderPortalSingleFooter('admin')}
   `;
 }
 
@@ -2129,6 +2251,11 @@ function bindScreenEvents() {
   q('btnPickTheme')?.addEventListener('click', () => {
     openThemeSheet({ currentTheme: ui.theme, onSelectTheme: applyTheme });
   });
+  document.querySelectorAll('[data-pick-theme]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      openThemeSheet({ currentTheme: ui.theme, onSelectTheme: applyTheme });
+    });
+  });
   q('btnDrawerTheme')?.addEventListener('click', () => {
     setDrawerOpen(false);
     openThemeSheet({ currentTheme: ui.theme, onSelectTheme: applyTheme });
@@ -2143,6 +2270,11 @@ function bindScreenEvents() {
 
   q('btnPortalPublicView')?.addEventListener('click', () => {
     navigateTo({ screen: 'public', publicTab: 'home' });
+  });
+  document.querySelectorAll('[data-portal-public]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      navigateTo({ screen: 'public', publicTab: 'home' });
+    });
   });
 
   const openPlayerPortalFlow = (preferredPlayerId = null) => {
@@ -2449,6 +2581,18 @@ function bindScreenEvents() {
   document.querySelectorAll('[data-compare-players]').forEach(btn => {
     btn.addEventListener('click', () => {
       openPlayerComparisonSheet(btn.dataset.comparePlayers || '');
+    });
+  });
+
+  document.querySelectorAll('[data-open-live-scorecard]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      openLiveScorecardSheet(btn.dataset.openLiveScorecard);
+    });
+  });
+
+  document.querySelectorAll('[data-open-live-scorer]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      openLiveScorerSheet(btn.dataset.openLiveScorer || '');
     });
   });
 
@@ -3152,6 +3296,7 @@ function handleAdminMatchModal(existing = null) {
 }
 
 function handleAdminCreateAction(action) {
+  if (action === 'liveScorer') return openLiveScorerSheet('');
   if (action === 'addMatch') return handleAdminMatchModal(null);
 
   if (action === 'addNews') {
@@ -3496,12 +3641,647 @@ function openPlayerComparisonSheet(preferredAId = '') {
   });
 }
 
+const liveUndoHistory = new Map();
+
+function buildPlayerSuggestionOptions(liveState) {
+  const names = new Set();
+  state.players.forEach(p => { if (p?.name) names.add(formatTextCase(p.name)); });
+  (liveState?.bt?.R || []).forEach(b => { if (b?.n) names.add(b.n); });
+  (liveState?.bt?.O || []).forEach(b => { if (b?.n) names.add(b.n); });
+  (liveState?.bw?.R || []).forEach(b => { if (b?.n) names.add(b.n); });
+  (liveState?.bw?.O || []).forEach(b => { if (b?.n) names.add(b.n); });
+  return [...names].map(n => `<option value="${escHtml(n)}">`).join('');
+}
+
+function openLiveScorecardSheet(docId) {
+  const getMatch = () => state.matches.find(x => x._docId === docId);
+  const initial = getMatch();
+  if (!initial) {
+    showToast('Match not found');
+    return;
+  }
+
+  let activeTab = 'strategy'; // 'strategy' | 'scorecard' | 'balls'
+
+  const renderSheetHtml = m => {
+    const st = classifyMatchStatus(m);
+    const isLive = st === 'LIVE';
+    const oppName = formatTextCase(m.opponent || 'Opponent');
+    const strat = computeLiveMatchStrategy(m);
+    const rEx = strat.rSide.x.wd + strat.rSide.x.nb + strat.rSide.x.b + strat.rSide.x.lb;
+    const oEx = strat.oSide.x.wd + strat.oSide.x.nb + strat.oSide.x.b + strat.oSide.x.lb;
+    const cleanPartnerships = stripLiveStateMarker(m.partnerships || '');
+
+    const renderBatTable = (rows, sideLabel, extrasObj, totalEx) => {
+      if (!rows || !rows.length) return '';
+      return `
+        <div class="scorerPanelBox" style="padding:8px 10px;">
+          <strong style="display:block;font-size:0.78rem;margin-bottom:6px;color:var(--brand-text);">${escHtml(sideLabel)} Batting</strong>
+          <div class="scorecardTableWrap">
+            <table class="scorecardTable num">
+              <thead><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead>
+              <tbody>
+                ${rows.map(b => {
+                  const sr = b.b > 0 ? ((b.r / b.b) * 100).toFixed(1) : '0.0';
+                  const isStr = isLive && strat.live?.str && b.n.toLowerCase() === strat.live.str.toLowerCase();
+                  return `<tr><td><strong>${escHtml(b.n)}${isStr ? ' *' : ''}</strong><div style="font-size:0.68rem;color:var(--ink-muted);">${escHtml(b.out || 'not out')}</div></td><td><strong>${b.r}</strong></td><td>${b.b}</td><td>${b.f4}</td><td>${b.f6}</td><td>${sr}</td></tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="num" style="font-size:0.74rem;color:var(--ink-muted);">Extras: ${totalEx} (Wd ${extrasObj.wd}, Nb ${extrasObj.nb}, B ${extrasObj.b}, Lb ${extrasObj.lb})</div>
+        </div>
+      `;
+    };
+
+    const renderBowlTable = (rows, sideLabel) => {
+      if (!rows || !rows.length) return '';
+      return `
+        <div class="scorerPanelBox" style="padding:8px 10px;">
+          <strong style="display:block;font-size:0.78rem;margin-bottom:6px;color:var(--brand-text);">${escHtml(sideLabel)} Bowling</strong>
+          <div class="scorecardTableWrap">
+            <table class="scorecardTable num">
+              <thead><tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>Econ</th></tr></thead>
+              <tbody>
+                ${rows.map(bw => {
+                  const econ = bw.b > 0 ? (bw.r / (bw.b / 6)).toFixed(2) : '0.00';
+                  return `<tr><td><strong>${escHtml(bw.n)}</strong></td><td>${ballsToOvers(bw.b)}</td><td>${bw.m}</td><td>${bw.r}</td><td><strong>${bw.w}</strong></td><td>${econ}</td></tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    };
+
+    let tabHtml = '';
+    if (activeTab === 'strategy') {
+      tabHtml = `
+        <div class="liveStrategyBanner ${strat.tone === 'win' ? 'is-win' : strat.tone === 'loss' ? 'is-loss' : ''}" style="margin-top:0;margin-bottom:10px;">
+          <div class="liveStrategyEquation">${escHtml(strat.equation)}</div>
+          <div class="liveStrategyVerdict">${escHtml(strat.verdict)}</div>
+        </div>
+
+        <div class="scorerPanelBox">
+          <div class="liveMomentumLabels">
+            <span>RDM ${strat.rdmMomentumPct}%</span>
+            <span>Match Momentum · ${escHtml(strat.phase)}</span>
+            <span>${escHtml(oppName)} ${strat.oppMomentumPct}%</span>
+          </div>
+          <div class="liveMomentumBar">
+            <div class="liveMomentumFillRdm" style="width:${strat.rdmMomentumPct}%;"></div>
+            <div class="liveMomentumFillOpp" style="width:${strat.oppMomentumPct}%;"></div>
+          </div>
+        </div>
+
+        <div class="statGrid4" style="margin-bottom:10px;">
+          <div class="statCell"><strong class="num">${escHtml(strat.crrText)}</strong><span>Current RR</span></div>
+          <div class="statCell"><strong class="num">${escHtml(strat.rrrText)}</strong><span>Req RR</span></div>
+          <div class="statCell"><strong class="num">${strat.target > 0 ? strat.target : strat.projectedScore}</strong><span>${strat.target > 0 ? 'Target' : 'Projected'}</span></div>
+          <div class="statCell"><strong class="num">${strat.partnership.r} (${strat.partnership.b}b)</strong><span>Partnership</span></div>
+        </div>
+
+        ${strat.hasLiveState ? `
+          <div class="liveCreaseRow" style="margin-bottom:10px;">
+            <div class="liveCreaseCell">
+              <span>Striker *</span>
+              <strong>${escHtml(strat.live.str || 'TBA')}</strong>
+              <small>${strat.strikerRow ? `${strat.strikerRow.r} (${strat.strikerRow.b}b, ${strat.strikerRow.f4}×4, ${strat.strikerRow.f6}×6)` : 'At crease'}</small>
+            </div>
+            <div class="liveCreaseCell">
+              <span>Non-Striker</span>
+              <strong>${escHtml(strat.live.nstr || 'TBA')}</strong>
+              <small>${strat.nonStrikerRow ? `${strat.nonStrikerRow.r} (${strat.nonStrikerRow.b}b)` : 'At crease'}</small>
+            </div>
+            <div class="liveCreaseCell">
+              <span>Bowler</span>
+              <strong>${escHtml(strat.live.bwl || 'TBA')}</strong>
+              <small>${strat.bowlerRow ? `${ballsToOvers(strat.bowlerRow.b)}-${strat.bowlerRow.m}-${strat.bowlerRow.r}-${strat.bowlerRow.w}` : 'Bowling'}</small>
+            </div>
+          </div>
+          ${strat.thisOver.length ? `
+            <div class="liveOverRow" style="margin-bottom:10px;">
+              <span class="liveOverLabel">This Over</span>
+              ${strat.thisOver.map(renderBallChipHtml).join('')}
+            </div>
+          ` : ''}
+          <div class="scorerPanelBox num" style="font-size:0.78rem;color:var(--ink-secondary);">
+            Last 6 Balls: <strong>${strat.last6Runs} runs</strong> (${strat.last6Wkts} wkt${strat.last6Wkts === 1 ? '' : 's'}) · Last 12 Balls: <strong>${strat.last12Runs} runs</strong> · Wickets in hand: <strong>${strat.wicketsInHand}</strong>
+          </div>
+        ` : ''}
+
+        <div class="scorerPanelBox" style="font-size:0.8rem;color:var(--ink-secondary);">
+          ${m.date ? `<div><strong>Schedule:</strong> ${escHtml([m.date, m.time, m.venueName || m.venue].filter(Boolean).join(' · '))}</div>` : ''}
+          ${m.tossWinner && m.tossWinner !== 'NOT DECIDED' ? `<div><strong>Toss:</strong> ${escHtml(m.tossWinner)} opted to ${escHtml(m.tossDecision || 'bat')}</div>` : ''}
+          ${m.result ? `<div><strong>Result:</strong> ${escHtml(formatTextCase(`${m.result}${m.margin ? ' · ' + m.margin : ''}`))}</div>` : ''}
+          ${m.potm ? `<div><strong>Player of the Match:</strong> ${escHtml(formatTextCase(m.potm))}</div>` : ''}
+        </div>
+      `;
+    } else if (activeTab === 'scorecard') {
+      const hasTables = strat.batters.R.length || strat.batters.O.length || strat.bowlers.R.length || strat.bowlers.O.length;
+      const fowHtml = (strat.fow.R.length || strat.fow.O.length) ? `
+        <div class="scorerPanelBox" style="font-size:0.78rem;">
+          <strong style="display:block;margin-bottom:4px;color:var(--brand-text);">Fall of Wickets</strong>
+          ${strat.fow.R.length ? `<div style="margin-bottom:4px;"><strong>RDM:</strong> ${escHtml(strat.fow.R.join(' · '))}</div>` : ''}
+          ${strat.fow.O.length ? `<div><strong>${escHtml(oppName)}:</strong> ${escHtml(strat.fow.O.join(' · '))}</div>` : ''}
+        </div>
+      ` : '';
+      const fallbackBlocks = !hasTables ? `
+        ${m.batting ? `<div class="scorerPanelBox"><strong style="display:block;margin-bottom:4px;">Batting</strong><pre class="richText" style="margin:0;white-space:pre-wrap;font-size:0.78rem;">${escHtml(m.batting)}</pre></div>` : ''}
+        ${m.bowling ? `<div class="scorerPanelBox"><strong style="display:block;margin-bottom:4px;">Bowling</strong><pre class="richText" style="margin:0;white-space:pre-wrap;font-size:0.78rem;">${escHtml(m.bowling)}</pre></div>` : ''}
+        ${cleanPartnerships ? `<div class="scorerPanelBox"><strong style="display:block;margin-bottom:4px;">Partnerships</strong><pre class="richText" style="margin:0;white-space:pre-wrap;font-size:0.78rem;">${escHtml(cleanPartnerships)}</pre></div>` : ''}
+        ${m.fow ? `<div class="scorerPanelBox"><strong style="display:block;margin-bottom:4px;">Fall of Wickets</strong><pre class="richText" style="margin:0;white-space:pre-wrap;font-size:0.78rem;">${escHtml(m.fow)}</pre></div>` : ''}
+      ` : '';
+      tabHtml = hasTables
+        ? `${renderBatTable(strat.batters.R, 'RDM', strat.rSide.x, rEx)}${renderBowlTable(strat.bowlers.O, oppName)}${renderBatTable(strat.batters.O, oppName, strat.oSide.x, oEx)}${renderBowlTable(strat.bowlers.R, 'RDM')}${fowHtml}`
+        : (fallbackBlocks || '<div class="emptyState">Detailed batting &amp; bowling tables populate automatically once live balls or scorecards are logged.</div>');
+    } else {
+      const reversed = [...strat.recentBalls].reverse();
+      tabHtml = reversed.length
+        ? `<div class="stackList">${reversed.map(item => `
+            <div class="listRowItem" style="align-items:center;gap:10px;">
+              ${renderBallChipHtml(item.code)}
+              <div style="flex:1;min-width:0;">
+                <strong style="display:block;font-size:0.82rem;">Ov ${escHtml(item.over)} · ${escHtml(item.text || item.code)}</strong>
+                <span style="font-size:0.74rem;color:var(--ink-muted);">${escHtml(item.bowler || '')} to ${escHtml(item.batter || '')}</span>
+              </div>
+            </div>
+          `).join('')}</div>`
+        : '<div class="emptyState">No ball-by-ball events recorded yet.</div>';
+    }
+
+    return `
+      <div class="matchScoreRow num" style="margin-bottom:10px;">
+        <span>RDM: ${escHtml(strat.ourDisplay)}</span>
+        <span>${escHtml(oppName)}: ${escHtml(strat.oppDisplay)}</span>
+      </div>
+      <div class="filterRow" style="margin-bottom:10px;">
+        <button type="button" class="segTab ${activeTab === 'strategy' ? 'active' : ''}" data-live-sc-tab="strategy">Summary &amp; Strategy</button>
+        <button type="button" class="segTab ${activeTab === 'scorecard' ? 'active' : ''}" data-live-sc-tab="scorecard">Batting &amp; Bowling</button>
+        <button type="button" class="segTab ${activeTab === 'balls' ? 'active' : ''}" data-live-sc-tab="balls">Ball-by-Ball</button>
+      </div>
+      ${tabHtml}
+      ${isVerifiedAdmin() ? `<div class="liveActionBar" style="margin-top:12px;"><button type="button" class="btnPrimary btnSm" data-sheet-open-scorer>Open Live Scorer</button></div>` : ''}
+    `;
+  };
+
+  openCustomSheet({
+    title: `RDM vs ${formatTextCase(initial.opponent || 'Opponent')}`,
+    subtitle: `${classifyMatchStatus(initial) === 'LIVE' ? 'LIVE Real-Time Match Centre' : 'Match Scorecard & Strategy'}`,
+    wide: true,
+    bodyHtml: renderSheetHtml(initial),
+    onReady: (overlay, close) => {
+      const bodyEl = overlay.querySelector('.customSheetBody');
+      const bindSheet = () => {
+        bodyEl.querySelectorAll('[data-live-sc-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeTab = btn.dataset.liveScTab || 'strategy';
+            const cur = getMatch();
+            if (cur) {
+              bodyEl.innerHTML = renderSheetHtml(cur);
+              bindSheet();
+            }
+          });
+        });
+        bodyEl.querySelector('[data-sheet-open-scorer]')?.addEventListener('click', () => {
+          close();
+          openLiveScorerSheet(docId);
+        });
+      };
+      bindSheet();
+
+      const onMatchesUpdated = () => {
+        if (!overlay.isConnected) {
+          window.removeEventListener('rdm-matches-updated', onMatchesUpdated);
+          return;
+        }
+        const cur = getMatch();
+        if (cur) {
+          bodyEl.innerHTML = renderSheetHtml(cur);
+          bindSheet();
+        }
+      };
+      window.addEventListener('rdm-matches-updated', onMatchesUpdated);
+      const obs = new MutationObserver(() => {
+        if (!overlay.isConnected) {
+          window.removeEventListener('rdm-matches-updated', onMatchesUpdated);
+          obs.disconnect();
+        }
+      });
+      obs.observe(document.body, { childList: true });
+    }
+  });
+}
+
+function openLiveScorerSheet(initialDocId = '') {
+  if (!isVerifiedAdmin()) {
+    showToast('Unlock Admin Panel to use Live Scorer');
+    return;
+  }
+
+  let activeDocId = initialDocId || '';
+  let wicketMode = false;
+  let inningsSwitchMode = false;
+  let finishMode = false;
+  let busy = false;
+
+  const getMatch = () => state.matches.find(x => x._docId === activeDocId) || null;
+  const ensureLiveObj = m => parseLiveMatchState(m) || createInitialLiveState(m);
+
+  const pushUndo = (id, liveState) => {
+    if (!id || !liveState) return;
+    const arr = liveUndoHistory.get(id) || [];
+    arr.push(JSON.stringify(liveState));
+    if (arr.length > 30) arr.shift();
+    liveUndoHistory.set(id, arr);
+  };
+
+  const renderStartPicker = () => {
+    const attachable = state.matches.filter(m => classifyMatchStatus(m) !== 'CANCELLED');
+    const firstP = state.players[0]?.name ? formatTextCase(state.players[0].name) : 'Rehan Akhtar';
+    const secondP = state.players[2]?.name ? formatTextCase(state.players[2].name) : 'Saif Ali';
+    return `
+      <div class="scorerPanelBox">
+        <strong style="display:block;font-size:0.86rem;margin-bottom:8px;">Start New Live Match</strong>
+        <form id="liveQuickStartForm" class="formStack">
+          <div class="scorerCreaseGrid">
+            <label class="fieldBlock"><span>Opponent Team</span><input name="opponent" required placeholder="e.g. Gopalganj XI"></label>
+            <label class="fieldBlock"><span>Overs</span><input name="overs" type="number" min="1" max="50" value="20" required></label>
+          </div>
+          <div class="scorerCreaseGrid">
+            <label class="fieldBlock"><span>Batting First</span>
+              <select name="battingSide">
+                <option value="RDM">RDM Batting</option>
+                <option value="OPP">Opponent Batting</option>
+              </select>
+            </label>
+            <label class="fieldBlock"><span>Venue</span><input name="venueName" value="Mahuawan Ground"></label>
+          </div>
+          <div class="scorerCreaseGrid">
+            <label class="fieldBlock"><span>Striker</span><input name="striker" list="rdmScorerPlayers" value="${escHtml(firstP)}" required></label>
+            <label class="fieldBlock"><span>Non-Striker</span><input name="nonStriker" list="rdmScorerPlayers" value="${escHtml(secondP)}" required></label>
+          </div>
+          <label class="fieldBlock"><span>Opening Bowler</span><input name="bowler" list="rdmScorerPlayers" placeholder="Bowler name" value="Opponent Bowler 1" required></label>
+          <datalist id="rdmScorerPlayers">${buildPlayerSuggestionOptions(null)}</datalist>
+          <button type="submit" class="btnPrimary btnFull">Start Live Scoring</button>
+        </form>
+      </div>
+      ${attachable.length ? `
+        <div class="scorerPanelBox">
+          <strong style="display:block;font-size:0.86rem;margin-bottom:8px;">Or Attach to Existing Match</strong>
+          <div class="stackList">
+            ${attachable.slice(0, 8).map(m => `
+              <div class="listRowItem">
+                <div style="min-width:0;">
+                  <strong style="display:block;font-size:0.84rem;">RDM vs ${escHtml(formatTextCase(m.opponent || 'Opponent'))}</strong>
+                  <span style="font-size:0.74rem;color:var(--ink-muted);">${escHtml(formatTextCase(m.matchStatus || m.status || 'Match'))} · ${escHtml(m.date || 'Date TBA')}</span>
+                </div>
+                <button type="button" class="btnSecondary btnSm" data-pick-live-match="${escHtml(m._docId)}">Score</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+    `;
+  };
+
+  const renderScorerConsole = m => {
+    const live = ensureLiveObj(m);
+    const strat = computeLiveMatchStrategy(m);
+    const oppName = formatTextCase(m.opponent || 'Opponent');
+    const undoCount = (liveUndoHistory.get(activeDocId) || []).length;
+    const dlHtml = buildPlayerSuggestionOptions(live);
+
+    return `
+      <datalist id="rdmScorerPlayers">${dlHtml}</datalist>
+      <div class="scorerPanelBox" style="padding:10px 12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <span class="liveTagInline"><span class="liveStreamDot"></span>Innings ${live.inn} · ${live.bat === 'RDM' ? 'RDM Batting' : `${escHtml(oppName)} Batting`}</span>
+          <span class="num" style="font-size:0.76rem;color:var(--ink-muted);">Max ${live.ov} Ov${live.tgt > 0 ? ` · Target ${live.tgt}` : ''}</span>
+        </div>
+        <div class="matchScoreRow num">
+          <span>RDM: ${escHtml(strat.ourDisplay)}</span>
+          <span>${escHtml(oppName)}: ${escHtml(strat.oppDisplay)}</span>
+        </div>
+        <div class="liveStrategyBanner ${strat.tone === 'win' ? 'is-win' : strat.tone === 'loss' ? 'is-loss' : ''}">
+          <div class="liveStrategyEquation">${escHtml(strat.equation)}</div>
+          <div class="liveStrategyVerdict">CRR ${escHtml(strat.crrText)}${strat.target > 0 ? ` · RRR ${escHtml(strat.rrrText)}` : ''} · P'ship ${live.pt.r} (${live.pt.b}b)</div>
+        </div>
+        ${live.co.length ? `<div class="liveOverRow"><span class="liveOverLabel">This Over</span>${live.co.map(renderBallChipHtml).join('')}</div>` : ''}
+      </div>
+
+      <div class="scorerPanelBox">
+        <div class="scorerCreaseGrid">
+          <label class="fieldBlock"><span>Striker *</span><input id="scrStriker" list="rdmScorerPlayers" value="${escHtml(live.str)}"></label>
+          <label class="fieldBlock"><span>Non-Striker</span><input id="scrNonStriker" list="rdmScorerPlayers" value="${escHtml(live.nstr)}"></label>
+        </div>
+        <div class="scorerCreaseGrid" style="margin-top:6px;">
+          <label class="fieldBlock"><span>Current Bowler</span><input id="scrBowler" list="rdmScorerPlayers" value="${escHtml(live.bwl)}"></label>
+          <div style="display:flex;align-items:flex-end;gap:6px;">
+            <button type="button" class="btnSecondary btnSm" id="btnScrSwapStrike" style="flex:1;">⇄ Swap Strike</button>
+            <button type="button" class="btnSecondary btnSm" id="btnScrApplyCrease" style="flex:1;">Apply Names</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="scorerPadGrid">
+        <button type="button" class="scorerBtn" data-score-runs="0">0</button>
+        <button type="button" class="scorerBtn" data-score-runs="1">1</button>
+        <button type="button" class="scorerBtn" data-score-runs="2">2</button>
+        <button type="button" class="scorerBtn" data-score-runs="3">3</button>
+        <button type="button" class="scorerBtn is-boundary" data-score-runs="4">4</button>
+        <button type="button" class="scorerBtn is-six" data-score-runs="6">6</button>
+      </div>
+      <div class="scorerExtrasGrid">
+        <button type="button" class="scorerBtn is-extra" data-score-extra="WD">Wide +1</button>
+        <button type="button" class="scorerBtn is-extra" data-score-extra="NB">No Ball +1</button>
+        <button type="button" class="scorerBtn is-extra" data-score-extra="B">Bye +1</button>
+        <button type="button" class="scorerBtn is-extra" data-score-extra="LB">Leg Bye +1</button>
+        <button type="button" class="scorerBtn is-wicket" id="btnScrToggleWicket">WICKET</button>
+        <button type="button" class="scorerBtn is-extra" id="btnScrUndo" ${undoCount ? '' : 'disabled'}>↶ Undo (${undoCount})</button>
+      </div>
+
+      ${wicketMode ? `
+        <div class="scorerPanelBox" style="border-color:rgba(220,38,38,0.45);">
+          <strong style="display:block;font-size:0.84rem;color:#dc2626;margin-bottom:8px;">Record Wicket (${escHtml(live.str || 'Striker')})</strong>
+          <div class="scorerCreaseGrid">
+            <label class="fieldBlock"><span>Dismissal</span>
+              <select id="scrDismissal">
+                <option value="b">Bowled</option>
+                <option value="c">Caught</option>
+                <option value="lbw">LBW</option>
+                <option value="run out">Run Out</option>
+                <option value="st">Stumped</option>
+              </select>
+            </label>
+            <label class="fieldBlock"><span>Next Batter</span><input id="scrNextBatter" list="rdmScorerPlayers" placeholder="Incoming batter"></label>
+          </div>
+          <div class="liveActionBar">
+            <button type="button" class="btnDanger btnSm" id="btnScrConfirmWicket">Confirm Wicket</button>
+            <button type="button" class="btnSecondary btnSm" id="btnScrCancelWicket">Cancel</button>
+          </div>
+        </div>
+      ` : ''}
+
+      ${inningsSwitchMode ? `
+        <div class="scorerPanelBox">
+          <strong style="display:block;font-size:0.84rem;margin-bottom:8px;">Start 2nd Innings (Target ${(live.bat === 'RDM' ? live.s.R.r : live.s.O.r) + 1})</strong>
+          <div class="scorerCreaseGrid">
+            <label class="fieldBlock"><span>New Striker</span><input id="scrInnStriker" list="rdmScorerPlayers" placeholder="Striker"></label>
+            <label class="fieldBlock"><span>New Non-Striker</span><input id="scrInnNonStriker" list="rdmScorerPlayers" placeholder="Non-striker"></label>
+          </div>
+          <label class="fieldBlock" style="margin-top:6px;"><span>Opening Bowler</span><input id="scrInnBowler" list="rdmScorerPlayers" placeholder="Bowler"></label>
+          <div class="liveActionBar">
+            <button type="button" class="btnPrimary btnSm" id="btnScrConfirmInnings">Start 2nd Innings</button>
+            <button type="button" class="btnSecondary btnSm" id="btnScrCancelInnings">Cancel</button>
+          </div>
+        </div>
+      ` : ''}
+
+      ${finishMode ? `
+        <div class="scorerPanelBox">
+          <strong style="display:block;font-size:0.84rem;margin-bottom:8px;">Complete Match &amp; Publish Result</strong>
+          <div class="scorerCreaseGrid">
+            <label class="fieldBlock"><span>Result (Leave auto if blank)</span>
+              <select id="scrFinishResult">
+                <option value="">Auto Calculate Winner</option>
+                <option value="RDM WON">RDM WON</option>
+                <option value="RDM LOST">RDM LOST</option>
+                <option value="TIE">TIE</option>
+                <option value="NO RESULT">NO RESULT</option>
+              </select>
+            </label>
+            <label class="fieldBlock"><span>Player of the Match</span><input id="scrFinishPotm" list="rdmScorerPlayers" value="${escHtml(m.potm || '')}" placeholder="e.g. Rehan Akhtar"></label>
+          </div>
+          <div class="liveActionBar">
+            <button type="button" class="btnPrimary btnSm" id="btnScrConfirmFinish">Save &amp; Finish Match</button>
+            <button type="button" class="btnSecondary btnSm" id="btnScrCancelFinish">Cancel</button>
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="liveActionBar" style="justify-content:space-between;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${live.inn === 1 ? `<button type="button" class="btnSecondary btnSm" id="btnScrSwitchInnings">2nd Innings</button>` : ''}
+          <button type="button" class="btnSecondary btnSm" id="btnScrFinishToggle">Finish Match</button>
+        </div>
+        <button type="button" class="btnGhost btnSm" id="btnScrViewPublic">View Public Card</button>
+      </div>
+    `;
+  };
+
+  openCustomSheet({
+    title: 'Live Match Scorer',
+    subtitle: 'Ball-by-ball scorer · Real-time sync to Website & APK',
+    wide: true,
+    bodyHtml: activeDocId && getMatch() ? renderScorerConsole(getMatch()) : renderStartPicker(),
+    onReady: (overlay, close) => {
+      const bodyEl = overlay.querySelector('.customSheetBody');
+
+      const refreshView = () => {
+        const cur = activeDocId ? getMatch() : null;
+        bodyEl.innerHTML = cur ? renderScorerConsole(cur) : renderStartPicker();
+        bindBody();
+      };
+
+      const commitLive = async (nextLive, opts = {}) => {
+        if (busy || !activeDocId) return;
+        const cur = getMatch();
+        if (!cur) return;
+        busy = true;
+        try {
+          const patch = buildMatchLivePatch(cur, nextLive, opts);
+          await adminSaveLiveMatch(activeDocId, patch);
+          renderApp();
+          refreshView();
+          if (opts.complete) showToast('Match completed & synced live!');
+        } catch (err) {
+          if (isPermissionDeniedError(err)) {
+            openConnectCloudSyncSheet(() => refreshView());
+          } else {
+            showToast(err?.message || 'Unable to sync ball');
+          }
+        } finally {
+          busy = false;
+        }
+      };
+
+      const readCreaseInputs = live => ({
+        striker: (bodyEl.querySelector('#scrStriker')?.value ?? live.str).trim(),
+        nonStriker: (bodyEl.querySelector('#scrNonStriker')?.value ?? live.nstr).trim(),
+        bowler: (bodyEl.querySelector('#scrBowler')?.value ?? live.bwl).trim()
+      });
+
+      const bindBody = () => {
+        const quickForm = bodyEl.querySelector('#liveQuickStartForm');
+        if (quickForm) {
+          quickForm.addEventListener('submit', async e => {
+            e.preventDefault();
+            if (busy) return;
+            busy = true;
+            try {
+              const fd = new FormData(quickForm);
+              const opponent = String(fd.get('opponent') || '').trim();
+              const overs = Math.max(1, Math.min(50, Number(fd.get('overs')) || 20));
+              const battingSide = String(fd.get('battingSide') || 'RDM');
+              const venueName = String(fd.get('venueName') || 'Mahuawan Ground').trim();
+              const striker = String(fd.get('striker') || '').trim();
+              const nonStriker = String(fd.get('nonStriker') || '').trim();
+              const bowler = String(fd.get('bowler') || '').trim();
+              const baseMatch = {
+                opponent,
+                overs,
+                venueName,
+                venue: venueName,
+                date: new Date().toISOString().slice(0, 10),
+                matchStatus: 'LIVE',
+                status: 'LIVE',
+                createdMs: Date.now()
+              };
+              const initState = createInitialLiveState(baseMatch, { battingSide, oversLimit: overs, striker, nonStriker, bowler });
+              const patch = { ...baseMatch, ...buildMatchLivePatch(baseMatch, initState) };
+              activeDocId = await adminSaveLiveMatch(null, patch);
+              renderApp();
+              refreshView();
+              showToast('Live match started!');
+            } catch (err) {
+              if (isPermissionDeniedError(err)) openConnectCloudSyncSheet(() => refreshView());
+              else showToast(err?.message || 'Unable to start live match');
+            } finally {
+              busy = false;
+            }
+          });
+        }
+
+        bodyEl.querySelectorAll('[data-pick-live-match]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeDocId = btn.dataset.pickLiveMatch;
+            refreshView();
+          });
+        });
+
+        const cur = getMatch();
+        if (!cur) return;
+
+        bodyEl.querySelector('#btnScrSwapStrike')?.addEventListener('click', async () => {
+          const live = ensureLiveObj(cur);
+          const crease = readCreaseInputs(live);
+          const synced = setLiveCreasePlayers(live, crease);
+          pushUndo(activeDocId, synced);
+          await commitLive(swapLiveStrike(synced));
+        });
+
+        bodyEl.querySelector('#btnScrApplyCrease')?.addEventListener('click', async () => {
+          const live = ensureLiveObj(cur);
+          const crease = readCreaseInputs(live);
+          pushUndo(activeDocId, live);
+          await commitLive(setLiveCreasePlayers(live, crease));
+          showToast('Crease players updated');
+        });
+
+        bodyEl.querySelectorAll('[data-score-runs]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const runs = Number(btn.dataset.scoreRuns) || 0;
+            const live = ensureLiveObj(cur);
+            const crease = readCreaseInputs(live);
+            pushUndo(activeDocId, live);
+            const next = recordLiveBall(live, { runs, extraType: 'NONE', ...crease });
+            await commitLive(next);
+          });
+        });
+
+        bodyEl.querySelectorAll('[data-score-extra]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const extraType = btn.dataset.scoreExtra;
+            const live = ensureLiveObj(cur);
+            const crease = readCreaseInputs(live);
+            pushUndo(activeDocId, live);
+            const next = recordLiveBall(live, { runs: extraType === 'B' || extraType === 'LB' ? 1 : 0, extraType, ...crease });
+            await commitLive(next);
+          });
+        });
+
+        bodyEl.querySelector('#btnScrUndo')?.addEventListener('click', async () => {
+          const arr = liveUndoHistory.get(activeDocId) || [];
+          const prevJson = arr.pop();
+          if (!prevJson) return;
+          await commitLive(JSON.parse(prevJson));
+          showToast('Last ball undone');
+        });
+
+        bodyEl.querySelector('#btnScrToggleWicket')?.addEventListener('click', () => {
+          wicketMode = !wicketMode;
+          inningsSwitchMode = false;
+          finishMode = false;
+          refreshView();
+        });
+        bodyEl.querySelector('#btnScrCancelWicket')?.addEventListener('click', () => { wicketMode = false; refreshView(); });
+        bodyEl.querySelector('#btnScrConfirmWicket')?.addEventListener('click', async () => {
+          const live = ensureLiveObj(cur);
+          const crease = readCreaseInputs(live);
+          const dismissal = bodyEl.querySelector('#scrDismissal')?.value || 'b';
+          const nextBatter = bodyEl.querySelector('#scrNextBatter')?.value?.trim() || '';
+          pushUndo(activeDocId, live);
+          wicketMode = false;
+          const next = recordLiveBall(live, { runs: 0, extraType: 'NONE', isWicket: true, dismissal, nextBatter, ...crease });
+          await commitLive(next);
+        });
+
+        bodyEl.querySelector('#btnScrSwitchInnings')?.addEventListener('click', () => {
+          inningsSwitchMode = !inningsSwitchMode;
+          wicketMode = false;
+          finishMode = false;
+          refreshView();
+        });
+        bodyEl.querySelector('#btnScrCancelInnings')?.addEventListener('click', () => { inningsSwitchMode = false; refreshView(); });
+        bodyEl.querySelector('#btnScrConfirmInnings')?.addEventListener('click', async () => {
+          const live = ensureLiveObj(cur);
+          pushUndo(activeDocId, live);
+          inningsSwitchMode = false;
+          const next = switchLiveInnings(live, {
+            striker: bodyEl.querySelector('#scrInnStriker')?.value?.trim() || '',
+            nonStriker: bodyEl.querySelector('#scrInnNonStriker')?.value?.trim() || '',
+            bowler: bodyEl.querySelector('#scrInnBowler')?.value?.trim() || ''
+          });
+          await commitLive(next);
+          showToast('2nd Innings started');
+        });
+
+        bodyEl.querySelector('#btnScrFinishToggle')?.addEventListener('click', () => {
+          finishMode = !finishMode;
+          wicketMode = false;
+          inningsSwitchMode = false;
+          refreshView();
+        });
+        bodyEl.querySelector('#btnScrCancelFinish')?.addEventListener('click', () => { finishMode = false; refreshView(); });
+        bodyEl.querySelector('#btnScrConfirmFinish')?.addEventListener('click', async () => {
+          const live = ensureLiveObj(cur);
+          const resVal = bodyEl.querySelector('#scrFinishResult')?.value || '';
+          const potmVal = bodyEl.querySelector('#scrFinishPotm')?.value?.trim() || '';
+          finishMode = false;
+          await commitLive(live, { complete: true, result: resVal, potm: potmVal });
+          close();
+        });
+
+        bodyEl.querySelector('#btnScrViewPublic')?.addEventListener('click', () => {
+          close();
+          openLiveScorecardSheet(activeDocId);
+        });
+      };
+
+      bindBody();
+    }
+  });
+}
+
 async function openNativeUpdateFlow(upd) {
   const native = isNativeAndroid();
   const canInstall = native ? await canInstallNativeApk() : true;
   openAppUpdateSheet({
     currentVersion: upd.currentVersion,
+    currentCode: upd.currentCode,
     latestVersion: upd.latestVersion,
+    latestCode: upd.latestCode,
     notes: upd.notes,
     forceUpdate: upd.forceUpdate,
     isNative: native,
@@ -3522,18 +4302,17 @@ async function openNativeUpdateFlow(upd) {
 async function maybeShowAppUpdatePopup(manual = false) {
   const upd = evaluateAvailableUpdate();
   if (!upd.hasUpdate) {
-    if (manual) showToast(`You are on the latest version (v${upd.currentVersion})`);
+    if (manual) {
+      showToast(`You are on the latest version (v${upd.currentVersion} · Code ${upd.currentCode})`);
+    }
     return false;
   }
-  if (!manual && !upd.forceUpdate) {
-    try {
-      if (sessionStorage.getItem(`rdm-dismiss-update-${upd.latestVersion}`) === '1') {
-        return false;
-      }
-    } catch (_) {}
-  }
-  await openNativeUpdateFlow(upd);
-  return true;
+  const outcome = await promptApkUpdateIfOutdated({
+    checkResult: upd,
+    forcePrompt: manual,
+    onPrompt: nextUpd => openNativeUpdateFlow(nextUpd)
+  });
+  return Boolean(outcome?.prompted);
 }
 
 /* ==================== BOOTSTRAP & 1-STEP PHONE NAVIGATION ==================== */
@@ -3550,8 +4329,26 @@ function handleHardwareBack() {
   showToast('Press back again to exit RDM Official');
 }
 
+function initWelcomeSplash() {
+  const splash = document.getElementById('rdmWelcomeSplash');
+  if (!splash) return;
+  const dismiss = () => {
+    if (!splash || splash.dataset.done === '1') return;
+    splash.dataset.done = '1';
+    splash.classList.add('is-leaving');
+    setTimeout(() => {
+      try { splash.remove(); } catch (_) {}
+    }, 380);
+  };
+  splash.addEventListener('click', dismiss, { once: true });
+  const reduceMotion = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(dismiss, reduceMotion ? 60 : 1450);
+}
+
 async function bootstrap() {
   applyTheme(ui.theme);
+  initWelcomeSplash();
+  requestAnimationFrame(() => hideNativeSplash());
 
   if (PORTAL_ENABLED) {
     try {

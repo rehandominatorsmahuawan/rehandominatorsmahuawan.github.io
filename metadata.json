@@ -1,5 +1,11 @@
 {
   "name": "REHAN DOMINATORS MAHUAWAN (RDM)",
   "description": "Official cricket club portal for REHAN DOMINATORS MAHUAWAN (RDM), Gopalganj, Bihar — featuring the 17-player squad, match centre, records, tournaments, playing XI, honours, gallery, and updates.",
-  "requestFramePermissions": []
+  "requestFramePermissions": [],
+  "versionCode": 5,
+  "versionName": "1.3.0",
+  "apkDownloadUrl": "https://github.com/RehanDominatorsMahuawan/RehanDominatorsMahuawan.github.io/releases/latest/download/RDM-Official.apk",
+  "apkReleasesUrl": "https://github.com/RehanDominatorsMahuawan/RehanDominatorsMahuawan.github.io/releases/latest",
+  "notes": "• Automatic silent OTA & in-app APK updates without uninstalling\n• Preserves Admin session, data & release signing across updates\n• Live Firestore sync and real-time Next Match countdown timer",
+  "forceUpdate": false
 }

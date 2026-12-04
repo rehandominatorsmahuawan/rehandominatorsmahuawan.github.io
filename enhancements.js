@@ -162,11 +162,11 @@ function renderHomeExtras() {
 function renderStats() {
   const el = document.getElementById('statsList');
   if (!el) return;
-  const photoFn = typeof window.playerPhotoUrl === 'function' ? window.playerPhotoUrl : (u => u || 'assets/rdm-logo.png?v=7400');
+  const photoFn = typeof window.playerPhotoUrl === 'function' ? window.playerPhotoUrl : (u => u || 'assets/rdm-logo.png?v=17500');
   el.innerHTML = D.players.map(p => {
     const s = XD.stats.find(z => z.playerId === p.id) || {};
     return `<article class="statCard">
-      <img src="${esc(photoFn(p.image))}" onerror="this.onerror=null;this.src='assets/rdm-logo.png?v=7400'" alt="${esc(mini(p.name))}">
+      <img src="${esc(photoFn(p.image))}" onerror="this.onerror=null;this.src='assets/rdm-logo.png?v=17500'" alt="${esc(mini(p.name))}">
       <h3>${mini(p.name)}</h3>
       <div class="statNums">
         <b>${xnum(s.matches)}<small>Matches</small></b>

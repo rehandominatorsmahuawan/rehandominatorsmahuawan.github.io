@@ -3,6 +3,7 @@ export const APP_BUILD_INFO = {
   versionCode: 5
 };
 
+export const REMOTE_METADATA_JSON_URL = 'https://rehandominatorsmahuawan.github.io/metadata.json';
 export const REMOTE_VERSION_JSON_URL = 'https://rehandominatorsmahuawan.github.io/version.json';
 export const REMOTE_OTA_MANIFEST_URL = 'https://rehandominatorsmahuawan.github.io/ota/manifest.json';
 
@@ -55,6 +56,7 @@ export const CLUB_INFO = {
   captainContactUrl: 'https://wa.me/918521254605',
   captainPhoneDisplay: '+91 85212 54605',
   appVersion: APP_BUILD_INFO.versionName,
+  metadataUrl: REMOTE_METADATA_JSON_URL,
   apkDownloadUrl: 'https://github.com/RehanDominatorsMahuawan/RehanDominatorsMahuawan.github.io/releases/latest/download/RDM-Official.apk',
   apkReleasesUrl: 'https://github.com/RehanDominatorsMahuawan/RehanDominatorsMahuawan.github.io/releases/latest',
   websiteUrl: 'https://rehandominatorsmahuawan.github.io/',

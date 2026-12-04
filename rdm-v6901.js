@@ -3,7 +3,7 @@
 'use strict';
 function miniSafe(s){try{return typeof mini==='function'?mini(s||''):(s||'')}catch(_){return s||''}}
 function invalidPhoto(src){src=String(src||'').trim();return !src||/^data:image\/svg\+xml/i.test(src)||/(?:^|\/)(?:assets\/(?:logo\.jpg|favicon-(?:48|192|512)\.png|aistudio\/CRICKET_YOUR_TAGLINE_HERE-[^?#]+)|src\/assets\/images\/rdm_(?:crest_emblem|official_crest)_[^?#]+|pwa-(?:192x192|512x512|maskable-512x512)\.png|apple-touch-icon\.png)(?:[?#].*)?$/i.test(src)}
-function fallbackLogo(){return (typeof window.rdmDefaultPlayerLogo==='function'?window.rdmDefaultPlayerLogo():'assets/rdm-logo.png?v=7400')}
+function fallbackLogo(){return (typeof window.rdmDefaultPlayerLogo==='function'?window.rdmDefaultPlayerLogo():'assets/rdm-logo.png?v=17500')}
 function playerByName(name){return window.D&&Array.isArray(D.players)?D.players.find(p=>String(p.name||'').trim().toUpperCase()===name):null}
 function squadImage(name){const cards=[...document.querySelectorAll('#players .player')];const card=cards.find(c=>String(c.querySelector('h3')?.textContent||'').toUpperCase().includes(name.split(' ')[0]));const src=card?.querySelector('.photo img')?.getAttribute('src')||'';return invalidPhoto(src)?'':src}
 function setLeader(name,prefix){const p=playerByName(name);if(!p)return;const im=document.getElementById(prefix+'Image'),nm=document.getElementById(prefix+'Name'),dt=document.getElementById(prefix+'Detail');let src=invalidPhoto(p.image)?'':String(p.image||'');if(!src)src=squadImage(name)||fallbackLogo();if(im){const card=im.closest('.leadCard');const ph=card?.querySelector('.leaderInitials');im.src=src;im.hidden=false;if(ph)ph.hidden=true;}if(nm)nm.textContent=miniSafe(p.name);if(dt)dt.textContent=miniSafe([p.role,p.detail].filter(Boolean).join(' • '))}

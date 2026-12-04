@@ -337,10 +337,15 @@
       { name: 'tossDecision', label: 'Toss Decision', value: m.tossDecision || '' },
       { name: 'batting', label: 'Batting Scorecard', type: 'textarea', value: m.batting || '', rows: 6 },
       { name: 'bowling', label: 'Bowling Scorecard', type: 'textarea', value: m.bowling || '', rows: 6 },
-      { name: 'partnerships', label: 'Partnerships', type: 'textarea', value: m.partnerships || '' },
+      { name: 'partnerships', label: 'Partnerships', type: 'textarea', value: (window.rdmStripLiveMarker ? window.rdmStripLiveMarker(m.partnerships || '') : (m.partnerships || '')) },
       { name: 'fow', label: 'Fall of Wickets', type: 'textarea', value: m.fow || '' },
       { name: 'potm', label: 'Player of the Match', value: m.potm || '' }
     ], async d => {
+      const liveMatchToken = String(m.partnerships || '').match(/\[\[RDM_LIVE:[\s\S]*?\]\]/)?.[0] || '';
+      if (liveMatchToken && !/\[\[RDM_LIVE:[\s\S]*?\]\]/.test(String(d.partnerships || ''))) {
+        const txt = String(d.partnerships || '').trim();
+        d.partnerships = `${txt ? txt + '\n' : ''}${liveMatchToken}`.slice(0, 3980);
+      }
       Object.assign(m, d);
       try {
         const clean = { ...strip(d), updatedAt: rdmStamp() };
@@ -582,6 +587,9 @@ window.rdmConfirmModal = function (title, message, onConfirm) {
       d.isBestMatch = d.isBestMatch === 'YES';
       d.bestMatch = d.isBestMatch;
       ['ourWickets', 'oppWickets', 'ourExtras', 'oppExtras'].forEach(k => d[k] = num(d[k]));
+      if (x.partnerships && /\[\[RDM_LIVE:[\s\S]*?\]\]/.test(String(x.partnerships))) {
+        d.partnerships = x.partnerships;
+      }
       d.createdMs = x.createdMs || Date.now();
       const rec = { ...x, ...d, _docId: id || 'loc_' + Date.now() };
       if (id) Object.assign(x, rec);
