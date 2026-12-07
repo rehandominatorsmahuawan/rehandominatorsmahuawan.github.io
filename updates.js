@@ -138,7 +138,7 @@ function renderHomeUpdate() {
   }
   const raw = String(x.text || '').trim();
   box.innerHTML = `<div class="homeUpdateMain">
-      <div class="homeUpdateTag">Pinned Club Dispatch</div>
+      <div class="homeUpdateTag">Pinned Team Dispatch</div>
       <h3>${mini(x.title || 'Update')}</h3>
       ${raw ? `<p class="homeUpdatePreview">${mini(raw)}</p>` : ''}
       <div class="homeUpdateTime">${updDateTime(x)}</div>

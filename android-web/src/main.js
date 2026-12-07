@@ -2,9 +2,10 @@ import '@fontsource/plus-jakarta-sans/400.css';
 import '@fontsource/plus-jakarta-sans/500.css';
 import '@fontsource/plus-jakarta-sans/600.css';
 import '@fontsource/plus-jakarta-sans/700.css';
-import '@fontsource/oswald/500.css';
-import '@fontsource/oswald/600.css';
-import '@fontsource/oswald/700.css';
+import '@fontsource/barlow-condensed/500.css';
+import '@fontsource/barlow-condensed/600.css';
+import '@fontsource/barlow-condensed/700.css';
+import '@fontsource/barlow-condensed/800.css';
 import '@fontsource/jetbrains-mono/500.css';
 import '@fontsource/jetbrains-mono/600.css';
 import '@fontsource/jetbrains-mono/700.css';
@@ -374,8 +375,7 @@ function renderTopBar({ title = 'RDM Official', showBack = false, showPublicNav 
          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
        </button>`;
 
-  const syncSvg = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>';
-  const defaultRight = rightActionHtml || `<button type="button" class="topActionBtn" id="btnTopSync" aria-label="Sync team data">${syncSvg}<span>Sync</span></button>`;
+  const defaultRight = rightActionHtml || '';
 
   return `
     <header class="topBar">
@@ -394,9 +394,7 @@ function renderTopBar({ title = 'RDM Official', showBack = false, showPublicNav 
             `).join('')}
           </nav>
         ` : '<div></div>'}
-        <div class="topBarActions">
-          ${defaultRight}
-        </div>
+        ${defaultRight ? `<div class="topBarActions">${defaultRight}</div>` : ''}
       </div>
     </header>
   `;
@@ -695,7 +693,6 @@ function renderHomeTab() {
       <div class="heroBannerGrid">
         <div class="heroBannerInner">
           <div class="heroBannerTop">
-            <img class="heroCrestBadge" src="${escHtml(currentLogo())}" alt="RDM Crest" width="56" height="56" referrerPolicy="no-referrer" onerror="this.onerror=null;this.src='${CLUB_INFO.logoPath}'">
             <div class="heroBannerCopy">
               <span class="heroEyebrow">OFFICIAL CRICKET TEAM · EST. ${escHtml(CLUB_INFO.founded)}</span>
               <h1 class="heroDisplayTitle">${escHtml(CLUB_INFO.orgName)}</h1>
@@ -786,8 +783,6 @@ function renderHomeTab() {
       </article>
     </div>
 
-    ${renderHomeHighlightsSection()}
-
     <section>
       <div class="sectionHeader" style="margin-bottom:12px;">
         <div>
@@ -812,6 +807,8 @@ function renderHomeTab() {
         }).join('')}
       </div>
     </section>
+
+    ${renderHomeHighlightsSection()}
   `;
 }
 
@@ -933,6 +930,7 @@ function renderSquadTab() {
         <h2 class="sectionTitle">RDM Squad</h2>
         <p class="sectionSub"><span class="num">${state.players.length}</span> registered players</p>
       </div>
+      <button type="button" class="btnSecondary btnSm" data-compare-players="">Compare Players</button>
     </div>
 
     <input id="squadSearchInput" class="searchInput" type="search" placeholder="Search player name, role, or jersey..." value="${escHtml(ui.squadQuery)}">
@@ -1223,21 +1221,94 @@ function renderGalleryTab() {
       </div>
     ` : '<div class="emptyState">No photos added in this album yet.</div>'}
 
-    <div class="sectionHeader" style="margin-top:8px;">
-      <div>
-        <span class="sectionKicker">Trophy Cabinet</span>
-        <h2 class="sectionTitle">Team Honours</h2>
+    <button type="button" class="trophyJumpCard" data-open-subpage="honours">
+      <div class="trophyJumpLeft">
+        <span class="moreQuickIcon" aria-hidden="true">${drawerIcon('honours')}</span>
+        <div>
+          <strong>Trophy Cabinet &amp; Team Honours</strong>
+          <span>${state.honours.length} official championships &amp; team awards ›</span>
+        </div>
       </div>
+      <span class="chevron" aria-hidden="true">›</span>
+    </button>
+  `;
+}
+
+function renderOfficialChannelsHtml() {
+  const extSvg = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>';
+  const chIcon = name => {
+    const k = String(name || '').toLowerCase();
+    if (k.includes('whatsapp')) {
+      return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#25D366"/><path fill="#fff" d="M12.03 6.2a5.76 5.76 0 0 0-4.96 8.7l-.72 2.63 2.7-.71a5.77 5.77 0 0 0 8.74-4.94 5.77 5.77 0 0 0-5.76-5.68Zm3.35 8.15c-.14.4-.83.76-1.15.81-.3.04-.68.06-1.1-.07-.25-.08-.58-.19-.99-.37-1.74-.75-2.88-2.51-2.96-2.63-.09-.12-.71-.94-.71-1.8 0-.86.45-1.28.61-1.45.16-.17.35-.21.46-.21h.33c.11 0 .25-.04.39.3.14.35.49 1.21.53 1.3.04.09.07.19.01.31-.06.12-.09.19-.17.29-.09.1-.18.23-.26.31-.09.09-.18.18-.08.35.1.17.46.76.99 1.23.68.61 1.25.8 1.42.89.17.09.27.07.37-.04.1-.12.43-.5.55-.67.12-.17.23-.14.39-.09.16.06 1.01.48 1.18.56.17.09.29.13.33.2.04.07.04.42-.1.82Z"/></svg>';
+    }
+    if (k.includes('youtube')) {
+      return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#FF0000"/><polygon points="10,8.8 16.5,12 10,15.2" fill="#fff"/></svg>';
+    }
+    if (k.includes('telegram')) {
+      return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#229ED9"/><path fill="#fff" d="M17.2 7.6 5.9 12c-.77.31-.76.74-.14.93l2.9.9 6.72-4.24c.32-.2.61-.09.37.13l-5.44 4.91-.2 3.01c.29 0 .42-.13.58-.29l1.4-1.36 2.9 2.14c.54.3.92.14 1.05-.49l1.9-8.98c.2-.78-.3-1.13-.94-.86Z"/></svg>';
+    }
+    if (k.includes('instagram')) {
+      return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#E1306C"/><rect x="7" y="7" width="10" height="10" rx="3" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="2.2" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="15.1" cy="8.9" r="0.7" fill="#fff"/></svg>';
+    }
+    if (k.includes('facebook')) {
+      return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1877F2"/><path fill="#fff" d="M13.5 19v-6.2h2.08l.31-2.4H13.5V8.87c0-.7.2-1.17 1.2-1.17h1.28V5.55c-.22-.03-.98-.1-1.87-.1-1.85 0-3.11 1.13-3.11 3.2v1.75H8.9v2.4h2.1V19h2.5Z"/></svg>';
+    }
+    return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
+  };
+
+  const captainUrl = safeExternalUrl(CLUB_INFO.captainContactUrl);
+  const seenUrls = new Set();
+  const rows = [];
+  if (captainUrl) {
+    seenUrls.add(captainUrl.toLowerCase());
+    rows.push({
+      iconKey: 'whatsapp',
+      label: 'WhatsApp Captain · Rehan Akhtar',
+      sub: `Direct Team Desk · ${CLUB_INFO.captainPhoneDisplay}`,
+      actionLabel: 'Message',
+      url: captainUrl
+    });
+  }
+  state.socials.forEach(s => {
+    const url = safeExternalUrl(s.url);
+    if (!url || seenUrls.has(url.toLowerCase())) return;
+    seenUrls.add(url.toLowerCase());
+    const title = formatTextCase(s.displayName || s.name || 'Official Channel');
+    const platform = formatTextCase(s.name || '');
+    const sub = platform && platform.toLowerCase() !== title.toLowerCase()
+      ? `Official ${platform}`
+      : 'Official RDM Channel';
+    rows.push({
+      iconKey: `${s.name || ''} ${title}`,
+      label: title,
+      sub,
+      actionLabel: 'Open',
+      url
+    });
+  });
+
+  return `
+    <div class="socialChannelList">
+      ${rows.map(r => `
+        <article class="socialRowCard">
+          <div class="socialRowLeft">
+            <div class="socialRowIcon" aria-hidden="true">${chIcon(r.iconKey)}</div>
+            <div class="socialRowMeta">
+              <strong>${escHtml(r.label)}</strong>
+              ${r.sub ? `<span>${escHtml(r.sub)}</span>` : ''}
+            </div>
+          </div>
+          <button type="button" class="btnPrimary btnSm" data-ext-url="${escHtml(r.url)}"><span>${escHtml(r.actionLabel)}</span>${extSvg}</button>
+        </article>
+      `).join('')}
     </div>
-    ${renderHonoursList()}
   `;
 }
 
 function renderMoreTab() {
   const showWebInstall = canInstallWebPwa();
-  const activePlayer = PORTAL_ENABLED ? getVerifiedPlayer() : null;
 
-  const clubSections = [
+  const teamSections = [
     ['xi', 'Playing XI'],
     ['records', 'Team Records'],
     ['tournaments', 'Tournaments & H2H'],
@@ -1251,21 +1322,21 @@ function renderMoreTab() {
   return `
     <div class="sectionHeader">
       <div>
-        <span class="sectionKicker">Club Hub &amp; Preferences</span>
+        <span class="sectionKicker">Team Hub &amp; Preferences</span>
         <h2 class="sectionTitle">Settings &amp; More</h2>
-        <p class="sectionSub">Squad portals, club archives, theme studio &amp; app updates.</p>
+        <p class="sectionSub">Team sections, theme studio, official channels &amp; app updates.</p>
       </div>
     </div>
 
-    <section class="surfaceCard">
-      <div class="sectionHeader" style="margin-bottom:12px;">
+    <section>
+      <div class="sectionHeader" style="margin-bottom:10px;">
         <div>
           <span class="sectionKicker">Quick Access</span>
-          <h3 class="sectionTitle" style="font-size:1.25rem;">Club Sections</h3>
+          <h3 class="sectionTitle" style="font-size:1.25rem;">Team Sections</h3>
         </div>
       </div>
       <div class="moreQuickGrid">
-        ${clubSections.map(([id, label]) => `
+        ${teamSections.map(([id, label]) => `
           <button type="button" class="moreQuickTile" data-open-subpage="${id}">
             <span class="moreQuickIcon" aria-hidden="true">${drawerIcon(id)}</span>
             <strong>${escHtml(label)}</strong>
@@ -1273,49 +1344,6 @@ function renderMoreTab() {
         `).join('')}
       </div>
     </section>
-
-    ${(PORTAL_ENABLED || ADMIN_CONSOLE_ENABLED) ? `
-      <section class="surfaceCard">
-        <div class="sectionHeader" style="margin-bottom:12px;">
-          <div>
-            <span class="sectionKicker">Team Portals</span>
-            <h3 class="sectionTitle" style="font-size:1.25rem;">Account &amp; Profile Login</h3>
-            <p class="sectionSub">Access your personal Player Profile Portal or Management Admin Console inside the app.</p>
-          </div>
-        </div>
-        <div class="portalAccessGrid">
-          ${PORTAL_ENABLED ? `
-            <div class="portalAccessCard">
-              <div>
-                <span class="sectionKicker">${activePlayer ? `Signed In · ${escHtml(PLAYER_CODES[activePlayer.id] || activePlayer.id)}` : 'Squad Member'}</span>
-                <h4>${activePlayer ? escHtml(formatTextCase(activePlayer.name)) : 'Player Profile Login'}</h4>
-                <p>${activePlayer
-                  ? 'Update your profile photo, jersey number, nickname, bio, socials, and match availability.'
-                  : 'Sign in with your player password or Firebase account to edit your own profile live.'}</p>
-              </div>
-              <div class="rowActions">
-                <button type="button" class="btnPrimary btnSm" id="btnMorePlayerPortal">${activePlayer ? 'Open My Portal' : 'Player Login'}</button>
-                ${activePlayer ? `<button type="button" class="btnSecondary btnSm" id="btnMorePlayerLogout">Sign Out</button>` : ''}
-              </div>
-            </div>
-          ` : ''}
-          ${ADMIN_CONSOLE_ENABLED ? `
-            <div class="portalAccessCard">
-              <div>
-                <span class="sectionKicker">${isVerifiedAdmin() ? 'Unlocked · Live Sync' : 'Management'}</span>
-                <h4>Admin Panel</h4>
-                <p>${isVerifiedAdmin()
-                  ? 'Manage squad roster, matches, Playing XI, gallery, honours, and APK updates.'
-                  : 'Unlock the team admin console to publish matches, lineups, and squad changes.'}</p>
-              </div>
-              <div class="rowActions">
-                <button type="button" class="btnSecondary btnSm" id="btnMoreAdminPortal">${isVerifiedAdmin() ? 'Open Admin Console' : 'Admin Login'}</button>
-              </div>
-            </div>
-          ` : ''}
-        </div>
-      </section>
-    ` : ''}
 
     <section class="surfaceCard">
       <div class="sectionHeader" style="margin-bottom:12px;">
@@ -1341,27 +1369,26 @@ function renderMoreTab() {
       </div>
     </section>
 
-    <section class="surfaceCard">
-      <span class="sectionKicker">Connect</span>
-      <h3 class="sectionTitle" style="font-size:1.22rem;margin-bottom:10px;">Official Channels &amp; Contact</h3>
-      <div class="linkRowWrap">
-        <button type="button" class="linkActionBtn" data-ext-url="${escHtml(CLUB_INFO.captainContactUrl)}">WhatsApp Captain ↗</button>
-        ${state.socials.filter(s => safeExternalUrl(s.url)).map(s => `
-          <button type="button" class="linkActionBtn" data-ext-url="${escHtml(safeExternalUrl(s.url))}">${escHtml(formatTextCase(s.displayName || s.name))} ↗</button>
-        `).join('')}
+    <section>
+      <div class="sectionHeader" style="margin-bottom:10px;">
+        <div>
+          <span class="sectionKicker">Connect</span>
+          <h3 class="sectionTitle" style="font-size:1.25rem;">Official Channels &amp; Contact</h3>
+        </div>
+        <button type="button" class="btnGhost btnSm" data-open-subpage="socials">View All ›</button>
       </div>
+      ${renderOfficialChannelsHtml()}
     </section>
 
     <section class="surfaceCard">
       <div class="sectionHeader">
         <div>
           <span class="sectionKicker">Official App · v${escHtml(currentAppVersion())}${state.otaBuild ? ` · OTA #${state.otaBuild}` : ''}</span>
-          <h3 class="sectionTitle" style="font-size:1.22rem;">App &amp; Sync</h3>
-          <p class="sectionSub">${isNativePlatform() ? `Installed Build v${escHtml(state.nativeVersionName || APP_BUILD_INFO.versionName)} · Auto-Update Active` : 'Sync live team data or open the Android App & Updates centre'}</p>
+          <h3 class="sectionTitle" style="font-size:1.22rem;">Official Android App</h3>
+          <p class="sectionSub">${isNativePlatform() ? `Installed Build v${escHtml(state.nativeVersionName || APP_BUILD_INFO.versionName)} · Auto-Update Active` : 'Open the Android App & Updates centre'}</p>
         </div>
         <div class="rowActions">
           <button type="button" class="btnPrimary btnSm" data-open-subpage="download">App &amp; Updates ›</button>
-          <button type="button" class="btnSecondary btnSm" id="btnRefreshClub">Sync Team Data</button>
           ${showWebInstall ? `<button type="button" class="btnSecondary btnSm" id="btnInstallWebApp">Install Web App</button>` : ''}
         </div>
       </div>
@@ -1530,45 +1557,12 @@ function renderTeamSubpage() {
   } else if (ui.morePage === 'honours') {
     body = renderHonoursList();
   } else if (ui.morePage === 'socials') {
-    const extSvg = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>';
-    const chIcon = name => {
-      const k = String(name || '').toLowerCase();
-      if (k.includes('whatsapp')) return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
-      if (k.includes('instagram')) return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>';
-      if (k.includes('facebook')) return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>';
-      if (k.includes('youtube')) return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 16 12 10 15 10 9"/></svg>';
-      if (k.includes('telegram')) return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>';
-      return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
-    };
-    const rows = [
-      { label: 'WhatsApp Captain', sub: 'Direct Team Desk', url: safeExternalUrl(CLUB_INFO.captainContactUrl) },
-      ...state.socials.filter(s => safeExternalUrl(s.url)).map(s => {
-        const title = formatTextCase(s.displayName || s.name);
-        const sub = s.displayName && s.name && s.displayName.toLowerCase() !== s.name.toLowerCase() ? formatTextCase(s.name) : '';
-        return { label: title, sub, url: safeExternalUrl(s.url) };
-      })
-    ].filter(x => x.url);
-    body = `
-      <div class="socialChannelList">
-        ${rows.map(r => `
-          <article class="socialRowCard">
-            <div class="socialRowLeft">
-              <div class="socialRowIcon" aria-hidden="true">${chIcon(r.label)}</div>
-              <div class="socialRowMeta">
-                <strong>${escHtml(r.label)}</strong>
-                ${r.sub ? `<span>${escHtml(r.sub)}</span>` : ''}
-              </div>
-            </div>
-            <button type="button" class="btnPrimary btnSm" data-ext-url="${escHtml(r.url)}"><span>Open</span>${extSvg}</button>
-          </article>
-        `).join('')}
-      </div>
-    `;
+    body = renderOfficialChannelsHtml();
   } else if (ui.morePage === 'about') {
     body = `
       <div class="surfaceCard">
         <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;">
-          <img src="${escHtml(currentLogo())}" alt="RDM Logo" referrerPolicy="no-referrer" style="width:68px;height:68px;border-radius:16px;background:#9E9E9E;border:1.5px solid var(--border-strong);object-fit:contain;flex-shrink:0;">
+          <img src="${escHtml(currentLogo())}" alt="RDM Logo" referrerPolicy="no-referrer" style="width:68px;height:68px;border-radius:50%;background:#9E9E9E;border:1.5px solid var(--border-strong);object-fit:contain;flex-shrink:0;">
           <div>
             <span class="sectionKicker">Est. ${escHtml(CLUB_INFO.founded)} · ${escHtml(CLUB_INFO.locationLabel)}</span>
             <h3 class="sectionTitle">${escHtml(formatTextCase(CLUB_INFO.orgName))}</h3>
@@ -2305,7 +2299,6 @@ function bindScreenEvents() {
 
   q('btnOpenPlayerPortal')?.addEventListener('click', () => openPlayerPortalFlow());
   q('btnFooterPlayerPortal')?.addEventListener('click', () => openPlayerPortalFlow());
-  q('btnMorePlayerPortal')?.addEventListener('click', () => openPlayerPortalFlow());
   q('btnDetailPlayerPortal')?.addEventListener('click', () => {
     const pid = q('btnDetailPlayerPortal')?.dataset.detailLoginPlayer || ui.detailPlayerId;
     openPlayerPortalFlow(pid);
@@ -2317,7 +2310,6 @@ function bindScreenEvents() {
   };
   q('btnOpenAdminPortal')?.addEventListener('click', openAdminConsoleFromApp);
   q('btnFooterAdminPortal')?.addEventListener('click', openAdminConsoleFromApp);
-  q('btnMoreAdminPortal')?.addEventListener('click', openAdminConsoleFromApp);
 
   q('btnDownloadLatestApk')?.addEventListener('click', () => {
     const upd = evaluateAvailableUpdate();
@@ -2340,14 +2332,6 @@ function bindScreenEvents() {
     await maybeShowAppUpdatePopup(true);
   });
 
-  const handleSyncClub = async () => {
-    showToast('Syncing team data...');
-    await loadClubData();
-    renderApp();
-    showToast('Team data synced');
-  };
-  q('btnRefreshClub')?.addEventListener('click', handleSyncClub);
-  q('btnTopSync')?.addEventListener('click', handleSyncClub);
   q('btnRetrySync')?.addEventListener('click', async () => {
     await loadClubData();
     renderApp();

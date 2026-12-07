@@ -1,29 +1,36 @@
 /* ==========================================================================
-   REHAN DOMINATORS MAHUAWAN · FLOODLIGHT PAVILION DESIGN SYSTEM v24.0.0
-   Mineral Chalk (#F6F5F0) & Floodlight Carbon (#080A0F) · Crimson (#C81E25)
-   Display: Oswald | UI & Body: Plus Jakarta Sans | Data: JetBrains Mono
+   REHAN DOMINATORS MAHUAWAN · MINERAL CHALK & FLOODLIGHT SYSTEM v24.0.0
+   Mineral Chalk (#F6F5F0) & Floodlight Carbon (#070A0F) · Crimson (#C81E25)
+   Display: Barlow Condensed | UI & Body: Plus Jakarta Sans | Data: JetBrains Mono
    ========================================================================== */
 
 @font-face {
-  font-family: "Oswald";
+  font-family: "Barlow Condensed";
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url("assets/fonts/oswald-latin-500-normal.woff2") format("woff2");
+  src: url("assets/fonts/barlow-condensed-latin-500-normal.woff2") format("woff2");
 }
 @font-face {
-  font-family: "Oswald";
+  font-family: "Barlow Condensed";
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url("assets/fonts/oswald-latin-600-normal.woff2") format("woff2");
+  src: url("assets/fonts/barlow-condensed-latin-600-normal.woff2") format("woff2");
 }
 @font-face {
-  font-family: "Oswald";
+  font-family: "Barlow Condensed";
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url("assets/fonts/oswald-latin-700-normal.woff2") format("woff2");
+  src: url("assets/fonts/barlow-condensed-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("assets/fonts/barlow-condensed-latin-800-normal.woff2") format("woff2");
 }
 
 @font-face {
@@ -87,22 +94,30 @@
   --accent-hover: #9F1218;
   --accent-ink: #FFFFFF;
   --accent-soft: rgba(200, 30, 37, 0.08);
-  --pavilion-bg: #0D1119;
-  --pavilion-surface: #141A26;
-  --pavilion-ink: #F8FAFC;
-  --pavilion-muted: #CBD5E1;
+  --hero-surface: #FFFFFF;
+  --hero-ink: #0B0F17;
+  --hero-ink-2: #343C4A;
+  --hero-muted: #5C6575;
+  --hero-img-opacity: 0.22;
+  --hero-scrim:
+    linear-gradient(104deg, rgba(255, 255, 255, 0.96) 0%, rgba(246, 245, 240, 0.90) 52%, rgba(255, 255, 255, 0.84) 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.25) 0%, rgba(246, 245, 240, 0.92) 100%);
+  --pavilion-bg: #EBE9E1;
+  --pavilion-surface: #FFFFFF;
+  --pavilion-ink: #0B0F17;
+  --pavilion-muted: #5C6575;
   --brass: #B45309;
   --brass-soft: rgba(180, 83, 9, 0.10);
   --win: #047857;
   --win-soft: rgba(4, 120, 87, 0.09);
   --danger: #DC2626;
   --danger-soft: rgba(220, 38, 38, 0.09);
-  --header-bg: rgba(246, 245, 240, 0.92);
-  --trophy-stage: #0D1119;
+  --header-bg: rgba(246, 245, 240, 0.94);
+  --trophy-stage: #EBE9E1;
   --shadow-sm: 0 1px 2px rgba(11, 15, 23, 0.04);
   --shadow-md: 0 12px 28px rgba(11, 15, 23, 0.07);
   --shadow-lg: 0 24px 48px rgba(11, 15, 23, 0.14);
-  --font-display: "Oswald", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Barlow Condensed", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-ui: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --radius-xs: 3px;
@@ -129,18 +144,26 @@
   --accent-hover: #B91C1C;
   --accent-ink: #FFFFFF;
   --accent-soft: rgba(248, 113, 113, 0.14);
-  --pavilion-bg: #0D1119;
-  --pavilion-surface: #141A26;
+  --hero-surface: #0F141D;
+  --hero-ink: #F8FAFC;
+  --hero-ink-2: #CBD5E1;
+  --hero-muted: #94A3B8;
+  --hero-img-opacity: 0.34;
+  --hero-scrim:
+    linear-gradient(104deg, rgba(15, 20, 29, 0.96) 0%, rgba(15, 20, 29, 0.86) 52%, rgba(15, 20, 29, 0.90) 100%),
+    linear-gradient(180deg, rgba(15, 20, 29, 0.30) 0%, rgba(15, 20, 29, 0.92) 100%);
+  --pavilion-bg: #151C28;
+  --pavilion-surface: #0F141D;
   --pavilion-ink: #F8FAFC;
-  --pavilion-muted: #CBD5E1;
+  --pavilion-muted: #94A3B8;
   --brass: #F59E0B;
   --brass-soft: rgba(245, 158, 11, 0.14);
   --win: #10B981;
   --win-soft: rgba(16, 185, 129, 0.14);
   --danger: #FB7185;
   --danger-soft: rgba(251, 113, 133, 0.15);
-  --header-bg: rgba(7, 10, 15, 0.92);
-  --trophy-stage: #0B0F17;
+  --header-bg: rgba(7, 10, 15, 0.94);
+  --trophy-stage: #151C28;
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.40);
   --shadow-md: 0 14px 32px rgba(0, 0, 0, 0.50);
   --shadow-lg: 0 26px 56px rgba(0, 0, 0, 0.72);
@@ -440,10 +463,10 @@ header.top {
 .brand img {
   width: 44px;
   height: 44px;
-  border-radius: 6px;
+  border-radius: 50%;
   object-fit: contain;
   background: #9E9E9E;
-  border: 1px solid var(--line-strong);
+  border: 1.5px solid var(--line-strong);
   flex-shrink: 0;
 }
 
@@ -632,12 +655,12 @@ main {
   grid-template-columns: minmax(0, 1.24fr) minmax(0, 0.76fr);
   align-items: end;
   gap: 36px;
-  min-height: 470px;
-  padding: 46px 44px;
+  min-height: 440px;
+  padding: 44px 42px;
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   overflow: hidden;
-  background: var(--pavilion-bg);
-  color: var(--pavilion-ink);
+  background: var(--hero-surface);
+  color: var(--hero-ink);
   border: 1px solid var(--line-strong);
   border-top: 3px solid var(--accent);
   border-bottom: 0;
@@ -649,7 +672,7 @@ main {
   inset: 0;
   margin: 0;
   z-index: 0;
-  background: #080B10;
+  background: var(--hero-surface);
   overflow: hidden;
 }
 
@@ -658,9 +681,7 @@ main {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background:
-    linear-gradient(100deg, rgba(9, 12, 19, 0.96) 0%, rgba(9, 12, 19, 0.88) 44%, rgba(9, 12, 19, 0.56) 76%, rgba(9, 12, 19, 0.72) 100%),
-    linear-gradient(180deg, rgba(9, 12, 19, 0.35) 0%, transparent 32%, rgba(9, 12, 19, 0.85) 100%);
+  background: var(--hero-scrim);
   pointer-events: none;
 }
 
@@ -669,6 +690,7 @@ main {
   height: 100%;
   object-fit: cover;
   object-position: center;
+  opacity: var(--hero-img-opacity);
 }
 
 .clubHeroMedia figcaption {
@@ -679,7 +701,7 @@ main {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: rgba(248, 250, 252, 0.80);
+  color: var(--hero-muted);
   font-size: 0.74rem;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -697,17 +719,17 @@ main {
 .clubHeroCrestRow {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 20px;
+  gap: 12px;
+  margin-bottom: 14px;
 }
 
 .clubHeroCrest {
   width: 68px;
   height: 68px;
-  border-radius: 8px;
+  border-radius: 50%;
   object-fit: contain;
   background: #9E9E9E;
-  border: 1px solid rgba(255, 255, 255, 0.32);
+  border: 1.5px solid var(--line-strong);
   flex-shrink: 0;
 }
 
@@ -716,44 +738,44 @@ main {
   font-family: var(--font-ui);
   font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: #FBBF24;
+  color: var(--accent-text);
 }
 
 .clubHeroCopy h1 {
   font-family: var(--font-display);
-  font-size: clamp(2.45rem, 4.3vw, 3.85rem);
-  font-weight: 700;
-  line-height: 0.98;
+  font-size: clamp(2.65rem, 4.6vw, 4.2rem);
+  font-weight: 800;
+  line-height: 0.96;
   letter-spacing: 0.015em;
   text-transform: uppercase;
-  color: #FFFFFF;
+  color: var(--hero-ink);
   margin-bottom: 14px;
 }
 
 .clubHeroCopy h1 span {
   display: block;
-  color: #EF4444;
-  letter-spacing: 0.025em;
+  color: var(--accent-text);
+  letter-spacing: 0.02em;
 }
 
 .heroTeam {
   margin: 0 0 8px;
   font-family: var(--font-display);
-  font-size: 1.24rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  font-size: 1.28rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #F8FAFC;
+  color: var(--hero-ink);
 }
 
 .heroMotto {
   margin: 0 0 26px;
   max-width: 48ch;
-  font-size: 0.95rem;
-  line-height: 1.62;
-  color: #CBD5E1;
+  font-size: 0.96rem;
+  line-height: 1.64;
+  color: var(--hero-ink-2);
 }
 
 .actions.homeActions {
@@ -764,14 +786,15 @@ main {
 }
 
 .clubHero .secondary {
-  background: rgba(255, 255, 255, 0.08);
-  color: #FFFFFF;
-  border-color: rgba(255, 255, 255, 0.28);
+  background: var(--surface-alt);
+  color: var(--ink);
+  border-color: var(--line-strong);
 }
 
 .clubHero .secondary:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: #FFFFFF;
+  background: var(--surface);
+  border-color: var(--accent);
+  color: var(--accent-text);
 }
 
 .heroTextLink {
@@ -781,25 +804,22 @@ main {
   padding: 0 8px;
   font-size: 0.875rem;
   font-weight: 700;
-  color: #E2E8F0;
+  color: var(--accent-text);
   text-decoration: none;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.32);
+  border-bottom: 1px solid var(--line-strong);
   transition: color 0.15s var(--ease), border-color 0.15s var(--ease);
 }
 
 .heroTextLink:hover {
-  color: #FFFFFF;
-  border-bottom-color: #EF4444;
+  color: var(--ink);
+  border-bottom-color: var(--accent);
 }
 
 .clubHeroDossier {
   position: relative;
   z-index: 2;
-  background: rgba(11, 15, 23, 0.88);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-left: 3px solid #C81E25;
+  background: var(--surface-alt);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
   padding: 20px 22px;
 }
@@ -808,12 +828,12 @@ main {
   font-family: var(--font-ui);
   font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: #FBBF24;
+  color: var(--accent-text);
   padding-bottom: 10px;
   margin-bottom: 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  border-bottom: 1px solid var(--line-strong);
 }
 
 .clubHeroDossierList {
@@ -829,7 +849,7 @@ main {
   justify-content: space-between;
   gap: 12px;
   padding-bottom: 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--line);
 }
 
 .clubHeroDossierRow:last-child {
@@ -838,18 +858,18 @@ main {
 }
 
 .clubHeroDossierRow dt {
-  font-size: 0.76rem;
-  color: #94A3B8;
+  font-size: 0.78rem;
+  color: var(--muted);
   font-weight: 600;
 }
 
 .clubHeroDossierRow dd {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.06rem;
-  font-weight: 600;
+  font-size: 1.1rem;
+  font-weight: 700;
   letter-spacing: 0.02em;
-  color: #FFFFFF;
+  color: var(--ink);
   text-align: right;
 }
 
@@ -1032,19 +1052,19 @@ main {
   min-width: 64px;
   padding: 11px 10px 9px;
   border-radius: var(--radius-sm);
-  background: var(--pavilion-bg);
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: var(--surface-alt);
+  border: 1px solid var(--line-strong);
   text-align: center;
 }
 
 .cdUnit strong {
   display: block;
   font-family: var(--font-display);
-  font-size: 1.85rem;
+  font-size: 1.9rem;
   font-weight: 700;
   line-height: 0.96;
-  letter-spacing: 0.03em;
-  color: #FFFFFF;
+  letter-spacing: 0.02em;
+  color: var(--accent-text);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1055,7 +1075,7 @@ main {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #94A3B8;
+  color: var(--muted);
 }
 
 .cdSep {
@@ -1267,7 +1287,6 @@ main {
   padding: 16px 20px;
   border-radius: var(--radius-md);
   border: 1px solid var(--line-strong);
-  border-left: 3px solid var(--accent);
   background: var(--surface);
 }
 
@@ -3331,11 +3350,61 @@ main {
   gap: 16px;
 }
 
+.teamContactBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  padding: 20px;
+  margin-bottom: 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+
+.teamContactBarInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.teamContactKicker {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+.teamContactBarInfo strong {
+  font-family: var(--font-display);
+  font-size: 1.48rem;
+  font-weight: 700;
+  line-height: 1.06;
+  color: var(--ink);
+}
+
+.teamContactBarInfo small {
+  font-size: 0.84rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.teamContactBarActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
 .socialCard {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr);
   align-items: center;
-  gap: 14px;
+  gap: 12px 14px;
   padding: 20px;
   border-radius: var(--radius-md);
   border: 1px solid var(--line-strong);
@@ -3345,6 +3414,13 @@ main {
 
 .socialCard:hover {
   border-color: var(--accent);
+}
+
+.socialCardMeta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .socialCard h3 {
@@ -3358,7 +3434,7 @@ main {
 .socialIcon {
   width: 44px;
   height: 44px;
-  border-radius: var(--radius-sm);
+  border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3394,13 +3470,16 @@ main {
 }
 
 .socialBrandSvg {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
 }
 
 .socialPlatform {
-  font-family: var(--font-display);
-  font-size: 1.05rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   color: var(--muted);
   margin: 0;
 }
@@ -3526,9 +3605,9 @@ main {
 .downloadAppCard > img {
   width: 112px;
   height: 112px;
-  border-radius: 24px;
+  border-radius: 50%;
   background: #9E9E9E;
-  border: 1px solid var(--line-strong);
+  border: 1.5px solid var(--line-strong);
   object-fit: contain;
 }
 
@@ -3591,7 +3670,7 @@ main {
 }
 
 .portalsHero .clubHeroMedia::before {
-  background: linear-gradient(95deg, rgba(9, 12, 19, 0.96) 0%, rgba(9, 12, 19, 0.82) 52%, rgba(9, 12, 19, 0.34) 100%);
+  background: var(--hero-scrim);
 }
 
 .portalsHeroMeta {
@@ -3600,7 +3679,7 @@ main {
   gap: 16px;
   margin-top: 24px;
   padding-top: 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  border-top: 1px solid var(--line-strong);
 }
 
 .portalsStatBox strong {
@@ -3610,7 +3689,7 @@ main {
   font-weight: 800;
   letter-spacing: 0.01em;
   line-height: 1.02;
-  color: #FFFFFF;
+  color: var(--hero-ink);
   font-variant-numeric: tabular-nums;
 }
 
@@ -3621,7 +3700,7 @@ main {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--pavilion-muted);
+  color: var(--hero-muted);
 }
 
 .portalsSection {
@@ -4555,10 +4634,10 @@ main {
 .brandLogoPreviewRow img {
   width: 68px;
   height: 68px;
-  border-radius: 14px;
+  border-radius: 50%;
   object-fit: contain;
   background: #9E9E9E;
-  border: 1px solid var(--line-strong);
+  border: 1.5px solid var(--line-strong);
 }
 
 .brandAdminGrid label {
@@ -4604,10 +4683,10 @@ footer {
 .footerBrand img {
   width: 44px;
   height: 44px;
-  border-radius: 10px;
+  border-radius: 50%;
   object-fit: contain;
   background: #9E9E9E;
-  border: 1px solid var(--line-strong);
+  border: 1.5px solid var(--line-strong);
   flex-shrink: 0;
 }
 

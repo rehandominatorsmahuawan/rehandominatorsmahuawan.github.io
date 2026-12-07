@@ -25,7 +25,8 @@
   --danger-border: #FECACA;
   --shadow-soft: 0 2px 10px rgba(11, 15, 23, 0.04);
   --scrim-overlay: linear-gradient(180deg, rgba(246, 245, 240, 0.80) 0%, rgba(246, 245, 240, 0.94) 52%, #F6F5F0 100%);
-  --hero-photo-scrim: linear-gradient(112deg, rgba(11, 15, 23, 0.94) 0%, rgba(11, 15, 23, 0.78) 55%, rgba(11, 15, 23, 0.90) 100%);
+  --hero-photo-scrim: linear-gradient(112deg, rgba(255, 255, 255, 0.92) 0%, rgba(246, 245, 240, 0.84) 55%, rgba(235, 233, 225, 0.90) 100%);
+  --hero-img-opacity: 0.14;
   --brass-soft: rgba(180, 83, 9, 0.09);
   --win-soft: rgba(4, 120, 87, 0.10);
 }
@@ -56,7 +57,8 @@
   --danger-border: rgba(248, 113, 113, 0.36);
   --shadow-soft: 0 4px 16px rgba(0, 0, 0, 0.32);
   --scrim-overlay: linear-gradient(180deg, rgba(7, 10, 15, 0.78) 0%, rgba(7, 10, 15, 0.92) 54%, #070A0F 100%);
-  --hero-photo-scrim: linear-gradient(112deg, rgba(7, 10, 15, 0.95) 0%, rgba(7, 10, 15, 0.80) 55%, rgba(7, 10, 15, 0.92) 100%);
+  --hero-photo-scrim: linear-gradient(112deg, rgba(15, 20, 29, 0.90) 0%, rgba(15, 20, 29, 0.78) 55%, rgba(21, 28, 40, 0.88) 100%);
+  --hero-img-opacity: 0.24;
   --brass-soft: rgba(245, 158, 11, 0.14);
   --win-soft: rgba(52, 211, 153, 0.14);
 }
@@ -64,7 +66,7 @@
 [data-theme="royal"] {
   --bg-canvas: #F4F6FA;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #F7F9FD;
+  --bg-subtle: #EDF1F8;
   --bg-nav: rgba(244, 246, 250, 0.94);
   --bg-hero-start: #091020;
   --bg-hero-end: #172554;
@@ -87,7 +89,8 @@
   --danger-border: #FECACA;
   --shadow-soft: 0 2px 10px rgba(15, 23, 42, 0.04);
   --scrim-overlay: linear-gradient(180deg, rgba(244, 246, 250, 0.80) 0%, rgba(244, 246, 250, 0.94) 52%, #F4F6FA 100%);
-  --hero-photo-scrim: linear-gradient(112deg, rgba(9, 16, 32, 0.94) 0%, rgba(9, 16, 32, 0.78) 55%, rgba(23, 37, 84, 0.90) 100%);
+  --hero-photo-scrim: linear-gradient(112deg, rgba(255, 255, 255, 0.92) 0%, rgba(244, 246, 250, 0.84) 55%, rgba(237, 241, 248, 0.90) 100%);
+  --hero-img-opacity: 0.14;
   --brass-soft: rgba(180, 83, 9, 0.09);
   --win-soft: rgba(4, 120, 87, 0.10);
 }
@@ -95,7 +98,7 @@
 [data-theme="emerald"] {
   --bg-canvas: #F4F7F5;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #F7FAF8;
+  --bg-subtle: #ECF2EE;
   --bg-nav: rgba(244, 247, 245, 0.94);
   --bg-hero-start: #081C15;
   --bg-hero-end: #0F5132;
@@ -118,7 +121,8 @@
   --danger-border: #FECACA;
   --shadow-soft: 0 2px 10px rgba(11, 25, 18, 0.04);
   --scrim-overlay: linear-gradient(180deg, rgba(244, 247, 245, 0.80) 0%, rgba(244, 247, 245, 0.94) 52%, #F4F7F5 100%);
-  --hero-photo-scrim: linear-gradient(112deg, rgba(8, 28, 21, 0.94) 0%, rgba(8, 28, 21, 0.78) 55%, rgba(15, 81, 50, 0.90) 100%);
+  --hero-photo-scrim: linear-gradient(112deg, rgba(255, 255, 255, 0.92) 0%, rgba(244, 247, 245, 0.84) 55%, rgba(236, 242, 238, 0.90) 100%);
+  --hero-img-opacity: 0.14;
   --brass-soft: rgba(180, 83, 9, 0.09);
   --win-soft: rgba(4, 120, 87, 0.10);
 }
@@ -166,7 +170,7 @@ h1, h2, h3,
 .matchCardHead strong,
 .webFooterBrand strong,
 .honourCardTitle {
-  font-family: 'Oswald', 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Barlow Condensed', 'Plus Jakarta Sans', sans-serif;
   letter-spacing: 0.015em;
   text-wrap: balance;
 }
@@ -264,10 +268,10 @@ img {
   position: relative;
   width: 112px;
   height: 112px;
-  border-radius: 28px;
+  border-radius: 50%;
   background: #9E9E9E;
-  border: 1px solid var(--border-strong);
-  box-shadow: 0 20px 44px -14px rgba(15, 23, 42, 0.28);
+  border: 2px solid var(--border-strong);
+  box-shadow: 0 20px 44px -14px rgba(15, 23, 42, 0.24);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -286,7 +290,7 @@ img {
 .welcomeHalo {
   position: absolute;
   inset: -16px;
-  border-radius: 36px;
+  border-radius: 50%;
   border: 2px solid var(--brand-blue);
   opacity: 0;
   animation: rdmHaloPulse 1.25s 0.15s var(--ease-out) forwards;
@@ -309,12 +313,12 @@ img {
 }
 
 .welcomeTitle {
-  font-family: 'Oswald', 'Plus Jakarta Sans', sans-serif;
-  font-size: clamp(1.5rem, 5.6vw, 1.95rem);
-  font-weight: 700;
+  font-family: 'Barlow Condensed', 'Plus Jakarta Sans', sans-serif;
+  font-size: clamp(1.6rem, 5.8vw, 2.05rem);
+  font-weight: 800;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  line-height: 1.08;
+  line-height: 1.05;
   color: var(--ink-primary);
 }
 
@@ -538,10 +542,10 @@ button:disabled {
 .topBrand img {
   width: 38px;
   height: 38px;
-  border-radius: 10px;
+  border-radius: 50%;
   object-fit: contain;
   background: #9E9E9E;
-  border: 1px solid var(--border-strong);
+  border: 1.5px solid var(--border-strong);
   padding: 0;
   flex-shrink: 0;
 }
@@ -723,7 +727,7 @@ button:disabled {
 .drawerBrandLockup img {
   width: 46px;
   height: 46px;
-  border-radius: 12px;
+  border-radius: 50%;
   background: #9E9E9E;
   border: 1.5px solid var(--border-strong);
   padding: 0;
@@ -903,10 +907,10 @@ button:disabled {
   position: relative;
   overflow: hidden;
   border-radius: var(--radius-xl);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--border-hairline);
   border-top: 3px solid var(--brand-blue);
-  background: var(--bg-hero-start);
-  color: #F8FAFC;
+  background: var(--bg-surface);
+  color: var(--ink-primary);
   padding: 20px;
   box-shadow: var(--shadow-soft);
 }
@@ -922,11 +926,7 @@ button:disabled {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.42;
-}
-
-[data-theme="floodlight"] .heroPhotoLayer img {
-  opacity: 0.42;
+  opacity: var(--hero-img-opacity, 0.14);
 }
 
 .heroPhotoLayer::after {
@@ -960,18 +960,8 @@ button:disabled {
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
-}
-
-.heroCrestBadge {
-  width: 56px;
-  height: 56px;
-  border-radius: 12px;
-  background: #9E9E9E;
-  border: 1px solid rgba(255, 255, 255, 0.30);
-  object-fit: contain;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
 }
 
 .heroEyebrow {
@@ -984,7 +974,7 @@ button:disabled {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #FBBF24;
+  color: var(--brand-text);
   margin-bottom: 4px;
   text-align: center;
 }
@@ -998,13 +988,13 @@ button:disabled {
 .heroDisplayTitle {
   margin: 0 auto;
   max-width: 100%;
-  font-family: 'Oswald', 'Plus Jakarta Sans', sans-serif;
-  font-size: clamp(1.45rem, 4.8vw, 2.3rem);
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-family: 'Barlow Condensed', 'Plus Jakarta Sans', sans-serif;
+  font-size: clamp(1.6rem, 5.2vw, 2.55rem);
+  font-weight: 800;
+  letter-spacing: 0.015em;
   text-transform: uppercase;
-  line-height: 1.05;
-  color: #FFFFFF;
+  line-height: 1.02;
+  color: var(--ink-primary);
   white-space: normal;
   text-wrap: balance;
   text-align: center;
@@ -1016,14 +1006,14 @@ button:disabled {
   }
 
   .heroBannerTop {
-    gap: 8px;
+    gap: 6px;
   }
 }
 
 .heroBannerCopy p {
   margin: 6px 0 0;
   font-size: 0.85rem;
-  color: #E2E8F0;
+  color: var(--ink-secondary);
   font-weight: 600;
   text-align: center;
 }
@@ -1031,7 +1021,7 @@ button:disabled {
 .heroBannerBottom {
   width: 100%;
   padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 1px solid var(--border-hairline);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1048,7 +1038,7 @@ button:disabled {
   gap: 6px 10px;
   font-size: 0.8rem;
   font-weight: 600;
-  color: #CBD5E1;
+  color: var(--ink-muted);
 }
 
 .heroToolbarActions {
@@ -1073,15 +1063,15 @@ button:disabled {
 }
 
 .heroGhostBtn {
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.10);
-  color: #FFFFFF;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
 }
 
 .heroGhostBtn:hover {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: #FFFFFF;
-  color: #FFFFFF;
+  background: var(--bg-surface);
+  border-color: var(--brand-blue);
+  color: var(--brand-text);
 }
 
 .heroPrimaryBtn {
@@ -1133,9 +1123,9 @@ button:disabled {
 
 .kpiValue {
   display: block;
-  font-family: 'Oswald', 'Plus Jakarta Sans', sans-serif;
-  font-size: 1.7rem;
-  font-weight: 700;
+  font-family: 'Barlow Condensed', 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.75rem;
+  font-weight: 800;
   line-height: 1;
   color: var(--brand-text);
 }
@@ -1182,9 +1172,9 @@ button:disabled {
 
 .factBox strong {
   display: block;
-  font-family: 'Oswald', 'Plus Jakarta Sans', sans-serif;
-  font-size: 1.55rem;
-  font-weight: 700;
+  font-family: 'Barlow Condensed', 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.6rem;
+  font-weight: 800;
   line-height: 1;
   color: var(--brand-text);
 }
@@ -1706,9 +1696,9 @@ button:disabled {
 .webFooterBrand img {
   width: 40px;
   height: 40px;
-  border-radius: 10px;
+  border-radius: 50%;
   background: #9E9E9E;
-  border: 1px solid var(--border-strong);
+  border: 1.5px solid var(--border-strong);
   padding: 0;
   object-fit: contain;
   flex-shrink: 0;
@@ -1777,9 +1767,9 @@ button:disabled {
 .portalSingleFooterBrand img {
   width: 36px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: 50%;
   background: #9E9E9E;
-  border: 1px solid var(--border-strong);
+  border: 1.5px solid var(--border-strong);
   object-fit: contain;
   flex-shrink: 0;
 }
@@ -1958,9 +1948,9 @@ body.keyboard-open .bottomNav {
   width: 84px;
   height: 84px;
   margin: 0 auto 14px;
-  border-radius: 22px;
+  border-radius: 50%;
   background: #9E9E9E;
-  border: 1px solid var(--border-strong);
+  border: 2px solid var(--border-strong);
   padding: 0;
   overflow: hidden;
 }
@@ -2034,8 +2024,8 @@ body.keyboard-open .bottomNav {
 
 .portalAccessCard h4 {
   margin: 0;
-  font-family: 'Oswald', 'Plus Jakarta Sans', sans-serif;
-  font-size: 1.08rem;
+  font-family: 'Barlow Condensed', 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.15rem;
   font-weight: 700;
   letter-spacing: 0.015em;
   color: var(--ink-primary);
@@ -2198,9 +2188,9 @@ body.keyboard-open .bottomNav {
 
 .statCell strong {
   display: block;
-  font-family: 'Oswald', 'Plus Jakarta Sans', sans-serif;
-  font-size: 1.5rem;
-  font-weight: 700;
+  font-family: 'Barlow Condensed', 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.55rem;
+  font-weight: 800;
   line-height: 1;
   color: var(--ink-primary);
 }
@@ -2451,7 +2441,7 @@ body.keyboard-open .bottomNav {
 .socialRowIcon {
   width: 42px;
   height: 42px;
-  border-radius: var(--radius-sm);
+  border-radius: 50%;
   background: var(--bg-subtle);
   border: 1px solid var(--border-hairline);
   color: var(--brand-text);
@@ -2459,6 +2449,12 @@ body.keyboard-open .bottomNav {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  overflow: hidden;
+}
+
+.socialRowIcon svg {
+  width: 24px;
+  height: 24px;
 }
 
 .socialRowMeta {
@@ -2945,9 +2941,9 @@ body.keyboard-open .bottomNav {
 
 .matchSummaryItem strong {
   display: block;
-  font-family: 'Oswald', 'Plus Jakarta Sans', sans-serif;
-  font-size: 1.6rem;
-  font-weight: 700;
+  font-family: 'Barlow Condensed', 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.65rem;
+  font-weight: 800;
   color: var(--ink-primary);
   line-height: 1;
 }
@@ -3779,12 +3775,13 @@ body.keyboard-open .bottomNav {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 52px;
-  padding: 10px 12px;
+  min-height: 54px;
+  padding: 11px 13px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-hairline);
-  background: var(--bg-subtle);
+  background: var(--bg-surface);
   color: var(--ink-primary);
+  box-shadow: var(--shadow-soft);
   text-align: left;
   cursor: pointer;
   transition: border-color 0.14s var(--ease-out), background-color 0.14s var(--ease-out), transform 0.12s var(--ease-out);
@@ -3792,14 +3789,14 @@ body.keyboard-open .bottomNav {
 
 .moreQuickTile:hover {
   border-color: var(--brand-blue);
-  background: var(--bg-surface);
+  background: var(--bg-subtle);
   transform: translateY(-1px);
 }
 
 .moreQuickIcon {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
   background: var(--brand-soft);
   color: var(--brand-text);
   display: inline-flex;
@@ -3814,6 +3811,51 @@ body.keyboard-open .bottomNav {
   line-height: 1.2;
   color: var(--ink-primary);
   min-width: 0;
+}
+
+.trophyJumpCard {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 16px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  box-shadow: var(--shadow-soft);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s var(--ease-out), transform 0.14s var(--ease-out);
+}
+
+.trophyJumpCard:hover {
+  border-color: var(--brand-blue);
+  transform: translateY(-1px);
+}
+
+.trophyJumpLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.trophyJumpLeft strong {
+  display: block;
+  font-family: 'Barlow Condensed', 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink-primary);
+}
+
+.trophyJumpLeft span {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
 }
 
 .aboutFactsGrid {
@@ -3849,8 +3891,8 @@ body.keyboard-open .bottomNav {
 .aboutFactCell strong {
   display: block;
   margin-top: 3px;
-  font-family: 'Oswald', 'Plus Jakarta Sans', sans-serif;
-  font-size: 1rem;
+  font-family: 'Barlow Condensed', 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.05rem;
   font-weight: 700;
   letter-spacing: 0.01em;
   color: var(--ink-primary);

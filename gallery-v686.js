@@ -76,7 +76,7 @@
             <img src="${esc(x.image)}" alt="${esc(mini(note))}" loading="lazy" decoding="async" referrerPolicy="no-referrer" onerror="this.onerror=null;this.src='assets/rdm-logo.png?v=7400'" onclick="zoom(this.src)">
             <figcaption>
               <div class="galleryAlbumName">${mini(album)}</div>
-              <div class="galleryDateTime">${when(x.createdMs) || 'Club Archive'}</div>
+              <div class="galleryDateTime">${when(x.createdMs) || 'Team Archive'}</div>
               <div class="galleryNote">${mini(note)}</div>
             </figcaption>
             ${rdmAdmin() ? `<div class="galleryAdminActions">

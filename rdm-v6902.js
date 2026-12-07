@@ -121,14 +121,14 @@
       <div class="sectionHead subHead">
         <div>
           <span>Identity &amp; Assets</span>
-          <h2>Club Crest &amp; Branding</h2>
-          <p>Update the official club logo, favicon, app icon, and social share preview — syncs across Web &amp; APK</p>
+          <h2>Team Crest &amp; Branding</h2>
+          <p>Update the official team logo, favicon, app icon, and social share preview — syncs across Web &amp; APK</p>
         </div>
       </div>
       <div class="brandLogoPreviewRow">
         <img id="brandLogoPreview" src="${esc(logo)}" alt="Current RDM Logo">
         <div>
-          <strong>Current Club Crest</strong>
+          <strong>Current Team Crest</strong>
           <p>Displayed across header, hero emblem, footer, and Android APK.</p>
           <button type="button" class="tinyBtn danger" onclick="rdmResetBrandAsset('logo')">Reset to Default Logo</button>
         </div>
@@ -139,7 +139,7 @@
         <label><span>PWA / App Icon</span><input id="brandAppFile" type="file" accept="image/*"><button type="button" class="primary" onclick="rdmSaveBrandAsset('appIcon','brandAppFile')">Update App Icon</button></label>
         <label><span>Social / SEO Preview</span><input id="brandSocialFile" type="file" accept="image/*"><button type="button" class="primary" onclick="rdmSaveBrandAsset('socialPreview','brandSocialFile')">Update Preview</button></label>
       </div>
-      <p class="adminHint">Player portraits are edited inside individual player profiles; club trophy imagery remains preserved.</p>
+      <p class="adminHint">Player portraits are edited inside individual player profiles; team trophy imagery remains preserved.</p>
     </section>`;
   }
 

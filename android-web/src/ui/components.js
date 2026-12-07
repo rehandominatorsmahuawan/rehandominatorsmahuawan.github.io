@@ -421,11 +421,23 @@ export async function downloadPlayerProfileCard({ player, brandLogo }) {
   let logo = null;
   try { logo = await loadImg(brandLogo || CLUB_INFO.logoPath); } catch (_) {}
   if (logo) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(121, 157, 37, 0, Math.PI * 2);
+    ctx.fillStyle = '#9E9E9E';
+    ctx.fill();
+    ctx.clip();
     ctx.drawImage(logo, 84, 120, 74, 74);
+    ctx.restore();
+    ctx.strokeStyle = '#DFDDD3';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(121, 157, 37, 0, Math.PI * 2);
+    ctx.stroke();
   }
   ctx.textAlign = 'left';
   ctx.fillStyle = '#0B0F17';
-  ctx.font = '700 34px "Oswald", "Plus Jakarta Sans", sans-serif';
+  ctx.font = '700 34px "Barlow Condensed", "Plus Jakarta Sans", sans-serif';
   ctx.fillText('REHAN DOMINATORS MAHUAWAN', 176, 156);
   ctx.fillStyle = '#5C6575';
   ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
@@ -454,7 +466,7 @@ export async function downloadPlayerProfileCard({ player, brandLogo }) {
 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#0B0F17';
-  ctx.font = '700 58px "Oswald", "Plus Jakarta Sans", sans-serif';
+  ctx.font = '700 58px "Barlow Condensed", "Plus Jakarta Sans", sans-serif';
   ctx.fillText(formatTextCase(player.name), W / 2, 580);
 
   roundRect(120, 620, 840, 124, 18, '#F6F5F0', '#DFDDD3');

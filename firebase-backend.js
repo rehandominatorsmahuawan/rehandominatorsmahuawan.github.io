@@ -644,7 +644,7 @@ function renderAdminPasswordGate() {
         <div>
           <span class="sectionKicker">Protected Management Access</span>
           <h2>Admin Command Workspace</h2>
-          <p>Rehan Dominators Mahuawan · Full Club &amp; Squad Control</p>
+          <p>Rehan Dominators Mahuawan · Full Team &amp; Squad Control</p>
         </div>
       </div>
       <p class="playerLockDesc">Enter the Admin Password to unlock fixtures, scorecards, squad profiles, tournaments, honours, gallery, branding, and private access links. Opening Admin Panel from the Portals Hub always requires password verification.</p>
@@ -772,8 +772,10 @@ render = function () {
       : `<button class="secondary socialAction" disabled>Pending</button>`;
     return `<article class="socialCard">
       <div class="socialIcon">${media}</div>
-      <h3>${esc(mini(titleText || 'Channel'))}</h3>
-      ${showPlatform ? `<p class="socialPlatform">${esc(mini(rawName))}</p>` : ''}
+      <div class="socialCardMeta">
+        <h3>${esc(mini(titleText || 'Channel'))}</h3>
+        ${showPlatform ? `<p class="socialPlatform">${esc(mini(rawName))}</p>` : ''}
+      </div>
       <div class="socialActions">${open}${rdmAdmin() ? `<button class="tinyBtn socialAction" onclick="editSocial(${i})">Edit</button><button class="tinyBtn socialAction danger" onclick="removeItem('socials',${i})">Delete</button>` : ''}</div>
     </article>`;
   }).join('');

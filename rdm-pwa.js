@@ -61,7 +61,7 @@
     return {
       noun: 'RDM App',
       title: 'Install Rehan Dominators App',
-      desc: 'Install the official RDM club app for quick home-screen access and offline readiness.'
+      desc: 'Install the official RDM team app for quick home-screen access and offline readiness.'
     };
   }
 

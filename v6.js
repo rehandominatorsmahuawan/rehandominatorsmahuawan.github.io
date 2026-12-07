@@ -1545,7 +1545,7 @@ function buildAdminManagerHtml(type) {
   if (type === 'records') {
     const arr = (typeof V6 !== 'undefined' && Array.isArray(V6.records)) ? V6.records : [];
     return {
-      title: 'Manage Club Records',
+      title: 'Manage Team Records',
       sub: 'Curate Player, Team, and Partnership records',
       top: `<div class="adminManagerTopBtns"><button type="button" class="primary" onclick="v63AddPlayerRecord()">+ Player Record</button><button type="button" class="secondary" onclick="v63AddTeamRecord()">+ Team Record</button><button type="button" class="secondary" onclick="v63AddPartnershipRecord()">+ Partnership</button></div>`,
       body: listWrap(arr.map(r => {
@@ -1598,8 +1598,8 @@ function buildAdminManagerHtml(type) {
   if (type === 'honours') {
     const arr = (typeof D !== 'undefined' && Array.isArray(D.honours)) ? D.honours : [];
     return {
-      title: 'Manage Club Honours & Trophies',
-      sub: 'Add, edit, upload trophy photo, or remove club silverware',
+      title: 'Manage Team Honours & Trophies',
+      sub: 'Add, edit, upload trophy photo, or remove team silverware',
       top: `<div class="adminManagerTopBtns"><button type="button" class="primary" onclick="openEdit('honour')">+ Add Honour</button></div>`,
       body: listWrap(arr.map((h, i) => `<div class="adminManagerRow"><div class="adminManagerMeta"><strong>${admEsc(h.year)} · ${mini(h.title || 'Honour')}</strong><small>${admEsc(h.sub || '')}</small></div><div class="adminManagerBtns"><button type="button" class="tinyBtn" onclick="editHonour(${i})">Edit</button><button type="button" class="tinyBtn deleteBtn" onclick="removeItem('honours',${i})">Delete</button></div></div>`), 'No honours added yet')
     };
@@ -1607,7 +1607,7 @@ function buildAdminManagerHtml(type) {
   if (type === 'gallery') {
     const arr = (typeof D !== 'undefined' && Array.isArray(D.gallery)) ? D.gallery : [];
     return {
-      title: 'Manage Club Gallery',
+      title: 'Manage Team Gallery',
       sub: 'Upload new photos, edit captions/images, change albums, or delete items',
       top: `<div class="adminManagerTopBtns"><button type="button" class="primary" onclick="openEdit('gallery')">+ Add Gallery Photo</button></div>`,
       body: listWrap(arr.map(g => `<div class="adminManagerRow"><div class="adminManagerMeta"><strong>${mini(g.caption || 'RDM Memory')}</strong><small>${admEsc(g.album || 'MEMORIES')}</small></div><div class="adminManagerBtns"><button type="button" class="tinyBtn" onclick="editGallery('${admEsc(g._docId)}')">Edit</button><button type="button" class="tinyBtn" onclick="moveGalleryPhoto?.('${admEsc(g._docId)}','${admEsc((g.album || 'MEMORIES').toUpperCase())}')">Move</button><button type="button" class="tinyBtn deleteBtn" onclick="xdelete('Gallery','${admEsc(g._docId)}')">Delete</button></div></div>`), 'No gallery photos yet')
@@ -1617,7 +1617,7 @@ function buildAdminManagerHtml(type) {
     const arr = (typeof D !== 'undefined' && Array.isArray(D.socials)) ? D.socials : [];
     return {
       title: 'Manage Official Social Links',
-      sub: 'Add, edit, or delete club social media channels',
+      sub: 'Add, edit, or delete team social media channels',
       top: `<div class="adminManagerTopBtns"><button type="button" class="primary" onclick="openEdit('social')">+ Add Social Link</button></div>`,
       body: listWrap(arr.map((s, i) => `<div class="adminManagerRow"><div class="adminManagerMeta"><strong>${mini(s.displayName || s.name || 'Social')}</strong><small>${admEsc(s.url || 'Link not set')}</small></div><div class="adminManagerBtns"><button type="button" class="tinyBtn" onclick="editSocial(${i})">Edit</button><button type="button" class="tinyBtn deleteBtn" onclick="removeItem('socials',${i})">Delete</button></div></div>`), 'No social links yet')
     };
@@ -1757,7 +1757,7 @@ function v61Admin(force = false) {
         <button type="button" onclick="${jump('adminModulesGrid')}">Operations Console</button>
         <button type="button" id="adminSideNavSquadBtn" onclick="${jump('adminPlayerManager')}">Squad Profiles (${nPlayers})</button>
         <button type="button" onclick="${jump('adminAccessLinksBox')}">Portals &amp; Keys</button>
-        <button type="button" onclick="document.querySelector('.brandAdminBox')?.scrollIntoView({behavior:'smooth',block:'start'})">Club Branding</button>
+        <button type="button" onclick="document.querySelector('.brandAdminBox')?.scrollIntoView({behavior:'smooth',block:'start'})">Team Branding</button>
         <button type="button" onclick="${jump('adminFirebaseEmailCard')}">Auth Email SDK</button>
       </nav>
       <div class="adminSideFooter">
@@ -1779,7 +1779,7 @@ function v61Admin(force = false) {
         </div>
       </div>
 
-      <div class="adminKpiGrid" id="adminKpiOverview" aria-label="Club overview counts">
+      <div class="adminKpiGrid" id="adminKpiOverview" aria-label="Team overview counts">
         <div class="adminKpiCard"><span>Squad</span><strong data-kpi="players">${nPlayers}</strong><small>Registered Players</small></div>
         <div class="adminKpiCard"><span>Fixtures</span><strong data-kpi="matches">${nMatches}</strong><small>Matches &amp; Results</small></div>
         <div class="adminKpiCard"><span>Competitions</span><strong data-kpi="tournaments">${nTourn}</strong><small>Tournaments</small></div>
@@ -1827,7 +1827,7 @@ function v61Admin(force = false) {
 
         <section class="adminModuleCard">
           <div class="adminModuleHead">
-            <span class="sectionKicker">03 · Media, News &amp; Club Channels</span>
+            <span class="sectionKicker">03 · Media, News &amp; Team Channels</span>
             <h3>Announcements, Honours &amp; Branding</h3>
           </div>
           <div class="adminModuleActions">
