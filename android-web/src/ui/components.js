@@ -189,28 +189,28 @@ export function openThemeSheet({ currentTheme, onSelectTheme }) {
   overlay.className = 'sheetOverlay show';
   const themes = [
     {
+      id: 'crimson',
+      name: 'RDM Crimson',
+      desc: 'Official Mineral Chalk & RDM Crimson',
+      swatches: ['#F6F5F0', '#FFFFFF', '#C81E25']
+    },
+    {
+      id: 'floodlight',
+      name: 'Floodlight Carbon',
+      desc: 'Stadium Night Carbon & Championship Gold',
+      swatches: ['#070A0F', '#0F141D', '#DC2626']
+    },
+    {
       id: 'royal',
       name: 'Royal Cobalt',
       desc: 'Crisp Daylight Frost & Midnight Cobalt',
       swatches: ['#F5F7FB', '#FFFFFF', '#1D4ED8']
     },
     {
-      id: 'floodlight',
-      name: 'Floodlight Navy',
-      desc: 'Deep Stadium Navy & Championship Gold',
-      swatches: ['#070C18', '#0F172A', '#2563EB']
-    },
-    {
       id: 'emerald',
       name: 'Pavilion Emerald',
       desc: 'Classic Turf Mint & Pavilion Emerald',
       swatches: ['#F6F9F7', '#FFFFFF', '#0F5132']
-    },
-    {
-      id: 'crimson',
-      name: 'Test Crimson',
-      desc: 'Editorial Chalk & Cricket Leather Crimson',
-      swatches: ['#FAF7F6', '#FFFFFF', '#9F1239']
     }
   ];
 
@@ -410,13 +410,13 @@ export async function downloadPlayerProfileCard({ player, brandLogo }) {
   };
 
   const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, '#F5F7FB');
-  bg.addColorStop(1, '#E8EEF8');
+  bg.addColorStop(0, '#F6F5F0');
+  bg.addColorStop(1, '#EBE9E1');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  roundRect(40, 40, W - 80, H - 80, 28, '#FFFFFF', '#DCE4F0');
-  roundRect(80, 80, W - 160, 8, 4, '#1D4ED8', null);
+  roundRect(40, 40, W - 80, H - 80, 28, '#FFFFFF', '#DFDDD3');
+  roundRect(80, 80, W - 160, 8, 4, '#C81E25', null);
 
   let logo = null;
   try { logo = await loadImg(brandLogo || CLUB_INFO.logoPath); } catch (_) {}
@@ -424,10 +424,10 @@ export async function downloadPlayerProfileCard({ player, brandLogo }) {
     ctx.drawImage(logo, 84, 120, 74, 74);
   }
   ctx.textAlign = 'left';
-  ctx.fillStyle = '#0B1324';
-  ctx.font = '700 34px "Outfit", "Plus Jakarta Sans", sans-serif';
+  ctx.fillStyle = '#0B0F17';
+  ctx.font = '700 34px "Oswald", "Plus Jakarta Sans", sans-serif';
   ctx.fillText('REHAN DOMINATORS MAHUAWAN', 176, 156);
-  ctx.fillStyle = '#576780';
+  ctx.fillStyle = '#5C6575';
   ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
   ctx.fillText('MAHUAWAN · GOPALGANJ · BIHAR', 176, 186);
 
@@ -445,7 +445,7 @@ export async function downloadPlayerProfileCard({ player, brandLogo }) {
     const sc = Math.max(280 / avatar.width, 280 / avatar.height);
     ctx.drawImage(avatar, W / 2 - (avatar.width * sc) / 2, 370 - (avatar.height * sc) / 2, avatar.width * sc, avatar.height * sc);
     ctx.restore();
-    ctx.strokeStyle = '#1D4ED8';
+    ctx.strokeStyle = '#C81E25';
     ctx.lineWidth = 8;
     ctx.beginPath();
     ctx.arc(W / 2, 370, 146, 0, Math.PI * 2);
@@ -453,25 +453,25 @@ export async function downloadPlayerProfileCard({ player, brandLogo }) {
   }
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#0B1324';
-  ctx.font = '700 58px "Outfit", "Plus Jakarta Sans", sans-serif';
+  ctx.fillStyle = '#0B0F17';
+  ctx.font = '700 58px "Oswald", "Plus Jakarta Sans", sans-serif';
   ctx.fillText(formatTextCase(player.name), W / 2, 580);
 
-  roundRect(120, 620, 840, 124, 18, '#F5F7FB', '#DCE4F0');
-  ctx.fillStyle = '#1D4ED8';
+  roundRect(120, 620, 840, 124, 18, '#F6F5F0', '#DFDDD3');
+  ctx.fillStyle = '#B91C1C';
   ctx.font = '700 16px "Plus Jakarta Sans", sans-serif';
   ctx.fillText('PLAYER CODE', 330, 662);
   ctx.fillText('JERSEY NUMBER', 750, 662);
-  ctx.fillStyle = '#0B1324';
+  ctx.fillStyle = '#0B0F17';
   ctx.font = '700 30px "JetBrains Mono", monospace';
   ctx.fillText(PLAYER_CODES[player.id] || player.id, 330, 708);
   ctx.fillText(player.jersey ? `#${player.jersey}` : '—', 750, 708);
 
-  roundRect(120, 774, 840, 140, 18, '#EAEFF7', '#DCE4F0');
-  ctx.fillStyle = '#1D4ED8';
+  roundRect(120, 774, 840, 140, 18, '#EBE9E1', '#DFDDD3');
+  ctx.fillStyle = '#B91C1C';
   ctx.font = '700 24px "Plus Jakarta Sans", sans-serif';
   ctx.fillText(formatTextCase(player.role || ''), W / 2, 828);
-  ctx.fillStyle = '#27344D';
+  ctx.fillStyle = '#343C4A';
   ctx.font = '600 20px "Plus Jakarta Sans", sans-serif';
   ctx.fillText(formatTextCase(player.detail || '').slice(0, 66), W / 2, 872);
 

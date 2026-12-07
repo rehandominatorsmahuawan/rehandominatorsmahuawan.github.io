@@ -43,19 +43,19 @@ export async function triggerWebPwaInstall() {
   return false;
 }
 
-export async function syncStatusBarTheme(themeKey = 'royal') {
+export async function syncStatusBarTheme(themeKey = 'crimson') {
   const normalized =
     themeKey === 'night' || themeKey === 'carbon' || themeKey === 'floodlight' ? 'floodlight' :
     themeKey === 'emerald' ? 'emerald' :
-    themeKey === 'copper' || themeKey === 'crimson' ? 'crimson' : 'royal';
+    themeKey === 'royal' ? 'royal' : 'crimson';
 
   const colorMap = {
-    royal: '#F5F7FB',
-    floodlight: '#070C18',
-    emerald: '#F6F9F7',
-    crimson: '#FAF7F6'
+    crimson: '#F6F5F0',
+    floodlight: '#070A0F',
+    royal: '#F4F6FA',
+    emerald: '#F4F7F5'
   };
-  const color = colorMap[normalized] || colorMap.royal;
+  const color = colorMap[normalized] || colorMap.crimson;
   const meta = document.getElementById('rdmThemeMeta');
   if (meta) meta.content = color;
 
@@ -68,7 +68,7 @@ export async function syncStatusBarTheme(themeKey = 'royal') {
 }
 
 export async function initNativeShell(onBackPress) {
-  const savedTheme = localStorage.getItem('rdm-app-theme') || 'royal';
+  const savedTheme = localStorage.getItem('rdm-app-theme') || 'crimson';
   await syncStatusBarTheme(savedTheme);
 
   if (Capacitor.isNativePlatform()) {

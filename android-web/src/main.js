@@ -2,10 +2,9 @@ import '@fontsource/plus-jakarta-sans/400.css';
 import '@fontsource/plus-jakarta-sans/500.css';
 import '@fontsource/plus-jakarta-sans/600.css';
 import '@fontsource/plus-jakarta-sans/700.css';
-import '@fontsource/outfit/500.css';
-import '@fontsource/outfit/600.css';
-import '@fontsource/outfit/700.css';
-import '@fontsource/outfit/800.css';
+import '@fontsource/oswald/500.css';
+import '@fontsource/oswald/600.css';
+import '@fontsource/oswald/700.css';
 import '@fontsource/jetbrains-mono/500.css';
 import '@fontsource/jetbrains-mono/600.css';
 import '@fontsource/jetbrains-mono/700.css';
@@ -110,10 +109,10 @@ import {
 } from './utils/live-score.js';
 
 const THEMES = [
+  { id: 'crimson', label: 'RDM Crimson', desc: 'Official Mineral Chalk & RDM Crimson', swatches: ['#F6F5F0', '#FFFFFF', '#C81E25'] },
+  { id: 'floodlight', label: 'Floodlight Carbon', desc: 'Stadium Night Carbon & Championship Gold', swatches: ['#070A0F', '#0F141D', '#DC2626'] },
   { id: 'royal', label: 'Royal Cobalt', desc: 'Crisp Daylight Frost & Midnight Cobalt', swatches: ['#F5F7FB', '#FFFFFF', '#1D4ED8'] },
-  { id: 'floodlight', label: 'Floodlight Navy', desc: 'Deep Stadium Navy & Championship Gold', swatches: ['#070C18', '#0F172A', '#2563EB'] },
-  { id: 'emerald', label: 'Pavilion Emerald', desc: 'Classic Turf Mint & Pavilion Emerald', swatches: ['#F6F9F7', '#FFFFFF', '#0F5132'] },
-  { id: 'crimson', label: 'Test Crimson', desc: 'Editorial Chalk & Cricket Leather Crimson', swatches: ['#FAF7F6', '#FFFFFF', '#9F1239'] }
+  { id: 'emerald', label: 'Pavilion Emerald', desc: 'Classic Turf Mint & Pavilion Emerald', swatches: ['#F6F9F7', '#FFFFFF', '#0F5132'] }
 ];
 
 const ui = {
@@ -274,25 +273,24 @@ function stepBackOne() {
 }
 
 function migrateThemeId(id) {
-  if (id === 'leather' || id === 'turf' || id === 'azure' || id === 'alabaster' || id === 'daylight') return 'royal';
+  if (id === 'copper' || id === 'leather' || id === 'turf' || id === 'azure' || id === 'alabaster' || id === 'daylight') return 'crimson';
   if (id === 'carbon' || id === 'night') return 'floodlight';
-  if (id === 'copper') return 'crimson';
-  return THEMES.some(t => t.id === id) ? id : 'royal';
+  return THEMES.some(t => t.id === id) ? id : 'crimson';
 }
 
 function loadInitialTheme() {
   try {
-    const raw = localStorage.getItem('rdm-app-theme') || 'royal';
+    const raw = localStorage.getItem('rdm-app-theme') || 'crimson';
     const next = migrateThemeId(raw);
     if (next !== raw) localStorage.setItem('rdm-app-theme', next);
     return next;
   } catch {
-    return 'royal';
+    return 'crimson';
   }
 }
 
 function getThemeLabel(id) {
-  return THEMES.find(t => t.id === id)?.label || 'Royal Cobalt';
+  return THEMES.find(t => t.id === id)?.label || 'RDM Crimson';
 }
 
 function applyTheme(nextTheme) {
@@ -317,7 +315,7 @@ function currentReleasesUrl() {
 }
 
 function currentAppVersion() {
-  return String(state.nativeVersionName || state.appVersion || APP_BUILD_INFO.versionName || CLUB_INFO.appVersion || '1.3.0').replace(/^v/i, '');
+  return String(state.nativeVersionName || state.appVersion || APP_BUILD_INFO.versionName || CLUB_INFO.appVersion || '1.3.1').replace(/^v/i, '');
 }
 
 function avatarAttrs(imgUrl) {
@@ -376,8 +374,8 @@ function renderTopBar({ title = 'RDM Official', showBack = false, showPublicNav 
          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
        </button>`;
 
-  const themeSvg = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-15.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2m-15.66 6.34 1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
-  const defaultRight = rightActionHtml || `<button type="button" class="topActionBtn" id="btnPickTheme">${themeSvg}<span>Theme</span></button>`;
+  const syncSvg = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>';
+  const defaultRight = rightActionHtml || `<button type="button" class="topActionBtn" id="btnTopSync" aria-label="Sync team data">${syncSvg}<span>Sync</span></button>`;
 
   return `
     <header class="topBar">
@@ -697,6 +695,7 @@ function renderHomeTab() {
       <div class="heroBannerGrid">
         <div class="heroBannerInner">
           <div class="heroBannerTop">
+            <img class="heroCrestBadge" src="${escHtml(currentLogo())}" alt="RDM Crest" width="56" height="56" referrerPolicy="no-referrer" onerror="this.onerror=null;this.src='${CLUB_INFO.logoPath}'">
             <div class="heroBannerCopy">
               <span class="heroEyebrow">OFFICIAL CRICKET TEAM · EST. ${escHtml(CLUB_INFO.founded)}</span>
               <h1 class="heroDisplayTitle">${escHtml(CLUB_INFO.orgName)}</h1>
@@ -710,35 +709,11 @@ function renderHomeTab() {
               <span>Limited Overs &amp; T20</span>
             </div>
             <div class="heroToolbarActions">
-              <button type="button" class="heroGhostBtn" data-open-subpage="news">Team News</button>
+              <button type="button" class="heroGhostBtn" data-public-tab="matches">Match Centre</button>
               <button type="button" class="heroPrimaryBtn" data-public-tab="squad">Explore Squad</button>
             </div>
           </div>
         </div>
-        <aside class="heroDossierCard" aria-label="Team Almanac">
-          <div class="heroDossierHead">
-            <span>Official Almanac</span>
-            <strong>RDM · ${escHtml(CLUB_INFO.founded)}</strong>
-          </div>
-          <div class="heroDossierStats">
-            <div>
-              <strong>2× MPL</strong>
-              <span>Champions</span>
-            </div>
-            <div>
-              <strong class="num">${state.players.length}</strong>
-              <span>Active Roster</span>
-            </div>
-            <div>
-              <strong>T20 / LO</strong>
-              <span>Formats</span>
-            </div>
-            <div>
-              <strong>Rehan Akhtar</strong>
-              <span>Captain (RA08)</span>
-            </div>
-          </div>
-        </aside>
       </div>
     </section>
 
@@ -1262,14 +1237,42 @@ function renderMoreTab() {
   const showWebInstall = canInstallWebPwa();
   const activePlayer = PORTAL_ENABLED ? getVerifiedPlayer() : null;
 
+  const clubSections = [
+    ['xi', 'Playing XI'],
+    ['records', 'Team Records'],
+    ['tournaments', 'Tournaments & H2H'],
+    ['honours', 'Team Honours'],
+    ['news', 'Team News'],
+    ['updates', 'Official Updates'],
+    ['socials', 'Channels & Contact'],
+    ['about', 'About RDM']
+  ];
+
   return `
     <div class="sectionHeader">
       <div>
-        <span class="sectionKicker">Preferences &amp; Team Channels</span>
+        <span class="sectionKicker">Club Hub &amp; Preferences</span>
         <h2 class="sectionTitle">Settings &amp; More</h2>
-        <p class="sectionSub">Use the top-left menu drawer to browse News, Records, Playing XI, and Team History.</p>
+        <p class="sectionSub">Squad portals, club archives, theme studio &amp; app updates.</p>
       </div>
     </div>
+
+    <section class="surfaceCard">
+      <div class="sectionHeader" style="margin-bottom:12px;">
+        <div>
+          <span class="sectionKicker">Quick Access</span>
+          <h3 class="sectionTitle" style="font-size:1.25rem;">Club Sections</h3>
+        </div>
+      </div>
+      <div class="moreQuickGrid">
+        ${clubSections.map(([id, label]) => `
+          <button type="button" class="moreQuickTile" data-open-subpage="${id}">
+            <span class="moreQuickIcon" aria-hidden="true">${drawerIcon(id)}</span>
+            <strong>${escHtml(label)}</strong>
+          </button>
+        `).join('')}
+      </div>
+    </section>
 
     ${(PORTAL_ENABLED || ADMIN_CONSOLE_ENABLED) ? `
       <section class="surfaceCard">
@@ -1565,19 +1568,22 @@ function renderTeamSubpage() {
     body = `
       <div class="surfaceCard">
         <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;">
-          <img src="${escHtml(currentLogo())}" alt="RDM Logo" referrerPolicy="no-referrer" style="width:68px;height:68px;border-radius:50%;background:#FFFFFF;border:1.5px solid var(--border-strong);object-fit:cover;flex-shrink:0;">
+          <img src="${escHtml(currentLogo())}" alt="RDM Logo" referrerPolicy="no-referrer" style="width:68px;height:68px;border-radius:16px;background:#9E9E9E;border:1.5px solid var(--border-strong);object-fit:contain;flex-shrink:0;">
           <div>
             <span class="sectionKicker">Est. ${escHtml(CLUB_INFO.founded)} · ${escHtml(CLUB_INFO.locationLabel)}</span>
             <h3 class="sectionTitle">${escHtml(formatTextCase(CLUB_INFO.orgName))}</h3>
             <p class="sectionSub" style="font-weight:700;color:var(--brand-text);">${escHtml(CLUB_INFO.motto)}</p>
           </div>
         </div>
-        <div style="display:flex;flex-direction:column;gap:14px;color:var(--ink-secondary);font-size:0.93rem;line-height:1.72;">
-          <p class="richText" style="margin:0;">Founded in 2024 in the cricket-loving village of Mahuawan in Gopalganj district, Bihar, Rehan Dominators Mahuawan (RDM) began with a clear vision: to turn raw grassroots cricket talent into a structured, fearless, and respected competitive side. What started on local grounds with lifelong friends quickly grew into one of the most organized and passionate village-to-district cricket units in the region.</p>
-          <p class="richText" style="margin:0;">At the heart of RDM is our founding philosophy — One Team, One Dream, One Domination. Every match day is built on brotherhood, respect for the game, disciplined training, and total commitment in all three departments. Whether defending a modest total under pressure or chasing targets in front of local supporters, every player wears the RDM crest with pride and accountability.</p>
-          <p class="richText" style="margin:0;">Guided on the field by Captain Rehan Alam (#45), Vice-Captain Saif Ali, and Wicketkeeper-Batsman Soaib Akhtar, our 17-member active roster blends explosive top-order stroke makers, dependable middle-order finishers, sharp all-rounders, and strike bowlers capable of turning any contest around. Together, the core squad has built an identity defined by teamwork and composure in crunch overs.</p>
-          <p class="richText" style="margin:0;">RDM’s competitive pedigree is marked by landmark achievements in regional tournaments — highlighted by lifting the Mahuawan Premier League (MPL) Championship Trophy in 2024 and finishing as MPL Runner-Up in 2025. Each season adds new milestones, head-to-head rivalries, individual records, and unforgettable team memories celebrated across our community.</p>
-          <p class="richText" style="margin:0;">Our official Website, installable Web App (PWA), and Android APK keep players, management, and fans connected through one live digital platform. From instant match fixtures, verified career statistics, Playing XI announcements, and downloadable player identity cards to real-time news and direct team channels, RDM Official brings every update directly to your pocket.</p>
+        <div class="aboutFactsGrid">
+          <div class="aboutFactCell"><span>Founded</span><strong>2024</strong></div>
+          <div class="aboutFactCell"><span>Home Turf</span><strong>Mahuawan Ground</strong></div>
+          <div class="aboutFactCell"><span>Honours</span><strong>2× MPL Champions</strong></div>
+          <div class="aboutFactCell"><span>Command</span><strong>Rehan Akhtar &amp; Saif Ali</strong></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;color:var(--ink-secondary);font-size:0.92rem;line-height:1.68;">
+          <p class="richText" style="margin:0;">Founded in 2024 in Mahuawan (Gopalganj, Bihar), Rehan Dominators Mahuawan (RDM) turns raw grassroots talent into a disciplined, fearless competitive cricket unit built on brotherhood and preparation.</p>
+          <p class="richText" style="margin:0;">Led on the field by Captain Rehan Akhtar (#08), Vice-Captain Saif Ali, and Wicketkeeper-Batsman Soaib Akhtar, our 17-player roster proved its pedigree by lifting the Mahuawan Premier League (MPL) Championship Trophy back-to-back in 2024 and 2025.</p>
         </div>
       </div>
     `;
@@ -2334,12 +2340,14 @@ function bindScreenEvents() {
     await maybeShowAppUpdatePopup(true);
   });
 
-  q('btnRefreshClub')?.addEventListener('click', async () => {
+  const handleSyncClub = async () => {
     showToast('Syncing team data...');
     await loadClubData();
     renderApp();
     showToast('Team data synced');
-  });
+  };
+  q('btnRefreshClub')?.addEventListener('click', handleSyncClub);
+  q('btnTopSync')?.addEventListener('click', handleSyncClub);
   q('btnRetrySync')?.addEventListener('click', async () => {
     await loadClubData();
     renderApp();

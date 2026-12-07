@@ -12,14 +12,14 @@
   <meta name="theme-color" content="#B91C1C">
 
   <link rel="canonical" href="https://rehandominatorsmahuawan.github.io/">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=21000">
-  <link rel="icon" type="image/png" sizes="192x192" href="pwa-192x192.png?v=21000">
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=21000">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=24000">
+  <link rel="icon" type="image/png" sizes="192x192" href="pwa-192x192.png?v=24000">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=24000">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="RDM" id="rdmAppleTitle">
-  <link rel="manifest" href="site.webmanifest?v=21000" id="rdmManifestLink">
+  <link rel="manifest" href="site.webmanifest?v=24000" id="rdmManifestLink">
   <script>(function(){try{
     var ADMIN='0AqlZ35wF8lcXYiAkgz04KjzGeiSfnHs';
     var PLAYERS={
@@ -56,7 +56,7 @@
     var link=document.getElementById('rdmManifestLink');
     if(link){
       if(navigator.serviceWorker&&navigator.serviceWorker.controller){
-        link.href=new URL('rdm-portal.webmanifest?key='+encodeURIComponent(key)+'&v=19000',location.href).href;
+        link.href=new URL('rdm-portal.webmanifest?key='+encodeURIComponent(key)+'&v=24000',location.href).href;
       }else{
         var startUrl=location.origin+location.pathname+'?key='+encodeURIComponent(key);
         var scopeUrl=new URL('./',location.href).href;
@@ -86,23 +86,23 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Oswald:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css?v=21.0.0">
-  <link rel="stylesheet" href="rdm-v6890-fix.css?v=21.0.0">
+  <link rel="stylesheet" href="style.css?v=24.0.0">
+  <link rel="stylesheet" href="rdm-v6890-fix.css?v=24.0.0">
   <script>(function(){try{if(window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true)document.documentElement.classList.add('rdm-standalone');}catch(e){}})();</script>
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="REHAN DOMINATORS MAHUAWAN | Official Cricket Team">
   <meta property="og:description" content="Official team portal of REHAN DOMINATORS MAHUAWAN · Mahuawan · Gopalganj · Bihar">
   <meta property="og:url" content="https://rehandominatorsmahuawan.github.io/">
-  <meta property="og:image" content="assets/rdm-logo.png?v=21000">
+  <meta property="og:image" content="assets/rdm-logo.png?v=24000">
   <meta property="og:site_name" content="REHAN DOMINATORS MAHUAWAN">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="REHAN DOMINATORS MAHUAWAN | Official Cricket Team">
   <meta name="twitter:description" content="Official Cricket Team · Mahuawan · Gopalganj · Bihar">
-  <meta name="twitter:image" content="assets/rdm-logo.png?v=21000">
+  <meta name="twitter:image" content="assets/rdm-logo.png?v=24000">
 
   <script type="application/ld+json">
   {
@@ -122,7 +122,7 @@
     "description": "Official cricket team from Mahuawan, Gopalganj, Bihar.",
     "location": {"@type":"Place","name":"Mahuawan, Gopalganj, Bihar, India"},
     "url": "https://rehandominatorsmahuawan.github.io/",
-    "logo": "assets/rdm-logo.png?v=21000"
+    "logo": "assets/rdm-logo.png?v=24000"
   }
   </script>
   <script>(function(){try{var m=localStorage.getItem('rdm-theme')||'auto';if(!/^(auto|light|dark)$/.test(m))m='auto';var d=m==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):m;document.documentElement.dataset.rdmThemeMode=m;document.documentElement.dataset.rdmTheme=d;}catch(e){document.documentElement.dataset.rdmThemeMode='auto';document.documentElement.dataset.rdmTheme='light';}})();</script>
@@ -130,7 +130,7 @@
 <body>
   <header class="top">
     <a class="brand" href="#home" onclick="if(typeof go==='function'){go(window.__rdmUrlKeyRole==='admin'?'admin':(window.__rdmUrlKeyRole==='player'?'profile':'home'));return false}">
-      <img src="assets/rdm-logo.png?v=21000" alt="REHAN DOMINATORS MAHUAWAN Crest" width="38" height="38" decoding="async" referrerPolicy="no-referrer">
+      <img src="assets/rdm-logo.png?v=24000" alt="REHAN DOMINATORS MAHUAWAN Crest" width="44" height="44" decoding="async" referrerPolicy="no-referrer">
       <span class="brandTitle">Rehan Dominators</span>
     </a>
 
@@ -171,8 +171,20 @@
   <main>
     <section class="page active" id="home">
       <section class="clubHero" aria-label="REHAN DOMINATORS MAHUAWAN">
+        <figure class="clubHeroMedia">
+          <img src="src/assets/images/hero_cricket_stadium_action_1796305990277.jpg" alt="Floodlit stadium pitch and turf ground for REHAN DOMINATORS MAHUAWAN" fetchpriority="high" decoding="async" referrerPolicy="no-referrer">
+          <figcaption>
+            <span>Mahuawan Ground</span>
+            <span aria-hidden="true">·</span>
+            <span>Floodlit Matchday Arena</span>
+          </figcaption>
+        </figure>
+
         <div class="clubHeroCopy">
-          <p class="clubHeroOrigin">Mahuawan, Gopalganj, Bihar · Est. 2024</p>
+          <div class="clubHeroCrestRow">
+            <img class="clubHeroCrest" src="assets/rdm-logo.png?v=24000" alt="REHAN DOMINATORS MAHUAWAN Crest" width="68" height="68" decoding="async" referrerPolicy="no-referrer">
+            <p class="clubHeroOrigin">Mahuawan · Gopalganj, Bihar · Est. 2024</p>
+          </div>
           <h1>Rehan Dominators <span>Mahuawan</span></h1>
           <p class="heroTeam">One Team · One Dream · One Domination</p>
           <p class="heroMotto">Two-time Mahuawan Premier League champions built on disciplined bowling spells, fearless chases, and united cricket across Bihar.</p>
@@ -184,14 +196,27 @@
           </div>
         </div>
 
-        <figure class="clubHeroMedia">
-          <img src="src/assets/images/hero_cricket_stadium_action_1796305990277.jpg" alt="Floodlit stadium pitch and turf ground for REHAN DOMINATORS MAHUAWAN" fetchpriority="high" decoding="async" referrerPolicy="no-referrer">
-          <figcaption>
-            <span>Mahuawan Ground</span>
-            <span aria-hidden="true">·</span>
-            <span>Floodlit Matchday Arena</span>
-          </figcaption>
-        </figure>
+        <aside class="clubHeroDossier" aria-label="Club Command Desk">
+          <div class="clubHeroDossierHead">Club Command &amp; Sync</div>
+          <dl class="clubHeroDossierList">
+            <div class="clubHeroDossierRow">
+              <dt>Club Status</dt>
+              <dd>Active · Est. 2024</dd>
+            </div>
+            <div class="clubHeroDossierRow">
+              <dt>Home Turf</dt>
+              <dd>Mahuawan Ground, Gopalganj</dd>
+            </div>
+            <div class="clubHeroDossierRow">
+              <dt>Captain Desk</dt>
+              <dd>+91 85212 54605</dd>
+            </div>
+            <div class="clubHeroDossierRow">
+              <dt>Android App</dt>
+              <dd>v1.3.1 · Auto-OTA Sync</dd>
+            </div>
+          </dl>
+        </aside>
       </section>
 
       <section class="metrics" aria-label="Club Snapshot">
@@ -265,28 +290,30 @@
 
           <dl class="clubFactsList">
             <div>
-              <dt>Home Venue</dt>
-              <dd>Mahuawan Ground, Gopalganj</dd>
+              <dt>Founded</dt>
+              <dd>2024 · Gopalganj, Bihar</dd>
             </div>
             <div>
               <dt>Club Colours</dt>
               <dd>Crimson &amp; Pitch Slate</dd>
             </div>
             <div>
-              <dt>Formats</dt>
+              <dt>Match Formats</dt>
               <dd>Limited Overs &amp; T20</dd>
             </div>
             <div>
-              <dt>Command</dt>
-              <dd>Rehan Akhtar &amp; Saif Ali</dd>
+              <dt>League Pedigree</dt>
+              <dd>2× MPL Champions</dd>
             </div>
           </dl>
 
-          <p class="rdmSeoNames">Full 17-Man Roster: Rehan Akhtar, Saif Ali, Soaib Akhtar, Akib Ansari, Asif Ali, Wasim, Jubed, Gulam, Sahil Ansari, Sahil Ali, Lucky, Kaif Lefty, SK. Hanif, Abushad, Sabre Alam, Zishan, and Javed.</p>
+          <div class="clubChronicleActions">
+            <button type="button" class="secondary" data-go="squad">Browse Full 17-Man Squad ›</button>
+          </div>
         </div>
       </section>
 
-      <section class="clubBottomBand" aria-label="Leadership and Club Index">
+      <section class="clubBottomBand" aria-label="Leadership and Club Almanac">
         <div class="homeLeadership">
           <div class="leadTitle">
             <span>03. On-Field Command</span>
@@ -295,7 +322,7 @@
           <div class="leadGrid">
             <article class="leadCard captain" id="homeCaptainCard">
               <div class="leadPortrait">
-                <img id="homeCaptainImage" src="assets/rdm-logo.png?v=21000" hidden alt="Captain Rehan Akhtar" loading="lazy" decoding="async" referrerPolicy="no-referrer">
+                <img id="homeCaptainImage" src="assets/rdm-logo.png?v=24000" hidden alt="Captain Rehan Akhtar" loading="lazy" decoding="async" referrerPolicy="no-referrer">
               </div>
               <div class="leadMeta">
                 <span class="leadRole">Captain · RDM001</span>
@@ -305,7 +332,7 @@
             </article>
             <article class="leadCard vice" id="homeViceCard">
               <div class="leadPortrait">
-                <img id="homeViceImage" src="assets/rdm-logo.png?v=21000" alt="Vice-Captain Saif Ali" hidden loading="lazy" decoding="async" referrerPolicy="no-referrer">
+                <img id="homeViceImage" src="assets/rdm-logo.png?v=24000" alt="Vice-Captain Saif Ali" hidden loading="lazy" decoding="async" referrerPolicy="no-referrer">
               </div>
               <div class="leadMeta">
                 <span class="leadRole">Vice-Captain · RDM003</span>
@@ -318,16 +345,22 @@
 
         <div class="clubDirectoryCard">
           <div class="leadTitle">
-            <span>04. Quick Access</span>
-            <h2>Explore Club Sections</h2>
+            <span>04. Club Almanac</span>
+            <h2>Records, Honours &amp; App</h2>
           </div>
           <div class="clubDirectoryGrid">
             <button type="button" class="clubDirectoryBtn" data-go="lineup"><strong>Playing XI</strong><span>Matchday XI &amp; availability</span></button>
             <button type="button" class="clubDirectoryBtn" data-go="records"><strong>Records &amp; MVP</strong><span>Career table &amp; head-to-head</span></button>
             <button type="button" class="clubDirectoryBtn" data-go="tournaments"><strong>Tournaments</strong><span>Standings &amp; rivalries</span></button>
             <button type="button" class="clubDirectoryBtn" data-go="honours"><strong>Trophy Cabinet</strong><span>Championship silverware</span></button>
-            <button type="button" class="clubDirectoryBtn" data-go="news"><strong>Team News</strong><span>Notices &amp; dispatches</span></button>
-            <button type="button" class="clubDirectoryBtn" data-go="download"><strong>Get Android App</strong><span>Install APK v1.3.0</span></button>
+          </div>
+          <div class="clubAppStrip">
+            <div class="clubAppStripCopy">
+              <span class="clubAppStripKicker">Mobile Edition · v1.3.1</span>
+              <strong>RDM Official Android App</strong>
+              <small>Silent OTA sync, live scorecards &amp; match countdowns</small>
+            </div>
+            <button type="button" class="primary" data-go="download">Get APK</button>
           </div>
         </div>
       </section>
@@ -554,13 +587,13 @@
         <div>
           <span>11. Mobile &amp; Desktop</span>
           <h2>Download RDM App</h2>
-          <p>Install the auto-updating Android APK (v1.3.0) or add the Progressive Web App directly</p>
+          <p>Install the auto-updating Android APK (v1.3.1) or add the Progressive Web App directly</p>
         </div>
       </div>
       <div class="downloadAppCard">
-        <img src="assets/rdm-logo.png?v=21000" alt="REHAN DOMINATORS MAHUAWAN Application Logo" width="112" height="112" loading="lazy" decoding="async" referrerPolicy="no-referrer">
+        <img src="assets/rdm-logo.png?v=24000" alt="REHAN DOMINATORS MAHUAWAN Application Logo" width="112" height="112" loading="lazy" decoding="async" referrerPolicy="no-referrer">
         <div class="downloadAppCopy">
-          <span class="downloadBadge">Android APK v1.3.0 · Seamless In-App Auto-Update</span>
+          <span class="downloadBadge">Android APK v1.3.1 · Seamless In-App Auto-Update</span>
           <h2>REHAN DOMINATORS MAHUAWAN App</h2>
           <p>Carry the live squad roster, upcoming match countdowns, Playing XI lineups, career records, and instant Firebase updates on your phone. New APK builds download and install directly without uninstalling.</p>
           <div class="downloadBtnRow">
@@ -598,7 +631,7 @@
   <footer>
     <div class="footerMain">
       <div class="footerBrand">
-        <img src="assets/rdm-logo.png?v=21000" alt="REHAN DOMINATORS MAHUAWAN Logo" width="44" height="44" loading="lazy" decoding="async" referrerPolicy="no-referrer">
+        <img src="assets/rdm-logo.png?v=24000" alt="REHAN DOMINATORS MAHUAWAN Logo" width="44" height="44" loading="lazy" decoding="async" referrerPolicy="no-referrer">
         <div>
           <b>REHAN DOMINATORS MAHUAWAN</b>
           <span>One Team · One Dream · One Domination · Mahuawan, Gopalganj, Bihar</span>
@@ -671,20 +704,20 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-  <script defer src="firebase-config.js?v=21.0.0"></script>
-  <script defer src="app.js?v=21.0.0"></script>
-  <script defer src="firebase-login.js?v=21.0.0"></script>
-  <script defer src="access-links.js?v=21.0.0"></script>
-  <script defer src="firebase-backend.js?v=21.0.0"></script>
-  <script defer src="enhancements.js?v=21.0.0"></script>
-  <script defer src="admin-player-manager.js?v=21.0.0"></script>
-  <script defer src="admin-auth-email.js?v=21.0.0"></script>
-  <script defer src="assets/d3.min.js?v=21.0.0"></script>
-  <script defer src="live-score.js?v=21.0.0"></script>
-  <script defer src="v6.js?v=21.0.0"></script>
-  <script defer src="gallery-v686.js?v=21.0.0"></script>
-  <script defer src="updates.js?v=21.0.0"></script>
-  <script defer src="forms-v6821.js?v=21.0.0"></script>
+  <script defer src="firebase-config.js?v=24.0.0"></script>
+  <script defer src="app.js?v=24.0.0"></script>
+  <script defer src="firebase-login.js?v=24.0.0"></script>
+  <script defer src="access-links.js?v=24.0.0"></script>
+  <script defer src="firebase-backend.js?v=24.0.0"></script>
+  <script defer src="enhancements.js?v=24.0.0"></script>
+  <script defer src="admin-player-manager.js?v=24.0.0"></script>
+  <script defer src="admin-auth-email.js?v=24.0.0"></script>
+  <script defer src="assets/d3.min.js?v=24.0.0"></script>
+  <script defer src="live-score.js?v=24.0.0"></script>
+  <script defer src="v6.js?v=24.0.0"></script>
+  <script defer src="gallery-v686.js?v=24.0.0"></script>
+  <script defer src="updates.js?v=24.0.0"></script>
+  <script defer src="forms-v6821.js?v=24.0.0"></script>
 
   <script>(function(){
     var control=document.getElementById('themeControl'),toggle=document.getElementById('themeToggle'),toggleLabel=document.getElementById('themeToggleLabel'),menu=document.getElementById('themeMenu');
@@ -800,10 +833,10 @@
     }
   })();</script>
 
-  <script defer src="rdm-v6900.js?v=21.0.0"></script>
-  <script defer src="rdm-v6901.js?v=21.0.0"></script>
-  <script defer src="rdm-v6902.js?v=21.0.0"></script>
-  <script defer src="rdm-global-mini.js?v=21.0.0"></script>
-  <script defer src="rdm-pwa.js?v=21.0.0"></script>
+  <script defer src="rdm-v6900.js?v=24.0.0"></script>
+  <script defer src="rdm-v6901.js?v=24.0.0"></script>
+  <script defer src="rdm-v6902.js?v=24.0.0"></script>
+  <script defer src="rdm-global-mini.js?v=24.0.0"></script>
+  <script defer src="rdm-pwa.js?v=24.0.0"></script>
 </body>
 </html>

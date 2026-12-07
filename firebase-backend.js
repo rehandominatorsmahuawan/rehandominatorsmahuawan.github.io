@@ -538,7 +538,7 @@ async function rdmProfileWrite(p, extra = {}) {
 function socialObj(x, i) {
   return typeof x === 'string' ? { name: 'Social ' + (i + 1), url: x } : (x || {});
 }
-const RDM_FALLBACK_LOGO = 'assets/rdm-logo.png?v=21000';
+const RDM_FALLBACK_LOGO = 'assets/rdm-logo.png?v=23000';
 function playerPhotoUrl(img) {
   const s = String(img || '').trim();
   if (!s || /^data:image\/svg\+xml/i.test(s) || /(?:logo\.jpg|CRICKET_YOUR_TAGLINE_HERE|rdm_crest_emblem|^assets\/(?:rehan\.png|players\/))/i.test(s)) {

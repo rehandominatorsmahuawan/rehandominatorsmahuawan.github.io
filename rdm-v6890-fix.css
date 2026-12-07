@@ -1,4 +1,4 @@
-/* RDM Text Wrapping, Filter & Avatar Framing Guardrails (v21.0.0) */
+/* RDM Text Wrapping, Filter & Avatar Framing Guardrails (v23.0.0) */
 #players .player,
 .portalPlayerCard,
 .proDataCard {
@@ -34,6 +34,14 @@
   border-radius: 50%;
   object-fit: cover;
   object-position: center top;
+}
+
+#players .photo img[src*="rdm-logo"],
+.leadPortrait img[src*="rdm-logo"],
+.portalPlayerTop img[src*="rdm-logo"] {
+  object-fit: contain;
+  background: #9E9E9E;
+  padding: 2px;
 }
 
 .rdmUpdatePreview,

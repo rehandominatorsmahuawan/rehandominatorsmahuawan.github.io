@@ -1,6 +1,6 @@
 export const APP_BUILD_INFO = {
-  versionName: '1.3.0',
-  versionCode: 5
+  versionName: '1.3.1',
+  versionCode: 6
 };
 
 export const REMOTE_METADATA_JSON_URL = 'https://rehandominatorsmahuawan.github.io/metadata.json';
@@ -61,8 +61,8 @@ export const CLUB_INFO = {
   apkReleasesUrl: 'https://github.com/RehanDominatorsMahuawan/RehanDominatorsMahuawan.github.io/releases/latest',
   websiteUrl: 'https://rehandominatorsmahuawan.github.io/',
   logoPath: 'assets/rdm-logo.png',
-  heroImagePath: 'src/assets/images/hero_cobalt_stadium_1795345341929.jpg',
-  heritageImagePath: 'src/assets/images/craft_willow_cobalt_1795345340935.jpg'
+  heroImagePath: 'src/assets/images/hero_cricket_stadium_action_1796305990277.jpg',
+  heritageImagePath: 'src/assets/images/craft_cricket_gear_editorial_1796305990590.jpg'
 };
 
 export const PLAYER_CODES = {

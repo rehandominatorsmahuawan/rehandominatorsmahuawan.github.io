@@ -10,7 +10,7 @@
     if(/(?:^|\/)(?:pwa-(?:192x192|512x512|maskable-512x512)|apple-touch-icon|assets\/favicon-(?:48|192|512))\.png(?:[?#].*)?$/i.test(src))return '';
     return src;
   }
-  function fallbackLogo(){return (typeof window.rdmDefaultPlayerLogo==='function'?window.rdmDefaultPlayerLogo():'assets/rdm-logo.png?v=17500')}
+  function fallbackLogo(){return (typeof window.rdmDefaultPlayerLogo==='function'?window.rdmDefaultPlayerLogo():'assets/rdm-logo.png?v=24000')}
   function setLeader(p,prefix,fallback){
     if(!p)return;
     var im=document.getElementById(prefix+'Image'),n=document.getElementById(prefix+'Name'),d=document.getElementById(prefix+'Detail');

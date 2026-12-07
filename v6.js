@@ -629,13 +629,13 @@ function rdmBestMatchCardHtml(info, compact = false) {
   const m = info.match;
   const meta = [m.date, m.matchType, m.venueName || m.venue].filter(Boolean).map(mini).join(' · ');
   const verdict = [m.result, m.margin].filter(Boolean).map(mini).join(' · ') || mini(m.note || 'Completed Match');
-  const photoFn = typeof window.playerPhotoUrl === 'function' ? window.playerPhotoUrl : (u => u || 'assets/rdm-logo.png?v=21000');
+  const photoFn = typeof window.playerPhotoUrl === 'function' ? window.playerPhotoUrl : (u => u || 'assets/rdm-logo.png?v=23000');
   const potmPlayer = m.potm ? rdmResolvePotmPlayer(m.potm, (typeof D !== 'undefined' ? D.players : []) || []) : null;
   const potmName = potmPlayer ? mini(potmPlayer.name) : mini(m.potm || '');
-  const potmPhoto = potmPlayer ? photoFn(potmPlayer.image) : 'assets/rdm-logo.png?v=21000';
+  const potmPhoto = potmPlayer ? photoFn(potmPlayer.image) : 'assets/rdm-logo.png?v=23000';
   const potmRowHtml = m.potm ? `<div class="spotlightPotmRow${potmPlayer ? ' is-clickable' : ''}"${potmPlayer ? ` role="button" tabindex="0" onclick="openPlayerProfile?.('${esc(potmPlayer.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPlayerProfile?.('${esc(potmPlayer.id)}');}"` : ''}>
       <div class="rdmPortraitWrap spotlightPotmPortrait">
-        <img class="spotlightPotmAvatar" src="${esc(potmPhoto)}" alt="${esc(potmName)} — Player of the Match" onerror="this.onerror=null;this.src='assets/rdm-logo.png?v=21000'">
+        <img class="spotlightPotmAvatar" src="${esc(potmPhoto)}" alt="${esc(potmName)} — Player of the Match" onerror="this.onerror=null;this.src='assets/rdm-logo.png?v=23000'">
         ${rdmPotmCornerBadgeHtml(1, `Player of the Match: ${potmName}`)}
       </div>
       <div class="spotlightPotmMeta">
@@ -673,7 +673,7 @@ function rdmRenderHomeHighlights() {
   const bestMatchInfo = rdmComputeBestMatch(D.matches || []);
   const analytics = rdmComputePlayerAnalytics(D.players || [], (typeof XD !== 'undefined' ? XD.stats : []) || [], D.matches || [], (typeof XD !== 'undefined' ? XD.achievements : []) || []);
   const mvp = analytics.bestPlayer;
-  const photoFn = typeof window.playerPhotoUrl === 'function' ? window.playerPhotoUrl : (u => u || 'assets/rdm-logo.png?v=21000');
+  const photoFn = typeof window.playerPhotoUrl === 'function' ? window.playerPhotoUrl : (u => u || 'assets/rdm-logo.png?v=23000');
 
   const mvpPotmBadge = (mvp && mvp.potmCount > 0)
     ? rdmPotmCornerBadgeHtml(mvp.potmCount, `${mvp.potmCount}× Player of the Match`)
@@ -686,7 +686,7 @@ function rdmRenderHomeHighlights() {
     <span class="spotlightKicker">All-Time Best Performer · MVP</span>
     <div class="mvpHeroRow">
       <div class="rdmPortraitWrap mvpPortraitWrap">
-        <img class="mvpAvatar" src="${esc(photoFn(mvp.p.image))}" alt="${esc(mini(mvp.p.name))}" onerror="this.onerror=null;this.src='assets/rdm-logo.png?v=21000'">
+        <img class="mvpAvatar" src="${esc(photoFn(mvp.p.image))}" alt="${esc(mini(mvp.p.name))}" onerror="this.onerror=null;this.src='assets/rdm-logo.png?v=23000'">
         ${mvpPotmBadge}
       </div>
       <div class="mvpIdentity">
@@ -2055,7 +2055,7 @@ function v6Records() {
   const ranked = analytics.ranked;
   const best = (k, low = false) => [...ranked].filter(x => x.s[k] > 0).sort((a, b) => low ? a.s[k] - b.s[k] : b.s[k] - a.s[k])[0];
   const potm = [...ranked].filter(x => x.potmCount > 0).sort((a, b) => b.potmCount - a.potmCount)[0];
-  const photoFn = typeof window.playerPhotoUrl === 'function' ? window.playerPhotoUrl : (u => u || 'assets/rdm-logo.png?v=21000');
+  const photoFn = typeof window.playerPhotoUrl === 'function' ? window.playerPhotoUrl : (u => u || 'assets/rdm-logo.png?v=23000');
 
   // Best Match + All-Match Best Player (MVP) Section
   const bestMatchRecEl = document.getElementById('bestMatchRecordShowcase');
@@ -2081,7 +2081,7 @@ function v6Records() {
       ${mvp ? `<article class="spotlightCard" style="margin-bottom:16px;">
         <div class="spotlightHeadRow">
           <div class="mvpHeroRow">
-            <img class="mvpAvatar" src="${esc(photoFn(mvp.p.image))}" alt="${esc(mini(mvp.p.name))}" onerror="this.onerror=null;this.src='assets/rdm-logo.png?v=21000'">
+            <img class="mvpAvatar" src="${esc(photoFn(mvp.p.image))}" alt="${esc(mini(mvp.p.name))}" onerror="this.onerror=null;this.src='assets/rdm-logo.png?v=23000'">
             <div class="mvpIdentity">
               <small>#1 Overall Performer · ${esc(miniId(mvp.p.id))}${typeof playerCode === 'function' ? ' · ' + esc(playerCode(mvp.p.id)) : ''}</small>
               <h3 class="spotlightTitle">${esc(mini(mvp.p.name))}</h3>
@@ -2105,7 +2105,7 @@ function v6Records() {
       ${performers.length ? `<div class="sectionHead subHead" style="margin-top:16px;"><div><span>Top Performers Ranking</span><h2>Best Performers Across All Matches</h2></div></div><div class="mvpRankedList">${performers.map((r, idx) => `
         <article class="mvpRankRow" onclick="openPlayerProfile?.('${esc(r.p.id)}')">
           <div class="mvpRankPos">#${idx + 1}</div>
-          <img class="mvpRankAvatar" src="${esc(photoFn(r.p.image))}" alt="${esc(mini(r.p.name))}" onerror="this.onerror=null;this.src='assets/rdm-logo.png?v=21000'">
+          <img class="mvpRankAvatar" src="${esc(photoFn(r.p.image))}" alt="${esc(mini(r.p.name))}" onerror="this.onerror=null;this.src='assets/rdm-logo.png?v=23000'">
           <div class="mvpRankMeta">
             <strong>${esc(mini(r.p.name))}</strong>
             <span>${r.s.matches} Mat · ${r.s.runs} Runs · ${r.s.wickets} Wkts · ${r.potmCount} POTM</span>
@@ -2197,14 +2197,14 @@ function v6Records() {
         </div>
         ${entryA && entryB ? `<div class="comparePlayersHeader">
           <div class="comparePlayerSide">
-            <img src="${esc(photoFn(entryA.p.image))}" alt="${esc(mini(entryA.p.name))}" onerror="this.onerror=null;this.src='assets/rdm-logo.png?v=21000'">
+            <img src="${esc(photoFn(entryA.p.image))}" alt="${esc(mini(entryA.p.name))}" onerror="this.onerror=null;this.src='assets/rdm-logo.png?v=23000'">
             <strong>${esc(mini(entryA.p.name))}</strong>
             <small>${esc(mini(entryA.p.role))}${entryA.p.jersey ? ' · #' + esc(entryA.p.jersey) : ''}</small>
             <button type="button" class="tinyBtn" onclick="openPlayerProfile?.('${esc(entryA.p.id)}')">View Profile</button>
           </div>
           <div class="compareVsTag">VS</div>
           <div class="comparePlayerSide">
-            <img src="${esc(photoFn(entryB.p.image))}" alt="${esc(mini(entryB.p.name))}" onerror="this.onerror=null;this.src='assets/rdm-logo.png?v=21000'">
+            <img src="${esc(photoFn(entryB.p.image))}" alt="${esc(mini(entryB.p.name))}" onerror="this.onerror=null;this.src='assets/rdm-logo.png?v=23000'">
             <strong>${esc(mini(entryB.p.name))}</strong>
             <small>${esc(mini(entryB.p.role))}${entryB.p.jersey ? ' · #' + esc(entryB.p.jersey) : ''}</small>
             <button type="button" class="tinyBtn" onclick="openPlayerProfile?.('${esc(entryB.p.id)}')">View Profile</button>

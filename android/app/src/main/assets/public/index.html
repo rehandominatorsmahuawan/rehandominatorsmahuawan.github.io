@@ -1,39 +1,36 @@
 <!doctype html>
-<html lang="en" data-theme="royal">
+<html lang="en" data-theme="crimson">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#F5F7FB" id="rdmThemeMeta">
+  <meta name="theme-color" content="#F6F5F0" id="rdmThemeMeta">
   <title>RDM Official | Rehan Dominators Mahuawan (RDM)</title>
   <meta name="description" content="Official cricket team app for Rehan Dominators Mahuawan (RDM), Gopalganj, Bihar — featuring the squad, match centre, team records, tournaments, playing XI, honours, gallery, and updates.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="RDM Official | Rehan Dominators Mahuawan (RDM)">
   <meta property="og:description" content="Official cricket team app for Rehan Dominators Mahuawan (RDM) · Mahuawan · Gopalganj · Bihar">
-  <meta property="og:image" content="assets/rdm-logo.png?v=21000">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=21000">
-  <link rel="icon" type="image/png" sizes="192x192" href="pwa-192x192.png?v=21000">
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=21000">
-  <link rel="manifest" href="./assets/site-Bj4nflPF.webmanifest?v=21000">
+  <meta property="og:image" content="assets/rdm-logo.png?v=24000">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=24000">
+  <link rel="icon" type="image/png" sizes="192x192" href="pwa-192x192.png?v=24000">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=24000">
+  <link rel="manifest" href="./assets/site-D8qkqTFZ.webmanifest?v=24000">
   <script>
     (function(){
       try {
-        var t = localStorage.getItem('rdm-app-theme') || 'royal';
-        if (t === 'leather' || t === 'turf' || t === 'azure' || t === 'alabaster' || t === 'daylight') {
-          t = 'royal';
-          localStorage.setItem('rdm-app-theme', 'royal');
+        var t = localStorage.getItem('rdm-app-theme') || 'crimson';
+        if (t === 'leather' || t === 'turf' || t === 'azure' || t === 'alabaster' || t === 'daylight' || t === 'copper') {
+          t = 'crimson';
+          localStorage.setItem('rdm-app-theme', 'crimson');
         } else if (t === 'carbon' || t === 'night') {
           t = 'floodlight';
           localStorage.setItem('rdm-app-theme', 'floodlight');
-        } else if (t === 'copper') {
-          t = 'crimson';
-          localStorage.setItem('rdm-app-theme', 'crimson');
         }
-        if (!/^(royal|floodlight|emerald|crimson)$/.test(t)) t = 'royal';
+        if (!/^(crimson|floodlight|royal|emerald)$/.test(t)) t = 'crimson';
         document.documentElement.setAttribute('data-theme', t);
         var meta = document.getElementById('rdmThemeMeta');
         if (meta) {
-          var metaMap = { royal: '#F4F6FA', floodlight: '#090D16', emerald: '#F4F7F5', crimson: '#F8F6F5' };
-          meta.content = metaMap[t] || '#F4F6FA';
+          var metaMap = { crimson: '#F6F5F0', floodlight: '#070A0F', royal: '#F4F6FA', emerald: '#F4F7F5' };
+          meta.content = metaMap[t] || '#F6F5F0';
         }
       } catch (e) {}
       try {
@@ -64,16 +61,16 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script type="module" crossorigin src="./assets/index-DWpSpsFs.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BebJjnZG.css">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Oswald:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script type="module" crossorigin src="./assets/index-GK55Ogr3.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CLyIFQck.css">
 </head>
 <body>
   <div id="rdmWelcomeSplash" class="welcomeSplash" role="presentation" aria-hidden="true">
     <div class="welcomeStage">
       <div class="welcomeCrestFrame">
         <span class="welcomeHalo" aria-hidden="true"></span>
-        <img src="assets/rdm-logo.png?v=21000" alt="" width="112" height="112" decoding="sync">
+        <img src="assets/rdm-logo.png?v=24000" alt="" width="112" height="112" decoding="sync">
       </div>
       <div class="welcomeTextGroup">
         <span class="welcomeKicker">EST. 2024 · MAHUAWAN · GOPALGANJ</span>

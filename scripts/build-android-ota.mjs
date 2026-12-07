@@ -116,7 +116,7 @@ function buildZipBuffer(entries) {
   return Buffer.concat([...localParts, ...centralParts, eocd]);
 }
 
-let versionMeta = { versionName: '1.3.0', versionCode: 5, notes: 'Automatic OTA & in-app APK updater' };
+let versionMeta = { versionName: '1.3.1', versionCode: 6, notes: 'Automatic OTA & in-app APK updater' };
 try {
   if (fs.existsSync(versionJsonPath)) {
     versionMeta = { ...versionMeta, ...JSON.parse(fs.readFileSync(versionJsonPath, 'utf8')) };
@@ -134,15 +134,15 @@ try {
 
 const otaBuild = prevManifest && prevManifest.sha256 === zipSha && prevManifest.otaBuild
   ? prevManifest.otaBuild
-  : Math.max(Number(versionMeta.versionCode || 5) * 100, (prevManifest?.otaBuild || 0) + 1);
+  : Math.max(Number(versionMeta.versionCode || 6) * 100, (prevManifest?.otaBuild || 0) + 1);
 
 fs.mkdirSync(otaDir, { recursive: true });
 fs.writeFileSync(zipPath, zipBuffer);
 
 const manifest = {
   otaBuild,
-  otaVersion: String(versionMeta.versionName || '1.3.0'),
-  minNativeVersionCode: Number(versionMeta.versionCode || 5),
+  otaVersion: String(versionMeta.versionName || '1.3.1'),
+  minNativeVersionCode: Number(versionMeta.versionCode || 6),
   sha256: zipSha,
   zipUrl: 'https://rehandominatorsmahuawan.github.io/ota/android-ota.zip',
   notes: String(versionMeta.notes || '')
