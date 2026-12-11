@@ -9,7 +9,7 @@
   <meta name="author" content="REHAN DOMINATORS MAHUAWAN">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta name="googlebot" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#B91C1C">
+  <meta name="theme-color" content="#4F46E5">
 
   <link rel="canonical" href="https://rehandominatorsmahuawan.github.io/">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=24000">
@@ -69,8 +69,8 @@
           scope:scopeUrl,
           display:'standalone',
           orientation:'any',
-          background_color:'#09090B',
-          theme_color:'#B91C1C',
+          background_color:'#0B0F19',
+          theme_color:'#4F46E5',
           prefer_related_applications:false,
           categories:['sports'],
           icons:[
@@ -86,10 +86,10 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css?v=24.0.0">
-  <link rel="stylesheet" href="rdm-v6890-fix.css?v=24.0.0">
+  <link rel="stylesheet" href="style.css?v=27.0.0">
+  <link rel="stylesheet" href="rdm-v6890-fix.css?v=27.0.0">
   <script>(function(){try{if(window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true)document.documentElement.classList.add('rdm-standalone');}catch(e){}})();</script>
 
   <meta property="og:type" content="website">
@@ -125,13 +125,13 @@
     "logo": "assets/rdm-logo.png?v=24000"
   }
   </script>
-  <script>(function(){try{var m=localStorage.getItem('rdm-theme')||'auto';if(!/^(auto|light|dark)$/.test(m))m='auto';var d=m==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):m;document.documentElement.dataset.rdmThemeMode=m;document.documentElement.dataset.rdmTheme=d;}catch(e){document.documentElement.dataset.rdmThemeMode='auto';document.documentElement.dataset.rdmTheme='light';}})();</script>
+  <script>(function(){try{var m=localStorage.getItem('rdm-theme')||'dark';if(!/^(auto|light|dark)$/.test(m))m='dark';var d=m==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):m;document.documentElement.dataset.rdmThemeMode=m;document.documentElement.dataset.rdmTheme=d;}catch(e){document.documentElement.dataset.rdmThemeMode='dark';document.documentElement.dataset.rdmTheme='dark';}})();</script>
 </head>
 <body>
   <header class="top">
     <a class="brand" href="#home" onclick="if(typeof go==='function'){go(window.__rdmUrlKeyRole==='admin'?'admin':(window.__rdmUrlKeyRole==='player'?'profile':'home'));return false}">
       <img src="assets/rdm-logo.png?v=24000" alt="REHAN DOMINATORS MAHUAWAN Crest" width="44" height="44" decoding="async" referrerPolicy="no-referrer">
-      <span class="brandTitle">Rehan Dominators</span>
+      <span class="brandTitle">Rehan Dominators Mahuawan</span>
     </a>
 
     <nav class="nav" id="nav" aria-label="Primary navigation">
@@ -241,10 +241,102 @@
         </div>
       </section>
 
+      <section class="homeSectionBlock" aria-label="Explore Team Portal">
+        <div class="homeDeskHeader">
+          <div>
+            <span class="sectionKicker">01. Team Hub</span>
+            <h2>Explore RDM Portal</h2>
+          </div>
+          <a class="tinyBtn" href="portals.html">Open Portals Directory ›</a>
+        </div>
+
+        <div class="rdmPortalHubGrid">
+          <button type="button" class="rdmHubTile" data-go="squad">
+            <span class="rdmHubTileIcon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+            <div class="rdmHubTileCopy">
+              <strong>Squad Roster</strong>
+              <span>17 registered players &amp; career profiles</span>
+            </div>
+          </button>
+
+          <button type="button" class="rdmHubTile" data-go="matches">
+            <span class="rdmHubTileIcon is-win" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </span>
+            <div class="rdmHubTileCopy">
+              <strong>Match Centre</strong>
+              <span>Live scores, fixtures &amp; match analytics</span>
+            </div>
+          </button>
+
+          <button type="button" class="rdmHubTile" data-go="records">
+            <span class="rdmHubTileIcon is-indigo" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            </span>
+            <div class="rdmHubTileCopy">
+              <strong>Records &amp; MVP</strong>
+              <span>Season leaderboards &amp; player compare</span>
+            </div>
+          </button>
+
+          <button type="button" class="rdmHubTile" data-go="lineup">
+            <span class="rdmHubTileIcon is-brass" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </span>
+            <div class="rdmHubTileCopy">
+              <strong>Playing XI</strong>
+              <span>Matchday XI &amp; squad availability</span>
+            </div>
+          </button>
+
+          <button type="button" class="rdmHubTile" data-go="tournaments">
+            <span class="rdmHubTileIcon is-indigo" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </span>
+            <div class="rdmHubTileCopy">
+              <strong>Tournaments</strong>
+              <span>Standings, venues &amp; rival records</span>
+            </div>
+          </button>
+
+          <button type="button" class="rdmHubTile" data-go="honours">
+            <span class="rdmHubTileIcon is-brass" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            </span>
+            <div class="rdmHubTileCopy">
+              <strong>Trophy Cabinet</strong>
+              <span>2× MPL titles &amp; championship silverware</span>
+            </div>
+          </button>
+
+          <button type="button" class="rdmHubTile" data-go="gallery">
+            <span class="rdmHubTileIcon is-win" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            </span>
+            <div class="rdmHubTileCopy">
+              <strong>Team Gallery</strong>
+              <span>Matchday photos &amp; highlight albums</span>
+            </div>
+          </button>
+
+          <button type="button" class="rdmHubTile" data-go="download">
+            <span class="rdmHubTileIcon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            </span>
+            <div class="rdmHubTileCopy">
+              <strong>Official App</strong>
+              <span>Android APK v1.3.1 &amp; Web App</span>
+            </div>
+          </button>
+        </div>
+      </section>
+
       <section class="homeSectionBlock" aria-label="Matchday Desk and Performance Highlights">
         <div class="homeDeskHeader">
           <div>
-            <span class="sectionKicker">01. Matchday Desk</span>
+            <span class="sectionKicker">02. Matchday Desk</span>
             <h2>Schedule, Live Score &amp; Standout Performers</h2>
           </div>
           <button type="button" class="tinyBtn" data-go="matches">Open Match Centre ›</button>
@@ -283,7 +375,7 @@
         </div>
 
         <div class="clubChronicleCopy">
-          <span class="sectionKicker">02. Team Identity</span>
+          <span class="sectionKicker">03. Team Identity</span>
           <h2>Forged in Mahuawan, United on Every Pitch</h2>
           <p>Founded in 2024 in Mahuawan, Gopalganj, Bihar, REHAN DOMINATORS MAHUAWAN (RDM) brings together local pace bowlers, strike batters, and sharp fielders into one disciplined squad synced across Web and Android APK.</p>
 
@@ -312,16 +404,16 @@
         </div>
       </section>
 
-      <section class="clubBottomBand" aria-label="Leadership and Team Almanac">
+      <section class="clubBottomBand" aria-label="Leadership and Direct Channels">
         <div class="homeLeadership">
           <div class="leadTitle">
-            <span>03. On-Field Command</span>
+            <span>04. On-Field Command</span>
             <h2>Team Captaincy</h2>
           </div>
           <div class="leadGrid">
             <article class="leadCard captain" id="homeCaptainCard">
               <div class="leadPortrait">
-                <img id="homeCaptainImage" src="assets/rdm-logo.png?v=24000" hidden alt="Captain Rehan Akhtar" loading="lazy" decoding="async" referrerPolicy="no-referrer">
+                <img id="homeCaptainImage" src="assets/rdm-logo.png?v=25000" hidden alt="Captain Rehan Akhtar" loading="lazy" decoding="async" referrerPolicy="no-referrer">
               </div>
               <div class="leadMeta">
                 <span class="leadRole">Captain · RDM001</span>
@@ -331,7 +423,7 @@
             </article>
             <article class="leadCard vice" id="homeViceCard">
               <div class="leadPortrait">
-                <img id="homeViceImage" src="assets/rdm-logo.png?v=24000" alt="Vice-Captain Saif Ali" hidden loading="lazy" decoding="async" referrerPolicy="no-referrer">
+                <img id="homeViceImage" src="assets/rdm-logo.png?v=25000" alt="Vice-Captain Saif Ali" hidden loading="lazy" decoding="async" referrerPolicy="no-referrer">
               </div>
               <div class="leadMeta">
                 <span class="leadRole">Vice-Captain · RDM003</span>
@@ -344,14 +436,14 @@
 
         <div class="clubDirectoryCard">
           <div class="leadTitle">
-            <span>04. Team Almanac</span>
-            <h2>Records, Honours &amp; App</h2>
+            <span>05. Direct Access &amp; App</span>
+            <h2>Connect &amp; Mobile App</h2>
           </div>
           <div class="clubDirectoryGrid">
-            <button type="button" class="clubDirectoryBtn" data-go="lineup"><strong>Playing XI</strong><span>Matchday XI &amp; availability</span></button>
-            <button type="button" class="clubDirectoryBtn" data-go="records"><strong>Records &amp; MVP</strong><span>Career table &amp; head-to-head</span></button>
-            <button type="button" class="clubDirectoryBtn" data-go="tournaments"><strong>Tournaments</strong><span>Standings &amp; rivalries</span></button>
-            <button type="button" class="clubDirectoryBtn" data-go="honours"><strong>Trophy Cabinet</strong><span>Championship silverware</span></button>
+            <button type="button" class="clubDirectoryBtn" data-go="news"><strong>Team News</strong><span>Fixtures, notices &amp; announcements</span></button>
+            <button type="button" class="clubDirectoryBtn" data-go="updates"><strong>Official Updates</strong><span>Live releases &amp; team changelog</span></button>
+            <button type="button" class="clubDirectoryBtn" data-go="socials"><strong>Channels &amp; Contact</strong><span>WhatsApp Captain &amp; social links</span></button>
+            <button type="button" class="clubDirectoryBtn" onclick="location.href='portals.html'"><strong>Portals Switchboard</strong><span>17 Player gates &amp; Admin panel</span></button>
           </div>
           <div class="clubAppStrip">
             <div class="clubAppStripCopy">
@@ -656,9 +748,9 @@
             <span id="themeToggleLabel">Theme</span>
           </button>
           <div class="themeMenu" id="themeMenu" hidden>
-            <button type="button" data-theme-mode="auto">Auto</button>
+            <button type="button" data-theme-mode="dark">StudyBee Night</button>
             <button type="button" data-theme-mode="light">Daylight</button>
-            <button type="button" data-theme-mode="dark">Stadium Night</button>
+            <button type="button" data-theme-mode="auto">Auto</button>
           </div>
         </div>
       </div>
@@ -732,8 +824,8 @@
   <script>(function(){
     var control=document.getElementById('themeControl'),toggle=document.getElementById('themeToggle'),toggleLabel=document.getElementById('themeToggleLabel'),menu=document.getElementById('themeMenu');
     var mq=window.matchMedia('(prefers-color-scheme: dark)');
-    var labels={auto:'Auto',light:'Daylight',dark:'Night'};
-    function mode(){var m=localStorage.getItem('rdm-theme')||'auto';return /^(auto|light|dark)$/.test(m)?m:'auto'}
+    var labels={auto:'Auto',light:'Daylight',dark:'Night Pro'};
+    function mode(){var m=localStorage.getItem('rdm-theme')||'dark';return /^(auto|light|dark)$/.test(m)?m:'dark'}
     function resolved(m){return m==='auto'?(mq.matches?'dark':'light'):m}
     function paint(m){
       var d=resolved(m);

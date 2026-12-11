@@ -7,6 +7,7 @@
   'use strict';
 
   const LIVE_MARKER_RE = /\[\[RDM_LIVE:([\s\S]*?)\]\]/;
+  const UNDO_STORAGE_PREFIX = 'RDM_SCORER_UNDO_';
 
   function safeStr(v, fallback = '') {
     return String(v ?? fallback).trim();
@@ -81,7 +82,7 @@
       r: p.runs,
       w: p.wickets,
       b: oversToBalls(oversStr),
-      x: { wd: ex, nb: 0, b: 0, lb: 0 }
+      x: { wd: ex, nb: 0, b: 0, lb: 0, p: 0 }
     };
   }
 
@@ -108,15 +109,44 @@
     };
   }
 
+  function normalizePartnershipItem(row) {
+    if (!row || typeof row !== 'object') return null;
+    return {
+      i: safeNum(row.i, 1) === 2 ? 2 : 1,
+      k: sideKey(row.k || 'R'),
+      w: Math.max(1, safeNum(row.w, 1)),
+      b1: safeStr(row.b1, 'Batter 1'),
+      b2: safeStr(row.b2, 'Batter 2'),
+      r: Math.max(0, safeNum(row.r)),
+      b: Math.max(0, safeNum(row.b))
+    };
+  }
+
+  function normalizeOverHistoryItem(row) {
+    if (!row || typeof row !== 'object') return null;
+    return {
+      i: safeNum(row.i, 1) === 2 ? 2 : 1,
+      k: sideKey(row.k || 'R'),
+      o: Math.max(1, safeNum(row.o, 1)),
+      b: safeStr(row.b, 'Bowler'),
+      r: Math.max(0, safeNum(row.r)),
+      w: Math.max(0, safeNum(row.w)),
+      m: row.m ? 1 : 0,
+      t: Math.max(0, safeNum(row.t)),
+      wt: Math.max(0, safeNum(row.wt)),
+      c: Array.isArray(row.c) ? row.c.map(String).slice(0, 14) : []
+    };
+  }
+
   function createInitialLiveState(match = {}, opts = {}) {
     const oversLimit = Math.max(1, Math.min(50, safeNum(opts.oversLimit ?? match.overs, 20) || 20));
     const oppName = safeStr(match.opponent, 'Opponent');
     let bat = safeStr(opts.battingSide);
+    const tossWinner = safeStr(opts.tossWinner ?? match.tossWinner).toUpperCase();
+    const tossDecision = safeStr(opts.tossDecision ?? match.tossDecision).toUpperCase();
     if (!bat) {
-      const tw = safeStr(match.tossWinner).toUpperCase();
-      const td = safeStr(match.tossDecision).toUpperCase();
-      if (tw === 'RDM' && td === 'BOWLING') bat = 'OPP';
-      else if (tw === 'OPPONENT' && td === 'BATTING') bat = 'OPP';
+      if (tossWinner === 'RDM' && (tossDecision === 'BOWL' || tossDecision === 'BOWLING')) bat = 'OPP';
+      else if ((tossWinner === 'OPPONENT' || tossWinner === 'OPP') && (tossDecision === 'BAT' || tossDecision === 'BATTING')) bat = 'OPP';
       else bat = 'RDM';
     }
     const batKey = sideKey(bat);
@@ -140,21 +170,28 @@
     if (defaultBowler) bw[bowlKey].push({ n: defaultBowler, b: 0, m: 0, r: 0, w: 0 });
 
     return {
-      v: 1,
+      v: 2,
       inn,
       bat: batKey === 'R' ? 'RDM' : 'OPP',
       ov: oversLimit,
       tgt: target,
+      tw: tossWinner === 'OPPONENT' ? 'OPP' : (tossWinner === 'RDM' || tossWinner === 'OPP' ? tossWinner : ''),
+      td: tossDecision.startsWith('BOWL') ? 'BOWL' : tossDecision.startsWith('BAT') ? 'BAT' : '',
       str: defaultStriker,
       nstr: defaultNonStriker,
       bwl: defaultBowler,
       s: { R: rSide, O: oSide },
-      pt: { r: 0, b: 0 },
+      pt: { r: 0, b: 0, b1: defaultStriker, b2: defaultNonStriker },
       co: [],
+      cor: 0,
+      cow: 0,
       rb: [],
       bt,
       bw,
       fw: { R: [], O: [] },
+      ph: [],
+      oh: [],
+      oc: 0,
       ev: safeStr(opts.lastEvent, `Match live · ${batKey === 'R' ? 'RDM' : oppName} batting`),
       ts: Date.now()
     };
@@ -173,6 +210,8 @@
         battingSide: parsed.bat,
         oversLimit: parsed.ov ?? match.overs,
         target: parsed.tgt,
+        tossWinner: parsed.tw,
+        tossDecision: parsed.td,
         striker: parsed.str,
         nonStriker: parsed.nstr,
         bowler: parsed.bwl,
@@ -189,7 +228,8 @@
             wd: safeNum(rParsed.x?.wd),
             nb: safeNum(rParsed.x?.nb),
             b: safeNum(rParsed.x?.b),
-            lb: safeNum(rParsed.x?.lb)
+            lb: safeNum(rParsed.x?.lb),
+            p: safeNum(rParsed.x?.p)
           }
         },
         O: {
@@ -200,16 +240,21 @@
             wd: safeNum(oParsed.x?.wd),
             nb: safeNum(oParsed.x?.nb),
             b: safeNum(oParsed.x?.b),
-            lb: safeNum(oParsed.x?.lb)
+            lb: safeNum(oParsed.x?.lb),
+            p: safeNum(oParsed.x?.p)
           }
         }
       };
       base.pt = {
         r: safeNum(parsed.pt?.r),
-        b: safeNum(parsed.pt?.b)
+        b: safeNum(parsed.pt?.b),
+        b1: safeStr(parsed.pt?.b1, base.str),
+        b2: safeStr(parsed.pt?.b2, base.nstr)
       };
-      base.co = Array.isArray(parsed.co) ? parsed.co.map(String).slice(-12) : [];
-      base.rb = Array.isArray(parsed.rb) ? parsed.rb.map(String).slice(-24) : [];
+      base.co = Array.isArray(parsed.co) ? parsed.co.map(String).slice(-14) : [];
+      base.cor = safeNum(parsed.cor);
+      base.cow = safeNum(parsed.cow);
+      base.rb = Array.isArray(parsed.rb) ? parsed.rb.map(String).slice(-30) : [];
       base.bt = {
         R: Array.isArray(parsed.bt?.R) ? parsed.bt.R.map(normalizeBatter).filter(Boolean).slice(0, 12) : base.bt.R,
         O: Array.isArray(parsed.bt?.O) ? parsed.bt.O.map(normalizeBatter).filter(Boolean).slice(0, 12) : base.bt.O
@@ -222,6 +267,9 @@
         R: Array.isArray(parsed.fw?.R) ? parsed.fw.R.map(String).slice(0, 10) : [],
         O: Array.isArray(parsed.fw?.O) ? parsed.fw.O.map(String).slice(0, 10) : []
       };
+      base.ph = Array.isArray(parsed.ph) ? parsed.ph.map(normalizePartnershipItem).filter(Boolean).slice(0, 20) : [];
+      base.oh = Array.isArray(parsed.oh) ? parsed.oh.map(normalizeOverHistoryItem).filter(Boolean).slice(0, 100) : [];
+      base.oc = parsed.oc ? 1 : 0;
       base.ts = safeNum(parsed.ts, Date.now());
       return base;
     } catch (_) {
@@ -237,6 +285,8 @@
     if (!row) {
       row = { n: clean, r: 0, b: 0, f4: 0, f6: 0, out: 'not out' };
       if (list.length < 12) list.push(row);
+    } else if (row.out === 'retired hurt') {
+      row.out = 'not out';
     }
     return row;
   }
@@ -262,10 +312,81 @@
     return next;
   }
 
-  function setLiveCreasePlayers(state, { striker, nonStriker, bowler, battingSide, oversLimit, target } = {}) {
+  function renameOrReplaceLivePlayer(state, role, newName, mode = 'RENAME') {
+    const clean = safeStr(newName);
+    if (!clean) return cloneState(state);
+    const next = cloneState(state);
+    const batKey = sideKey(next.bat);
+    const bowlKey = otherSideKey(batKey);
+    const r = String(role || 'STR').toUpperCase();
+
+    if (r === 'STR' || r === 'NSTR') {
+      const oldName = r === 'STR' ? next.str : next.nstr;
+      if (mode === 'RENAME' && oldName) {
+        const targetRow = next.bt[batKey].find(x => x.n.toLowerCase() === oldName.toLowerCase());
+        if (targetRow) targetRow.n = clean;
+        if (next.pt?.b1 && next.pt.b1.toLowerCase() === oldName.toLowerCase()) next.pt.b1 = clean;
+        if (next.pt?.b2 && next.pt.b2.toLowerCase() === oldName.toLowerCase()) next.pt.b2 = clean;
+        (next.ph || []).forEach(p => {
+          if (p.k === batKey && p.b1.toLowerCase() === oldName.toLowerCase()) p.b1 = clean;
+          if (p.k === batKey && p.b2.toLowerCase() === oldName.toLowerCase()) p.b2 = clean;
+        });
+      }
+      if (r === 'STR') next.str = clean;
+      else next.nstr = clean;
+      ensureBatter(next, batKey, clean);
+      if (mode !== 'RENAME') {
+        if (r === 'STR') next.pt.b1 = clean;
+        else next.pt.b2 = clean;
+      }
+    } else if (r === 'BWL') {
+      const oldBwl = next.bwl;
+      if (mode === 'RENAME' && oldBwl) {
+        const bwRow = next.bw[bowlKey].find(x => x.n.toLowerCase() === oldBwl.toLowerCase());
+        if (bwRow) bwRow.n = clean;
+        (next.oh || []).forEach(o => {
+          if (o.k === batKey && o.b.toLowerCase() === oldBwl.toLowerCase()) o.b = clean;
+        });
+      }
+      next.bwl = clean;
+      ensureBowler(next, bowlKey, clean);
+      next.oc = 0;
+    }
+
+    next.ev = `${r === 'BWL' ? 'Bowler' : 'Batter'} updated: ${clean}`;
+    next.ts = Date.now();
+    return next;
+  }
+
+  function retireLiveBatter(state, { who = 'STR', nextBatter = '', status = 'retired hurt' } = {}) {
+    const next = cloneState(state);
+    const batKey = sideKey(next.bat);
+    const slot = String(who || 'STR').toUpperCase() === 'NSTR' ? 'NSTR' : 'STR';
+    const leavingName = slot === 'STR' ? next.str : next.nstr;
+    if (leavingName) {
+      const row = next.bt[batKey].find(x => x.n.toLowerCase() === leavingName.toLowerCase());
+      if (row) row.out = safeStr(status, 'retired hurt');
+    }
+    const incoming = safeStr(nextBatter);
+    if (incoming) ensureBatter(next, batKey, incoming);
+    if (slot === 'STR') {
+      next.str = incoming;
+      next.pt.b1 = incoming || next.pt.b1;
+    } else {
+      next.nstr = incoming;
+      next.pt.b2 = incoming || next.pt.b2;
+    }
+    next.ev = `${leavingName || 'Batter'} ${status}${incoming ? ` · ${incoming} in` : ''}`;
+    next.ts = Date.now();
+    return next;
+  }
+
+  function setLiveCreasePlayers(state, { striker, nonStriker, bowler, battingSide, oversLimit, target, tossWinner, tossDecision } = {}) {
     const next = cloneState(state);
     if (oversLimit !== undefined) next.ov = Math.max(1, Math.min(50, safeNum(oversLimit, next.ov) || next.ov));
     if (target !== undefined) next.tgt = Math.max(0, safeNum(target, next.tgt));
+    if (tossWinner !== undefined) next.tw = safeStr(tossWinner).toUpperCase().startsWith('O') ? 'OPP' : safeStr(tossWinner).toUpperCase() === 'RDM' ? 'RDM' : next.tw;
+    if (tossDecision !== undefined) next.td = safeStr(tossDecision).toUpperCase().startsWith('BOWL') ? 'BOWL' : safeStr(tossDecision).toUpperCase().startsWith('BAT') ? 'BAT' : next.td;
     if (battingSide) next.bat = sideKey(battingSide) === 'R' ? 'RDM' : 'OPP';
 
     const batKey = sideKey(next.bat);
@@ -273,14 +394,17 @@
     if (striker !== undefined) {
       next.str = safeStr(striker);
       ensureBatter(next, batKey, next.str);
+      next.pt.b1 = next.str;
     }
     if (nonStriker !== undefined) {
       next.nstr = safeStr(nonStriker);
       ensureBatter(next, batKey, next.nstr);
+      next.pt.b2 = next.nstr;
     }
     if (bowler !== undefined) {
       next.bwl = safeStr(bowler);
       ensureBowler(next, bowlKey, next.bwl);
+      next.oc = 0;
     }
     next.ts = Date.now();
     return next;
@@ -288,19 +412,27 @@
 
   function ballShortCode(runs, extraType, isWicket) {
     const r = Math.max(0, safeNum(runs));
-    if (isWicket) return r > 0 ? `W+${r}` : 'W';
+    if (isWicket) {
+      if (extraType === 'WD') return r > 0 ? `W+${1 + r}wd` : 'W+wd';
+      if (extraType === 'NB') return r > 0 ? `W+${1 + r}nb` : 'W+nb';
+      return r > 0 ? `W+${r}` : 'W';
+    }
     if (extraType === 'WD') return `${1 + r}wd`;
     if (extraType === 'NB') return `${1 + r}nb`;
     if (extraType === 'B') return `${Math.max(1, r)}b`;
     if (extraType === 'LB') return `${Math.max(1, r)}lb`;
+    if (extraType === 'PEN') return `${Math.max(1, r)}pen`;
     return String(r);
   }
 
   function recordLiveBall(state, {
     runs = 0,
     extraType = 'NONE',
+    nbBye = false,
     isWicket = false,
     dismissal = 'b',
+    fielder = '',
+    outSide = 'STR',
     nextBatter = '',
     bowler = '',
     striker = '',
@@ -316,16 +448,17 @@
 
     const side = next.s[batKey];
     const strikerRow = ensureBatter(next, batKey, next.str);
-    ensureBatter(next, batKey, next.nstr);
+    const nonStrikerRow = ensureBatter(next, batKey, next.nstr);
     const bowlerRow = ensureBowler(next, bowlKey, next.bwl);
 
     const exType = String(extraType || 'NONE').toUpperCase();
-    const rawRuns = Math.max(0, Math.min(7, Math.floor(Number(runs) || 0)));
+    const rawRuns = Math.max(0, Math.min(12, Math.floor(Number(runs) || 0)));
     const isWide = exType === 'WD';
     const isNoBall = exType === 'NB';
     const isBye = exType === 'B';
     const isLegBye = exType === 'LB';
-    const isLegal = !isWide && !isNoBall;
+    const isPenalty = exType === 'PEN';
+    const isLegal = !isWide && !isNoBall && !isPenalty;
 
     let totalRunsAdded = rawRuns;
     let batterRunsAdded = 0;
@@ -333,7 +466,11 @@
     let bowlerRunsAdded = 0;
     let extraPenalty = 0;
 
-    if (isWide) {
+    if (isPenalty) {
+      const penRuns = Math.max(1, rawRuns || 5);
+      totalRunsAdded = penRuns;
+      side.x.p = safeNum(side.x.p) + penRuns;
+    } else if (isWide) {
       extraPenalty = 1 + rawRuns;
       totalRunsAdded = extraPenalty;
       bowlerRunsAdded = extraPenalty;
@@ -341,10 +478,11 @@
     } else if (isNoBall) {
       extraPenalty = 1;
       totalRunsAdded = 1 + rawRuns;
-      batterRunsAdded = rawRuns;
+      batterRunsAdded = nbBye ? 0 : rawRuns;
       batterBallAdded = 1;
-      bowlerRunsAdded = 1 + rawRuns;
+      bowlerRunsAdded = 1 + (nbBye ? 0 : rawRuns);
       side.x.nb += 1;
+      if (nbBye && rawRuns > 0) side.x.b += rawRuns;
     } else if (isBye) {
       const byeRuns = Math.max(1, rawRuns);
       totalRunsAdded = byeRuns;
@@ -366,6 +504,8 @@
     if (isLegal) side.b += 1;
     next.pt.r += totalRunsAdded;
     if (isLegal) next.pt.b += 1;
+    if (!next.pt.b1) next.pt.b1 = next.str;
+    if (!next.pt.b2) next.pt.b2 = next.nstr;
 
     if (strikerRow) {
       strikerRow.r += batterRunsAdded;
@@ -379,35 +519,71 @@
       if (isLegal) bowlerRow.b += 1;
     }
 
-    const code = ballShortCode(isBye || isLegBye ? Math.max(1, rawRuns) : rawRuns, exType, isWicket);
+    const normalizedRun = (isBye || isLegBye) ? Math.max(1, rawRuns) : (isPenalty ? Math.max(1, rawRuns || 5) : rawRuns);
+    const code = ballShortCode(normalizedRun, exType, isWicket);
     next.co.push(code);
+    next.cor = safeNum(next.cor) + totalRunsAdded;
+    if (isWicket) next.cow = safeNum(next.cow) + 1;
+    next.oc = 0;
+
     const ovLabel = ballsToOvers(side.b);
-    const batterName = next.str || 'Batter';
+    const strikerName = next.str || 'Batter';
+    const nonStrikerName = next.nstr || 'Batter 2';
     const bowlerName = next.bwl || 'Bowler';
+    const fielderClean = safeStr(fielder);
+    let outBatterName = strikerName;
 
     if (isWicket) {
       side.w = Math.min(10, side.w + 1);
-      const how = safeStr(dismissal, 'out');
+      const how = safeStr(dismissal, 'b').toLowerCase();
       const isRunOut = /run\s*out/i.test(how);
-      if (bowlerRow && !isRunOut) {
+      const isRetiredOut = /retire/i.test(how);
+      const outTargetSlot = (isRunOut && String(outSide || 'STR').toUpperCase() === 'NSTR') ? 'NSTR' : 'STR';
+      outBatterName = outTargetSlot === 'NSTR' ? nonStrikerName : strikerName;
+      const targetRow = outTargetSlot === 'NSTR' ? nonStrikerRow : strikerRow;
+
+      if (bowlerRow && !isRunOut && !isRetiredOut) {
         bowlerRow.w += 1;
       }
-      if (strikerRow) {
-        if (isRunOut) strikerRow.out = 'run out';
-        else if (/caught|c\b/i.test(how)) strikerRow.out = `c sub b ${bowlerName}`;
-        else if (/lbw/i.test(how)) strikerRow.out = `lbw b ${bowlerName}`;
-        else if (/stump/i.test(how)) strikerRow.out = `st b ${bowlerName}`;
-        else strikerRow.out = `b ${bowlerName}`;
+      if (targetRow) {
+        if (isRetiredOut) targetRow.out = 'retired out';
+        else if (isRunOut) targetRow.out = fielderClean ? `run out (${fielderClean})` : 'run out';
+        else if (how === 'c&b' || /c\s*&\s*b/i.test(how)) targetRow.out = `c & b ${bowlerName}`;
+        else if (/caught|^c$/i.test(how)) targetRow.out = fielderClean ? `c ${fielderClean} b ${bowlerName}` : `c sub b ${bowlerName}`;
+        else if (/lbw/i.test(how)) targetRow.out = `lbw b ${bowlerName}`;
+        else if (/stump|^st$/i.test(how)) targetRow.out = fielderClean ? `st ${fielderClean} b ${bowlerName}` : `st b ${bowlerName}`;
+        else if (/hit/i.test(how)) targetRow.out = `hit wicket b ${bowlerName}`;
+        else targetRow.out = `b ${bowlerName}`;
       }
-      next.fw[batKey].push(`${side.r}-${side.w} (${batterName}, ${ovLabel} ov)`);
-      next.pt = { r: 0, b: 0 };
+
+      next.fw[batKey].push(`${side.r}-${side.w} (${outBatterName}, ${ovLabel} ov)`);
+      next.ph = next.ph || [];
+      next.ph.push({
+        i: next.inn,
+        k: batKey,
+        w: side.w,
+        b1: next.pt.b1 || strikerName,
+        b2: next.pt.b2 || nonStrikerName,
+        r: next.pt.r,
+        b: next.pt.b
+      });
+
       const incoming = safeStr(nextBatter);
-      if (incoming) {
-        next.str = incoming;
-        ensureBatter(next, batKey, incoming);
+      if (outTargetSlot === 'NSTR') {
+        next.nstr = incoming;
+        if (incoming) ensureBatter(next, batKey, incoming);
       } else {
-        next.str = '';
+        next.str = incoming;
+        if (incoming) ensureBatter(next, batKey, incoming);
       }
+
+      if (rawRuns % 2 === 1 && next.str && next.nstr) {
+        const tmp = next.str;
+        next.str = next.nstr;
+        next.nstr = tmp;
+      }
+
+      next.pt = { r: 0, b: 0, b1: next.str || 'Batter 1', b2: next.nstr || 'Batter 2' };
     } else {
       if (rawRuns % 2 === 1 && next.str && next.nstr) {
         const tmp = next.str;
@@ -419,33 +595,58 @@
     const eventLabel = commentary
       ? safeStr(commentary)
       : isWicket
-        ? `WICKET! ${batterName} out (${ovLabel} ov)`
-        : isWide
-          ? `Wide ball (${extraPenalty} extra${extraPenalty > 1 ? 's' : ''})`
-          : isNoBall
-            ? `No ball + ${rawRuns} run${rawRuns === 1 ? '' : 's'}`
-            : rawRuns === 6
-              ? `SIX! ${batterName} hits 6 off ${bowlerName}`
-              : rawRuns === 4
-                ? `FOUR! ${batterName} hits 4 off ${bowlerName}`
-                : rawRuns === 0
-                  ? `Dot ball · ${bowlerName} to ${batterName}`
-                  : `${rawRuns} run${rawRuns === 1 ? '' : 's'} · ${batterName}`;
+        ? `WICKET! ${outBatterName} out (${ovLabel} ov)`
+        : isPenalty
+          ? `Penalty +${totalRunsAdded} runs`
+          : isWide
+            ? `Wide ball${rawRuns > 0 ? ` + ${rawRuns}` : ''} (${extraPenalty} extra${extraPenalty > 1 ? 's' : ''})`
+            : isNoBall
+              ? `No ball + ${rawRuns} run${rawRuns === 1 ? '' : 's'}`
+              : isBye
+                ? `${normalizedRun} Bye${normalizedRun > 1 ? 's' : ''}`
+                : isLegBye
+                  ? `${normalizedRun} Leg Bye${normalizedRun > 1 ? 's' : ''}`
+                  : rawRuns === 6
+                    ? `SIX! ${strikerName} hits 6 off ${bowlerName}`
+                    : rawRuns === 4
+                      ? `FOUR! ${strikerName} hits 4 off ${bowlerName}`
+                      : rawRuns === 0
+                        ? `Dot ball · ${bowlerName} to ${strikerName}`
+                        : `${rawRuns} run${rawRuns === 1 ? '' : 's'} · ${strikerName}`;
 
-    next.rb.push(`${ovLabel}|${code}|${batterName}|${bowlerName}|${eventLabel.slice(0, 60)}`);
-    if (next.rb.length > 24) next.rb = next.rb.slice(-24);
+    next.rb.push(`${ovLabel}|${code}|${strikerName}|${bowlerName}|${eventLabel.slice(0, 60)}`);
+    if (next.rb.length > 30) next.rb = next.rb.slice(-30);
     next.ev = `${ovLabel} · ${eventLabel}`;
 
     if (isLegal && side.b > 0 && side.b % 6 === 0) {
+      const overNum = Math.floor(side.b / 6);
       const recentOver = next.co.slice();
-      const maiden = recentOver.length >= 6 && recentOver.every(tok => tok === '0' || tok === 'W');
+      const maiden = recentOver.length >= 6 && safeNum(next.cor) === 0;
       if (maiden && bowlerRow) bowlerRow.m += 1;
+
+      next.oh = next.oh || [];
+      next.oh.push({
+        i: next.inn,
+        k: batKey,
+        o: overNum,
+        b: bowlerName,
+        r: safeNum(next.cor),
+        w: safeNum(next.cow),
+        m: maiden ? 1 : 0,
+        t: side.r,
+        wt: side.w,
+        c: recentOver.slice(0, 14)
+      });
+
       if (next.str && next.nstr) {
         const tmp = next.str;
         next.str = next.nstr;
         next.nstr = tmp;
       }
       next.co = [];
+      next.cor = 0;
+      next.cow = 0;
+      next.oc = 1;
     }
 
     next.ts = Date.now();
@@ -455,22 +656,59 @@
   function switchLiveInnings(state, { striker = '', nonStriker = '', bowler = '' } = {}) {
     const next = cloneState(state);
     const prevBatKey = sideKey(next.bat);
+    const prevSide = next.s[prevBatKey];
+
+    if ((next.pt.r > 0 || next.pt.b > 0) && (next.str || next.nstr)) {
+      next.ph = next.ph || [];
+      next.ph.push({
+        i: next.inn,
+        k: prevBatKey,
+        w: prevSide.w + 1,
+        b1: next.pt.b1 || next.str || 'Batter 1',
+        b2: next.pt.b2 || next.nstr || 'Batter 2',
+        r: next.pt.r,
+        b: next.pt.b
+      });
+    }
+    if (next.co.length > 0) {
+      next.oh = next.oh || [];
+      next.oh.push({
+        i: next.inn,
+        k: prevBatKey,
+        o: Math.floor(prevSide.b / 6) + 1,
+        b: next.bwl || 'Bowler',
+        r: safeNum(next.cor),
+        w: safeNum(next.cow),
+        m: 0,
+        t: prevSide.r,
+        wt: prevSide.w,
+        c: next.co.slice(0, 14)
+      });
+    }
+
     const newBatKey = otherSideKey(prevBatKey);
-    const firstInnRuns = next.s[prevBatKey].r;
+    const firstInnRuns = prevSide.r;
     next.inn = 2;
     next.bat = newBatKey === 'R' ? 'RDM' : 'OPP';
     next.tgt = firstInnRuns + 1;
     next.co = [];
-    next.pt = { r: 0, b: 0 };
+    next.cor = 0;
+    next.cow = 0;
+    next.oc = 0;
     next.str = safeStr(striker);
     next.nstr = safeStr(nonStriker);
     next.bwl = safeStr(bowler);
+    next.pt = { r: 0, b: 0, b1: next.str, b2: next.nstr };
     if (next.str) ensureBatter(next, newBatKey, next.str);
     if (next.nstr) ensureBatter(next, newBatKey, next.nstr);
     if (next.bwl) ensureBowler(next, prevBatKey, next.bwl);
     next.ev = `2nd Innings started · Target ${next.tgt}`;
     next.ts = Date.now();
     return next;
+  }
+
+  function totalExtras(ex) {
+    return safeNum(ex?.wd) + safeNum(ex?.nb) + safeNum(ex?.b) + safeNum(ex?.lb) + safeNum(ex?.p);
   }
 
   function formatBattingText(state, oppName = 'Opponent') {
@@ -486,8 +724,9 @@
         const star = activeBatKey === key && state.str && b.n.toLowerCase() === state.str.toLowerCase() ? '*' : '';
         return `${b.n}${star} — ${b.r} (${b.b}b, ${b.f4}×4, ${b.f6}×6, SR ${sr}) [${b.out}]`;
       });
-      const exTot = side.x.wd + side.x.nb + side.x.b + side.x.lb;
-      lines.push(`Extras: ${exTot} (Wd ${side.x.wd}, Nb ${side.x.nb}, B ${side.x.b}, Lb ${side.x.lb})`);
+      const exTot = totalExtras(side.x);
+      const penStr = side.x.p ? `, Pen ${side.x.p}` : '';
+      lines.push(`Extras: ${exTot} (Wd ${side.x.wd}, Nb ${side.x.nb}, B ${side.x.b}, Lb ${side.x.lb}${penStr})`);
       blocks.push(`[${title} BATTING]\n${lines.join('\n')}`);
     };
     renderSide('R', 'RDM');
@@ -529,12 +768,18 @@
 
     const compact = cloneState(state);
     let jsonStr = JSON.stringify(compact);
-    while (humanText.length + jsonStr.length + 18 > 3800 && compact.rb.length > 4) {
+    while (humanText.length + jsonStr.length + 18 > 3820 && compact.rb.length > 6) {
       compact.rb.shift();
       jsonStr = JSON.stringify(compact);
     }
+    if (humanText.length + jsonStr.length + 18 > 3820 && compact.oh?.length > 12) {
+      for (let i = 0; i < compact.oh.length - 8; i++) {
+        if (compact.oh[i]?.c?.length) compact.oh[i].c = [];
+      }
+      jsonStr = JSON.stringify(compact);
+    }
     if (humanText.length + jsonStr.length + 18 > 3850) {
-      compact.rb = compact.rb.slice(-6);
+      compact.rb = compact.rb.slice(-4);
       jsonStr = JSON.stringify(compact);
     }
     return `${humanText ? humanText + '\n' : ''}[[RDM_LIVE:${jsonStr}]]`.slice(0, 3980);
@@ -544,8 +789,8 @@
     const oppName = safeStr(match.opponent, 'Opponent');
     const rSide = state.s.R;
     const oSide = state.s.O;
-    const rEx = rSide.x.wd + rSide.x.nb + rSide.x.b + rSide.x.lb;
-    const oEx = oSide.x.wd + oSide.x.nb + oSide.x.b + oSide.x.lb;
+    const rEx = totalExtras(rSide.x);
+    const oEx = totalExtras(oSide.x);
 
     const patch = {
       overs: state.ov,
@@ -565,6 +810,9 @@
       partnerships: formatPartnershipsField(state),
       updatedMs: Date.now()
     };
+
+    if (state.tw) patch.tossWinner = state.tw === 'OPP' ? 'OPPONENT' : 'RDM';
+    if (state.td) patch.tossDecision = state.td === 'BOWL' ? 'BOWLING' : 'BATTING';
 
     if (complete) {
       let autoRes = safeStr(result);
@@ -604,8 +852,8 @@
 
     const rParsed = parseScoreParts(match.ourScore, match.ourWickets);
     const oParsed = parseScoreParts(match.oppScore, match.oppWickets);
-    const rSide = live ? live.s.R : { r: rParsed.runs, w: rParsed.wickets, b: oversToBalls(match.ourOvers), x: { wd: safeNum(match.ourExtras), nb: 0, b: 0, lb: 0 } };
-    const oSide = live ? live.s.O : { r: oParsed.runs, w: oParsed.wickets, b: oversToBalls(match.oppOvers), x: { wd: safeNum(match.oppExtras), nb: 0, b: 0, lb: 0 } };
+    const rSide = live ? live.s.R : { r: rParsed.runs, w: rParsed.wickets, b: oversToBalls(match.ourOvers), x: { wd: safeNum(match.ourExtras), nb: 0, b: 0, lb: 0, p: 0 } };
+    const oSide = live ? live.s.O : { r: oParsed.runs, w: oParsed.wickets, b: oversToBalls(match.oppOvers), x: { wd: safeNum(match.oppExtras), nb: 0, b: 0, lb: 0, p: 0 } };
 
     const batKey = live ? sideKey(live.bat) : (rSide.b > 0 && oSide.b === 0 ? 'R' : oSide.b > 0 && rSide.b === 0 ? 'O' : 'R');
     const activeSide = batKey === 'R' ? rSide : oSide;
@@ -709,6 +957,10 @@
     const bowlKey = otherSideKey(batKey);
     const bowlerRow = live?.bw?.[bowlKey]?.find(b => b.n.toLowerCase() === (live.bwl || '').toLowerCase()) || null;
 
+    const overHistory = live?.oh || [];
+    const lastCompletedOver = overHistory.length ? overHistory[overHistory.length - 1] : null;
+    const overJustCompleted = Boolean(live && live.oc && activeSide.b > 0 && activeSide.b % 6 === 0);
+
     return {
       hasLiveState: Boolean(live),
       live,
@@ -738,6 +990,11 @@
       rdmMomentumPct: momentumPct,
       oppMomentumPct: 100 - momentumPct,
       thisOver: live?.co || [],
+      thisOverRuns: live?.cor || 0,
+      overJustCompleted,
+      lastCompletedOver,
+      overHistory,
+      partnershipsHistory: live?.ph || [],
       recentBalls: recentTokens,
       last6Runs,
       last6Wkts,
@@ -761,10 +1018,177 @@
         ? 'is-four'
         : raw === '6'
           ? 'is-six'
-          : /wd|nb|b|lb/i.test(raw)
+          : /wd|nb|b|lb|pen/i.test(raw)
             ? 'is-extra'
             : '';
     return `<span class="rdmBallChip ${cls}">${escHtml(raw)}</span>`;
+  }
+
+  function buildScorerGraphsSvg(strat, oppName = 'Opponent') {
+    const oh = Array.isArray(strat?.overHistory) ? strat.overHistory.slice() : [];
+    const live = strat?.live;
+    const activeKey = strat?.batKey || 'R';
+    const curSide = activeKey === 'R' ? strat.rSide : strat.oSide;
+
+    const bars = oh.map(x => ({ ...x }));
+    if (live && live.co?.length) {
+      bars.push({
+        i: live.inn,
+        k: activeKey,
+        o: Math.floor(curSide.b / 6) + 1,
+        b: live.bwl || 'Bowler',
+        r: safeNum(live.cor),
+        w: safeNum(live.cow),
+        m: 0,
+        t: curSide.r,
+        wt: curSide.w,
+        c: live.co
+      });
+    }
+
+    const rOvers = bars.filter(x => x.k === 'R').sort((a, b) => a.o - b.o);
+    const oOvers = bars.filter(x => x.k === 'O').sort((a, b) => a.o - b.o);
+    if (!rOvers.length && !oOvers.length) {
+      return '<div class="empty">Complete an over or log deliveries to unlock Over-by-Over Manhattan &amp; Run Comparison Worm charts.</div>';
+    }
+
+    const displayOvers = (oOvers.length && rOvers.length)
+      ? (activeKey === 'O' ? oOvers : rOvers)
+      : (rOvers.length ? rOvers : oOvers);
+    const displayName = displayOvers === rOvers ? 'RDM' : oppName;
+    const maxBarRuns = Math.max(12, ...displayOvers.map(x => x.r));
+    const w = 520;
+    const h = 158;
+    const padL = 28;
+    const padB = 24;
+    const padT = 16;
+    const plotW = w - padL - 12;
+    const plotH = h - padB - padT;
+    const colW = Math.max(12, Math.min(34, plotW / Math.max(1, displayOvers.length)));
+    const gap = Math.max(3, Math.min(8, colW * 0.22));
+    const barW = Math.max(8, colW - gap);
+
+    const barEls = displayOvers.map((ov, idx) => {
+      const x = padL + idx * colW + gap * 0.5;
+      const barH = Math.max(2, (ov.r / maxBarRuns) * plotH);
+      const y = padT + plotH - barH;
+      const fill = ov.w > 0 ? '#dc2626' : (displayOvers === rOvers ? '#1D4ED8' : '#0f766e');
+      const wDots = ov.w > 0
+        ? `<circle cx="${(x + barW / 2).toFixed(1)}" cy="${Math.max(7, y - 6).toFixed(1)}" r="4" fill="#dc2626" /><text x="${(x + barW / 2).toFixed(1)}" y="${Math.max(10, y - 3.5).toFixed(1)}" text-anchor="middle" font-size="6.5" fill="#fff" font-weight="700">${ov.w}</text>`
+        : '';
+      return `
+        <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="3" fill="${fill}" opacity="0.9"></rect>
+        <text x="${(x + barW / 2).toFixed(1)}" y="${(padT + plotH + 13).toFixed(1)}" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.65">${ov.o}</text>
+        ${wDots}
+      `;
+    }).join('');
+
+    const manhattanSvg = `
+      <div class="rdmScorerPanelBox">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
+          <strong class="rdmScorePanelHeading" style="margin:0;">Manhattan · Runs Per Over (${escHtml(displayName)})</strong>
+          <span style="font-size:0.72rem;color:var(--muted);">Red bar = Wicket in over</span>
+        </div>
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;color:var(--ink-2);" role="img" aria-label="Runs per over chart">
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="currentColor" stroke-opacity="0.2"/>
+          <line x1="${padL}" y1="${padT + plotH}" x2="${w - 8}" y2="${padT + plotH}" stroke="currentColor" stroke-opacity="0.2"/>
+          <text x="${padL - 4}" y="${padT + 8}" text-anchor="end" font-size="9" fill="currentColor" opacity="0.65">${maxBarRuns}</text>
+          <text x="${padL - 4}" y="${padT + plotH * 0.5 + 3}" text-anchor="end" font-size="9" fill="currentColor" opacity="0.65">${Math.round(maxBarRuns / 2)}</text>
+          <text x="${padL - 4}" y="${padT + plotH}" text-anchor="end" font-size="9" fill="currentColor" opacity="0.65">0</text>
+          ${barEls}
+        </svg>
+      </div>
+    `;
+
+    const maxOverNum = Math.max(1, ...rOvers.map(x => x.o), ...oOvers.map(x => x.o));
+    const maxTotal = Math.max(20, ...rOvers.map(x => x.t), ...oOvers.map(x => x.t));
+    const toPts = list => {
+      if (!list.length) return '';
+      const pts = [[padL, padT + plotH]];
+      list.forEach(ov => {
+        const px = padL + (ov.o / maxOverNum) * (plotW - 8);
+        const py = padT + plotH - (ov.t / maxTotal) * plotH;
+        pts.push([px, py]);
+      });
+      return pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+    };
+    const rPts = toPts(rOvers);
+    const oPts = toPts(oOvers);
+
+    const wormSvg = `
+      <div class="rdmScorerPanelBox">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
+          <strong class="rdmScorePanelHeading" style="margin:0;">Run Progression Worm</strong>
+          <span style="font-size:0.72rem;color:var(--muted);">
+            ${rOvers.length ? '<span style="color:#1D4ED8;font-weight:700;">● RDM</span>' : ''}
+            ${oOvers.length ? ' <span style="color:#0f766e;font-weight:700;margin-left:8px;">● ' + escHtml(oppName) + '</span>' : ''}
+          </span>
+        </div>
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;color:var(--ink-2);" role="img" aria-label="Run comparison worm chart">
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="currentColor" stroke-opacity="0.2"/>
+          <line x1="${padL}" y1="${padT + plotH}" x2="${w - 8}" y2="${padT + plotH}" stroke="currentColor" stroke-opacity="0.2"/>
+          <text x="${padL - 4}" y="${padT + 8}" text-anchor="end" font-size="9" fill="currentColor" opacity="0.65">${maxTotal}</text>
+          <text x="${padL - 4}" y="${padT + plotH * 0.5 + 3}" text-anchor="end" font-size="9" fill="currentColor" opacity="0.65">${Math.round(maxTotal / 2)}</text>
+          <text x="${padL - 4}" y="${padT + plotH}" text-anchor="end" font-size="9" fill="currentColor" opacity="0.65">0</text>
+          ${rPts ? `<polyline fill="none" stroke="#1D4ED8" stroke-width="2.5" stroke-linejoin="round" points="${rPts}"/>` : ''}
+          ${oPts ? `<polyline fill="none" stroke="#0f766e" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="${rPts ? '5 3' : ''}" points="${oPts}"/>` : ''}
+        </svg>
+      </div>
+    `;
+
+    const listOvers = [...bars].reverse();
+    const overRowsHtml = `
+      <div class="rdmScorerPanelBox">
+        <strong class="rdmScorePanelHeading">Over-by-Over Breakdown</strong>
+        <div class="rdmBallTimelineList">
+          ${listOvers.map(ov => `
+            <div class="rdmBallTimelineItem" style="flex-wrap:wrap;">
+              <div style="min-width:95px;">
+                <strong style="display:block;font-size:0.78rem;">${ov.k === 'R' ? 'RDM' : escHtml(oppName)} · Ov ${ov.o}</strong>
+                <span style="display:block;font-size:0.7rem;color:var(--muted);">${escHtml(ov.b || 'Bowler')} · ${ov.r}r, ${ov.w}w</span>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:4px;flex:1;">
+                ${(ov.c || []).map(renderBallChipHtml).join('')}
+              </div>
+              <strong style="font-family:var(--font-mono);font-size:0.78rem;">${ov.t}/${ov.wt}</strong>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+
+    return `${manhattanSvg}${wormSvg}${overRowsHtml}`;
+  }
+
+  function formatShareableScorecardText(match = {}, strat = null) {
+    const st = strat || computeLiveMatchStrategy(match);
+    const opp = safeStr(match.opponent, 'Opponent');
+    const lines = [
+      `🏏 *RDM vs ${opp}*`,
+      match.date || match.venueName || match.venue ? `📅 ${[match.date, match.venueName || match.venue].filter(Boolean).join(' · ')}` : '',
+      ``,
+      `*Rehan Dominators Mahuawan:* ${st.ourDisplay}`,
+      `*${opp}:* ${st.oppDisplay}`,
+      st.equation ? `📊 ${st.equation}` : '',
+      match.result ? `🏆 *Result:* ${match.result}${match.margin ? ' ' + match.margin : ''}` : ''
+    ];
+
+    const addTopBat = (rows, label) => {
+      if (!rows?.length) return;
+      const top = [...rows].sort((a, b) => b.r - a.r).slice(0, 3);
+      lines.push(`*${label} Top Bat:* ` + top.map(x => `${x.n} ${x.r}(${x.b})`).join(' · '));
+    };
+    const addTopBowl = (rows, label) => {
+      if (!rows?.length) return;
+      const top = [...rows].sort((a, b) => (b.w - a.w) || (a.r - b.r)).slice(0, 3);
+      lines.push(`*${label} Top Bowl:* ` + top.map(x => `${x.n} ${x.w}/${x.r} (${ballsToOvers(x.b)})`).join(' · '));
+    };
+    addTopBat(st.batters.R, 'RDM');
+    addTopBowl(st.bowlers.O, opp);
+    addTopBat(st.batters.O, opp);
+    addTopBowl(st.bowlers.R, 'RDM');
+
+    return lines.filter(Boolean).join('\n');
   }
 
   window.RdmLiveScore = {
@@ -775,18 +1199,43 @@
     createInitialLiveState,
     parseLiveMatchState,
     swapLiveStrike,
+    renameOrReplaceLivePlayer,
+    retireLiveBatter,
     setLiveCreasePlayers,
     recordLiveBall,
     switchLiveInnings,
     buildMatchLivePatch,
     computeLiveMatchStrategy,
+    buildScorerGraphsSvg,
+    formatShareableScorecardText,
     renderBallChipHtml
   };
   window.rdmStripLiveMarker = stripLiveStateMarker;
 
-  /* ==================== ADMIN HELPER & LIVE SCORECARD MODAL ==================== */
+  /* ==================== PERSISTENT UNDO & SQUAD HELPERS ==================== */
 
-  const liveUndoHistory = new Map();
+  function loadUndoStack(docId) {
+    if (!docId) return [];
+    try {
+      const raw = localStorage.getItem(`${UNDO_STORAGE_PREFIX}${docId}`);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveUndoStack(docId, stack) {
+    if (!docId) return;
+    try {
+      localStorage.setItem(`${UNDO_STORAGE_PREFIX}${docId}`, JSON.stringify(stack.slice(-120)));
+    } catch (_) {
+      try {
+        localStorage.setItem(`${UNDO_STORAGE_PREFIX}${docId}`, JSON.stringify(stack.slice(-30)));
+      } catch (_) {}
+    }
+  }
+
   let openScorecardState = null;
 
   function isAdminSession() {
@@ -813,13 +1262,51 @@
     return [...names].map(n => `<option value="${escHtml(n)}">`).join('');
   }
 
-  function renderScorecardBodyHtml(m, activeTab = 'strategy') {
+  function getSquadQuickNames(liveState, excludeSet = new Set()) {
+    const out = [];
+    const seen = new Set([...excludeSet].map(s => String(s).toLowerCase()));
+    const pushName = raw => {
+      const clean = String(raw || '').trim();
+      if (!clean) return;
+      const key = clean.toLowerCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+      out.push(clean);
+    };
+    const players = (typeof D !== 'undefined' && Array.isArray(D.players)) ? D.players : [];
+    players.forEach(p => pushName(p?.name));
+    (liveState?.bt?.R || []).forEach(b => pushName(b?.n));
+    (liveState?.bt?.O || []).forEach(b => pushName(b?.n));
+    (liveState?.bw?.R || []).forEach(b => pushName(b?.n));
+    (liveState?.bw?.O || []).forEach(b => pushName(b?.n));
+    return out.slice(0, 14);
+  }
+
+  async function shareMatchSummaryCard(m, strat) {
+    const text = formatShareableScorecardText(m, strat);
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: `RDM vs ${safeStr(m.opponent, 'Opponent')}`, text });
+        return;
+      }
+    } catch (_) {}
+    try {
+      await navigator.clipboard.writeText(text);
+      window.toast?.('Scorecard summary copied to share!');
+    } catch (_) {
+      window.toast?.('Unable to copy scorecard');
+    }
+  }
+
+  /* ==================== 4-TAB PUBLIC SCORECARD MODAL ==================== */
+
+  function renderScorecardBodyHtml(m, activeTab = 'strategy', ballFilter = 'ALL') {
     const st = classifyMatch(m);
     const isLive = st === 'LIVE';
     const oppName = formatLabel(m.opponent || 'Opponent');
     const strat = computeLiveMatchStrategy(m);
-    const rEx = strat.rSide.x.wd + strat.rSide.x.nb + strat.rSide.x.b + strat.rSide.x.lb;
-    const oEx = strat.oSide.x.wd + strat.oSide.x.nb + strat.oSide.x.b + strat.oSide.x.lb;
+    const rEx = strat.rSide.x.wd + strat.rSide.x.nb + strat.rSide.x.b + strat.rSide.x.lb + (strat.rSide.x.p || 0);
+    const oEx = strat.oSide.x.wd + strat.oSide.x.nb + strat.oSide.x.b + strat.oSide.x.lb + (strat.oSide.x.p || 0);
     const cleanPartnerships = stripLiveStateMarker(m.partnerships || '');
 
     const renderBatTable = (rows, sideLabel, extrasObj, totalEx) => {
@@ -839,7 +1326,7 @@
               </tbody>
             </table>
           </div>
-          <div class="rdmScoreExtrasLine">Extras: ${totalEx} (Wd ${extrasObj.wd}, Nb ${extrasObj.nb}, B ${extrasObj.b}, Lb ${extrasObj.lb})</div>
+          <div class="rdmScoreExtrasLine">Extras: ${totalEx} (Wd ${extrasObj.wd}, Nb ${extrasObj.nb}, B ${extrasObj.b}, Lb ${extrasObj.lb}${extrasObj.p ? `, Pen ${extrasObj.p}` : ''})</div>
         </div>
       `;
     };
@@ -866,6 +1353,7 @@
 
     let tabHtml = '';
     if (activeTab === 'strategy') {
+      const lastOv = strat.lastCompletedOver;
       tabHtml = `
         <div class="rdmLiveStrategyBanner ${strat.tone === 'win' ? 'is-win' : strat.tone === 'loss' ? 'is-loss' : ''}">
           <div class="rdmLiveStrategyEquation">${escHtml(strat.equation)}</div>
@@ -910,12 +1398,17 @@
             </div>
           </div>
           ${strat.thisOver.length ? `
-            <div class="rdmLiveOverRow">
-              <span class="rdmLiveOverLabel">This Over</span>
+            <div class="rdmLiveOverRow" style="margin-top:8px;">
+              <span class="rdmLiveOverLabel">This Over (${strat.thisOverRuns}r)</span>
               ${strat.thisOver.map(renderBallChipHtml).join('')}
             </div>
           ` : ''}
-          <div class="rdmScorerPanelBox rdmLiveFormLine">
+          ${lastOv ? `
+            <div class="rdmScorerPanelBox rdmLiveFormLine" style="margin-top:8px;">
+              Last Over (Ov ${lastOv.o} · ${escHtml(lastOv.b)}): <strong>${lastOv.r} run${lastOv.r === 1 ? '' : 's'}</strong>, ${lastOv.w} wkt · Score: <strong>${lastOv.t}/${lastOv.wt}</strong>
+            </div>
+          ` : ''}
+          <div class="rdmScorerPanelBox rdmLiveFormLine" style="margin-top:8px;">
             Last 6 Balls: <strong>${strat.last6Runs} runs</strong> (${strat.last6Wkts} wkt${strat.last6Wkts === 1 ? '' : 's'}) · Last 12 Balls: <strong>${strat.last12Runs} runs</strong> · Wickets in hand: <strong>${strat.wicketsInHand}</strong>
           </div>
         ` : ''}
@@ -929,6 +1422,31 @@
       `;
     } else if (activeTab === 'scorecard') {
       const hasTables = strat.batters.R.length || strat.batters.O.length || strat.bowlers.R.length || strat.bowlers.O.length;
+      const pList = [...(strat.partnershipsHistory || [])];
+      if (strat.hasLiveState && (strat.partnership.r > 0 || strat.partnership.b > 0)) {
+        pList.push({
+          k: strat.batKey,
+          w: (strat.batKey === 'R' ? strat.rSide.w : strat.oSide.w) + 1,
+          b1: strat.live.str || 'Batter 1',
+          b2: strat.live.nstr || 'Batter 2',
+          r: strat.partnership.r,
+          b: strat.partnership.b,
+          active: true
+        });
+      }
+      const pHtml = pList.length ? `
+        <div class="rdmScorerPanelBox">
+          <strong class="rdmScorePanelHeading">Partnerships Breakdown</strong>
+          <div class="rdmBallTimelineList">
+            ${pList.map(p => `
+              <div class="rdmBallTimelineItem" style="justify-content:space-between;">
+                <span style="font-size:0.78rem;"><strong>${p.w}${p.w === 1 ? 'st' : p.w === 2 ? 'nd' : p.w === 3 ? 'rd' : 'th'} wkt</strong> · ${escHtml(p.b1)} &amp; ${escHtml(p.b2)}${p.active ? ' (unbroken)' : ''}</span>
+                <strong style="font-family:var(--font-mono);font-size:0.78rem;">${p.r} (${p.b}b)</strong>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : '';
       const fowHtml = (strat.fow.R.length || strat.fow.O.length) ? `
         <div class="rdmScorerPanelBox">
           <strong class="rdmScorePanelHeading">Fall of Wickets</strong>
@@ -943,11 +1461,24 @@
         ${m.fow ? `<div class="rdmScorerPanelBox"><strong class="rdmScorePanelHeading">Fall of Wickets</strong><pre class="rdmScorePre">${escHtml(m.fow)}</pre></div>` : ''}
       ` : '';
       tabHtml = hasTables
-        ? `${renderBatTable(strat.batters.R, 'RDM', strat.rSide.x, rEx)}${renderBowlTable(strat.bowlers.O, m.opponent || 'Opponent')}${renderBatTable(strat.batters.O, m.opponent || 'Opponent', strat.oSide.x, oEx)}${renderBowlTable(strat.bowlers.R, 'RDM')}${fowHtml}`
+        ? `${renderBatTable(strat.batters.R, 'RDM', strat.rSide.x, rEx)}${renderBowlTable(strat.bowlers.O, m.opponent || 'Opponent')}${renderBatTable(strat.batters.O, m.opponent || 'Opponent', strat.oSide.x, oEx)}${renderBowlTable(strat.bowlers.R, 'RDM')}${pHtml}${fowHtml}`
         : (fallbackBlocks || '<div class="empty">Detailed batting &amp; bowling tables populate automatically once live balls or scorecards are logged.</div>');
+    } else if (activeTab === 'graphs') {
+      tabHtml = buildScorerGraphsSvg(strat, m.opponent || 'Opponent');
     } else {
-      const reversed = [...strat.recentBalls].reverse();
-      tabHtml = reversed.length
+      const reversed = [...strat.recentBalls].reverse().filter(item => {
+        if (ballFilter === 'BOUNDARY') return item.code === '4' || item.code === '6';
+        if (ballFilter === 'WICKET') return item.code.startsWith('W');
+        return true;
+      });
+      const filterBar = `
+        <div class="rdmLiveTabRow rdmLiveTabRow3" style="margin-bottom:8px;">
+          <button type="button" class="rdmLiveTabBtn ${ballFilter === 'ALL' ? 'active' : ''}" data-ball-filter="ALL">All (${strat.recentBalls.length})</button>
+          <button type="button" class="rdmLiveTabBtn ${ballFilter === 'BOUNDARY' ? 'active' : ''}" data-ball-filter="BOUNDARY">4s &amp; 6s</button>
+          <button type="button" class="rdmLiveTabBtn ${ballFilter === 'WICKET' ? 'active' : ''}" data-ball-filter="WICKET">Wickets</button>
+        </div>
+      `;
+      tabHtml = `${filterBar}${reversed.length
         ? `<div class="rdmBallTimelineList">${reversed.map(item => `
             <div class="rdmBallTimelineItem">
               ${renderBallChipHtml(item.code)}
@@ -957,7 +1488,7 @@
               </div>
             </div>
           `).join('')}</div>`
-        : '<div class="empty">No ball-by-ball events recorded yet.</div>';
+        : '<div class="empty">No matching deliveries recorded yet.</div>'}`;
     }
 
     return `
@@ -965,13 +1496,17 @@
         <span>RDM: ${escHtml(strat.ourDisplay)}</span>
         <span>${oppName}: ${escHtml(strat.oppDisplay)}</span>
       </div>
-      <div class="rdmLiveTabRow" role="tablist">
-        <button type="button" class="rdmLiveTabBtn ${activeTab === 'strategy' ? 'active' : ''}" data-live-sc-tab="strategy">Summary &amp; Strategy</button>
-        <button type="button" class="rdmLiveTabBtn ${activeTab === 'scorecard' ? 'active' : ''}" data-live-sc-tab="scorecard">Batting &amp; Bowling</button>
-        <button type="button" class="rdmLiveTabBtn ${activeTab === 'balls' ? 'active' : ''}" data-live-sc-tab="balls">Ball-by-Ball</button>
+      <div class="rdmLiveTabRow rdmLiveTabRow4" role="tablist">
+        <button type="button" class="rdmLiveTabBtn ${activeTab === 'strategy' ? 'active' : ''}" data-live-sc-tab="strategy">Summary</button>
+        <button type="button" class="rdmLiveTabBtn ${activeTab === 'scorecard' ? 'active' : ''}" data-live-sc-tab="scorecard">Scorecard</button>
+        <button type="button" class="rdmLiveTabBtn ${activeTab === 'graphs' ? 'active' : ''}" data-live-sc-tab="graphs">Overs &amp; Graphs</button>
+        <button type="button" class="rdmLiveTabBtn ${activeTab === 'balls' ? 'active' : ''}" data-live-sc-tab="balls">Balls</button>
       </div>
       <div class="rdmLiveTabBody">${tabHtml}</div>
-      ${isAdminSession() ? `<div class="rdmLiveFooterActions"><button type="button" class="primary" data-modal-open-scorer>Open Live Scorer</button></div>` : ''}
+      <div class="rdmLiveFooterActions is-between">
+        <button type="button" class="secondary" data-modal-share-scorecard>Share Scorecard</button>
+        ${isAdminSession() ? `<button type="button" class="primary" data-modal-open-scorer>Open Live Scorer</button>` : ''}
+      </div>
     `;
   }
 
@@ -988,7 +1523,7 @@
     modal.id = 'rdmLiveScorecardModal';
     modal.className = 'modal show rdmUnifiedModal';
 
-    const stateRef = { docId, activeTab: 'strategy' };
+    const stateRef = { docId, activeTab: 'strategy', ballFilter: 'ALL' };
     openScorecardState = stateRef;
 
     const closeModal = () => {
@@ -1001,12 +1536,21 @@
       if (!m) return;
       const bodyEl = modal.querySelector('#rdmLiveScorecardBody');
       if (!bodyEl) return;
-      bodyEl.innerHTML = renderScorecardBodyHtml(m, stateRef.activeTab);
+      bodyEl.innerHTML = renderScorecardBodyHtml(m, stateRef.activeTab, stateRef.ballFilter);
       bodyEl.querySelectorAll('[data-live-sc-tab]').forEach(btn => {
         btn.addEventListener('click', () => {
           stateRef.activeTab = btn.dataset.liveScTab || 'strategy';
           renderBody();
         });
+      });
+      bodyEl.querySelectorAll('[data-ball-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          stateRef.ballFilter = btn.dataset.ballFilter || 'ALL';
+          renderBody();
+        });
+      });
+      bodyEl.querySelector('[data-modal-share-scorecard]')?.addEventListener('click', () => {
+        shareMatchSummaryCard(m, computeLiveMatchStrategy(m));
       });
       bodyEl.querySelector('[data-modal-open-scorer]')?.addEventListener('click', () => {
         closeModal();
@@ -1020,7 +1564,7 @@
     modal.innerHTML = `
       <div class="dialog rdmUnifiedDialog rdmLiveDialog">
         <button class="close" type="button" aria-label="Close">×</button>
-        <span class="rdmLiveModalKicker">${isLive ? '<span class="rdmLiveTag"><span class="rdmLiveDot"></span>LIVE Real-Time Match Centre</span>' : 'Match Scorecard &amp; Strategy'}</span>
+        <span class="rdmLiveModalKicker">${isLive ? '<span class="rdmLiveTag"><span class="rdmLiveDot"></span>LIVE Real-Time Match Centre</span>' : 'Match Scorecard &amp; Analytics'}</span>
         <h2>RDM vs ${formatLabel(initial.opponent || 'Opponent')}</h2>
         <div id="rdmLiveScorecardBody"></div>
       </div>
@@ -1098,9 +1642,10 @@
     modal.className = 'modal show rdmUnifiedModal';
 
     let activeDocId = initialDocId || '';
-    let wicketMode = false;
-    let inningsSwitchMode = false;
-    let finishMode = false;
+    let extraMod = 'NONE';
+    let nbByeFlag = false;
+    let editSlot = '';
+    let subPanel = '';
     let busy = false;
 
     const getMatch = () => (D.matches || []).find(x => x._docId === activeDocId) || null;
@@ -1108,10 +1653,9 @@
 
     const pushUndo = (id, liveState) => {
       if (!id || !liveState) return;
-      const arr = liveUndoHistory.get(id) || [];
+      const arr = loadUndoStack(id);
       arr.push(JSON.stringify(liveState));
-      if (arr.length > 30) arr.shift();
-      liveUndoHistory.set(id, arr);
+      saveUndoStack(id, arr);
     };
 
     const closeModal = () => modal.remove();
@@ -1124,15 +1668,34 @@
 
       return `
         <div class="rdmScorerPanelBox">
-          <strong class="rdmScorePanelHeading">Start New Live Match</strong>
+          <strong class="rdmScorePanelHeading">Start New Live Match (Quick Setup)</strong>
           <form id="rdmLiveQuickStartForm" class="rdmScorerForm">
             <div class="rdmScorerCreaseGrid">
               <label class="proField"><span>Opponent Team</span><input name="opponent" required placeholder="e.g. Gopalganj XI"></label>
-              <label class="proField"><span>Overs</span><input name="overs" type="number" min="1" max="50" value="20" required></label>
+              <label class="proField"><span>Overs</span>
+                <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px;">
+                  ${[6, 8, 10, 12, 15, 20].map(o => `<button type="button" class="secondary tinyBtn" data-web-qs-overs="${o}">${o}</button>`).join('')}
+                </div>
+                <input name="overs" id="webQsOversInput" type="number" min="1" max="50" value="20" required>
+              </label>
+            </div>
+            <div class="rdmScorerCreaseGrid">
+              <label class="proField"><span>Toss Winner</span>
+                <select name="tossWinner" id="webQsTossWinner">
+                  <option value="RDM">RDM</option>
+                  <option value="OPP">Opponent</option>
+                </select>
+              </label>
+              <label class="proField"><span>Elected To</span>
+                <select name="tossDecision" id="webQsTossDecision">
+                  <option value="BAT">Bat First</option>
+                  <option value="BOWL">Bowl First</option>
+                </select>
+              </label>
             </div>
             <div class="rdmScorerCreaseGrid">
               <label class="proField"><span>Batting First</span>
-                <select name="battingSide">
+                <select name="battingSide" id="webQsBattingSide">
                   <option value="RDM">RDM Batting</option>
                   <option value="OPP">Opponent Batting</option>
                 </select>
@@ -1145,20 +1708,20 @@
             </div>
             <label class="proField"><span>Opening Bowler</span><input name="bowler" list="rdmWebScorerPlayers" value="Opponent Bowler 1" required></label>
             <datalist id="rdmWebScorerPlayers">${buildPlayerDatalistOptions(null)}</datalist>
-            <button type="submit" class="primary wide">Start Live Scoring</button>
+            <button type="submit" class="primary wide">Start Match &amp; Open Scorer</button>
           </form>
         </div>
         ${attachable.length ? `
           <div class="rdmScorerPanelBox">
-            <strong class="rdmScorePanelHeading">Or Attach to Existing Match</strong>
+            <strong class="rdmScorePanelHeading">Resume / Score Existing Match</strong>
             <div class="rdmScorerAttachList">
               ${attachable.slice(0, 10).map(m => `
                 <div class="rdmScorerAttachRow">
                   <div>
                     <strong>RDM vs ${formatLabel(m.opponent || 'Opponent')}</strong>
-                    <small>${escHtml([m.matchStatus || m.status || 'Match', m.date || 'Date TBA'].filter(Boolean).join(' · '))}</small>
+                    <small>${escHtml([m.matchStatus || m.status || 'Match', `${m.ourScore || '0/0'} vs ${m.oppScore || '0/0'}`, m.date || 'Date TBA'].filter(Boolean).join(' · '))}</small>
                   </div>
-                  <button type="button" class="secondary tinyBtn" data-pick-live-match="${escHtml(m._docId)}">Score</button>
+                  <button type="button" class="secondary tinyBtn" data-pick-live-match="${escHtml(m._docId)}">Resume</button>
                 </div>
               `).join('')}
             </div>
@@ -1171,11 +1734,74 @@
       const live = ensureLiveObj(m);
       const strat = computeLiveMatchStrategy(m);
       const oppName = formatLabel(m.opponent || 'Opponent');
-      const undoCount = (liveUndoHistory.get(activeDocId) || []).length;
+      const undoCount = loadUndoStack(activeDocId).length;
       const dlHtml = buildPlayerDatalistOptions(live);
+      const batKey = strat.batKey;
+      const bowlKey = batKey === 'R' ? 'O' : 'R';
+      const inactiveBatters = (live.bt[batKey] || []).filter(b => b.out === 'retired hurt' || (b.out === 'not out' && b.n !== live.str && b.n !== live.nstr));
+      const prevBowlers = (live.bw[bowlKey] || []).map(b => b.n).filter(n => n && n.toLowerCase() !== (live.bwl || '').toLowerCase());
+      const outNames = new Set((live.bt[batKey] || []).filter(b => b.out && b.out !== 'not out' && b.out !== 'retired hurt').map(b => b.n));
+      const quickChips = getSquadQuickNames(live, outNames);
+
+      const modBanner = extraMod !== 'NONE' ? `
+        <div class="rdmKdmModBanner">
+          <div>
+            <strong>${extraMod === 'WD' ? 'Wide Ball + Runs' : extraMod === 'NB' ? 'No Ball + Runs' : extraMod === 'B' ? 'Bye Runs' : 'Leg Bye Runs'}</strong>
+            <span>Tap a run button below (${extraMod === 'WD' ? '0 = 1wd' : extraMod === 'NB' ? '0 = 1nb, 4 = 5nb' : '1–6 runs'})</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            ${extraMod === 'NB' ? `<button type="button" class="secondary tinyBtn" id="webBtnToggleNbBye">${nbByeFlag ? '✓ Bye off NB' : 'Bat off NB'}</button>` : ''}
+            <button type="button" class="secondary tinyBtn" id="webBtnClearExtraMod">✕ Normal</button>
+          </div>
+        </div>
+      ` : '';
+
+      const overCompletePrompt = strat.overJustCompleted ? `
+        <div class="rdmKdmOverPrompt">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <strong style="font-size:0.82rem;color:var(--accent-text);">Over Complete! Select Next Bowler</strong>
+            <span style="font-size:0.72rem;color:var(--muted);">Strike auto-rotated</span>
+          </div>
+          ${prevBowlers.length ? `
+            <div class="rdmKdmChipRow" style="margin-bottom:6px;">
+              ${prevBowlers.slice(0, 6).map(n => `<button type="button" class="secondary tinyBtn" data-web-quick-bowler="${escHtml(n)}">${escHtml(n)}</button>`).join('')}
+            </div>
+          ` : ''}
+          <div style="display:flex;gap:6px;">
+            <input id="webInpNextBowlerPrompt" list="rdmWebScorerPlayers" placeholder="Type or pick bowler name" style="flex:1;min-height:38px;">
+            <button type="button" class="primary tinyBtn" id="webBtnConfirmNextBowler">Set Bowler</button>
+          </div>
+        </div>
+      ` : '';
+
+      const activeEditTitle = editSlot === 'STR' ? `Edit / Change Striker (${live.str || 'TBA'})`
+        : editSlot === 'NSTR' ? `Edit / Change Non-Striker (${live.nstr || 'TBA'})`
+        : editSlot === 'BWL' ? `Edit / Change Bowler (${live.bwl || 'TBA'})` : '';
+
+      const editPopoverHtml = editSlot ? `
+        <div class="rdmScorerPanelBox" style="border-color:var(--accent);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong class="rdmScorePanelHeading" style="margin:0;">${escHtml(activeEditTitle)}</strong>
+            <button type="button" class="secondary tinyBtn" id="webBtnCloseEditSlot">✕</button>
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:8px;">
+            <input id="webInpEditSlotName" list="rdmWebScorerPlayers" value="${escHtml(editSlot === 'STR' ? live.str : editSlot === 'NSTR' ? live.nstr : live.bwl)}" placeholder="Enter player name" style="flex:1;min-height:40px;">
+          </div>
+          ${quickChips.length ? `
+            <div class="rdmKdmChipRow" style="margin-bottom:8px;">
+              ${quickChips.slice(0, 8).map(n => `<button type="button" class="secondary tinyBtn" data-web-fill-edit="${escHtml(n)}">${escHtml(n)}</button>`).join('')}
+            </div>
+          ` : ''}
+          <div class="rdmLiveFooterActions" style="margin-top:0;">
+            <button type="button" class="primary" id="webBtnEditRename">Rename Current</button>
+            <button type="button" class="secondary" id="webBtnEditReplace">Switch Player</button>
+          </div>
+        </div>
+      ` : '';
 
       return `
         <datalist id="rdmWebScorerPlayers">${dlHtml}</datalist>
+
         <div class="rdmScorerPanelBox">
           <div class="rdmScorerStatusHead">
             <span class="rdmLiveTag"><span class="rdmLiveDot"></span>Innings ${live.inn} · ${live.bat === 'RDM' ? 'RDM Batting' : `${oppName} Batting`}</span>
@@ -1189,63 +1815,136 @@
             <div class="rdmLiveStrategyEquation">${escHtml(strat.equation)}</div>
             <div class="rdmLiveStrategyVerdict">CRR ${escHtml(strat.crrText)}${strat.target > 0 ? ` · RRR ${escHtml(strat.rrrText)}` : ''} · P'ship ${live.pt.r} (${live.pt.b}b)</div>
           </div>
-          ${live.co.length ? `<div class="rdmLiveOverRow"><span class="rdmLiveOverLabel">This Over</span>${live.co.map(renderBallChipHtml).join('')}</div>` : ''}
+          ${live.co.length ? `<div class="rdmLiveOverRow" style="margin-top:8px;"><span class="rdmLiveOverLabel">This Over (${live.cor || 0}r)</span>${live.co.map(renderBallChipHtml).join('')}</div>` : ''}
         </div>
 
-        <div class="rdmScorerPanelBox">
-          <div class="rdmScorerCreaseGrid">
-            <label class="proField"><span>Striker *</span><input id="webScrStriker" list="rdmWebScorerPlayers" value="${escHtml(live.str)}"></label>
-            <label class="proField"><span>Non-Striker</span><input id="webScrNonStriker" list="rdmWebScorerPlayers" value="${escHtml(live.nstr)}"></label>
-          </div>
-          <div class="rdmScorerCreaseGrid" style="margin-top:8px;">
-            <label class="proField"><span>Current Bowler</span><input id="webScrBowler" list="rdmWebScorerPlayers" value="${escHtml(live.bwl)}"></label>
-            <div class="rdmScorerCreaseBtns">
-              <button type="button" class="secondary" id="webBtnScrSwapStrike">⇄ Swap Strike</button>
-              <button type="button" class="secondary" id="webBtnScrApplyCrease">Apply Names</button>
-            </div>
-          </div>
+        ${overCompletePrompt}
+
+        <div class="rdmKdmCreaseStrip">
+          <button type="button" class="rdmKdmCreaseTapCell ${editSlot === 'STR' ? 'is-editing' : ''}" data-web-tap-edit="STR">
+            <div class="rdmKdmCreaseTop"><span>Striker *</span><small>✎ Tap to edit</small></div>
+            <strong>${escHtml(live.str || 'Select Striker')}</strong>
+            <div class="rdmKdmCreaseStat">${strat.strikerRow ? `${strat.strikerRow.r} (${strat.strikerRow.b}) · ${strat.strikerRow.f4}×4 ${strat.strikerRow.f6}×6` : '0 (0)'}</div>
+          </button>
+          <button type="button" class="rdmKdmCreaseTapCell ${editSlot === 'NSTR' ? 'is-editing' : ''}" data-web-tap-edit="NSTR">
+            <div class="rdmKdmCreaseTop"><span>Non-Striker</span><small>✎ Tap to edit</small></div>
+            <strong>${escHtml(live.nstr || 'Select Non-Striker')}</strong>
+            <div class="rdmKdmCreaseStat">${strat.nonStrikerRow ? `${strat.nonStrikerRow.r} (${strat.nonStrikerRow.b}) · ${strat.nonStrikerRow.f4}×4 ${strat.nonStrikerRow.f6}×6` : '0 (0)'}</div>
+          </button>
+          <button type="button" class="rdmKdmCreaseTapCell ${editSlot === 'BWL' ? 'is-editing' : ''}" data-web-tap-edit="BWL">
+            <div class="rdmKdmCreaseTop"><span>Bowler</span><small>✎ Change</small></div>
+            <strong>${escHtml(live.bwl || 'Select Bowler')}</strong>
+            <div class="rdmKdmCreaseStat">${strat.bowlerRow ? `${ballsToOvers(strat.bowlerRow.b)}-${strat.bowlerRow.m}-${strat.bowlerRow.r}-${strat.bowlerRow.w}` : '0.0-0-0-0'}</div>
+          </button>
         </div>
+
+        ${editPopoverHtml}
+        ${modBanner}
 
         <div class="rdmScorerPadGrid">
-          <button type="button" class="rdmScorerBtn" data-score-runs="0">0</button>
-          <button type="button" class="rdmScorerBtn" data-score-runs="1">1</button>
-          <button type="button" class="rdmScorerBtn" data-score-runs="2">2</button>
-          <button type="button" class="rdmScorerBtn" data-score-runs="3">3</button>
-          <button type="button" class="rdmScorerBtn is-boundary" data-score-runs="4">4</button>
-          <button type="button" class="rdmScorerBtn is-six" data-score-runs="6">6</button>
+          <button type="button" class="rdmScorerBtn" data-score-runs="0">${extraMod === 'NONE' ? '0' : '+0'}</button>
+          <button type="button" class="rdmScorerBtn" data-score-runs="1">${extraMod === 'NONE' ? '1' : '+1'}</button>
+          <button type="button" class="rdmScorerBtn" data-score-runs="2">${extraMod === 'NONE' ? '2' : '+2'}</button>
+          <button type="button" class="rdmScorerBtn" data-score-runs="3">${extraMod === 'NONE' ? '3' : '+3'}</button>
+          <button type="button" class="rdmScorerBtn is-boundary" data-score-runs="4">${extraMod === 'NONE' ? '4' : '+4'}</button>
+          <button type="button" class="rdmScorerBtn is-six" data-score-runs="6">${extraMod === 'NONE' ? '6' : '+6'}</button>
         </div>
+
         <div class="rdmScorerExtrasGrid">
-          <button type="button" class="rdmScorerBtn is-extra" data-score-extra="WD">Wide +1</button>
-          <button type="button" class="rdmScorerBtn is-extra" data-score-extra="NB">No Ball +1</button>
-          <button type="button" class="rdmScorerBtn is-extra" data-score-extra="B">Bye +1</button>
-          <button type="button" class="rdmScorerBtn is-extra" data-score-extra="LB">Leg Bye +1</button>
+          <button type="button" class="rdmScorerBtn is-extra ${extraMod === 'WD' ? 'is-activeMod' : ''}" data-web-toggle-extra="WD">Wide</button>
+          <button type="button" class="rdmScorerBtn is-extra ${extraMod === 'NB' ? 'is-activeMod' : ''}" data-web-toggle-extra="NB">No Ball</button>
+          <button type="button" class="rdmScorerBtn is-extra ${extraMod === 'B' ? 'is-activeMod' : ''}" data-web-toggle-extra="B">Bye</button>
+          <button type="button" class="rdmScorerBtn is-extra ${extraMod === 'LB' ? 'is-activeMod' : ''}" data-web-toggle-extra="LB">Leg Bye</button>
           <button type="button" class="rdmScorerBtn is-wicket" id="webBtnScrToggleWicket">WICKET</button>
           <button type="button" class="rdmScorerBtn is-extra" id="webBtnScrUndo" ${undoCount ? '' : 'disabled'}>↶ Undo (${undoCount})</button>
         </div>
 
-        ${wicketMode ? `
+        <div class="rdmKdmUtilityRow">
+          <button type="button" class="secondary" id="webBtnScrSwapStrike">⇄ Swap</button>
+          <button type="button" class="secondary" id="webBtnScrRetireToggle">Retire Hurt</button>
+          <button type="button" class="secondary" id="webBtnScrPenaltyToggle">+5 Penalty</button>
+          <button type="button" class="secondary" id="webBtnScore5">5 Runs</button>
+        </div>
+
+        ${subPanel === 'WICKET' ? `
           <div class="rdmScorerPanelBox is-danger">
-            <strong class="rdmScorePanelHeading" style="color:var(--danger);">Record Wicket (${escHtml(live.str || 'Striker')})</strong>
+            <strong class="rdmScorePanelHeading" style="color:var(--danger);">Record Wicket</strong>
             <div class="rdmScorerCreaseGrid">
-              <label class="proField"><span>Dismissal</span>
+              <label class="proField"><span>Dismissal Type</span>
                 <select id="webScrDismissal">
                   <option value="b">Bowled</option>
                   <option value="c">Caught</option>
+                  <option value="c&b">Caught &amp; Bowled</option>
                   <option value="lbw">LBW</option>
                   <option value="run out">Run Out</option>
                   <option value="st">Stumped</option>
+                  <option value="hit wicket">Hit Wicket</option>
+                  <option value="retired out">Retired Out</option>
                 </select>
               </label>
+              <label class="proField" id="webScrOutWrap" style="display:none;"><span>Who Got Out?</span>
+                <select id="webScrOutSide">
+                  <option value="STR">Striker (${escHtml(live.str || 'Striker')})</option>
+                  <option value="NSTR">Non-Striker (${escHtml(live.nstr || 'Non-Striker')})</option>
+                </select>
+              </label>
+            </div>
+            <div class="rdmScorerCreaseGrid" style="margin-top:8px;">
+              <label class="proField"><span>Fielder / Keeper (optional)</span><input id="webScrFielder" list="rdmWebScorerPlayers" placeholder="Fielder name"></label>
+              <label class="proField"><span>Runs on this ball</span>
+                <select id="webScrWicketRuns">
+                  <option value="0">0 runs</option>
+                  <option value="1">1 run (crossed)</option>
+                  <option value="2">2 runs</option>
+                  <option value="3">3 runs</option>
+                </select>
+              </label>
+            </div>
+            <div style="margin-top:8px;">
               <label class="proField"><span>Next Batter</span><input id="webScrNextBatter" list="rdmWebScorerPlayers" placeholder="Incoming batter"></label>
+              ${inactiveBatters.length ? `<div class="rdmKdmChipRow" style="margin-top:4px;">${inactiveBatters.map(b => `<button type="button" class="secondary tinyBtn" data-web-fill-next="${escHtml(b.n)}">${escHtml(b.n)} (resume)</button>`).join('')}</div>` : ''}
             </div>
             <div class="rdmLiveFooterActions">
               <button type="button" class="primary dangerBtn" id="webBtnScrConfirmWicket">Confirm Wicket</button>
-              <button type="button" class="secondary" id="webBtnScrCancelWicket">Cancel</button>
+              <button type="button" class="secondary" data-web-close-sub>Cancel</button>
             </div>
           </div>
         ` : ''}
 
-        ${inningsSwitchMode ? `
+        ${subPanel === 'RETIRE' ? `
+          <div class="rdmScorerPanelBox">
+            <strong class="rdmScorePanelHeading">Retire Hurt (No Wicket Lost)</strong>
+            <div class="rdmScorerCreaseGrid">
+              <label class="proField"><span>Retiring Batter</span>
+                <select id="webScrRetireWho">
+                  <option value="STR">Striker (${escHtml(live.str || 'Striker')})</option>
+                  <option value="NSTR">Non-Striker (${escHtml(live.nstr || 'Non-Striker')})</option>
+                </select>
+              </label>
+              <label class="proField"><span>Replacement Batter</span><input id="webScrRetireNext" list="rdmWebScorerPlayers" placeholder="Incoming batter"></label>
+            </div>
+            <div class="rdmLiveFooterActions">
+              <button type="button" class="primary" id="webBtnScrConfirmRetire">Confirm Retire Hurt</button>
+              <button type="button" class="secondary" data-web-close-sub>Cancel</button>
+            </div>
+          </div>
+        ` : ''}
+
+        ${subPanel === 'PENALTY' ? `
+          <div class="rdmScorerPanelBox">
+            <strong class="rdmScorePanelHeading">Award Penalty Runs</strong>
+            <div class="rdmScorerCreaseGrid">
+              <label class="proField"><span>Penalty Runs</span><input id="webScrPenaltyRuns" type="number" min="1" max="20" value="5"></label>
+              <label class="proField"><span>Reason (optional)</span><input id="webScrPenaltyNote" placeholder="e.g. Helmet hit"></label>
+            </div>
+            <div class="rdmLiveFooterActions">
+              <button type="button" class="primary" id="webBtnScrConfirmPenalty">Add Penalty Runs</button>
+              <button type="button" class="secondary" data-web-close-sub>Cancel</button>
+            </div>
+          </div>
+        ` : ''}
+
+        ${subPanel === 'INNINGS' ? `
           <div class="rdmScorerPanelBox">
             <strong class="rdmScorePanelHeading">Start 2nd Innings (Target ${(live.bat === 'RDM' ? live.s.R.r : live.s.O.r) + 1})</strong>
             <div class="rdmScorerCreaseGrid">
@@ -1255,12 +1954,12 @@
             <label class="proField" style="margin-top:8px;"><span>Opening Bowler</span><input id="webScrInnBowler" list="rdmWebScorerPlayers" placeholder="Bowler"></label>
             <div class="rdmLiveFooterActions">
               <button type="button" class="primary" id="webBtnScrConfirmInnings">Start 2nd Innings</button>
-              <button type="button" class="secondary" id="webBtnScrCancelInnings">Cancel</button>
+              <button type="button" class="secondary" data-web-close-sub>Cancel</button>
             </div>
           </div>
         ` : ''}
 
-        ${finishMode ? `
+        ${subPanel === 'FINISH' ? `
           <div class="rdmScorerPanelBox">
             <strong class="rdmScorePanelHeading">Complete Match &amp; Publish Result</strong>
             <div class="rdmScorerCreaseGrid">
@@ -1277,7 +1976,7 @@
             </div>
             <div class="rdmLiveFooterActions">
               <button type="button" class="primary" id="webBtnScrConfirmFinish">Save &amp; Finish Match</button>
-              <button type="button" class="secondary" id="webBtnScrCancelFinish">Cancel</button>
+              <button type="button" class="secondary" data-web-close-sub>Cancel</button>
             </div>
           </div>
         ` : ''}
@@ -1286,8 +1985,9 @@
           <div class="rdmLiveFooterBtnsLeft">
             ${live.inn === 1 ? `<button type="button" class="secondary" id="webBtnScrSwitchInnings">2nd Innings</button>` : ''}
             <button type="button" class="secondary" id="webBtnScrFinishToggle">Finish Match</button>
+            <button type="button" class="secondary" id="webBtnScrShare">Share</button>
           </div>
-          <button type="button" class="secondary" id="webBtnScrViewPublic">View Scorecard &amp; Strategy</button>
+          <button type="button" class="secondary" id="webBtnScrViewPublic">Full Scorecard &amp; Graphs</button>
         </div>
       `;
     };
@@ -1321,12 +2021,6 @@
       }
     };
 
-    const readCreaseInputs = live => ({
-      striker: (bodyEl.querySelector('#webScrStriker')?.value ?? live.str).trim(),
-      nonStriker: (bodyEl.querySelector('#webScrNonStriker')?.value ?? live.nstr).trim(),
-      bowler: (bodyEl.querySelector('#webScrBowler')?.value ?? live.bwl).trim()
-    });
-
     const refreshView = () => {
       const cur = activeDocId ? getMatch() : null;
       bodyEl.innerHTML = cur ? renderScorerConsole(cur) : renderStartPicker();
@@ -1336,6 +2030,23 @@
     const bindBody = () => {
       const quickForm = bodyEl.querySelector('#rdmLiveQuickStartForm');
       if (quickForm) {
+        bodyEl.querySelectorAll('[data-web-qs-overs]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const inp = bodyEl.querySelector('#webQsOversInput');
+            if (inp) inp.value = btn.dataset.webQsOvers;
+          });
+        });
+        const syncToss = () => {
+          const tw = bodyEl.querySelector('#webQsTossWinner')?.value;
+          const td = bodyEl.querySelector('#webQsTossDecision')?.value;
+          const bs = bodyEl.querySelector('#webQsBattingSide');
+          if (bs && tw && td) {
+            bs.value = (tw === 'RDM' && td === 'BAT') || (tw === 'OPP' && td === 'BOWL') ? 'RDM' : 'OPP';
+          }
+        };
+        bodyEl.querySelector('#webQsTossWinner')?.addEventListener('change', syncToss);
+        bodyEl.querySelector('#webQsTossDecision')?.addEventListener('change', syncToss);
+
         quickForm.addEventListener('submit', async e => {
           e.preventDefault();
           if (busy) return;
@@ -1344,6 +2055,8 @@
             const fd = new FormData(quickForm);
             const opponent = String(fd.get('opponent') || '').trim();
             const overs = Math.max(1, Math.min(50, Number(fd.get('overs')) || 20));
+            const tossWinner = String(fd.get('tossWinner') || 'RDM');
+            const tossDecision = String(fd.get('tossDecision') || 'BAT');
             const battingSide = String(fd.get('battingSide') || 'RDM');
             const venueName = String(fd.get('venueName') || 'Mahuawan Ground').trim();
             const striker = String(fd.get('striker') || '').trim();
@@ -1352,6 +2065,8 @@
             const baseMatch = {
               opponent,
               overs,
+              tossWinner: tossWinner === 'OPP' ? 'OPPONENT' : 'RDM',
+              tossDecision: tossDecision === 'BOWL' ? 'BOWLING' : 'BATTING',
               venueName,
               venue: venueName,
               date: new Date().toISOString().slice(0, 10),
@@ -1359,7 +2074,15 @@
               status: 'LIVE',
               createdMs: Date.now()
             };
-            const initState = createInitialLiveState(baseMatch, { battingSide, oversLimit: overs, striker, nonStriker, bowler });
+            const initState = createInitialLiveState(baseMatch, {
+              battingSide,
+              oversLimit: overs,
+              tossWinner,
+              tossDecision,
+              striker,
+              nonStriker,
+              bowler
+            });
             const patch = { ...baseMatch, ...buildMatchLivePatch(baseMatch, initState) };
             activeDocId = await saveLiveMatchToCloud(null, patch);
             refreshView();
@@ -1380,81 +2103,175 @@
       const cur = getMatch();
       if (!cur) return;
 
-      bodyEl.querySelector('#webBtnScrSwapStrike')?.addEventListener('click', async () => {
+      bodyEl.querySelectorAll('[data-web-tap-edit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const slot = btn.dataset.webTapEdit;
+          editSlot = editSlot === slot ? '' : slot;
+          refreshView();
+        });
+      });
+      bodyEl.querySelector('#webBtnCloseEditSlot')?.addEventListener('click', () => { editSlot = ''; refreshView(); });
+      bodyEl.querySelectorAll('[data-web-fill-edit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const inp = bodyEl.querySelector('#webInpEditSlotName');
+          if (inp) inp.value = btn.dataset.webFillEdit;
+        });
+      });
+      const applyEditSlot = async mode => {
+        const nm = bodyEl.querySelector('#webInpEditSlotName')?.value?.trim();
+        if (!nm) { window.toast?.('Enter a player name'); return; }
         const live = ensureLiveObj(cur);
-        const crease = readCreaseInputs(live);
-        const synced = setLiveCreasePlayers(live, crease);
-        pushUndo(activeDocId, synced);
-        await commitLive(swapLiveStrike(synced));
+        pushUndo(activeDocId, live);
+        const next = renameOrReplaceLivePlayer(live, editSlot, nm, mode);
+        editSlot = '';
+        await commitLive(next);
+        window.toast?.(mode === 'RENAME' ? 'Player renamed' : 'Player switched');
+      };
+      bodyEl.querySelector('#webBtnEditRename')?.addEventListener('click', () => applyEditSlot('RENAME'));
+      bodyEl.querySelector('#webBtnEditReplace')?.addEventListener('click', () => applyEditSlot('REPLACE'));
+
+      bodyEl.querySelectorAll('[data-web-quick-bowler]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const live = ensureLiveObj(cur);
+          pushUndo(activeDocId, live);
+          await commitLive(renameOrReplaceLivePlayer(live, 'BWL', btn.dataset.webQuickBowler, 'REPLACE'));
+        });
+      });
+      bodyEl.querySelector('#webBtnConfirmNextBowler')?.addEventListener('click', async () => {
+        const nm = bodyEl.querySelector('#webInpNextBowlerPrompt')?.value?.trim();
+        if (!nm) { window.toast?.('Select next bowler'); return; }
+        const live = ensureLiveObj(cur);
+        pushUndo(activeDocId, live);
+        await commitLive(renameOrReplaceLivePlayer(live, 'BWL', nm, 'REPLACE'));
       });
 
-      bodyEl.querySelector('#webBtnScrApplyCrease')?.addEventListener('click', async () => {
-        const live = ensureLiveObj(cur);
-        const crease = readCreaseInputs(live);
-        pushUndo(activeDocId, live);
-        await commitLive(setLiveCreasePlayers(live, crease));
-        window.toast?.('Crease players updated');
+      bodyEl.querySelectorAll('[data-web-toggle-extra]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mod = btn.dataset.webToggleExtra;
+          extraMod = extraMod === mod ? 'NONE' : mod;
+          if (extraMod !== 'NB') nbByeFlag = false;
+          refreshView();
+        });
       });
+      bodyEl.querySelector('#webBtnClearExtraMod')?.addEventListener('click', () => { extraMod = 'NONE'; nbByeFlag = false; refreshView(); });
+      bodyEl.querySelector('#webBtnToggleNbBye')?.addEventListener('click', () => { nbByeFlag = !nbByeFlag; refreshView(); });
 
       bodyEl.querySelectorAll('[data-score-runs]').forEach(btn => {
         btn.addEventListener('click', async () => {
           const runs = Number(btn.dataset.scoreRuns) || 0;
+          if ((extraMod === 'B' || extraMod === 'LB') && runs === 0) {
+            window.toast?.('Bye/Leg Bye needs at least 1 run');
+            return;
+          }
           const live = ensureLiveObj(cur);
-          const crease = readCreaseInputs(live);
           pushUndo(activeDocId, live);
-          const next = recordLiveBall(live, { runs, extraType: 'NONE', ...crease });
+          const next = recordLiveBall(live, { runs, extraType: extraMod, nbBye: nbByeFlag });
+          extraMod = 'NONE';
+          nbByeFlag = false;
           await commitLive(next);
         });
       });
 
-      bodyEl.querySelectorAll('[data-score-extra]').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const extraType = btn.dataset.scoreExtra;
-          const live = ensureLiveObj(cur);
-          const crease = readCreaseInputs(live);
-          pushUndo(activeDocId, live);
-          const next = recordLiveBall(live, { runs: extraType === 'B' || extraType === 'LB' ? 1 : 0, extraType, ...crease });
-          await commitLive(next);
-        });
-      });
-
-      bodyEl.querySelector('#webBtnScrUndo')?.addEventListener('click', async () => {
-        const arr = liveUndoHistory.get(activeDocId) || [];
-        const prevJson = arr.pop();
-        if (!prevJson) return;
-        await commitLive(JSON.parse(prevJson));
-        window.toast?.('Last ball undone');
-      });
-
-      bodyEl.querySelector('#webBtnScrToggleWicket')?.addEventListener('click', () => {
-        wicketMode = !wicketMode;
-        inningsSwitchMode = false;
-        finishMode = false;
-        refreshView();
-      });
-      bodyEl.querySelector('#webBtnScrCancelWicket')?.addEventListener('click', () => { wicketMode = false; refreshView(); });
-      bodyEl.querySelector('#webBtnScrConfirmWicket')?.addEventListener('click', async () => {
+      bodyEl.querySelector('#webBtnScore5')?.addEventListener('click', async () => {
         const live = ensureLiveObj(cur);
-        const crease = readCreaseInputs(live);
-        const dismissal = bodyEl.querySelector('#webScrDismissal')?.value || 'b';
-        const nextBatter = bodyEl.querySelector('#webScrNextBatter')?.value?.trim() || '';
         pushUndo(activeDocId, live);
-        wicketMode = false;
-        const next = recordLiveBall(live, { runs: 0, extraType: 'NONE', isWicket: true, dismissal, nextBatter, ...crease });
+        const next = recordLiveBall(live, { runs: 5, extraType: extraMod, nbBye: nbByeFlag });
+        extraMod = 'NONE';
+        nbByeFlag = false;
         await commitLive(next);
       });
 
-      bodyEl.querySelector('#webBtnScrSwitchInnings')?.addEventListener('click', () => {
-        inningsSwitchMode = !inningsSwitchMode;
-        wicketMode = false;
-        finishMode = false;
+      bodyEl.querySelector('#webBtnScrSwapStrike')?.addEventListener('click', async () => {
+        const live = ensureLiveObj(cur);
+        pushUndo(activeDocId, live);
+        await commitLive(swapLiveStrike(live));
+      });
+
+      bodyEl.querySelector('#webBtnScrUndo')?.addEventListener('click', async () => {
+        const arr = loadUndoStack(activeDocId);
+        const prevJson = arr.pop();
+        if (!prevJson) return;
+        saveUndoStack(activeDocId, arr);
+        await commitLive(JSON.parse(prevJson));
+        window.toast?.('Undid last action');
+      });
+
+      bodyEl.querySelectorAll('[data-web-close-sub]').forEach(btn => {
+        btn.addEventListener('click', () => { subPanel = ''; refreshView(); });
+      });
+
+      bodyEl.querySelector('#webBtnScrToggleWicket')?.addEventListener('click', () => {
+        subPanel = subPanel === 'WICKET' ? '' : 'WICKET';
         refreshView();
       });
-      bodyEl.querySelector('#webBtnScrCancelInnings')?.addEventListener('click', () => { inningsSwitchMode = false; refreshView(); });
+      bodyEl.querySelector('#webScrDismissal')?.addEventListener('change', e => {
+        const wrap = bodyEl.querySelector('#webScrOutWrap');
+        if (wrap) wrap.style.display = e.target.value === 'run out' ? 'block' : 'none';
+      });
+      bodyEl.querySelectorAll('[data-web-fill-next]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const inp = bodyEl.querySelector('#webScrNextBatter');
+          if (inp) inp.value = btn.dataset.webFillNext;
+        });
+      });
+      bodyEl.querySelector('#webBtnScrConfirmWicket')?.addEventListener('click', async () => {
+        const live = ensureLiveObj(cur);
+        const dismissal = bodyEl.querySelector('#webScrDismissal')?.value || 'b';
+        const outSide = bodyEl.querySelector('#webScrOutSide')?.value || 'STR';
+        const fielder = bodyEl.querySelector('#webScrFielder')?.value?.trim() || '';
+        const runs = Number(bodyEl.querySelector('#webScrWicketRuns')?.value) || 0;
+        const nextBatter = bodyEl.querySelector('#webScrNextBatter')?.value?.trim() || '';
+        pushUndo(activeDocId, live);
+        subPanel = '';
+        const usedExtra = extraMod;
+        extraMod = 'NONE';
+        nbByeFlag = false;
+        const next = recordLiveBall(live, {
+          runs,
+          extraType: usedExtra,
+          isWicket: true,
+          dismissal,
+          fielder,
+          outSide,
+          nextBatter
+        });
+        await commitLive(next);
+      });
+
+      bodyEl.querySelector('#webBtnScrRetireToggle')?.addEventListener('click', () => {
+        subPanel = subPanel === 'RETIRE' ? '' : 'RETIRE';
+        refreshView();
+      });
+      bodyEl.querySelector('#webBtnScrConfirmRetire')?.addEventListener('click', async () => {
+        const live = ensureLiveObj(cur);
+        const who = bodyEl.querySelector('#webScrRetireWho')?.value || 'STR';
+        const nextBatter = bodyEl.querySelector('#webScrRetireNext')?.value?.trim() || '';
+        pushUndo(activeDocId, live);
+        subPanel = '';
+        await commitLive(retireLiveBatter(live, { who, nextBatter }));
+      });
+
+      bodyEl.querySelector('#webBtnScrPenaltyToggle')?.addEventListener('click', () => {
+        subPanel = subPanel === 'PENALTY' ? '' : 'PENALTY';
+        refreshView();
+      });
+      bodyEl.querySelector('#webBtnScrConfirmPenalty')?.addEventListener('click', async () => {
+        const live = ensureLiveObj(cur);
+        const runs = Math.max(1, Number(bodyEl.querySelector('#webScrPenaltyRuns')?.value) || 5);
+        const note = bodyEl.querySelector('#webScrPenaltyNote')?.value?.trim() || '';
+        pushUndo(activeDocId, live);
+        subPanel = '';
+        await commitLive(recordLiveBall(live, { runs, extraType: 'PEN', commentary: note ? `Penalty +${runs} (${note})` : '' }));
+      });
+
+      bodyEl.querySelector('#webBtnScrSwitchInnings')?.addEventListener('click', () => {
+        subPanel = subPanel === 'INNINGS' ? '' : 'INNINGS';
+        refreshView();
+      });
       bodyEl.querySelector('#webBtnScrConfirmInnings')?.addEventListener('click', async () => {
         const live = ensureLiveObj(cur);
         pushUndo(activeDocId, live);
-        inningsSwitchMode = false;
+        subPanel = '';
         const next = switchLiveInnings(live, {
           striker: bodyEl.querySelector('#webScrInnStriker')?.value?.trim() || '',
           nonStriker: bodyEl.querySelector('#webScrInnNonStriker')?.value?.trim() || '',
@@ -1465,19 +2282,20 @@
       });
 
       bodyEl.querySelector('#webBtnScrFinishToggle')?.addEventListener('click', () => {
-        finishMode = !finishMode;
-        wicketMode = false;
-        inningsSwitchMode = false;
+        subPanel = subPanel === 'FINISH' ? '' : 'FINISH';
         refreshView();
       });
-      bodyEl.querySelector('#webBtnScrCancelFinish')?.addEventListener('click', () => { finishMode = false; refreshView(); });
       bodyEl.querySelector('#webBtnScrConfirmFinish')?.addEventListener('click', async () => {
         const live = ensureLiveObj(cur);
         const resVal = bodyEl.querySelector('#webScrFinishResult')?.value || '';
         const potmVal = bodyEl.querySelector('#webScrFinishPotm')?.value?.trim() || '';
-        finishMode = false;
+        subPanel = '';
         await commitLive(live, { complete: true, result: resVal, potm: potmVal });
         closeModal();
+      });
+
+      bodyEl.querySelector('#webBtnScrShare')?.addEventListener('click', () => {
+        shareMatchSummaryCard(cur, computeLiveMatchStrategy(cur));
       });
 
       bodyEl.querySelector('#webBtnScrViewPublic')?.addEventListener('click', () => {

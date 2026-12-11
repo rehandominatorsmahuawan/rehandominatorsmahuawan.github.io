@@ -32,16 +32,25 @@
 .leadPortrait img,
 .portalPlayerTop img {
   border-radius: 50%;
+  aspect-ratio: 1 / 1;
   object-fit: cover;
   object-position: center top;
 }
 
 #players .photo img[src*="rdm-logo"],
 .leadPortrait img[src*="rdm-logo"],
-.portalPlayerTop img[src*="rdm-logo"] {
+.portalPlayerTop img[src*="rdm-logo"],
+.spotlightPotmAvatar[src*="rdm-logo"],
+.mvpAvatar[src*="rdm-logo"],
+.mvpRankAvatar[src*="rdm-logo"],
+.comparePlayerSide img[src*="rdm-logo"],
+.playerLockAvatar[src*="rdm-logo"],
+.adminPlayerGrid button img[src*="rdm-logo"] {
   object-fit: contain;
+  object-position: center;
   background: #9E9E9E;
-  padding: 2px;
+  padding: 0;
+  border-radius: 50%;
 }
 
 .rdmUpdatePreview,

@@ -437,11 +437,11 @@ export async function downloadPlayerProfileCard({ player, brandLogo }) {
   }
   ctx.textAlign = 'left';
   ctx.fillStyle = '#0B0F17';
-  ctx.font = '700 34px "Barlow Condensed", "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('REHAN DOMINATORS MAHUAWAN', 176, 156);
+  ctx.font = '800 32px "Bricolage Grotesque", "Manrope", sans-serif';
+  ctx.fillText('Rehan Dominators Mahuawan', 176, 156);
   ctx.fillStyle = '#5C6575';
-  ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('MAHUAWAN · GOPALGANJ · BIHAR', 176, 186);
+  ctx.font = '600 18px "Manrope", sans-serif';
+  ctx.fillText('Mahuawan · Gopalganj · Bihar', 176, 186);
 
   let avatar = null;
   try {
@@ -466,12 +466,12 @@ export async function downloadPlayerProfileCard({ player, brandLogo }) {
 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#0B0F17';
-  ctx.font = '700 58px "Barlow Condensed", "Plus Jakarta Sans", sans-serif';
+  ctx.font = '800 52px "Bricolage Grotesque", "Manrope", sans-serif';
   ctx.fillText(formatTextCase(player.name), W / 2, 580);
 
   roundRect(120, 620, 840, 124, 18, '#F6F5F0', '#DFDDD3');
   ctx.fillStyle = '#B91C1C';
-  ctx.font = '700 16px "Plus Jakarta Sans", sans-serif';
+  ctx.font = '700 16px "Manrope", sans-serif';
   ctx.fillText('PLAYER CODE', 330, 662);
   ctx.fillText('JERSEY NUMBER', 750, 662);
   ctx.fillStyle = '#0B0F17';
@@ -481,14 +481,14 @@ export async function downloadPlayerProfileCard({ player, brandLogo }) {
 
   roundRect(120, 774, 840, 140, 18, '#EBE9E1', '#DFDDD3');
   ctx.fillStyle = '#B91C1C';
-  ctx.font = '700 24px "Plus Jakarta Sans", sans-serif';
+  ctx.font = '700 24px "Manrope", sans-serif';
   ctx.fillText(formatTextCase(player.role || ''), W / 2, 828);
   ctx.fillStyle = '#343C4A';
-  ctx.font = '600 20px "Plus Jakarta Sans", sans-serif';
+  ctx.font = '600 20px "Manrope", sans-serif';
   ctx.fillText(formatTextCase(player.detail || '').slice(0, 66), W / 2, 872);
 
   ctx.fillStyle = '#B45309';
-  ctx.font = '700 18px "Plus Jakarta Sans", sans-serif';
+  ctx.font = '700 18px "Manrope", sans-serif';
   ctx.fillText('ONE TEAM · ONE DREAM · ONE DOMINATION', W / 2, 1234);
   ctx.fillStyle = '#576780';
   ctx.font = '600 15px "JetBrains Mono", monospace';

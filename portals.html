@@ -6,25 +6,25 @@
   <title>REHAN DOMINATORS MAHUAWAN | Portals Hub, Admin &amp; Player Profiles</title>
   <meta name="description" content="Central access hub for REHAN DOMINATORS MAHUAWAN (RDM) — open the Public Website, Admin Workspace, or any of the 17 password-protected Player Profile portals.">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#B91C1C">
+  <meta name="theme-color" content="#4F46E5">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=24000">
   <link rel="icon" type="image/png" sizes="192x192" href="pwa-192x192.png?v=24000">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=24000">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=24.0.0">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=27.0.0">
   <script>
     (function(){
       try {
-        var m = localStorage.getItem('rdm-theme') || 'auto';
-        if (!/^(auto|light|dark)$/.test(m)) m = 'auto';
+        var m = localStorage.getItem('rdm-theme') || 'dark';
+        if (!/^(auto|light|dark)$/.test(m)) m = 'dark';
         var d = m === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : m;
         document.documentElement.dataset.rdmThemeMode = m;
         document.documentElement.dataset.rdmTheme = d;
       } catch (e) {
-        document.documentElement.dataset.rdmThemeMode = 'auto';
-        document.documentElement.dataset.rdmTheme = 'light';
+        document.documentElement.dataset.rdmThemeMode = 'dark';
+        document.documentElement.dataset.rdmTheme = 'dark';
       }
     })();
   </script>
@@ -33,7 +33,7 @@
   <header class="top">
     <a class="brand" href="./">
       <img src="assets/rdm-logo.png?v=24000" alt="REHAN DOMINATORS MAHUAWAN Logo" width="44" height="44" decoding="async" referrerPolicy="no-referrer">
-      <span class="brandTitle">Rehan Dominators</span>
+      <span class="brandTitle">Rehan Dominators Mahuawan</span>
     </a>
     <nav class="nav portalsTopNav" aria-label="Portals navigation">
       <a class="navLink" href="./">Public Website</a>
@@ -166,9 +166,9 @@
           <span id="themeToggleLabel">Theme</span>
         </button>
         <div class="themeMenu" id="themeMenu" hidden>
-          <button type="button" data-theme-mode="auto">Auto</button>
+          <button type="button" data-theme-mode="dark">StudyBee Night</button>
           <button type="button" data-theme-mode="light">Daylight</button>
-          <button type="button" data-theme-mode="dark">Stadium Night</button>
+          <button type="button" data-theme-mode="auto">Auto</button>
         </div>
       </div>
     </div>
