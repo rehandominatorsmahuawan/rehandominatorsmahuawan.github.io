@@ -2,18 +2,21 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>REHAN DOMINATORS MAHUAWAN | Portals Hub, Admin &amp; Player Profiles</title>
-  <meta name="description" content="Central access hub for REHAN DOMINATORS MAHUAWAN (RDM) — open the Public Website, Admin Workspace, or any of the 17 password-protected Player Profile portals.">
+  <meta name="viewport" content="width=1024, viewport-fit=cover">
+  <script>(function(){var TARGET=1024,doc=document.documentElement;function applyDesktopScale(){var w=window.innerWidth||doc.clientWidth||0,h=window.innerHeight||doc.clientHeight||0;if(w>0&&w<TARGET){var z=w/TARGET;doc.dataset.rdmScaled='1';doc.style.setProperty('--rdm-scale',z.toFixed(6));if(h>0)doc.style.setProperty('--rdm-desktop-min-h',Math.ceil(h/z)+'px');}else{delete doc.dataset.rdmScaled;doc.style.removeProperty('--rdm-scale');doc.style.removeProperty('--rdm-desktop-min-h');}}applyDesktopScale();window.addEventListener('resize',applyDesktopScale,{passive:true});window.addEventListener('orientationchange',function(){setTimeout(applyDesktopScale,60);},{passive:true});})();</script>
+  <title>Rehan Dominators Mahuawan | Portals Hub, Admin &amp; Player Profiles</title>
+  <meta name="description" content="Central access hub for Rehan Dominators Mahuawan (RDM) — open the Public Website, Admin Workspace, or any of the 17 password-protected Player Profile portals.">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#4F46E5">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=24000">
   <link rel="icon" type="image/png" sizes="192x192" href="pwa-192x192.png?v=24000">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=24000">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=27.0.0">
+  <link rel="preload" href="assets/fonts/outfit-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/outfit-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=34.0.0">
+  <link rel="stylesheet" href="rdm-v6890-fix.css?v=34.0.0">
   <script>
     (function(){
       try {
@@ -32,7 +35,7 @@
 <body class="portalsPage">
   <header class="top">
     <a class="brand" href="./">
-      <img src="assets/rdm-logo.png?v=24000" alt="REHAN DOMINATORS MAHUAWAN Logo" width="44" height="44" decoding="async" referrerPolicy="no-referrer">
+      <img src="assets/rdm-logo.png?v=24000" alt="Rehan Dominators Mahuawan Logo" width="44" height="44" decoding="async" referrerPolicy="no-referrer">
       <span class="brandTitle">Rehan Dominators Mahuawan</span>
     </a>
     <nav class="nav portalsTopNav" aria-label="Portals navigation">
@@ -49,7 +52,7 @@
   <main class="portalsMain">
     <section class="clubHero portalsHero" aria-label="Official Portals Switchboard">
       <figure class="clubHeroMedia">
-        <img src="src/assets/images/portals_club_pavilion_1796305991604.jpg" alt="Crimson team blazers inside the REHAN DOMINATORS MAHUAWAN pavilion lounge" decoding="async" referrerPolicy="no-referrer">
+        <img src="src/assets/images/portals_club_pavilion_1796305991604.jpg" alt="Crimson team blazers inside the Rehan Dominators Mahuawan pavilion lounge" decoding="async" referrerPolicy="no-referrer">
         <figcaption>
           <span>Team Pavilion</span>
           <span aria-hidden="true">·</span>
@@ -92,7 +95,7 @@
       <div class="portalsFeaturedGrid">
         <article class="portalCard portalCardFeatured is-public">
           <p class="portalBadge is-public">Public Showcase · Open Access</p>
-          <h3>REHAN DOMINATORS MAHUAWAN Website</h3>
+          <h3>Rehan Dominators Mahuawan Website</h3>
           <p>View-only team portal for supporters and rivals — Squad Roster, Match Centre, Career Leaderboard, Playing XI, Honours, Gallery, News, Official Updates, and Android APK.</p>
           <div class="portalUrlRow">
             <input id="publicPortalUrl" type="text" readonly aria-label="Public website URL">
@@ -154,9 +157,9 @@
   <footer>
     <div class="footerMain">
       <div class="footerBrand">
-        <img src="assets/rdm-logo.png?v=24000" alt="REHAN DOMINATORS MAHUAWAN Logo" width="44" height="44" loading="lazy" decoding="async" referrerPolicy="no-referrer">
+        <img src="assets/rdm-logo.png?v=24000" alt="Rehan Dominators Mahuawan Logo" width="44" height="44" loading="lazy" decoding="async" referrerPolicy="no-referrer">
         <div>
-          <b>REHAN DOMINATORS MAHUAWAN</b>
+          <b>Rehan Dominators Mahuawan</b>
           <span>One Team · One Dream · One Domination · Mahuawan, Gopalganj, Bihar</span>
         </div>
       </div>
@@ -341,8 +344,8 @@
           toggleLabel = document.getElementById('themeToggleLabel'),
           menu = document.getElementById('themeMenu');
       var mq = window.matchMedia('(prefers-color-scheme: dark)');
-      var labels = { auto: 'Auto', light: 'Daylight', dark: 'Night' };
-      function mode() { var m = localStorage.getItem('rdm-theme') || 'auto'; return /^(auto|light|dark)$/.test(m) ? m : 'auto'; }
+      var labels = { auto: 'Auto', light: 'Daylight', dark: 'Night Pro' };
+      function mode() { var m = localStorage.getItem('rdm-theme') || 'dark'; return /^(auto|light|dark)$/.test(m) ? m : 'dark'; }
       function resolved(m) { return m === 'auto' ? (mq.matches ? 'dark' : 'light') : m; }
       function paint(m) {
         document.documentElement.dataset.rdmThemeMode = m;

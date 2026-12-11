@@ -156,7 +156,7 @@ function updateModal(item = {}) {
   m.innerHTML = `<form class="dialog updateDialog">
     <button class="close" type="button" aria-label="Close">×</button>
     <h2>${item._docId ? 'Edit' : 'Add'} Official Update</h2>
-    <label>Category<select id="uCat"><option>WEBSITE</option><option>SOCIAL MEDIA</option><option>PLATFORM</option><option>ACCOUNT</option><option>FEATURE</option><option>OTHER</option></select></label>
+    <label>Category<select id="uCat"><option value="WEBSITE">Website</option><option value="SOCIAL MEDIA">Social Media</option><option value="PLATFORM">Platform</option><option value="ACCOUNT">Account</option><option value="FEATURE">Feature</option><option value="OTHER">Other</option></select></label>
     <label>Title<input id="uTitle" value="${updEsc(item.title || '')}" required></label>
     <label>Description<textarea id="uText" rows="5" required></textarea></label>
     <label>Date<input id="uDate" type="date" value="${updEsc(item.date || new Date().toISOString().slice(0, 10))}"></label>

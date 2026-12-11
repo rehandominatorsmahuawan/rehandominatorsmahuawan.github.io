@@ -1,46 +1,46 @@
 const seed=[
-['RDM001','REHAN AKHTAR','CAPTAIN • ALL-ROUNDER','RIGHT-HANDED • RIGHT-ARM FAST • MIDDLE ORDER • MIDDLE OVERS','','','08'],
-['RDM003','SAIF ALI','VICE-CAPTAIN • ALL-ROUNDER','BOTH-HANDED • FAST • NON-STRIKER OPENER • ALL PHASES','','',''],
-['RDM006','SOAIB AKHTAR','WICKET-KEEPER • BATSMAN','RIGHT-HANDED • LEFT-ARM FAST • TOP ORDER • FINISHER','','',''],
-['RDM004','AKIB ANSARI','ALL-ROUNDER','RIGHT-HANDED • FAST • STRIKER OPENER • MIDDLE + DEATH','','',''],
-['RDM002','ASIF ALI','BATSMAN','RIGHT-HANDED • TOP ORDER','','',''],
-['RDM007','WASIM','ALL-ROUNDER','RIGHT-HANDED • FAST • TOP ORDER • ALL PHASES','','',''],
-['RDM008','JUBED','BATSMAN','RIGHT-HANDED • MIDDLE ORDER','','',''],
-['RDM010','GULAM','ALL-ROUNDER','RIGHT-HANDED • FAST • FINISHER • EMERGENCY BOWLING','','',''],
-['RDM011','SAHIL ANSARI','BATSMAN','RIGHT-HANDED • MIDDLE ORDER','','','57'],
-['RDM005','SAHIL ALI','BATSMAN','RIGHT-HANDED • MIDDLE ORDER • FINISHER','','','02'],
-['RDM012','LUCKY','ALL-ROUNDER','RIGHT-HANDED • FAST • MIDDLE ORDER • MIDDLE OVERS','','',''],
-['RDM016','KAIF LEFTY','BATSMAN','LEFT-HANDED • MIDDLE ORDER','','',''],
-['RDM009','SK. HANIF','BATSMAN','RIGHT-HANDED • FINISHER','','',''],
-['RDM013','ABUSHAD','ALL-ROUNDER','RIGHT-HANDED • FAST • MIDDLE ORDER + FINISHER • MIDDLE + DEATH','','',''],
-['RDM014','SABRE ALAM','BATSMAN','RIGHT-HANDED • FINISHER','','',''],
-['RDM015','ZISHAN','BATSMAN','RIGHT-HANDED • FINISHER','','',''],
-['RDM017','JAVED','BATSMAN','RIGHT-HANDED • FINISHER','','','']
+['RDM001','Rehan Akhtar','Captain · All-Rounder','Right-Handed · Right-Arm Fast · Middle Order · Middle Overs','','','08'],
+['RDM003','Saif Ali','Vice-Captain · All-Rounder','Both-Handed · Fast · Non-Striker Opener · All Phases','','',''],
+['RDM006','Soaib Akhtar','Wicket-Keeper · Batsman','Right-Handed · Left-Arm Fast · Top Order · Finisher','','',''],
+['RDM004','Akib Ansari','All-Rounder','Right-Handed · Fast · Striker Opener · Middle + Death','','',''],
+['RDM002','Asif Ali','Batsman','Right-Handed · Top Order','','',''],
+['RDM007','Wasim','All-Rounder','Right-Handed · Fast · Top Order · All Phases','','',''],
+['RDM008','Jubed','Batsman','Right-Handed · Middle Order','','',''],
+['RDM010','Gulam','All-Rounder','Right-Handed · Fast · Finisher · Emergency Bowling','','',''],
+['RDM011','Sahil Ansari','Batsman','Right-Handed · Middle Order','','','57'],
+['RDM005','Sahil Ali','Batsman','Right-Handed · Middle Order · Finisher','','','02'],
+['RDM012','Lucky','All-Rounder','Right-Handed · Fast · Middle Order · Middle Overs','','',''],
+['RDM016','Kaif Lefty','Batsman','Left-Handed · Middle Order','','',''],
+['RDM009','SK. Hanif','Batsman','Right-Handed · Finisher','','',''],
+['RDM013','Abushad','All-Rounder','Right-Handed · Fast · Middle Order + Finisher · Middle + Death','','',''],
+['RDM014','Sabre Alam','Batsman','Right-Handed · Finisher','','',''],
+['RDM015','Zishan','Batsman','Right-Handed · Finisher','','',''],
+['RDM017','Javed','Batsman','Right-Handed · Finisher','','','']
 ];
 
 const PLAYER_CODES={"RDM001":"RA08","RDM003":"SA-V","RDM006":"SO-WK","RDM004":"AKA","RDM002":"ASI","RDM007":"WSM","RDM008":"JBD","RDM010":"GLM","RDM011":"SHA57","RDM005":"SAL02","RDM012":"LKY","RDM016":"KLF","RDM009":"SKH","RDM013":"ABS","RDM014":"SBA","RDM015":"ZSN","RDM017":"JVD"};
 const playerCode=id=>PLAYER_CODES[id]||"RDM";
 const playerDefaults={
-'RDM001':{nick:'THE SKIPPER',bio:'CAPTAIN AND ALL-ROUNDER WHO LEADS FROM THE FRONT WITH DISCIPLINE, CONFIDENCE AND TEAM-FIRST CRICKET.'},
-'RDM002':{nick:'THE ANCHOR',bio:'A RELIABLE TOP-ORDER BATSMAN WHO VALUES A SOLID START, SMART SHOT SELECTION AND STEADY RUNS.'},
-'RDM003':{nick:'THE GAME CHANGER',bio:'VICE-CAPTAIN AND ALL-ROUNDER WHO BRINGS FLEXIBILITY, ENERGY AND IMPACT THROUGH EVERY PHASE OF THE GAME.'},
-'RDM004':{nick:'THE ATTACKER',bio:'AN AGGRESSIVE STRIKE OPENER AND FAST-BOWLING ALL-ROUNDER BUILT TO SET THE TEMPO AND DELIVER UNDER PRESSURE.'},
-'RDM005':{nick:'THE FINISHER',bio:'A CALM MIDDLE-ORDER BATSMAN WHO BACKS HIS SHOTS AND LOOKS TO FINISH INNINGS WITH CONFIDENCE.'},
-'RDM006':{nick:'THE GLOVEMAN',bio:'THE TEAM MAIN WICKET-KEEPER AND A VERSATILE BATSMAN WHO ADDS ENERGY, AWARENESS AND BALANCE TO THE TEAM.'},
-'RDM007':{nick:'THE COMPLETE PACKAGE',bio:'A TOP-ORDER ALL-ROUNDER WHO CAN CONTRIBUTE WITH BAT AND BALL ACROSS EVERY PHASE OF THE MATCH.'},
-'RDM008':{nick:'THE MIDDLE ROCK',bio:'A DEPENDABLE MIDDLE-ORDER BATSMAN FOCUSED ON BUILDING PARTNERSHIPS AND KEEPING THE INNINGS MOVING.'},
-'RDM009':{nick:'THE CLOSER',bio:'A FINISHER WHO ENJOYS PRESSURE MOMENTS AND LOOKS TO GIVE THE TEAM A STRONG END TO THE INNINGS.'},
-'RDM010':{nick:'THE IMPACT PLAYER',bio:'A USEFUL ALL-ROUNDER AND FINISHER WHO CAN CHANGE MOMENTUM WITH QUICK RUNS AND EMERGENCY BOWLING.'},
-'RDM011':{nick:'THE MIDDLE ORDER MAESTRO',bio:'A RIGHT-HANDED MIDDLE-ORDER BATSMAN WHO ADDS STABILITY AND DEPTH TO THE BATTING LINE-UP.'},
-'RDM012':{nick:'THE ALL-ROUNDER',bio:'A VERSATILE ALL-ROUNDER WHO CAN CONTRIBUTE WITH BAT OR BALL WHEN THE TEAM NEEDS HIM.'},
-'RDM013':{nick:'THE UTILITY ACE',bio:'A FLEXIBLE ALL-ROUNDER WHO CAN FINISH WITH THE BAT AND HANDLE IMPORTANT MIDDLE OR DEATH OVERS.'},
-'RDM014':{nick:'THE POWER FINISHER',bio:'A BATSMAN WITH A FINISHER ROLE WHO LOOKS TO ADD QUICK RUNS AND IMPACT.'},
-'RDM015':{nick:'THE LAST-OVER HITTER',bio:'A FINISHER WHO PLAYS WITH INTENT IN HIGH-PRESSURE BATTING MOMENTS.'},
-'RDM016':{nick:'THE LEFTY',bio:'A LEFT-HANDED MIDDLE-ORDER BATSMAN WHO ADDS VARIETY AND BALANCE TO THE BATTING LINE-UP.'},
-'RDM017':{nick:'THE FINISHER',bio:'A RIGHT-HANDED BATSMAN WHO SPECIALISES IN THE FINISHER ROLE AND LOOKS TO CLOSE INNINGS STRONGLY.'}
+'RDM001':{nick:'The Skipper',bio:'Captain and all-rounder who leads from the front with discipline, confidence, and team-first cricket.'},
+'RDM002':{nick:'The Anchor',bio:'A reliable top-order batsman who values a solid start, smart shot selection, and steady runs.'},
+'RDM003':{nick:'The Game Changer',bio:'Vice-captain and all-rounder who brings flexibility, energy, and impact through every phase of the game.'},
+'RDM004':{nick:'The Attacker',bio:'An aggressive strike opener and fast-bowling all-rounder built to set the tempo and deliver under pressure.'},
+'RDM005':{nick:'The Finisher',bio:'A calm middle-order batsman who backs his shots and looks to finish innings with confidence.'},
+'RDM006':{nick:'The Gloveman',bio:'The team main wicket-keeper and a versatile batsman who adds energy, awareness, and balance to the squad.'},
+'RDM007':{nick:'The Complete Package',bio:'A top-order all-rounder who contributes with bat and ball across every phase of the match.'},
+'RDM008':{nick:'The Middle Rock',bio:'A dependable middle-order batsman focused on building partnerships and keeping the innings moving.'},
+'RDM009':{nick:'The Closer',bio:'A finisher who enjoys pressure moments and looks to give the team a strong end to the innings.'},
+'RDM010':{nick:'The Impact Player',bio:'A useful all-rounder and finisher who changes momentum with quick runs and emergency bowling.'},
+'RDM011':{nick:'The Middle Order Maestro',bio:'A right-handed middle-order batsman who adds stability and depth to the batting line-up.'},
+'RDM012':{nick:'The All-Rounder',bio:'A versatile all-rounder who contributes with bat or ball whenever the team needs him.'},
+'RDM013':{nick:'The Utility Ace',bio:'A flexible all-rounder who finishes with the bat and handles important middle or death overs.'},
+'RDM014':{nick:'The Power Finisher',bio:'A batsman with a finisher role who looks to add quick runs and instant impact.'},
+'RDM015':{nick:'The Last-Over Hitter',bio:'A finisher who plays with fearless intent in high-pressure batting moments.'},
+'RDM016':{nick:'The Lefty',bio:'A left-handed middle-order batsman who adds variety and balance to the batting line-up.'},
+'RDM017':{nick:'The Finisher',bio:'A right-handed batsman who specialises in the finisher role and closes innings strongly.'}
 };
 const K='RDM_V33_DATA',SK='RDM_V33_SESSION';
-const fresh=()=>({players:seed.map(x=>({id:x[0],name:x[1],role:x[2],detail:x[3],pass:x[4],image:x[5],jersey:x[6],nick:(playerDefaults[x[0]]?.nick||''),bio:(playerDefaults[x[0]]?.bio||''),socials:[]})),matches:[],news:[],gallery:[],honours:[{year:'2024',title:'WINNER',sub:'MAHUAWAN PREMIER LEAGUE 1',image:'assets/trophy-2024.png'},{year:'2025',title:'WINNER',sub:'MAHUAWAN PREMIER LEAGUE 2',image:'assets/trophy-2025.png'},{year:'2026',title:'RUNNER-UP',sub:'TOURNAMENT NAME • TO BE ADDED',image:'assets/trophy-2026.png'}],socials:[{name:'INSTAGRAM',url:'',icon:'IG',image:''},{name:'FACEBOOK',url:'',icon:'f',image:''},{name:'YOUTUBE',url:'https://www.youtube.com/@rehan_dominators_mahuawan',icon:'▶',image:''},{name:'TELEGRAM',url:'',icon:'✈',image:''},{name:'WHATSAPP',url:'https://wa.me/918521254605',icon:'◉',image:''}]});
+const fresh=()=>({players:seed.map(x=>({id:x[0],name:x[1],role:x[2],detail:x[3],pass:x[4],image:x[5],jersey:x[6],nick:(playerDefaults[x[0]]?.nick||''),bio:(playerDefaults[x[0]]?.bio||''),socials:[]})),matches:[],news:[],gallery:[],honours:[{year:'2024',title:'Winner',sub:'Mahuawan Premier League 1',image:'assets/trophy-2024.png'},{year:'2025',title:'Winner',sub:'Mahuawan Premier League 2',image:'assets/trophy-2025.png'},{year:'2026',title:'Runner-Up',sub:'Tournament Name · To Be Added',image:'assets/trophy-2026.png'}],socials:[{name:'Instagram',url:'',icon:'IG',image:''},{name:'Facebook',url:'',icon:'f',image:''},{name:'YouTube',url:'https://www.youtube.com/@rehan_dominators_mahuawan',icon:'▶',image:''},{name:'Telegram',url:'',icon:'✈',image:''},{name:'WhatsApp',url:'https://wa.me/918521254605',icon:'◉',image:''}]});
 let D;try{D=JSON.parse(localStorage.getItem(K))||fresh()}catch{D=fresh()}
 // Repair incomplete/blank saved data automatically
 if(!D||!Array.isArray(D.players)||D.players.length===0){D=fresh();saveLater=true}else{var saveLater=false}
@@ -53,6 +53,13 @@ function rdmRepairRoster2026(preserveCustom=true){
  if(!Array.isArray(D.players))D.players=[];
  const byId=new Map();
  D.players.forEach(p=>{if(p&&p.id)byId.set(p.id,p);});
+ const normUpper=(cur,canonical)=>{
+   const s=String(cur||'').trim();
+   if(!s)return canonical;
+   const fold=v=>v.toUpperCase().replace(/[•·]/g,'·').replace(/\s+/g,' ').trim();
+   if(s===s.toUpperCase()&&fold(s)===fold(canonical))return canonical;
+   return cur;
+ };
  for(const x of seed){
    const c=rdmRoster2026[x[0]];
    let p=byId.get(x[0]);
@@ -60,34 +67,65 @@ function rdmRepairRoster2026(preserveCustom=true){
      p={id:x[0],name:x[1],role:x[2],detail:x[3],pass:x[4],image:x[5],jersey:x[6],nick:'',bio:'',socials:[],order:c.order,active:true};
      byId.set(x[0],p);
    }else{
-     if(!preserveCustom||!String(p.name||'').trim())p.name=c.name;
-     if(!preserveCustom||!String(p.role||'').trim())p.role=c.role;
-     if(!preserveCustom||!String(p.detail||'').trim())p.detail=c.detail;
+     p.name=!preserveCustom||!String(p.name||'').trim()?c.name:normUpper(p.name,c.name);
+     p.role=!preserveCustom||!String(p.role||'').trim()?c.role:normUpper(p.role,c.role);
+     p.detail=!preserveCustom||!String(p.detail||'').trim()?c.detail:normUpper(p.detail,c.detail);
      if(typeof p.order!=='number')p.order=c.order;
      if(c.jersey&&!p.jersey)p.jersey=c.jersey;
    }
    if(/(?:logo\.jpg|CRICKET_YOUR_TAGLINE_HERE|rdm_crest_emblem|^assets\/(?:rehan\.png|players\/))/i.test(String(p.image||'')))p.image='';
-   const d=playerDefaults[p.id];if(d){if(!p.nick)p.nick=d.nick;if(!p.bio)p.bio=d.bio}
+   const d=playerDefaults[p.id];
+   if(d){
+     p.nick=!p.nick?d.nick:normUpper(p.nick,d.nick);
+     if(!p.bio||(p.bio===p.bio.toUpperCase()&&/[A-Z]{4,}/.test(p.bio)&&p.bio.split(/\s+/).length>=8))p.bio=d.bio;
+   }
  }
  D.players=[...byId.values()].filter(p=>p&&p.id&&p.active!==false).sort((a,b)=>(Number(a.order)||rdmRoster2026[a.id]?.order||999)-(Number(b.order)||rdmRoster2026[b.id]?.order||999));
 }
 rdmRepairRoster2026(true);
-const requiredSocials=fresh().socials;requiredSocials.forEach(def=>{let found=D.socials.find(x=>String((Array.isArray(x)?x[0]:x.name)||'').toUpperCase().includes(def.name));if(!found)D.socials.push({...def});else if(!Array.isArray(found)){if(found.image===undefined)found.image='';if(!found.icon)found.icon=def.icon;}});
+const requiredSocials=fresh().socials;
+requiredSocials.forEach(def=>{
+  const key=def.name.toUpperCase();
+  let found=D.socials.find(x=>String((Array.isArray(x)?x[0]:x.name)||'').toUpperCase().includes(key));
+  if(!found)D.socials.push({...def});
+  else if(!Array.isArray(found)){
+    if(found.name&&found.name===found.name.toUpperCase()&&found.name.toUpperCase()===key)found.name=def.name;
+    if(found.image===undefined)found.image='';
+    if(!found.icon)found.icon=def.icon;
+  }
+});
+D.honours.forEach(h=>{
+  if(!h||typeof h!=='object')return;
+  if(h.title==='WINNER')h.title='Winner';
+  if(h.title==='RUNNER-UP')h.title='Runner-Up';
+  if(h.sub==='MAHUAWAN PREMIER LEAGUE 1')h.sub='Mahuawan Premier League 1';
+  if(h.sub==='MAHUAWAN PREMIER LEAGUE 2')h.sub='Mahuawan Premier League 2';
+  if(h.sub==='TOURNAMENT NAME • TO BE ADDED')h.sub='Tournament Name · To Be Added';
+});
 D.players.forEach(p=>{const d=playerDefaults[p.id];if(d){if(!p.nick)p.nick=d.nick;if(!p.bio)p.bio=d.bio;}});if(!Array.isArray(D.matches))D.matches=[];if(!Array.isArray(D.news))D.news=[];if(!Array.isArray(D.gallery))D.gallery=[];let session=null;try{session=JSON.parse(localStorage.getItem(SK))}catch{}let loginMode='player',editMode='',editObj=null;
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)],save=()=>localStorage.setItem(K,JSON.stringify(D));
 function mini(s=''){
   const str=String(s??'').trim();
   if(!str)return '';
   const map={'ᴀ':'A','ʙ':'B','ᴄ':'C','ᴅ':'D','ᴇ':'E','ꜰ':'F','ɢ':'G','ʜ':'H','ɪ':'I','ᴊ':'J','ᴋ':'K','ʟ':'L','ᴍ':'M','ɴ':'N','ᴏ':'O','ᴘ':'P','ǫ':'Q','ʀ':'R','ꜱ':'S','ᴛ':'T','ᴜ':'U','ᴠ':'V','ᴡ':'W','ʏ':'Y','ᴢ':'Z'};
-  const ascii=str.replace(/[ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡʏᴢ]/g,c=>map[c]||c);
+  const ascii=str.replace(/[ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡʏᴢ]/g,c=>map[c]||c).replace(/•/g,'·');
   if(/^(RDM\d+|RA\d+|SA-V|SO-WK|AKA|ASI|WSM|JBD|GLM|SHA\d+|SAL\d+|LKY|KLF|SKH|ABS|SBA|ZSN|JVD)$/i.test(ascii))return ascii.toUpperCase();
   if(ascii===ascii.toUpperCase()&&/[A-Z]{2,}/.test(ascii)){
+    const words=ascii.split(/\s+/);
+    const isSentence=words.length>=7||(words.length>=5&&/[.,!?]/.test(ascii));
+    if(isSentence){
+      let out=ascii.toLowerCase().replace(/(^|[.!?]\s+)([a-z])/g,(m,pre,ch)=>pre+ch.toUpperCase());
+      return out
+        .replace(/\b(rdm|xi|h2h|mpl|potm|nr|pwa|apk|t20)\b/gi,m=>m.toUpperCase())
+        .replace(/\b(mahuawan|gopalganj|bihar)\b/gi,m=>m[0].toUpperCase()+m.slice(1).toLowerCase())
+        .replace(/\bsk\./gi,'SK.');
+    }
     let out=ascii.toLowerCase().replace(/\b([a-z])/g,(m,c,idx,full)=>{
       const w=full.slice(idx).match(/^[a-z]+/i)?.[0]||'';
       if(idx>0&&['and','or','of','the','in','on','to','for','at','by','vs','is'].includes(w.toLowerCase()))return w.toLowerCase().charAt(0);
       return c.toUpperCase();
     });
-    return out.replace(/\b(Rdm|Xi|H2h|Mpl|Potm|Nr|Pwa)\b/gi,m=>m.toUpperCase()).replace(/\bSk\./gi,'SK.');
+    return out.replace(/\b(Rdm|Xi|H2h|Mpl|Potm|Nr|Pwa|Apk|T20)\b/gi,m=>m.toUpperCase()).replace(/\bSk\./gi,'SK.');
   }
   return ascii;
 }
@@ -151,7 +189,7 @@ q('#galleryList').innerHTML=D.gallery.length?D.gallery.map((g,i)=>`<figure><img 
 q('#socialList').innerHTML=D.socials.map((s,i)=>{let o=Array.isArray(s)?{name:s[0],url:s[1],icon:'↗',image:''}:s;let svg=rdmSocialSvg(o.name);let media=(o.image&&!/CRICKET_YOUR_TAGLINE_HERE|logo\.jpg/i.test(o.image))?`<img src="${o.image}" alt="${o.name}" loading="lazy" decoding="async" referrerPolicy="no-referrer">`:(svg||`<span>${o.icon||'↗'}</span>`);let extSvg='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>';let open=o.url?`<a class="primary socialAction" href="${o.url}" target="_blank" rel="noopener">Open ${extSvg}</a>`:`<button class="secondary socialAction" disabled>Pending</button>`;return `<article class="socialCard"><div class="socialIcon">${media}</div><div class="socialCardMeta"><h3>${mini(o.displayName||o.name)}</h3></div><div class="socialActions">${open}${isAdmin()?`<button class="tinyBtn socialAction" onclick="editSocial(${i})">Edit</button>`:''}</div></article>`}).join('');const mp=q('#metricPlayersCount');if(mp&&Array.isArray(D.players))mp.textContent=D.players.length;const mh=q('#metricHonoursCount');if(mh&&Array.isArray(D.honours))mh.textContent=D.honours.length;updateAuthUI()}
 window.removeItem=(k,i)=>{if(!isAdmin())return;D[k].splice(i,1);save();render();toast('Deleted')};window.zoom=src=>{q('#lightImg').src=src;q('#lightbox').classList.add('show')};qa('.modal .close').forEach(b=>b.onclick=()=>b.closest('.modal').classList.remove('show'));
 function renderProfile(){let p=currentPlayer();if(!p)return;let socials=p.socials?.length?`<div class="ownSocials">${p.socials.map((x,i)=>`<a href="${x}" target="_blank">Social ${i+1} ↗</a>`).join('')}</div>`:'';q('#profileBody').innerHTML=`<article class="profileCard"><img class="profileAvatar" src="${p.image}"><h2>${mini(p.name)}</h2><div class="profileIdentity"><div class="identityItem"><span>Player Code</span><strong>${mini(playerCode(p.id))}</strong></div><div class="identityDivider"></div><div class="identityItem"><span>Jersey Number</span><strong>${p.jersey?'#'+p.jersey:'—'}</strong></div></div>${p.nick?`<p>${mini(p.nick)}</p>`:''}<div class="profileOfficial"><b>${mini(p.role)}</b><br>${mini(p.detail)}</div>${p.bio?`<p>${mini(p.bio)}</p>`:''}${socials}<div class="profileActions"><button class="secondary" onclick="chooseDP()">Photo</button><button class="secondary" onclick="selfEdit('jersey')">Jersey</button><button class="secondary" onclick="selfEdit('nick')">Nickname</button><button class="secondary" onclick="selfEdit('bio')">Bio</button><button class="secondary" onclick="selfEdit('socials')">Socials</button></div></article>`}
-window.selfEdit=k=>{if(window.__rdmUrlKeyRole!=='player'&&!isAdmin())return;let p=currentPlayer();if(!p)return;if(typeof window.rdmUnifiedModal!=='function')return toast('Form loading');const cfg={jersey:['EDIT JERSEY NUMBER','JERSEY NUMBER','text',p.jersey||''],nick:['EDIT NICKNAME','NICKNAME','text',p.nick||''],bio:['EDIT BIO','BIO','textarea',p.bio||''],socials:['EDIT SOCIAL LINKS','MAX 3 SOCIAL LINKS • COMMA SEPARATED','textarea',(p.socials||[]).join(', ')],pass:['CHANGE PASSWORD','NEW PASSWORD','password','']}[k];if(!cfg)return;window.rdmUnifiedModal(cfg[0],[{name:'value',label:cfg[1],type:cfg[2],value:cfg[3]}],async d=>{const v=String(d.value||'').trim();if(k==='socials')p.socials=v.split(',').map(x=>x.trim()).filter(Boolean).slice(0,3);else if(k==='pass'){if(v.length<4){toast('Password too short');throw Error('VALIDATION')}p.pass=v}else p[k]=v;save();render();renderProfile();toast('Saved')})};
+window.selfEdit=k=>{if(window.__rdmUrlKeyRole!=='player'&&!isAdmin())return;let p=currentPlayer();if(!p)return;if(typeof window.rdmUnifiedModal!=='function')return toast('Form loading');const cfg={jersey:['Edit Jersey Number','Jersey Number','text',p.jersey||''],nick:['Edit Nickname','Nickname','text',p.nick||''],bio:['Edit Bio','Bio','textarea',p.bio||''],socials:['Edit Social Links','Max 3 Social Links · Comma Separated','textarea',(p.socials||[]).join(', ')],pass:['Change Password','New Password','password','']}[k];if(!cfg)return;window.rdmUnifiedModal(cfg[0],[{name:'value',label:cfg[1],type:cfg[2],value:cfg[3]}],async d=>{const v=String(d.value||'').trim();if(k==='socials')p.socials=v.split(',').map(x=>x.trim()).filter(Boolean).slice(0,3);else if(k==='pass'){if(v.length<4){toast('Password too short');throw Error('VALIDATION')}p.pass=v}else p[k]=v;save();render();renderProfile();toast('Saved')})};
 function renderAdmin(){
   const body=q('#adminBody');
   if(!body)return;
@@ -163,7 +201,7 @@ function renderAdmin(){
   bindAdds();
 }
 function bindAdds(){qa('[data-add]').forEach(b=>b.onclick=()=>{if(!isAdmin())return toast('Admin only');openEdit(b.dataset.add)})}window.editPlayer=id=>{if(isAdmin())openEdit('editPlayer',D.players.find(x=>x.id===id))};window.editSocial=i=>{if(isAdmin())openEdit('editSocial',D.socials[i])};function fileInput(){return '<label>Image<input id="efile" type="file" accept="image/*"></label>'}
-function openEdit(mode,obj=null){if(!isAdmin())return toast('Admin only');editMode=mode;editObj=obj;let h='',f='';if(mode==='match'){h='Add Match';f='<label>Opponent<input id="e1"></label><label>Date / Time<input id="e2"></label><label>Venue<input id="e3"></label><label>Detail / Result / POTM<textarea id="e4"></textarea></label>'}if(mode==='news'){h='Add News';f='<label>Title<input id="e1"></label><label>Announcement<textarea id="e2"></textarea></label>'}if(mode==='player'){h='Add Player';f='<label>Name<input id="e1"></label><label>Role<input id="e2"></label><label>Playing Detail<textarea id="e3"></textarea></label>'+fileInput()}if(mode==='honour'){h='Add Honour';f='<label>Year<input id="e1"></label><label>Result<input id="e2"></label><label>Tournament<input id="e3"></label>'+fileInput()}if(mode==='gallery'){h='Add Album Photo';f=fileInput()+'<label>Caption<input id="e1"></label><label>Album<select id="e2"><option>TEAM PHOTOS</option><option selected>MEMORIES</option><option>UPDATES</option></select></label>'}if(mode==='social'){h='Add Social';f='<label>Name<input id="e1"></label><label>Link<input id="e2" placeholder="https://..."></label><label>Icon<input id="e3" placeholder="↗"></label>'}if(mode==='editSocial'){h='Edit Social';f=`<label>Name<input id="e1" value="${obj.name||''}"></label><label>Link<input id="e2" value="${obj.url||''}" placeholder="https://..."></label><label>Icon<input id="e3" value="${obj.icon||''}"></label>${fileInput()}` }if(mode==='editPlayer'){h='Edit Player';f=`<label>Name<input id="e1" value="${obj.name}"></label><label>Role<input id="e2" value="${obj.role}"></label><label>Detail<textarea id="e3">${obj.detail}</textarea></label>${fileInput()}`}q('#editTitle').textContent=h;q('#editFields').innerHTML=f;q('#editor').classList.add('show')}
+function openEdit(mode,obj=null){if(!isAdmin())return toast('Admin only');editMode=mode;editObj=obj;let h='',f='';if(mode==='match'){h='Add Match';f='<label>Opponent<input id="e1"></label><label>Date / Time<input id="e2"></label><label>Venue<input id="e3"></label><label>Detail / Result / POTM<textarea id="e4"></textarea></label>'}if(mode==='news'){h='Add News';f='<label>Title<input id="e1"></label><label>Announcement<textarea id="e2"></textarea></label>'}if(mode==='player'){h='Add Player';f='<label>Name<input id="e1"></label><label>Role<input id="e2"></label><label>Playing Detail<textarea id="e3"></textarea></label>'+fileInput()}if(mode==='honour'){h='Add Honour';f='<label>Year<input id="e1"></label><label>Result<input id="e2"></label><label>Tournament<input id="e3"></label>'+fileInput()}if(mode==='gallery'){h='Add Album Photo';f=fileInput()+'<label>Caption<input id="e1"></label><label>Album<select id="e2"><option value="TEAM PHOTOS">Team Photos</option><option value="MEMORIES" selected>Memories</option><option value="UPDATES">Updates</option></select></label>'}if(mode==='social'){h='Add Social';f='<label>Name<input id="e1"></label><label>Link<input id="e2" placeholder="https://..."></label><label>Icon<input id="e3" placeholder="↗"></label>'}if(mode==='editSocial'){h='Edit Social';f=`<label>Name<input id="e1" value="${obj.name||''}"></label><label>Link<input id="e2" value="${obj.url||''}" placeholder="https://..."></label><label>Icon<input id="e3" value="${obj.icon||''}"></label>${fileInput()}` }if(mode==='editPlayer'){h='Edit Player';f=`<label>Name<input id="e1" value="${obj.name}"></label><label>Role<input id="e2" value="${obj.role}"></label><label>Detail<textarea id="e3">${obj.detail}</textarea></label>${fileInput()}`}q('#editTitle').textContent=h;q('#editFields').innerHTML=f;q('#editor').classList.add('show')}
 const readImage=()=>new Promise(r=>{let f=q('#efile')?.files?.[0];if(!f)return r('');let x=new FileReader;x.onload=()=>r(x.result);x.readAsDataURL(f)});q('#editForm').onsubmit=async e=>{e.preventDefault();if(!isAdmin())return;let img=await readImage(),v=id=>q('#'+id)?.value?.trim()||'';if(editMode==='match')D.matches.unshift({opponent:v('e1'),date:v('e2'),venue:v('e3'),note:v('e4')});if(editMode==='news')D.news.unshift({title:v('e1'),text:v('e2')});if(editMode==='player'){let id='RDM'+String(Math.max(0,...D.players.map(p=>+p.id.replace(/\D/g,'')))+1).padStart(3,'0');D.players.push({id,name:v('e1'),role:v('e2'),detail:v('e3'),pass:'',image:img||'assets/rdm-logo.png?v=24000',jersey:'',nick:'',bio:'',socials:[]})}if(editMode==='honour')D.honours.unshift({year:v('e1'),title:v('e2'),sub:v('e3'),image:img||'assets/rdm-logo.png?v=24000'});if(editMode==='gallery'){if(!img)return toast('Select an image');D.gallery.unshift({image:img,caption:v('e1'),album:v('e2')||'MEMORIES'})}if(editMode==='social')D.socials.push({name:v('e1'),url:v('e2'),icon:v('e3')||'↗'});if(editMode==='editSocial'){editObj.name=v('e1');editObj.url=v('e2');editObj.icon=v('e3')||editObj.icon||'↗';if(img)editObj.image=img}if(editMode==='editPlayer'){editObj.name=v('e1');editObj.role=v('e2');editObj.detail=v('e3');if(img)editObj.image=img}save();q('#editor').classList.remove('show');render();renderAdmin();toast('Saved')};
 // Circular DP cropper
 let crop={img:null,scale:1,x:0,y:0,drag:false,lx:0,ly:0};window.chooseDP=()=>{if(!isAdmin()&&window.__rdmUrlKeyRole!=='player')return;let inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=()=>{let f=inp.files[0];if(!f)return;let r=new FileReader;r.onload=()=>{let im=new Image;im.onload=()=>{crop={img:im,scale:1,x:0,y:0,drag:false,lx:0,ly:0};q('#cropZoom').value=1;q('#cropModal').classList.add('show');drawCrop()};im.src=r.result};r.readAsDataURL(f)};inp.click()};

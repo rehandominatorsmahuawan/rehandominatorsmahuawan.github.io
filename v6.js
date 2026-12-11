@@ -448,7 +448,7 @@ window.rdmRenderHomeMatchHub = function () {
       : `<button type="button" class="miniMatchLink" data-go="matches">Open Match Centre ›</button>`;
 
     hub.innerHTML = `<div class="miniMatch miniMatchNext ${isLive ? 'is-liveHub' : ''}">
-      <span>${isLive ? '<span class="rdmLiveTag"><span class="rdmLiveDot"></span>LIVE MATCH</span>' : 'Next Match'}</span>
+      <span>${isLive ? '<span class="rdmLiveTag"><span class="rdmLiveDot"></span>Live Match</span>' : 'Next Match'}</span>
       <b id="homeNextMatch">${upcoming ? 'RDM vs ' + mini(upcoming.opponent || 'Opponent') : 'No upcoming match'}</b>
       ${upcoming ? (upScore ? `<small class="rdmHomeLiveScore">${upScore}</small>${upMeta ? `<small>${upMeta}</small>` : ''}` : (upMeta ? `<small>${upMeta}</small>` : '<small>Date &amp; venue to be confirmed</small>')) : '<small>Check Match Centre for upcoming schedule</small>'}
       ${liveDetailHtml}
@@ -1373,7 +1373,7 @@ function v6Poster(id) {
   const box = document.createElement('div');
   box.id = 'v6PosterModal';
   box.className = 'modal show rdmUnifiedModal';
-  box.innerHTML = `<div class="dialog rdmUnifiedDialog matchPosterDialog"><button class="close" type="button" aria-label="Close">×</button><div class="matchPosterCard"><span class="sectionKicker">Rehan Dominators Mahuawan</span><h2>RDM vs ${esc(m.opponent || 'Opponent')}</h2><p class="posterMeta">${esc(m.date || '')} · ${esc(m.venue || '')}</p>${m.ourScore || m.oppScore ? `<div class="posterScore">${esc(m.ourScore || '—')}${m.oppScore ? ' — ' + esc(m.oppScore) : ''}</div>` : ''}<p>${esc(m.note || 'Upcoming Match')}</p><small>ONE TEAM • ONE DREAM • ONE DOMINATION</small></div></div>`;
+  box.innerHTML = `<div class="dialog rdmUnifiedDialog matchPosterDialog"><button class="close" type="button" aria-label="Close">×</button><div class="matchPosterCard"><span class="sectionKicker">Rehan Dominators Mahuawan</span><h2>RDM vs ${esc(m.opponent || 'Opponent')}</h2><p class="posterMeta">${esc(m.date || '')} · ${esc(m.venue || '')}</p>${m.ourScore || m.oppScore ? `<div class="posterScore">${esc(m.ourScore || '—')}${m.oppScore ? ' — ' + esc(m.oppScore) : ''}</div>` : ''}<p>${esc(m.note || 'Upcoming Match')}</p><small>One Team · One Dream · One Domination</small></div></div>`;
   document.body.appendChild(box);
   box.querySelector('.close').onclick = () => box.remove();
   box.addEventListener('click', e => { if (e.target === box) box.remove(); });
@@ -1578,7 +1578,7 @@ function buildAdminManagerHtml(type) {
       title: 'Manage Playing XI & Substitutes',
       sub: 'Publish starting 11, swap players with substitutes, or remove lineups',
       top: `<div class="adminManagerTopBtns"><button type="button" class="primary" onclick="addLineup()">+ Publish Playing XI</button></div>`,
-      body: listWrap(arr.map(l => `<div class="adminManagerRow"><div class="adminManagerMeta"><strong>${mini(l.title || 'PLAYING XI')}</strong><small>${admEsc([l.match, (l.players || []).length + ' XI', (l.subs || []).length + ' Subs'].filter(Boolean).join(' · '))}</small></div><div class="adminManagerBtns"><button type="button" class="tinyBtn" onclick="rdmSwapLineupPlayer('${admEsc(l._docId)}')">Swap XI / Sub</button><button type="button" class="tinyBtn deleteBtn" onclick="xdelete('PlayingXI','${admEsc(l._docId)}')">Delete</button></div></div>`), 'No Playing XI published yet')
+      body: listWrap(arr.map(l => `<div class="adminManagerRow"><div class="adminManagerMeta"><strong>${mini(l.title || 'Playing XI')}</strong><small>${admEsc([l.match, (l.players || []).length + ' XI', (l.subs || []).length + ' Subs'].filter(Boolean).join(' · '))}</small></div><div class="adminManagerBtns"><button type="button" class="tinyBtn" onclick="rdmSwapLineupPlayer('${admEsc(l._docId)}')">Swap XI / Sub</button><button type="button" class="tinyBtn deleteBtn" onclick="xdelete('PlayingXI','${admEsc(l._docId)}')">Delete</button></div></div>`), 'No Playing XI published yet')
     };
   }
   if (type === 'availability') {
@@ -1610,7 +1610,7 @@ function buildAdminManagerHtml(type) {
       title: 'Manage Team Gallery',
       sub: 'Upload new photos, edit captions/images, change albums, or delete items',
       top: `<div class="adminManagerTopBtns"><button type="button" class="primary" onclick="openEdit('gallery')">+ Add Gallery Photo</button></div>`,
-      body: listWrap(arr.map(g => `<div class="adminManagerRow"><div class="adminManagerMeta"><strong>${mini(g.caption || 'RDM Memory')}</strong><small>${admEsc(g.album || 'MEMORIES')}</small></div><div class="adminManagerBtns"><button type="button" class="tinyBtn" onclick="editGallery('${admEsc(g._docId)}')">Edit</button><button type="button" class="tinyBtn" onclick="moveGalleryPhoto?.('${admEsc(g._docId)}','${admEsc((g.album || 'MEMORIES').toUpperCase())}')">Move</button><button type="button" class="tinyBtn deleteBtn" onclick="xdelete('Gallery','${admEsc(g._docId)}')">Delete</button></div></div>`), 'No gallery photos yet')
+      body: listWrap(arr.map(g => `<div class="adminManagerRow"><div class="adminManagerMeta"><strong>${mini(g.caption || 'RDM Memory')}</strong><small>${admEsc(mini(g.album || 'Memories'))}</small></div><div class="adminManagerBtns"><button type="button" class="tinyBtn" onclick="editGallery('${admEsc(g._docId)}')">Edit</button><button type="button" class="tinyBtn" onclick="moveGalleryPhoto?.('${admEsc(g._docId)}','${admEsc((g.album || 'MEMORIES').toUpperCase())}')">Move</button><button type="button" class="tinyBtn deleteBtn" onclick="xdelete('Gallery','${admEsc(g._docId)}')">Delete</button></div></div>`), 'No gallery photos yet')
     };
   }
   if (type === 'socials') {

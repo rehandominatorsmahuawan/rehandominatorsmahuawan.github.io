@@ -238,8 +238,8 @@ function renderLineups() {
     ? XD.lineups.map(l => `<article class="card lineupCard">
         <div class="lineupCardHead">
           <div>
-            <span class="proStatus">MATCHDAY XI</span>
-            <h3>${mini(l.title || 'PLAYING XI')}</h3>
+            <span class="proStatus">Matchday XI</span>
+            <h3>${mini(l.title || 'Playing XI')}</h3>
             ${l.match ? `<p>${mini(l.match)}</p>` : ''}
           </div>
           ${l.createdMs ? `<span class="contentTime">${rdmWhen(l.createdMs)}</span>` : ''}

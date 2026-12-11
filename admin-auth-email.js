@@ -190,7 +190,7 @@
         }
         if (resultEl) {
           resultEl.innerHTML =
-            `<span style="color:var(--ok,#15803d);font-weight:600;">Updated!</span> UID <code>${escHtml(data.uid)}</code> email changed from <b>${escHtml(data.previousEmail || 'unset')}</b> to <b>${escHtml(data.email)}</b>.`;
+            `<span style="color:var(--win,#10B981);font-weight:600;">Updated!</span> UID <code>${escHtml(data.uid)}</code> email changed from <b>${escHtml(data.previousEmail || 'unset')}</b> to <b>${escHtml(data.email)}</b>.`;
         }
         window.toast?.('Target user email updated');
         fetchTargetStatus();

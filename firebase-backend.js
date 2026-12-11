@@ -711,13 +711,13 @@ window.renderAdmin = function () {
 render = function () {
   q('#players').innerHTML = D.players.map(p => {
     const n = (p.name || '').toUpperCase();
-    const lead = n === 'REHAN AKHTAR' ? 'CAPTAIN' : n === 'SAIF ALI' ? 'VICE-CAPTAIN' : n === 'SOAIB AKHTAR' ? 'WICKET-KEEPER' : '';
+    const lead = n === 'REHAN AKHTAR' ? 'Captain' : n === 'SAIF ALI' ? 'Vice-Captain' : n === 'SOAIB AKHTAR' ? 'Wicket-Keeper' : '';
     const expanded = !!window.__rdmExpandedStats?.has(p.id);
     return `<article class="player clickablePlayer ${expanded ? 'is-stats-open' : ''}" data-player-id="${esc(p.id)}" onclick="openPlayerProfile('${esc(p.id)}')">
       <div class="playerHeadWrap">
         <div class="photo"><img src="${esc(playerPhotoUrl(p.image))}" alt="${esc(mini(p.name))}" onerror="this.onerror=null;this.src='${RDM_FALLBACK_LOGO}'"></div>
         <div class="pbody">
-          ${lead ? `<div class="leadershipBadge ${lead === 'VICE-CAPTAIN' ? 'vice' : lead === 'WICKET-KEEPER' ? 'keeper' : ''}">${esc(mini(lead))}</div>` : ''}
+          ${lead ? `<div class="leadershipBadge ${lead === 'Vice-Captain' ? 'vice' : lead === 'Wicket-Keeper' ? 'keeper' : ''}">${esc(mini(lead))}</div>` : ''}
           <span class="simplePlayerId">${esc(miniId(p.id))}${p.jersey ? ' · #' + esc(p.jersey) : ''}</span>
           <h3>${esc(mini(p.name))}</h3>
           <b>${esc(mini(p.role))}</b>
@@ -1177,14 +1177,14 @@ openEdit = function (mode, obj = null) {
   const fi = (lbl = 'Image') => `<label>${lbl}<input id="efile" type="file" accept="image/*"></label>`;
   if (mode === 'match') { h = 'Add Match'; f = '<label>Opponent<input id="e1" required></label><label>Date / Time<input id="e2"></label><label>Venue<input id="e3"></label><label>Detail / Result / POTM<textarea id="e4"></textarea></label>'; }
   if (mode === 'news') { h = 'Add Team News'; f = '<label>Title<input id="e1" required placeholder="Matchday announcement title"></label><label>Announcement<textarea id="e2" rows="5" required placeholder="Write team news or notice..."></textarea></label><label class="rdmCheckField"><input id="epin" type="checkbox"><span>Pin this news banner on Home</span></label>'; }
-  if (mode === 'player') { h = 'Add Squad Player'; f = '<label>Player Name<input id="e1" required placeholder="Full name"></label><label>Playing Role<input id="e2" required placeholder="BATSMAN / ALL-ROUNDER / BOWLER"></label><label>Playing Style & Detail<textarea id="e3" rows="3" placeholder="Right-handed · Middle Order"></textarea></label><label>Jersey Number<input id="e4" placeholder="Optional e.g. 18"></label><label>Nickname<input id="e5" placeholder="Optional nickname"></label><label>Bio<textarea id="e6" rows="3" placeholder="Short player intro"></textarea></label>' + fi('Player Photo (optional)'); }
-  if (mode === 'honour') { h = 'Add Honour / Trophy'; f = '<label>Year<input id="e1" required placeholder="2026"></label><label>Result / Title<input id="e2" required placeholder="WINNER / RUNNER-UP"></label><label>Tournament Name<input id="e3" required placeholder="Tournament name"></label>' + fi('Trophy Photo (optional)'); }
+  if (mode === 'player') { h = 'Add Squad Player'; f = '<label>Player Name<input id="e1" required placeholder="Full name"></label><label>Playing Role<input id="e2" required placeholder="Batsman / All-Rounder / Bowler"></label><label>Playing Style & Detail<textarea id="e3" rows="3" placeholder="Right-handed · Middle Order"></textarea></label><label>Jersey Number<input id="e4" placeholder="Optional e.g. 18"></label><label>Nickname<input id="e5" placeholder="Optional nickname"></label><label>Bio<textarea id="e6" rows="3" placeholder="Short player intro"></textarea></label>' + fi('Player Photo (optional)'); }
+  if (mode === 'honour') { h = 'Add Honour / Trophy'; f = '<label>Year<input id="e1" required placeholder="2026"></label><label>Result / Title<input id="e2" required placeholder="Winner / Runner-Up"></label><label>Tournament Name<input id="e3" required placeholder="Tournament name"></label>' + fi('Trophy Photo (optional)'); }
   if (mode === 'editHonour') { h = 'Edit Honour / Trophy'; f = `<label>Year<input id="e1" required value="${esc(obj?.year || '')}"></label><label>Result / Title<input id="e2" required value="${esc(obj?.title || '')}"></label><label>Tournament Name<input id="e3" required value="${esc(obj?.sub || '')}"></label>` + fi('Replace Trophy Photo (optional)'); }
-  if (mode === 'gallery') { h = 'Add Gallery Photo'; f = fi('Select Photo *') + '<label>Caption<input id="e1" placeholder="Match memory or title"></label><label>Album<select id="e2"><option>TEAM PHOTOS</option><option selected>MEMORIES</option><option>UPDATES</option></select></label>'; }
+  if (mode === 'gallery') { h = 'Add Gallery Photo'; f = fi('Select Photo *') + '<label>Caption<input id="e1" placeholder="Match memory or title"></label><label>Album<select id="e2"><option value="TEAM PHOTOS">Team Photos</option><option value="MEMORIES" selected>Memories</option><option value="UPDATES">Updates</option></select></label>'; }
   if (mode === 'editGallery') {
     const alb = String(obj?.album || 'MEMORIES').toUpperCase();
     h = 'Edit Gallery Photo';
-    f = `<label>Caption<input id="e1" value="${esc(obj?.caption || '')}"></label><label>Album<select id="e2"><option ${alb === 'TEAM PHOTOS' ? 'selected' : ''}>TEAM PHOTOS</option><option ${alb === 'MEMORIES' ? 'selected' : ''}>MEMORIES</option><option ${alb === 'UPDATES' ? 'selected' : ''}>UPDATES</option></select></label>` + fi('Replace Photo (optional)');
+    f = `<label>Caption<input id="e1" value="${esc(obj?.caption || '')}"></label><label>Album<select id="e2"><option value="TEAM PHOTOS" ${alb === 'TEAM PHOTOS' ? 'selected' : ''}>Team Photos</option><option value="MEMORIES" ${alb === 'MEMORIES' ? 'selected' : ''}>Memories</option><option value="UPDATES" ${alb === 'UPDATES' ? 'selected' : ''}>Updates</option></select></label>` + fi('Replace Photo (optional)');
   }
   if (mode === 'social') { h = 'Add Social'; f = '<label>Platform<input id="e1" required placeholder="Instagram"></label><label>Display Name<input id="e4" placeholder="RDM Instagram"></label><label>Link<input id="e2" placeholder="https://..."></label><label>Icon<input id="e3" placeholder="IG"></label>' + fi('Custom Icon (optional)'); }
   if (mode === 'editSocial') { h = 'Edit Social'; f = `<label>Platform<input id="e1" required value="${esc(obj.name || '')}"></label><label>Display Name<input id="e4" value="${esc(obj.displayName || obj.name || '')}"></label><label>Link<input id="e2" value="${esc(obj.url || '')}"></label><label>Icon<input id="e3" value="${esc(obj.icon || '')}"></label>${fi('Replace Icon (optional)')}`; }
@@ -1395,7 +1395,7 @@ function rdmExportMini(v) {
   return typeof mini === 'function' ? mini(String(v ?? '')) : String(v ?? '');
 }
 function rdmCanvasFont(ctx, weight, size) {
-  ctx.font = `${weight} ${size}px "DM Sans", Arial, sans-serif`;
+  ctx.font = `${weight} ${size}px "Plus Jakarta Sans", "Outfit", sans-serif`;
 }
 async function rdmDrawProfileImage(format = 'png') {
   const p = rdmPlayer();
@@ -1434,10 +1434,10 @@ async function rdmDrawProfileImage(format = 'png') {
   ctx.textAlign = 'left';
   ctx.fillStyle = '#0b1a13';
   rdmCanvasFont(ctx, 800, 26);
-  ctx.fillText('REHAN DOMINATORS MAHUAWAN', 170, 128);
+  ctx.fillText('Rehan Dominators Mahuawan', 170, 128);
   ctx.fillStyle = '#475a50';
   rdmCanvasFont(ctx, 600, 15);
-  ctx.fillText('MAHUAWAN · GOPALGANJ · BIHAR', 170, 155);
+  ctx.fillText('Mahuawan · Gopalganj · Bihar', 170, 155);
 
   let avatar = null;
   try { avatar = await rdmLoadImage(playerPhotoUrl(p.image)); } catch { try { avatar = await rdmLoadImage(RDM_FALLBACK_LOGO); } catch {} }
@@ -1458,12 +1458,12 @@ async function rdmDrawProfileImage(format = 'png') {
   ctx.textAlign = 'center';
   ctx.fillStyle = '#0b1a13';
   rdmCanvasFont(ctx, 800, 44);
-  ctx.fillText(rdmExportMini(p.name || 'PLAYER'), W / 2, 505);
+  ctx.fillText(rdmExportMini(p.name || 'Player'), W / 2, 505);
   rdmCanvasRoundRect(ctx, 120, 545, 840, 120, 16, '#f3f6f3', '#cddad0');
   ctx.fillStyle = '#b45309';
   rdmCanvasFont(ctx, 700, 15);
-  ctx.fillText('PLAYER ID', 330, 583);
-  ctx.fillText('JERSEY NUMBER', 750, 583);
+  ctx.fillText('Player ID', 330, 583);
+  ctx.fillText('Jersey Number', 750, 583);
   ctx.fillStyle = '#0b1a13';
   rdmCanvasFont(ctx, 800, 28);
   ctx.fillText(rdmExportMini(p.id || '—'), 330, 628);
@@ -1503,7 +1503,7 @@ async function rdmDrawProfileImage(format = 'png') {
     rdmCanvasRoundRect(ctx, 135, y, 810, sh, 16, '#f3f6f3', '#cddad0');
     ctx.fillStyle = '#b45309';
     rdmCanvasFont(ctx, 700, 15);
-    ctx.fillText('OFFICIAL SOCIALS', W / 2, y + 30);
+    ctx.fillText('Official Socials', W / 2, y + 30);
     ctx.fillStyle = '#0b1a13';
     rdmCanvasFont(ctx, 600, 16);
     socials.forEach((s, i) => ctx.fillText(rdmExportMini(s.name || ('Social ' + (i + 1))), W / 2, y + 62 + i * 30));
@@ -1512,10 +1512,10 @@ async function rdmDrawProfileImage(format = 'png') {
   const footerY = Math.min(1272, Math.max(1220, y + 32));
   ctx.fillStyle = '#047857';
   rdmCanvasFont(ctx, 800, 15);
-  ctx.fillText('ONE TEAM · ONE DREAM · ONE DOMINATION', W / 2, footerY);
+  ctx.fillText('One Team · One Dream · One Domination', W / 2, footerY);
   ctx.fillStyle = '#475a50';
   rdmCanvasFont(ctx, 600, 13);
-  ctx.fillText('OFFICIAL PLAYER PROFILE · RDM', W / 2, footerY + 30);
+  ctx.fillText('Official Player Profile · RDM', W / 2, footerY + 30);
 
   const mime = format === 'jpg' ? 'image/jpeg' : 'image/png', ext = format === 'jpg' ? 'jpg' : 'png';
   const outUrl = c.toDataURL(mime, format === 'jpg' ? 0.95 : 1);

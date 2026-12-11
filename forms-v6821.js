@@ -665,7 +665,7 @@ window.rdmConfirmModal = function (title, message, onConfirm) {
       <div class="proCardHead">
         <div>
           <span class="proStatus">${H(mini(m.matchStatus || m.status || 'MATCH'))}</span>
-          <h3>RDM <span>VS</span> ${H(mini(m.opponent || 'Opponent'))}</h3>
+          <h3>RDM <span>vs</span> ${H(mini(m.opponent || 'Opponent'))}</h3>
         </div>
       </div>
       <div class="proInfoGrid">
