@@ -88,10 +88,10 @@ service cloud.firestore {
         'dateTime', 'scheduledAt', 'startTime', 'overs', 'matchStatus', 'status',
         'tossWinner', 'tossDecision', 'venueName', 'venue', 'area', 'district',
         'state', 'latitude', 'longitude', 'venueType', 'pitchType', 'official',
-        'tournament', 'note', 'ourScore', 'oppScore', 'ourOvers', 'oppOvers',
-        'result', 'margin', 'potm', 'ourWickets', 'oppWickets', 'ourExtras',
-        'oppExtras', 'batting', 'bowling', 'partnerships', 'fow',
-        'createdMs', 'updatedMs', 'updatedAt'
+        'tournament', 'note', 'isBestMatch', 'bestMatch', 'ourScore', 'oppScore',
+        'ourOvers', 'oppOvers', 'result', 'margin', 'potm', 'ourWickets',
+        'oppWickets', 'ourExtras', 'oppExtras', 'batting', 'bowling',
+        'partnerships', 'fow', 'createdMs', 'updatedMs', 'updatedAt'
       ];
     }
 
@@ -99,6 +99,8 @@ service cloud.firestore {
       return data.keys().hasOnly(matchKeys())
         && optStr(data, 'opponent', 160)
         && optStr(data, 'note', 4000)
+        && optBool(data, 'isBestMatch')
+        && optBool(data, 'bestMatch')
         && optStr(data, 'batting', 8000)
         && optStr(data, 'bowling', 8000)
         && optStr(data, 'partnerships', 4000)
@@ -137,7 +139,7 @@ service cloud.firestore {
     }
 
     function honourKeys() {
-      return ['year', 'title', 'sub', 'image', 'order', 'createdMs', 'updatedAt'];
+      return ['year', 'title', 'sub', 'image', 'order', 'createdMs', 'updatedMs', 'updatedAt'];
     }
 
     function isValidHonour(data) {
@@ -150,7 +152,7 @@ service cloud.firestore {
     }
 
     function galleryKeys() {
-      return ['image', 'caption', 'album', 'createdMs', 'updatedAt'];
+      return ['image', 'caption', 'album', 'createdMs', 'updatedMs', 'updatedAt'];
     }
 
     function isValidGallery(data) {
@@ -162,7 +164,7 @@ service cloud.firestore {
     }
 
     function socialKeys() {
-      return ['name', 'displayName', 'url', 'icon', 'image', 'order', 'createdMs', 'updatedAt'];
+      return ['name', 'displayName', 'url', 'icon', 'image', 'order', 'createdMs', 'updatedMs', 'updatedAt'];
     }
 
     function isValidSocial(data) {
@@ -192,7 +194,7 @@ service cloud.firestore {
     }
 
     function achievementKeys() {
-      return ['title', 'playerName', 'detail', 'season', 'createdMs', 'updatedAt'];
+      return ['title', 'playerName', 'detail', 'season', 'createdMs', 'updatedMs', 'updatedAt'];
     }
 
     function isValidAchievement(data) {
@@ -205,7 +207,7 @@ service cloud.firestore {
     }
 
     function availabilityKeys() {
-      return ['playerId', 'status', 'updatedAt'];
+      return ['playerId', 'status', 'updatedMs', 'updatedAt'];
     }
 
     function isValidAvailability(data) {
@@ -215,7 +217,7 @@ service cloud.firestore {
     }
 
     function playingXiKeys() {
-      return ['title', 'match', 'players', 'subs', 'createdMs', 'updatedAt'];
+      return ['title', 'match', 'players', 'subs', 'createdMs', 'updatedMs', 'updatedAt'];
     }
 
     function isValidPlayingXI(data) {
@@ -230,7 +232,7 @@ service cloud.firestore {
     function teamRecordKeys() {
       return [
         'recordType', 'category', 'season', 'title', 'value', 'player', 'player2',
-        'wicket', 'opponent', 'date', 'note', 'createdMs', 'updatedAt'
+        'wicket', 'opponent', 'date', 'note', 'createdMs', 'updatedMs', 'updatedAt'
       ];
     }
 
@@ -247,7 +249,7 @@ service cloud.firestore {
         'name', 'season', 'status', 'position', 'startDate', 'endDate', 'dates',
         'organizer', 'teams', 'matches', 'wins', 'losses', 'draws',
         'venueName', 'venue', 'area', 'district', 'state', 'latitude', 'longitude',
-        'fixtures', 'createdMs', 'updatedAt'
+        'fixtures', 'createdMs', 'updatedMs', 'updatedAt'
       ];
     }
 
@@ -259,7 +261,7 @@ service cloud.firestore {
     }
 
     function opponentKeys() {
-      return ['name', 'played', 'won', 'lost', 'createdMs', 'updatedAt'];
+      return ['name', 'played', 'won', 'lost', 'createdMs', 'updatedMs', 'updatedAt'];
     }
 
     function isValidOpponent(data) {

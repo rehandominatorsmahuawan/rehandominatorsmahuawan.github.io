@@ -62,24 +62,21 @@ async function xload() {
       rdmDB.collection(XCOL.availability).get(),
       rdmDB.collection(XCOL.lineups).get()
     ]);
-    const ov = window.rdmGetOverrides?.();
-    if (xHasPending('stats')) XD.stats = ov.xd.stats;
-    else { XD.stats = s.docs.map(xdoc); xClearOverride('stats'); }
-
-    if (xHasPending('achievements')) XD.achievements = ov.xd.achievements;
-    else { XD.achievements = a.docs.map(xdoc).sort((x, y) => (y.createdMs || 0) - (x.createdMs || 0)); xClearOverride('achievements'); }
-
-    if (xHasPending('availability')) XD.availability = ov.xd.availability;
-    else { XD.availability = v.docs.map(xdoc); xClearOverride('availability'); }
-
-    if (xHasPending('lineups')) XD.lineups = ov.xd.lineups;
-    else { XD.lineups = l.docs.map(xdoc).sort((x, y) => (y.createdMs || 0) - (x.createdMs || 0)); xClearOverride('lineups'); }
+    XD.stats = s.docs.map(xdoc);
+    xClearOverride('stats', true);
+    XD.achievements = a.docs.map(xdoc).sort((x, y) => (y.createdMs || 0) - (x.createdMs || 0));
+    xClearOverride('achievements', true);
+    XD.availability = v.docs.map(xdoc);
+    xClearOverride('availability', true);
+    XD.lineups = l.docs.map(xdoc).sort((x, y) => (y.createdMs || 0) - (x.createdMs || 0));
+    xClearOverride('lineups', true);
   } catch (e) {
     console.warn('Local fallback for enhancements', e?.code || e);
     xHydrateLocal();
   }
   xrender();
 }
+window.xload = xload;
 
 function xStartRealtimeSync() {
   if (xRealtimeActive || typeof rdmDB === 'undefined') return;
@@ -88,14 +85,9 @@ function xStartRealtimeSync() {
   const watch = (col, key, sorter) => {
     try {
       rdmDB.collection(col).onSnapshot(snap => {
-        if (xHasPending(key)) {
-          xHydrateLocal();
-          xrender();
-          return;
-        }
         const docs = snap.docs.map(xdoc);
         XD[key] = sorter ? docs.sort(sorter) : docs;
-        xClearOverride(key);
+        xClearOverride(key, true);
         xrender();
         window.v6render?.();
         if (session?.mode === 'player') window.renderProfile?.();
@@ -284,21 +276,26 @@ async function editNews(id) {
   ], async d => {
     x.title = String(d.title || '').trim();
     x.text = String(d.text || '').trim();
+    let synced = true;
     try {
       if (id && !String(id).startsWith('loc_')) {
-        await rdmDB.collection('News').doc(id).set({ title: x.title, text: x.text, updatedAt: rdmStamp() }, { merge: true });
+        const clean = window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload('News', { title: x.title, text: x.text }) : { title: x.title, text: x.text, updatedAt: rdmStamp() };
+        await rdmDB.collection('News').doc(id).set(clean, { merge: true });
       } else {
-        const ref = await rdmDB.collection('News').add({ title: x.title, text: x.text, pinned: !!x.pinned, createdMs: x.createdMs || Date.now(), updatedAt: rdmStamp() });
+        const clean = window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload('News', { title: x.title, text: x.text, pinned: !!x.pinned, createdMs: x.createdMs || Date.now() }) : { title: x.title, text: x.text, pinned: !!x.pinned, createdMs: x.createdMs || Date.now(), updatedAt: rdmStamp() };
+        const ref = await rdmDB.collection('News').add(clean);
         x._docId = ref.id;
       }
+      window.rdmClearCollectionOverride?.('news', true);
     } catch (err) {
+      synced = false;
       window.rdmSaveCollectionOverride?.('news', D.news);
       xReportErr(err, 'News sync');
     }
     rdmRefresh();
     setTimeout(xrender, 80);
     window.refreshAdminSectionManager?.();
-    toast('News updated & synced');
+    if (synced) toast('News updated & synced');
   });
 }
 
@@ -306,21 +303,26 @@ async function togglePin(id, pinned) {
   if (!rdmAdmin()) return;
   const x = (D.news || []).find(n => n._docId === id);
   if (x) x.pinned = pinned;
+  let synced = true;
   try {
     if (id && !String(id).startsWith('loc_')) {
-      await rdmDB.collection('News').doc(id).set({ pinned: !!pinned, updatedAt: rdmStamp() }, { merge: true });
+      const clean = window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload('News', { pinned: !!pinned }) : { pinned: !!pinned, updatedAt: rdmStamp() };
+      await rdmDB.collection('News').doc(id).set(clean, { merge: true });
     } else if (x) {
-      const ref = await rdmDB.collection('News').add({ title: x.title || '', text: x.text || '', pinned: !!pinned, createdMs: x.createdMs || Date.now(), updatedAt: rdmStamp() });
+      const clean = window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload('News', { title: x.title || '', text: x.text || '', pinned: !!pinned, createdMs: x.createdMs || Date.now() }) : { title: x.title || '', text: x.text || '', pinned: !!pinned, createdMs: x.createdMs || Date.now(), updatedAt: rdmStamp() };
+      const ref = await rdmDB.collection('News').add(clean);
       x._docId = ref.id;
     }
+    window.rdmClearCollectionOverride?.('news', true);
   } catch (err) {
+    synced = false;
     window.rdmSaveCollectionOverride?.('news', D.news);
     xReportErr(err, 'Pin sync');
   }
   rdmRefresh();
   setTimeout(xrender, 100);
   window.refreshAdminSectionManager?.();
-  toast(pinned ? 'News pinned' : 'News unpinned');
+  if (synced) toast(pinned ? 'News pinned' : 'News unpinned');
 }
 
 async function xdelete(col, id) {

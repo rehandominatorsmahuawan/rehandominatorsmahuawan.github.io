@@ -263,7 +263,7 @@ export function computeBestMatch(matches) {
     return st === 'COMPLETED' || !!(m.result || m.ourScore || m.oppScore || m.potm);
   });
   if (!pool.length) return null;
-  const explicitlyFlagged = pool.find(m => m.isBestMatch === true || m.bestMatch === true);
+  const explicitlyFlagged = pool.find(m => m.isBestMatch === true || m.bestMatch === true || /\[\[RDM_BEST\]\]/.test(String(m.note || '')));
   if (explicitlyFlagged) {
     return {
       match: explicitlyFlagged,

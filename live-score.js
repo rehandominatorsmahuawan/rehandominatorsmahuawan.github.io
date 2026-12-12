@@ -1586,9 +1586,14 @@
   /* ==================== ADMIN LIVE SCORER MODAL ==================== */
 
   async function saveLiveMatchToCloud(docId, payload) {
-    const cleanPayload = typeof window.rdmStripDocMeta === 'function' ? window.rdmStripDocMeta(payload) : { ...payload };
-    if (typeof window.rdmStamp === 'function') cleanPayload.updatedAt = window.rdmStamp();
-    cleanPayload.updatedMs = Number(cleanPayload.updatedMs || Date.now());
+    const cleanPayload = typeof window.rdmPrepareFirestorePayload === 'function'
+      ? window.rdmPrepareFirestorePayload('Matches', { ...payload, updatedMs: Number(payload?.updatedMs || Date.now()) })
+      : (() => {
+          const c = typeof window.rdmStripDocMeta === 'function' ? window.rdmStripDocMeta(payload) : { ...payload };
+          if (typeof window.rdmStamp === 'function') c.updatedAt = window.rdmStamp();
+          c.updatedMs = Number(c.updatedMs || Date.now());
+          return c;
+        })();
 
     if (docId) {
       const target = (D.matches || []).find(x => x._docId === docId);
@@ -1596,6 +1601,7 @@
       try {
         if (typeof rdmDB !== 'undefined' && !String(docId).startsWith('loc_')) {
           await rdmDB.collection('Matches').doc(docId).set(cleanPayload, { merge: true });
+          window.rdmClearCollectionOverride?.('matches', true);
         }
       } catch (err) {
         window.rdmSaveCollectionOverride?.('matches', D.matches);

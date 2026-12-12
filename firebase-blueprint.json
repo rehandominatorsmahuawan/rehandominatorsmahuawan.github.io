@@ -66,7 +66,10 @@
         "result": { "type": "string", "maxLength": 160 },
         "potm": { "type": "string", "maxLength": 120 },
         "note": { "type": "string", "maxLength": 4000 },
-        "createdMs": { "type": "number" }
+        "isBestMatch": { "type": "boolean" },
+        "bestMatch": { "type": "boolean" },
+        "createdMs": { "type": "number" },
+        "updatedMs": { "type": "number" }
       }
     },
     "News": {

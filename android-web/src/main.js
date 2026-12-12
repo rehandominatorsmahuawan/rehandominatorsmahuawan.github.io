@@ -3374,6 +3374,7 @@ function handleAdminCreateAction(action) {
       ],
       onSubmit: async d => {
         const img = d.photo ? await compressImageFile(d.photo, 700, 0.74) : '';
+        const now = Date.now();
         await adminUpsertDoc('TeamPlayers', nextId, {
           id: nextId,
           name: d.name.toUpperCase(),
@@ -3381,8 +3382,11 @@ function handleAdminCreateAction(action) {
           detail: d.detail.toUpperCase(),
           jersey: d.jersey,
           image: img,
+          socials: [],
           order: state.players.length + 1,
-          active: true
+          active: true,
+          createdMs: now,
+          updatedMs: now
         });
         renderApp();
         showToast('Player added');
@@ -4807,6 +4811,7 @@ async function bootstrap() {
   await loadClubData();
 
   let lastAutoCheckAt = Date.now();
+  let pendingRealtimeRender = false;
   runAutomaticAppUpdates().then(res => {
     if (res?.otaResult?.updated) {
       showToast(`Updated silently to v${res.otaResult.otaVersion || ''}`);
@@ -4815,6 +4820,10 @@ async function bootstrap() {
   }).catch(() => {});
 
   subscribeAppResume(() => {
+    loadClubData().then(() => {
+      if (!hasOpenOverlay()) renderApp();
+      else pendingRealtimeRender = true;
+    }).catch(() => {});
     const now = Date.now();
     if (now - lastAutoCheckAt < 30000) return;
     lastAutoCheckAt = now;
@@ -4823,12 +4832,30 @@ async function bootstrap() {
     }).catch(() => {});
   });
 
+  window.addEventListener('online', () => {
+    loadClubData().then(() => {
+      if (!hasOpenOverlay()) renderApp();
+      else pendingRealtimeRender = true;
+    }).catch(() => {});
+  });
+
+  window.addEventListener('rdm-overlay-closed', () => {
+    if (pendingRealtimeRender && !hasOpenOverlay()) {
+      pendingRealtimeRender = false;
+      renderApp();
+      maybeShowAppUpdatePopup(false);
+    }
+  });
+
   subscribeClubDataRealtime(() => {
     const activeEl = document.activeElement;
     const isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT');
     if (!hasOpenOverlay() && !isTyping) {
+      pendingRealtimeRender = false;
       renderApp();
       maybeShowAppUpdatePopup(false);
+    } else {
+      pendingRealtimeRender = true;
     }
   });
 

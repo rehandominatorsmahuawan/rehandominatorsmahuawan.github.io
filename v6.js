@@ -48,21 +48,19 @@ async function v6load() {
   if (typeof rdmDB === 'undefined') return;
   try {
     const [r, t, o] = await Promise.all(Object.values(V6COL).map(c => rdmDB.collection(c).get()));
-    const ov = window.rdmGetOverrides?.();
-    if (v6HasPending('records')) V6.records = ov.v6.records;
-    else { V6.records = r.docs.map(v6doc); v6ClearOverride('records'); }
-
-    if (v6HasPending('tournaments')) V6.tournaments = ov.v6.tournaments;
-    else { V6.tournaments = t.docs.map(v6doc); v6ClearOverride('tournaments'); }
-
-    if (v6HasPending('opponents')) V6.opponents = ov.v6.opponents;
-    else { V6.opponents = o.docs.map(v6doc); v6ClearOverride('opponents'); }
+    V6.records = r.docs.map(v6doc);
+    v6ClearOverride('records', true);
+    V6.tournaments = t.docs.map(v6doc);
+    v6ClearOverride('tournaments', true);
+    V6.opponents = o.docs.map(v6doc);
+    v6ClearOverride('opponents', true);
   } catch (e) {
     console.warn('Local fallback for v6', e?.code || e);
     v6HydrateLocal();
   }
   v6render();
 }
+window.v6load = v6load;
 
 function v6StartRealtimeSync() {
   if (v6RealtimeActive || typeof rdmDB === 'undefined') return;
@@ -70,13 +68,8 @@ function v6StartRealtimeSync() {
   const watch = (col, key) => {
     try {
       rdmDB.collection(col).onSnapshot(snap => {
-        if (v6HasPending(key)) {
-          v6HydrateLocal();
-          v6render();
-          return;
-        }
         V6[key] = snap.docs.map(v6doc);
-        v6ClearOverride(key);
+        v6ClearOverride(key, true);
         v6render();
         window.rdmHardRenderTournaments?.();
         window.refreshAdminSectionManager?.();
@@ -1356,9 +1349,9 @@ async function v6EditMatch(id) {
     }
     Object.assign(m, d);
     try {
-      const clean = v6Strip({ ...d, updatedAt: rdmStamp() });
+      const clean = window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload('Matches', d) : v6Strip({ ...d, updatedAt: rdmStamp() });
       if (id && !String(id).startsWith('loc_')) await rdmDB.collection('Matches').doc(id).set(clean, { merge: true });
-      else { const ref = await rdmDB.collection('Matches').add({ ...clean, opponent: m.opponent || 'Opponent', createdMs: m.createdMs || Date.now() }); m._docId = ref.id; }
+      else { const ref = await rdmDB.collection('Matches').add(window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload('Matches', { ...d, opponent: m.opponent || 'Opponent', createdMs: m.createdMs || Date.now() }) : { ...clean, opponent: m.opponent || 'Opponent', createdMs: m.createdMs || Date.now() }); m._docId = ref.id; }
     } catch (err) { v6Err(err, 'Match details sync'); }
     await rdmLoadAll();
     setTimeout(v6render, 100);
@@ -1392,18 +1385,22 @@ async function v6AddOpponent(id) {
     { name: 'won', label: 'RDM Wins', type: 'number', value: x.won ?? 0 },
     { name: 'lost', label: 'RDM Losses', type: 'number', value: x.lost ?? 0 }
   ], async f => {
-    const d = { name: String(f.name || '').trim(), played: xnum(f.played), won: xnum(f.won), lost: xnum(f.lost), updatedAt: rdmStamp(), createdMs: x.createdMs || Date.now() };
+    const d = { name: String(f.name || '').trim(), played: xnum(f.played), won: xnum(f.won), lost: xnum(f.lost), createdMs: x.createdMs || Date.now() };
     if (!d.name) { toast?.('Opponent name required'); throw Error('VALIDATION'); }
+    let synced = true;
     try {
+      const clean = window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload(V6COL.opponents, d) : { ...v6Strip(d), updatedAt: rdmStamp() };
       (id && !String(id).startsWith('loc_'))
-        ? await rdmDB.collection(V6COL.opponents).doc(id).set(v6Strip(d), { merge: true })
-        : await rdmDB.collection(V6COL.opponents).add(v6Strip(d));
+        ? await rdmDB.collection(V6COL.opponents).doc(id).set(clean, { merge: true })
+        : await rdmDB.collection(V6COL.opponents).add(clean);
+      v6ClearOverride('opponents', true);
     } catch (err) {
+      synced = false;
       v6Err(err, 'Opponent sync');
     }
     await v6load();
     window.refreshAdminSectionManager?.();
-    toast?.('Opponent saved & synced');
+    if (synced) toast?.('Opponent saved & synced');
   });
 }
 
@@ -1714,10 +1711,7 @@ window.refreshAdminWorkspaceKpis = function () {
   if (sideBtn) sideBtn.textContent = `Squad Profiles (${nPlayers})`;
   const authSlot = document.getElementById('adminSessionAuthSlot');
   if (authSlot) {
-    const fbUser = typeof rdmAuth !== 'undefined' ? rdmAuth?.currentUser : null;
-    authSlot.innerHTML = fbUser
-      ? `<span class="adminSessionAuthChip is-ok">Firebase Auth: ${admEsc(fbUser.email || 'Authenticated')}</span>`
-      : `<button type="button" class="tinyBtn adminSessionAuthChip is-warn" onclick="document.getElementById('adminFirebaseEmailCard')?.scrollIntoView({behavior:'smooth',block:'start'})">Firebase Auth: Sign In</button>`;
+    authSlot.innerHTML = `<a class="secondary" href="./">Public Website ↗</a>`;
   }
 };
 
@@ -1738,10 +1732,7 @@ function v61Admin(force = false) {
   const nNews = Array.isArray(window.D?.news) ? D.news.length : 0;
   const nUpdates = Array.isArray(window.RDM_UPDATES) ? RDM_UPDATES.length : 0;
   const nGallery = Array.isArray(window.D?.gallery) ? D.gallery.length : 0;
-  const fbUser = typeof rdmAuth !== 'undefined' ? rdmAuth?.currentUser : null;
-  const authChipHtml = fbUser
-    ? `<span class="adminSessionAuthChip is-ok">Firebase Auth: ${admEsc(fbUser.email || 'Authenticated')}</span>`
-    : `<button type="button" class="tinyBtn adminSessionAuthChip is-warn" onclick="document.getElementById('adminFirebaseEmailCard')?.scrollIntoView({behavior:'smooth',block:'start'})">Firebase Auth: Sign In</button>`;
+  const publicSiteBtnHtml = `<a class="secondary" href="./">Public Website ↗</a>`;
 
   const jump = id => `document.getElementById('${id}')?.scrollIntoView({behavior:'smooth',block:'start'})`;
 
@@ -1774,7 +1765,7 @@ function v61Admin(force = false) {
           <span>Changes published here persist to Firestore and update Website &amp; Android APK live.</span>
         </div>
         <div class="adminSessionActions">
-          <div id="adminSessionAuthSlot">${authChipHtml}</div>
+          <div id="adminSessionAuthSlot">${publicSiteBtnHtml}</div>
           <button type="button" class="secondary dangerBtn" onclick="rdmLockAdmin()">Lock Admin</button>
         </div>
       </div>
@@ -1920,17 +1911,20 @@ async function v6AddRecord(id) {
     { k: 'note', label: 'Note', type: 'textarea', full: true, ph: 'Optional details' }
   ], x, async d => {
     if (!d.title || !d.value) { toast('Record name & value required'); throw Error('required'); }
-    d.updatedAt = rdmStamp();
     d.createdMs = x.createdMs || Date.now();
+    let synced = true;
     try {
+      const clean = window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload(V6COL.records, d) : { ...v6Strip(d), updatedAt: rdmStamp() };
       (id && !String(id).startsWith('loc_'))
-        ? await rdmDB.collection(V6COL.records).doc(id).set(v6Strip(d), { merge: true })
-        : await rdmDB.collection(V6COL.records).add(v6Strip(d));
+        ? await rdmDB.collection(V6COL.records).doc(id).set(clean, { merge: true })
+        : await rdmDB.collection(V6COL.records).add(clean);
+      v6ClearOverride('records', true);
     } catch (err) {
+      synced = false;
       v6Err(err, 'Record sync');
     }
     await v6load();
-    toast('Record saved & synced');
+    if (synced) toast('Record saved & synced');
   });
 }
 
@@ -1978,18 +1972,20 @@ async function v6AddTournament(id) {
     { k: 'fixtures', label: 'Fixtures / Points / Notes', type: 'textarea', full: true, ph: 'Match 1: RDM vs Team A' }
   ], x, async d => {
     if (!d.name || !d.season) { toast('Name & season required'); throw Error('required'); }
-    d.updatedAt = rdmStamp();
     d.createdMs = x.createdMs || Date.now();
+    let synced = true;
     try {
+      const clean = window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload(V6COL.tournaments, d) : { ...v6Strip(d), updatedAt: rdmStamp() };
       (id && !String(id).startsWith('loc_'))
-        ? await rdmDB.collection(V6COL.tournaments).doc(id).set(v6Strip(d), { merge: true })
-        : await rdmDB.collection(V6COL.tournaments).add(v6Strip(d));
+        ? await rdmDB.collection(V6COL.tournaments).doc(id).set(clean, { merge: true })
+        : await rdmDB.collection(V6COL.tournaments).add(clean);
       v6ClearOverride('tournaments', true);
     } catch (err) {
+      synced = false;
       v6Err(err, 'Tournament sync');
     }
     await v6load();
-    toast('Tournament saved & synced');
+    if (synced) toast('Tournament saved & synced');
   });
 }
 window.v6AddRecord = v6AddRecord;
@@ -2267,10 +2263,9 @@ async function v63Save(id, x, d, type) {
   const rec = { ...x, ...d, _docId: id || 'loc_' + Date.now() };
   if (id) Object.assign(x, rec);
   else V6.records.unshift(rec);
-  v6SaveOverride('records', V6.records, true);
   let synced = true;
   try {
-    const clean = v6Strip({ ...d, createdMs: rec.createdMs, updatedAt: rdmStamp() });
+    const clean = window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload(V6COL.records, { ...d, createdMs: rec.createdMs }) : v6Strip({ ...d, createdMs: rec.createdMs, updatedAt: rdmStamp() });
     if (id && !String(id).startsWith('loc_')) {
       await rdmDB.collection(V6COL.records).doc(id).set(clean, { merge: true });
     } else {
@@ -2280,6 +2275,7 @@ async function v63Save(id, x, d, type) {
     v6ClearOverride('records', true);
   } catch (err) {
     synced = false;
+    v6SaveOverride('records', V6.records, true);
     v6Err(err, 'Record sync');
   }
   v6render();

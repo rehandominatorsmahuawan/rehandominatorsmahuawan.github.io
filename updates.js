@@ -57,37 +57,29 @@ async function loadUpdates() {
   if (typeof rdmDB === 'undefined') return;
   try {
     const s = await rdmDB.collection(UPDATE_COL).get();
-    if (hasUpdatesPending()) {
-      hydrateUpdatesLocal();
-    } else {
-      RDM_UPDATES = s.docs
-        .filter(d => d.id !== '_news_updates_swap_v1')
-        .map(d => ({ ...d.data(), _docId: d.id }))
-        .sort(updSort);
-      clearUpdatesOverride();
-    }
+    RDM_UPDATES = s.docs
+      .filter(d => d.id !== '_news_updates_swap_v1')
+      .map(d => ({ ...d.data(), _docId: d.id }))
+      .sort(updSort);
+    clearUpdatesOverride(true);
   } catch (e) {
     console.warn('Local fallback for updates', e?.code || e);
     hydrateUpdatesLocal();
   }
   renderUpdates();
 }
+window.loadUpdates = loadUpdates;
 
 function startUpdatesRealtimeSync() {
   if (updatesRealtimeActive || typeof rdmDB === 'undefined') return;
   updatesRealtimeActive = true;
   try {
     rdmDB.collection(UPDATE_COL).onSnapshot(snap => {
-      if (hasUpdatesPending()) {
-        hydrateUpdatesLocal();
-        renderUpdates();
-        return;
-      }
       RDM_UPDATES = snap.docs
         .filter(d => d.id !== '_news_updates_swap_v1')
         .map(d => ({ ...d.data(), _docId: d.id }))
         .sort(updSort);
-      clearUpdatesOverride();
+      clearUpdatesOverride(true);
       renderUpdates();
       window.refreshAdminSectionManager?.();
     }, err => console.warn('Updates realtime watch error:', err?.code || err));
@@ -199,13 +191,14 @@ function updateModal(item = {}) {
         });
         if (!pins.empty) await b.commit();
       }
-      const cleanPayload = { ...data, updatedAt: rdmStamp() };
+      const cleanPayload = window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload(UPDATE_COL, data) : { ...data, updatedAt: rdmStamp() };
       if (item._docId && !String(item._docId).startsWith('loc_')) {
         await rdmDB.collection(UPDATE_COL).doc(item._docId).set(cleanPayload, { merge: true });
       } else {
         const ref = await rdmDB.collection(UPDATE_COL).add(cleanPayload);
         item._docId = ref.id;
       }
+      clearUpdatesOverride(true);
     } catch (err) {
       saveUpdatesOverride();
       window.rdmReportWriteError?.(err, 'Update sync');
@@ -226,18 +219,21 @@ window.pinUpdate = async (id, pinned) => {
   if (target) target.pinned = pinned;
   RDM_UPDATES.sort(updSort);
   try {
+    const prep = typeof window.rdmPrepareFirestorePayload === 'function'
+      ? window.rdmPrepareFirestorePayload
+      : (_c, p) => p;
     if (pinned) {
       const s = await rdmDB.collection(UPDATE_COL).where('pinned', '==', true).get();
       const b = rdmDB.batch();
       s.docs.forEach(d => {
-        if (d.id !== id) b.set(d.ref, { pinned: false, updatedAt: rdmStamp() }, { merge: true });
+        if (d.id !== id) b.set(d.ref, prep(UPDATE_COL, { pinned: false, updatedMs: Date.now(), updatedAt: rdmStamp() }), { merge: true });
       });
       if (!s.empty) await b.commit();
     }
     if (id && !String(id).startsWith('loc_')) {
-      await rdmDB.collection(UPDATE_COL).doc(id).set({ pinned: !!pinned, updatedAt: rdmStamp() }, { merge: true });
+      await rdmDB.collection(UPDATE_COL).doc(id).set(prep(UPDATE_COL, { pinned: !!pinned, updatedMs: Date.now(), updatedAt: rdmStamp() }), { merge: true });
     } else if (target) {
-      const ref = await rdmDB.collection(UPDATE_COL).add({
+      const ref = await rdmDB.collection(UPDATE_COL).add(prep(UPDATE_COL, {
         category: target.category || 'WEBSITE',
         title: target.title || 'Update',
         text: target.text || '',
@@ -245,10 +241,12 @@ window.pinUpdate = async (id, pinned) => {
         url: target.url || '',
         pinned: !!pinned,
         createdMs: target.createdMs || Date.now(),
+        updatedMs: Date.now(),
         updatedAt: rdmStamp()
-      });
+      }));
       target._docId = ref.id;
     }
+    clearUpdatesOverride(true);
   } catch (err) {
     saveUpdatesOverride();
     window.rdmReportWriteError?.(err, 'Pin update sync');

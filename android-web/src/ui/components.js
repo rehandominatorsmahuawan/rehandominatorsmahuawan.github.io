@@ -25,6 +25,7 @@ export function closeTopOverlay() {
   const top = activeModalStack.pop();
   if (top && top.isConnected) {
     top.remove();
+    window.dispatchEvent(new CustomEvent('rdm-overlay-closed'));
     return true;
   }
   return false;
@@ -34,7 +35,10 @@ function registerModal(el) {
   activeModalStack.push(el);
   return () => {
     activeModalStack = activeModalStack.filter(item => item !== el);
-    if (el.isConnected) el.remove();
+    if (el.isConnected) {
+      el.remove();
+      window.dispatchEvent(new CustomEvent('rdm-overlay-closed'));
+    }
   };
 }
 
@@ -50,6 +54,7 @@ export function openConfirmSheet({ title, message, confirmLabel = 'Confirm', dan
       <div class="sheetHandle"></div>
       <div class="sheetHeader">
         <h3>${escHtml(title)}</h3>
+        <button type="button" class="iconCloseBtn" data-close-sheet aria-label="Close">×</button>
       </div>
       <p class="confirmMessage">${escHtml(message)}</p>
       <div class="sheetActions">
@@ -61,6 +66,7 @@ export function openConfirmSheet({ title, message, confirmLabel = 'Confirm', dan
   document.body.appendChild(overlay);
   const close = registerModal(overlay);
   overlay.querySelector('[data-cancel]').onclick = close;
+  overlay.querySelector('[data-close-sheet]').onclick = close;
   overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
   overlay.querySelector('[data-ok]').onclick = async e => {
     const btn = e.currentTarget;
@@ -141,6 +147,7 @@ export function openFormSheet({ title, subtitle = '', fields, submitLabel = 'Sav
           <h3>${escHtml(title)}</h3>
           ${subtitle ? `<p class="sheetSub">${escHtml(subtitle)}</p>` : ''}
         </div>
+        <button type="button" class="iconCloseBtn" data-close-sheet aria-label="Close">×</button>
       </div>
       <div class="formStack">${fieldsHtml}</div>
       <div class="sheetFooterSticky">
@@ -153,6 +160,7 @@ export function openFormSheet({ title, subtitle = '', fields, submitLabel = 'Sav
   document.body.appendChild(overlay);
   const close = registerModal(overlay);
   overlay.querySelector('[data-cancel]').onclick = close;
+  overlay.querySelector('[data-close-sheet]').onclick = close;
   overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
 
   overlay.querySelector('form').onsubmit = async e => {
@@ -222,6 +230,7 @@ export function openThemeSheet({ currentTheme, onSelectTheme }) {
           <h3>App Appearance</h3>
           <p class="sheetSub">Tap a palette to apply immediately</p>
         </div>
+        <button type="button" class="iconCloseBtn" data-close-sheet aria-label="Close">×</button>
       </div>
       <div class="themeChoiceList">
         ${themes.map(t => `
@@ -242,6 +251,7 @@ export function openThemeSheet({ currentTheme, onSelectTheme }) {
 
   document.body.appendChild(overlay);
   const close = registerModal(overlay);
+  overlay.querySelector('[data-close-sheet]').onclick = close;
   overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
   overlay.querySelectorAll('[data-pick-theme]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -296,6 +306,7 @@ export function openAvatarCropper({ onSaveDataUrl }) {
                 <h3>Adjust Profile Photo</h3>
                 <p class="sheetSub">Drag to center and slide zoom</p>
               </div>
+              <button type="button" class="iconCloseBtn" data-close-sheet aria-label="Close">×</button>
             </div>
             <div class="cropStageWrap">
               <canvas id="rdmCropCanvas" width="300" height="300"></canvas>
@@ -312,6 +323,7 @@ export function openAvatarCropper({ onSaveDataUrl }) {
         `;
         document.body.appendChild(overlay);
         const close = registerModal(overlay);
+        overlay.querySelector('[data-close-sheet]').onclick = close;
         const canvas = overlay.querySelector('#rdmCropCanvas');
         const zoomInp = overlay.querySelector('#rdmCropZoom');
         const ctx = canvas.getContext('2d');
@@ -571,6 +583,7 @@ export function openAppUpdateSheet({
           <span class="sectionKicker">New Version Available</span>
           <h3>${isNative ? 'Update RDM Official' : 'Update RDM Official APK'}</h3>
         </div>
+        ${forceUpdate ? '' : '<button type="button" class="iconCloseBtn" data-close-sheet aria-label="Close">×</button>'}
       </div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
         <span class="metaCode">Installed: v${escHtml(currentVersion)}${escHtml(curCodeSuffix)}</span>
@@ -632,6 +645,13 @@ export function openAppUpdateSheet({
     });
   }
 
+  const closeBtn = overlay.querySelector('[data-close-sheet]');
+  if (closeBtn && !forceUpdate) {
+    closeBtn.onclick = () => {
+      dismissVersionCode();
+      close();
+    };
+  }
   if (laterBtn) {
     laterBtn.onclick = () => {
       dismissVersionCode();

@@ -205,6 +205,7 @@ async function startServer(): Promise<void> {
   const isDevMode = process.env.NODE_ENV === 'development' || !fs.existsSync(distIndex);
 
   if (isDevMode) {
+    app.use(express.static(process.cwd(), { index: 'index.html' }));
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: {
@@ -222,7 +223,7 @@ async function startServer(): Promise<void> {
           ]
         }
       },
-      appType: 'mpa'
+      appType: 'custom'
     });
     app.use(vite.middlewares);
   } else {

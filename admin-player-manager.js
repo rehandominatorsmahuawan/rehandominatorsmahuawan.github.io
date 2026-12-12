@@ -138,15 +138,17 @@
       const url = token ? `${base}?key=${encodeURIComponent(token)}` : base;
       const code = typeof playerCode === 'function' ? playerCode(p.id) : p.id;
       return `<div class="accessLinkRow">
-        <div class="accessLinkMeta">
-          <strong>${mini(p.name)} <span class="pwProtectedTag">Password Protected</span></strong>
-          <small>${escHtml(p.id)} · ${escHtml(code)}${p.jersey ? ' · #' + escHtml(p.jersey) : ''}</small>
-          <input type="text" readonly value="${escHtml(url)}" aria-label="${escHtml(mini(p.name))} portal link" onclick="this.select()">
+        <div class="accessLinkTop">
+          <div class="accessLinkMeta">
+            <strong>${mini(p.name)} <span class="pwProtectedTag">Password Protected</span></strong>
+            <small>${escHtml(p.id)} · ${escHtml(code)}${p.jersey ? ' · #' + escHtml(p.jersey) : ''}</small>
+          </div>
+          <div class="accessLinkBtns">
+            <button type="button" class="tinyBtn" data-copy-url="${escHtml(url)}">Copy</button>
+            <a class="tinyBtn" href="${escHtml(url)}" target="_blank" rel="noopener">Open ↗</a>
+          </div>
         </div>
-        <div class="accessLinkBtns">
-          <button type="button" class="tinyBtn" data-copy-url="${escHtml(url)}">Copy</button>
-          <a class="tinyBtn" href="${escHtml(url)}" target="_blank" rel="noopener">Open ↗</a>
-        </div>
+        <input class="accessLinkInput" type="text" readonly value="${escHtml(url)}" aria-label="${escHtml(mini(p.name))} portal link" onclick="this.select()">
       </div>`;
     }).join('');
 
@@ -160,36 +162,42 @@
       </div>
       <div class="accessLinkList">
         <div class="accessLinkRow accessLinkRowHighlight">
-          <div class="accessLinkMeta">
-            <strong>All Portals Directory Page (/portals.html)</strong>
-            <small>Central web page listing Public, Admin, and Player Profile links</small>
-            <input type="text" readonly value="${escHtml(portalsUrl)}" aria-label="Portals directory URL" onclick="this.select()">
+          <div class="accessLinkTop">
+            <div class="accessLinkMeta">
+              <strong>All Portals Directory Page (/portals.html)</strong>
+              <small>Central web page listing Public, Admin, and Player Profile links</small>
+            </div>
+            <div class="accessLinkBtns">
+              <button type="button" class="tinyBtn" data-copy-url="${escHtml(portalsUrl)}">Copy</button>
+              <a class="primary" href="./portals.html" target="_blank" rel="noopener">Open Hub ↗</a>
+            </div>
           </div>
-          <div class="accessLinkBtns">
-            <button type="button" class="tinyBtn" data-copy-url="${escHtml(portalsUrl)}">Copy</button>
-            <a class="primary" href="./portals.html" target="_blank" rel="noopener">Open Hub ↗</a>
-          </div>
+          <input class="accessLinkInput" type="text" readonly value="${escHtml(portalsUrl)}" aria-label="Portals directory URL" onclick="this.select()">
         </div>
         <div class="accessLinkRow accessLinkRowHighlight">
-          <div class="accessLinkMeta">
-            <strong>Public Website (View Only)</strong>
-            <small>Share openly with fans, sponsors, and opponents</small>
-            <input type="text" readonly value="${escHtml(base)}" aria-label="Public website link" onclick="this.select()">
+          <div class="accessLinkTop">
+            <div class="accessLinkMeta">
+              <strong>Public Website (View Only)</strong>
+              <small>Share openly with fans, sponsors, and opponents</small>
+            </div>
+            <div class="accessLinkBtns">
+              <button type="button" class="tinyBtn" data-copy-url="${escHtml(base)}">Copy</button>
+              <a class="tinyBtn" href="${escHtml(base)}" target="_blank" rel="noopener">Open ↗</a>
+            </div>
           </div>
-          <div class="accessLinkBtns">
-            <button type="button" class="tinyBtn" data-copy-url="${escHtml(base)}">Copy</button>
-            <a class="tinyBtn" href="${escHtml(base)}" target="_blank" rel="noopener">Open ↗</a>
-          </div>
+          <input class="accessLinkInput" type="text" readonly value="${escHtml(base)}" aria-label="Public website link" onclick="this.select()">
         </div>
         <div class="accessLinkRow accessLinkRowHighlight">
-          <div class="accessLinkMeta">
-            <strong>Admin Panel Direct Link (Full Control)</strong>
-            <small>Keep confidential — unlocks Web Admin directly</small>
-            <input type="text" readonly value="${escHtml(adminUrl)}" aria-label="Admin private link" onclick="this.select()">
+          <div class="accessLinkTop">
+            <div class="accessLinkMeta">
+              <strong>Admin Panel Direct Link (Full Control)</strong>
+              <small>Keep confidential — unlocks Web Admin directly</small>
+            </div>
+            <div class="accessLinkBtns">
+              <button type="button" class="tinyBtn" data-copy-url="${escHtml(adminUrl)}">Copy</button>
+            </div>
           </div>
-          <div class="accessLinkBtns">
-            <button type="button" class="tinyBtn" data-copy-url="${escHtml(adminUrl)}">Copy</button>
-          </div>
+          <input class="accessLinkInput" type="text" readonly value="${escHtml(adminUrl)}" aria-label="Admin private link" onclick="this.select()">
         </div>
         <details class="accessLinksFold"${foldOpen}>
           <summary>View Individual Player Portal Links (${players.length})</summary>

@@ -33,16 +33,20 @@
       const album = m.querySelector('#moveAlbum').value;
       const g = (D.gallery || []).find(x => x._docId === id);
       if (g) g.album = album;
+      let synced = true;
       try {
-        await rdmDB.collection('Gallery').doc(id).set({ album, updatedAt: rdmStamp() }, { merge: true });
+        const clean = window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload('Gallery', { album }) : { album, updatedAt: rdmStamp() };
+        await rdmDB.collection('Gallery').doc(id).set(clean, { merge: true });
+        window.rdmClearCollectionOverride?.('gallery', true);
       } catch (err) {
+        synced = false;
         window.rdmSaveCollectionOverride?.('gallery', D.gallery);
         window.rdmReportWriteError?.(err, 'Move gallery photo');
       }
       m.remove();
       renderGalleryAlbums();
       window.refreshAdminSectionManager?.();
-      toast('Photo moved');
+      if (synced) toast('Photo moved');
     };
   };
 

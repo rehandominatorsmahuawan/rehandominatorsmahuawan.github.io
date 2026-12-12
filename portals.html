@@ -15,8 +15,8 @@
   <link rel="preload" href="assets/fonts/outfit-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=34.0.0">
-  <link rel="stylesheet" href="rdm-v6890-fix.css?v=34.0.0">
+  <link rel="stylesheet" href="style.css?v=36.0.0">
+  <link rel="stylesheet" href="rdm-v6890-fix.css?v=36.0.0">
   <script>
     (function(){
       try {
@@ -94,29 +94,37 @@
       </div>
       <div class="portalsFeaturedGrid">
         <article class="portalCard portalCardFeatured is-public">
-          <p class="portalBadge is-public">Public Showcase · Open Access</p>
-          <h3>Rehan Dominators Mahuawan Website</h3>
-          <p>View-only team portal for supporters and rivals — Squad Roster, Match Centre, Career Leaderboard, Playing XI, Honours, Gallery, News, Official Updates, and Android APK.</p>
+          <div class="portalCardTop">
+            <div class="portalCardHead">
+              <p class="portalBadge is-public">Public Showcase · Open Access</p>
+              <h3>Rehan Dominators Mahuawan Website</h3>
+              <p>View-only team portal for supporters and rivals — Squad Roster, Match Centre, Career Leaderboard, Playing XI, Honours, Gallery, News, Official Updates, and Android APK.</p>
+            </div>
+            <div class="portalActions">
+              <a class="primary" href="./">Open Website ↗</a>
+              <button type="button" class="secondary" data-copy-target="publicPortalUrl">Copy Link</button>
+            </div>
+          </div>
           <div class="portalUrlRow">
             <input id="publicPortalUrl" type="text" readonly aria-label="Public website URL">
-          </div>
-          <div class="portalActions">
-            <a class="primary" href="./">Open Website ↗</a>
-            <button type="button" class="secondary" data-copy-target="publicPortalUrl">Copy Link</button>
           </div>
         </article>
 
         <article class="portalCard portalCardFeatured is-admin">
-          <p class="portalBadge is-admin">Restricted Access · Web Admin Gate</p>
-          <h3>RDM Admin Command Workspace</h3>
-          <p>Password required on entry · Synced across Web and Android APK. Manage squad profiles, fixtures, live scores, honours, tournaments, records, gallery, and team branding.</p>
-          <p class="portalLockPill">Password protected on entry · Synced to Web &amp; APK</p>
+          <div class="portalCardTop">
+            <div class="portalCardHead">
+              <p class="portalBadge is-admin">Restricted Access · Web Admin Gate</p>
+              <h3>RDM Admin Command Workspace</h3>
+              <p>Password required on entry · Synced across Web and Android APK. Manage squad profiles, fixtures, live scores, honours, tournaments, records, gallery, and team branding.</p>
+              <p class="portalLockPill">Password protected on entry · Synced to Web &amp; APK</p>
+            </div>
+            <div class="portalActions">
+              <a class="primary" id="adminPortalOpen" href="./?key=0AqlZ35wF8lcXYiAkgz04KjzGeiSfnHs&amp;portal=hub">Open Admin Panel ↗</a>
+              <button type="button" class="secondary" data-copy-target="adminPortalUrl">Copy Link</button>
+            </div>
+          </div>
           <div class="portalUrlRow">
             <input id="adminPortalUrl" type="text" readonly aria-label="Admin panel URL">
-          </div>
-          <div class="portalActions">
-            <a class="primary" id="adminPortalOpen" href="./?key=0AqlZ35wF8lcXYiAkgz04KjzGeiSfnHs&amp;portal=hub">Open Admin Panel ↗</a>
-            <button type="button" class="secondary" data-copy-target="adminPortalUrl">Copy Link</button>
           </div>
         </article>
       </div>
@@ -288,21 +296,22 @@
           const url = base + '?key=' + encodeURIComponent(p.key);
           const inputId = 'url-' + p.id;
           return `<article class="portalCard portalPlayerCard">
-            <div class="portalPlayerTop">
-              <img src="assets/rdm-logo.png?v=24000" alt="${esc(p.name)} avatar" width="46" height="46" loading="lazy" decoding="async" referrerPolicy="no-referrer">
-              <div class="portalPlayerInfo">
-                <span class="portalCode">${esc(p.id)} · ${esc(p.code)}</span>
-                <h3>${esc(p.name)}</h3>
-                <b>${esc(p.role)}</b>
+            <div class="portalCardTop">
+              <div class="portalPlayerTop">
+                <img src="assets/rdm-logo.png?v=24000" alt="${esc(p.name)} avatar" width="46" height="46" loading="lazy" decoding="async" referrerPolicy="no-referrer">
+                <div class="portalPlayerInfo">
+                  <span class="portalCode">${esc(p.id)} · ${esc(p.code)}</span>
+                  <h3>${esc(p.name)}</h3>
+                  <b>${esc(p.role)} · Password required on open</b>
+                </div>
+              </div>
+              <div class="portalActions">
+                <a class="primary" href="${esc(url)}">Open Profile ↗</a>
+                <button type="button" class="secondary" data-copy-url="${esc(url)}">Copy Link</button>
               </div>
             </div>
-            <p class="portalLockPill">Password required on open</p>
             <div class="portalUrlRow">
               <input id="${inputId}" type="text" readonly value="${esc(url)}" aria-label="${esc(p.name)} portal URL" onclick="this.select()">
-            </div>
-            <div class="portalActions">
-              <a class="primary" href="${esc(url)}">Open Profile ↗</a>
-              <button type="button" class="secondary" data-copy-url="${esc(url)}">Copy Link</button>
             </div>
           </article>`;
         }).join('');

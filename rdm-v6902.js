@@ -153,7 +153,7 @@
       brand.brandVersion = 'v9.0';
       try { localStorage.setItem(BRAND_LOCAL_KEY, JSON.stringify(brand)); } catch {}
       try {
-        await BRAND_DOC().set({ [key]: val, brandVersion: 'v9.0', updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+        await BRAND_DOC().set({ [key]: val, brandVersion: 'v9.0', updatedMs: Date.now(), updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
       } catch (err) {
         window.rdmReportWriteError?.(err, 'Branding sync');
       }
@@ -172,7 +172,7 @@
       brand.brandVersion = 'v9.0';
       try { localStorage.setItem(BRAND_LOCAL_KEY, JSON.stringify(brand)); } catch {}
       try {
-        await BRAND_DOC().set({ [key]: '', brandVersion: 'v9.0', updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+        await BRAND_DOC().set({ [key]: '', brandVersion: 'v9.0', updatedMs: Date.now(), updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
       } catch (err) {
         window.rdmReportWriteError?.(err, 'Reset branding');
       }

@@ -161,15 +161,111 @@ function serverStamp() {
   return window.firebase?.firestore?.FieldValue?.serverTimestamp?.() || new Date();
 }
 
+const BEST_MARKER_RE = /\s*\[\[RDM_BEST\]\]\s*/g;
+const ALLOWED_FIELDS = {
+  TeamPlayers: ['id', 'name', 'role', 'detail', 'jersey', 'image', 'order', 'active', 'nick', 'bio', 'socials', 'pass', 'createdMs', 'updatedMs', 'updatedAt'],
+  PlayerProfiles: ['playerId', 'name', 'role', 'detail', 'jersey', 'nick', 'bio', 'image', 'socials', 'updatedMs', 'updatedAt'],
+  Matches: [
+    'opponent', 'matchType', 'date', 'time', 'matchDate', 'matchTime',
+    'dateTime', 'scheduledAt', 'startTime', 'overs', 'matchStatus', 'status',
+    'tossWinner', 'tossDecision', 'venueName', 'venue', 'area', 'district',
+    'state', 'latitude', 'longitude', 'venueType', 'pitchType', 'official',
+    'tournament', 'note', 'ourScore', 'oppScore', 'ourOvers', 'oppOvers',
+    'result', 'margin', 'potm', 'ourWickets', 'oppWickets', 'ourExtras',
+    'oppExtras', 'batting', 'bowling', 'partnerships', 'fow',
+    'createdMs', 'updatedMs', 'updatedAt'
+  ],
+  News: ['title', 'text', 'pinned', 'createdMs', 'updatedMs', 'updatedAt'],
+  Updates: ['category', 'title', 'text', 'date', 'url', 'pinned', 'createdMs', 'updatedMs', 'updatedAt', 'done', 'doneAt'],
+  Honours: ['year', 'title', 'sub', 'image', 'order', 'createdMs', 'updatedAt'],
+  Gallery: ['image', 'caption', 'album', 'createdMs', 'updatedAt'],
+  Socials: ['name', 'displayName', 'url', 'icon', 'image', 'order', 'createdMs', 'updatedAt'],
+  PlayerStats: [
+    'playerId', 'matches', 'runs', 'wickets', 'highScore', 'bestBowling',
+    'fours', 'sixes', 'fifties', 'hundreds', 'runOuts', 'strikeRate',
+    'economy', 'ballsFaced', 'last5', 'season', 'updatedMs', 'updatedAt'
+  ],
+  Achievements: ['title', 'playerName', 'detail', 'season', 'createdMs', 'updatedAt'],
+  Availability: ['playerId', 'status', 'updatedAt'],
+  PlayingXI: ['title', 'match', 'players', 'subs', 'createdMs', 'updatedAt'],
+  TeamRecords: [
+    'recordType', 'category', 'season', 'title', 'value', 'player', 'player2',
+    'wicket', 'opponent', 'date', 'note', 'createdMs', 'updatedAt'
+  ],
+  Tournaments: [
+    'name', 'season', 'status', 'position', 'startDate', 'endDate', 'dates',
+    'organizer', 'teams', 'matches', 'wins', 'losses', 'draws',
+    'venueName', 'venue', 'area', 'district', 'state', 'latitude', 'longitude',
+    'fixtures', 'createdMs', 'updatedAt'
+  ],
+  Opponents: ['name', 'played', 'won', 'lost', 'createdMs', 'updatedAt'],
+  BrandSettings: [
+    'logo', 'favicon', 'appIcon', 'socialPreview', 'brandVersion',
+    'appVersion', 'appVersionCode', 'updateNotes', 'forceUpdate',
+    'apkDownloadUrl', 'apkReleasesUrl', 'updatedMs', 'updatedAt'
+  ]
+};
+
+function cleanBestMarker(note) {
+  return String(note ?? '').replace(BEST_MARKER_RE, ' ').replace(/[ \t]+\n/g, '\n').trim();
+}
+
 function sanitizePayload(obj) {
   const clean = {};
   if (!obj || typeof obj !== 'object') return clean;
   for (const [k, v] of Object.entries(obj)) {
-    if (k === '_docId' || k === '_profileUid' || k === '_col') continue;
+    if (k === '_docId' || k === '_profileUid' || k === '_col' || k === '_pending') continue;
     if (v === undefined || v === null) continue;
+    if (typeof v === 'number' && !Number.isFinite(v)) continue;
     clean[k] = v;
   }
   return clean;
+}
+
+function sanitizeCollectionPayload(collection, obj, { includeTimestamp = true } = {}) {
+  const base = sanitizePayload(obj);
+  if (collection === 'Matches') {
+    const wantsBest = base.isBestMatch === true || base.bestMatch === true || String(base.isBestMatch || '').toUpperCase() === 'YES';
+    const hasFlag = 'isBestMatch' in base || 'bestMatch' in base;
+    if (hasFlag || (typeof base.note === 'string' && /\[\[RDM_BEST\]\]/.test(base.note))) {
+      const cleaned = cleanBestMarker(base.note || '');
+      base.note = wantsBest ? `${cleaned}${cleaned ? ' ' : ''}[[RDM_BEST]]`.slice(0, 4000) : cleaned.slice(0, 4000);
+    }
+    delete base.isBestMatch;
+    delete base.bestMatch;
+    if (typeof base.opponent === 'string') base.opponent = base.opponent.slice(0, 160);
+    if (typeof base.note === 'string') base.note = base.note.slice(0, 4000);
+    if (typeof base.batting === 'string') base.batting = base.batting.slice(0, 8000);
+    if (typeof base.bowling === 'string') base.bowling = base.bowling.slice(0, 8000);
+    if (typeof base.partnerships === 'string') base.partnerships = base.partnerships.slice(0, 4000);
+    if (typeof base.fow === 'string') base.fow = base.fow.slice(0, 4000);
+  }
+  if (collection === 'Availability') {
+    const st = String(base.status || 'AVAILABLE').toUpperCase();
+    base.status = ['AVAILABLE', 'UNAVAILABLE', 'NOT SET'].includes(st) ? st : 'AVAILABLE';
+  }
+  if (collection === 'PlayerProfiles' && Array.isArray(base.socials)) {
+    base.socials = base.socials.slice(0, 3);
+  }
+  if (collection === 'PlayingXI') {
+    if (Array.isArray(base.players)) base.players = base.players.slice(0, 15);
+    if (Array.isArray(base.subs)) base.subs = base.subs.slice(0, 15);
+  }
+  const allowed = ALLOWED_FIELDS[collection];
+  const out = {};
+  if (Array.isArray(allowed)) {
+    for (const k of allowed) {
+      if (k in base && base[k] !== undefined && base[k] !== null) {
+        out[k] = base[k];
+      }
+    }
+  } else {
+    Object.assign(out, base);
+  }
+  if (includeTimestamp && !('updatedAt' in out)) {
+    out.updatedAt = serverStamp();
+  }
+  return out;
 }
 
 export function isPermissionDeniedError(err) {
@@ -189,7 +285,16 @@ function mapFirestoreWriteError(err) {
   return err instanceof Error ? err : new Error(String(err?.message || 'Sync failed'));
 }
 
-const mapDoc = doc => ({ ...doc.data(), _docId: doc.id });
+const mapDoc = doc => {
+  const raw = doc.data() || {};
+  const out = { ...raw, _docId: doc.id };
+  if (typeof out.note === 'string' && /\[\[RDM_BEST\]\]/.test(out.note)) {
+    out.isBestMatch = true;
+    out.bestMatch = true;
+    out.note = cleanBestMarker(out.note);
+  }
+  return out;
+};
 
 export const state = {
   ready: false,
@@ -279,6 +384,13 @@ function mergeSeedPlayers(remoteDocs, profileDocs, uid) {
   const canonicalOrder = new Map(SEED_PLAYERS.map((p, idx) => [p.id, idx + 1]));
   const canonicalById = new Map(SEED_PLAYERS.map(p => [p.id, p]));
 
+  const docTime = docObj => {
+    if (typeof docObj?.updatedMs === 'number') return docObj.updatedMs;
+    if (typeof docObj?.updatedAt?.toMillis === 'function') return docObj.updatedAt.toMillis();
+    if (typeof docObj?.updatedAt?.seconds === 'number') return docObj.updatedAt.seconds * 1000;
+    return 0;
+  };
+
   let list;
   if (remoteDocs.length > 0) {
     list = remoteDocs.map(d => {
@@ -290,35 +402,30 @@ function mergeSeedPlayers(remoteDocs, profileDocs, uid) {
         detail: d.detail || base?.detail || '',
         jersey: d.jersey ?? base?.jersey ?? '',
         image: isLegacyBrokenImage(d.image) ? '' : (d.image || ''),
-        nick: '',
-        bio: '',
-        socials: [],
+        nick: d.nick ? String(d.nick) : '',
+        bio: d.bio ? String(d.bio) : '',
+        socials: Array.isArray(d.socials) ? d.socials.slice(0, 3) : [],
         order: typeof d.order === 'number' ? d.order : (canonicalOrder.get(d.id) || 999),
         active: d.active !== false,
+        _teamUpdatedMs: docTime(d),
         _docId: d._docId || d.id
       };
     });
     // Ensure canonical players not yet in Firestore still retain order if present
     SEED_PLAYERS.forEach(seedP => {
       if (!list.some(p => p.id === seedP.id)) {
-        list.push({ ...seedP });
+        list.push({ ...seedP, _teamUpdatedMs: 0 });
       }
     });
   } else {
-    list = SEED_PLAYERS.map(p => ({ ...p }));
+    list = SEED_PLAYERS.map(p => ({ ...p, _teamUpdatedMs: 0 }));
   }
 
   list.sort((a, b) => (a.order || 999) - (b.order || 999));
 
   // Apply PlayerProfiles in chronological order so the most recent update (Player or Admin) wins
-  const profileTime = pr => {
-    if (typeof pr?.updatedMs === 'number') return pr.updatedMs;
-    if (typeof pr?.updatedAt?.toMillis === 'function') return pr.updatedAt.toMillis();
-    if (typeof pr?.updatedAt?.seconds === 'number') return pr.updatedAt.seconds * 1000;
-    return 0;
-  };
   const sortedProfiles = [...profileDocs].sort((a, b) => {
-    const dt = profileTime(a) - profileTime(b);
+    const dt = docTime(a) - docTime(b);
     if (dt !== 0) return dt;
     const aMine = uid && a._docId === uid ? 1 : 0;
     const bMine = uid && b._docId === uid ? 1 : 0;
@@ -328,7 +435,18 @@ function mergeSeedPlayers(remoteDocs, profileDocs, uid) {
   sortedProfiles.forEach(pr => {
     const target = list.find(p => p.id === pr.playerId);
     if (!target) return;
-    if ('jersey' in pr && pr.jersey !== undefined && pr.jersey !== null) target.jersey = String(pr.jersey);
+    const prTime = docTime(pr);
+    const teamTime = Number(target._teamUpdatedMs || 0);
+    const profileIsFresh = prTime === 0 || teamTime === 0 || prTime >= teamTime;
+    if (profileIsFresh) {
+      if ('name' in pr && pr.name) target.name = String(pr.name);
+      if ('role' in pr && pr.role) target.role = String(pr.role);
+      if ('detail' in pr && pr.detail !== undefined && pr.detail !== null) target.detail = String(pr.detail);
+      if ('jersey' in pr && pr.jersey !== undefined && pr.jersey !== null) target.jersey = String(pr.jersey);
+      if ('image' in pr && pr.image !== undefined && pr.image !== null) {
+        target.image = isLegacyBrokenImage(pr.image) ? '' : String(pr.image);
+      }
+    }
     if ('nick' in pr && pr.nick !== undefined && pr.nick !== null) {
       target.nick = String(pr.nick);
       target._nickCustom = true;
@@ -336,9 +454,6 @@ function mergeSeedPlayers(remoteDocs, profileDocs, uid) {
     if ('bio' in pr && pr.bio !== undefined && pr.bio !== null) {
       target.bio = String(pr.bio);
       target._bioCustom = true;
-    }
-    if ('image' in pr && pr.image !== undefined && pr.image !== null) {
-      target.image = isLegacyBrokenImage(pr.image) ? '' : String(pr.image);
     }
     if (Array.isArray(pr.socials)) {
       target.socials = pr.socials.slice(0, 3);
@@ -911,15 +1026,14 @@ export async function savePlayerPortalProfile(targetPlayerId, updates) {
   }
 
   try {
-    await db.collection('PlayerProfiles').doc(docId).set(sanitizePayload(payload), { merge: true });
+    await db.collection('PlayerProfiles').doc(docId).set(sanitizeCollectionPayload('PlayerProfiles', payload), { merge: true });
     if ('jersey' in updates || 'image' in updates) {
-      const teamPatch = sanitizePayload({
+      const teamPatch = sanitizeCollectionPayload('TeamPlayers', {
         id: targetPlayerId,
         jersey: payload.jersey,
         updatedMs: payload.updatedMs,
-        updatedAt: serverStamp()
+        ...( 'image' in updates ? { image: payload.image } : {} )
       });
-      if ('image' in updates) teamPatch.image = payload.image;
       try {
         await db.collection('TeamPlayers').doc(targetPlayerId).set(teamPatch, { merge: true });
       } catch (_) {}
@@ -947,11 +1061,10 @@ export async function savePlayerAvailability(playerId, status) {
   }
 
   try {
-    await db.collection('Availability').doc(playerId).set({
+    await db.collection('Availability').doc(playerId).set(sanitizeCollectionPayload('Availability', {
       playerId,
-      status: cleanStatus,
-      updatedAt: serverStamp()
-    }, { merge: true });
+      status: cleanStatus
+    }), { merge: true });
 
     await loadClubData();
   } catch (err) {
@@ -963,7 +1076,7 @@ export async function adminUpsertDoc(collection, docId, payload) {
   const db = getDB();
   if (!db || !isVerifiedAdmin()) throw new Error('ADMIN_REQUIRED');
 
-  const data = sanitizePayload({ ...payload, updatedAt: serverStamp() });
+  const data = sanitizeCollectionPayload(collection, payload);
   const validId = docId && !String(docId).startsWith('loc_') ? String(docId) : '';
 
   try {
@@ -975,7 +1088,7 @@ export async function adminUpsertDoc(collection, docId, payload) {
         defaults.forEach(item => {
           if (item._docId && item._docId !== validId) {
             const { _docId, ...rest } = item;
-            batch.set(db.collection(collection).doc(_docId), sanitizePayload({ ...rest, updatedAt: serverStamp() }), { merge: true });
+            batch.set(db.collection(collection).doc(_docId), sanitizeCollectionPayload(collection, rest), { merge: true });
           }
         });
         await batch.commit();
@@ -984,7 +1097,7 @@ export async function adminUpsertDoc(collection, docId, payload) {
     if (validId) {
       await db.collection(collection).doc(validId).set(data, { merge: true });
     } else {
-      await db.collection(collection).add({ ...data, createdMs: data.createdMs || Date.now() });
+      await db.collection(collection).add(sanitizeCollectionPayload(collection, { ...payload, createdMs: payload?.createdMs || Date.now() }));
     }
     await loadClubData();
   } catch (err) {
@@ -996,7 +1109,7 @@ export async function adminSaveLiveMatch(docId, payload) {
   const db = getDB();
   if (!db || !isVerifiedAdmin()) throw new Error('ADMIN_REQUIRED');
 
-  const data = sanitizePayload({ ...payload, updatedAt: serverStamp() });
+  const data = sanitizeCollectionPayload('Matches', payload);
   const validId = docId && !String(docId).startsWith('loc_') ? String(docId) : '';
 
   try {
@@ -1004,15 +1117,22 @@ export async function adminSaveLiveMatch(docId, payload) {
     if (validId) {
       await db.collection('Matches').doc(validId).set(data, { merge: true });
     } else {
-      const ref = await db.collection('Matches').add({ ...data, createdMs: data.createdMs || Date.now() });
+      const ref = await db.collection('Matches').add(sanitizeCollectionPayload('Matches', { ...payload, createdMs: payload?.createdMs || Date.now() }));
       savedId = ref.id;
+    }
+
+    const cleanLocal = { ...payload };
+    if (typeof cleanLocal.note === 'string' && /\[\[RDM_BEST\]\]/.test(cleanLocal.note)) {
+      cleanLocal.isBestMatch = true;
+      cleanLocal.bestMatch = true;
+      cleanLocal.note = cleanBestMarker(cleanLocal.note);
     }
 
     const idx = state.matches.findIndex(m => m._docId === savedId || (docId && m._docId === docId));
     if (idx >= 0) {
-      state.matches[idx] = { ...state.matches[idx], ...payload, _docId: savedId };
+      state.matches[idx] = { ...state.matches[idx], ...cleanLocal, _docId: savedId };
     } else {
-      state.matches.unshift({ ...payload, _docId: savedId, createdMs: payload.createdMs || Date.now() });
+      state.matches.unshift({ ...cleanLocal, _docId: savedId, createdMs: payload.createdMs || Date.now() });
     }
     if (typeof window !== 'undefined') {
       try { window.dispatchEvent(new CustomEvent('rdm-matches-updated')); } catch (_) {}
@@ -1027,32 +1147,36 @@ export async function adminUpdatePlayer(playerId, fields) {
   const db = getDB();
   if (!db || !isVerifiedAdmin()) throw new Error('ADMIN_REQUIRED');
 
-  const playerPayload = sanitizePayload({
+  const now = Date.now();
+  const target = state.players.find(p => p.id === playerId);
+  const cleanSocials = Array.isArray(fields.socials)
+    ? fields.socials.slice(0, 3)
+    : (Array.isArray(target?.socials) ? target.socials.slice(0, 3) : []);
+
+  const playerPayload = sanitizeCollectionPayload('TeamPlayers', {
     id: playerId,
     name: String(fields.name || '').trim(),
     role: String(fields.role || '').trim(),
     detail: String(fields.detail || '').trim(),
     jersey: String(fields.jersey || '').trim(),
     active: true,
-    updatedAt: serverStamp()
+    updatedMs: now,
+    ...('image' in fields && fields.image !== undefined && fields.image !== null ? { image: String(fields.image) } : {})
   });
-  if ('image' in fields && fields.image !== undefined && fields.image !== null) {
-    playerPayload.image = String(fields.image);
-  }
 
-  const target = state.players.find(p => p.id === playerId);
   const profileDocId = target?._profileUid || `profile_${playerId}`;
-  const profPayload = sanitizePayload({
+  const profPayload = sanitizeCollectionPayload('PlayerProfiles', {
     playerId,
+    name: playerPayload.name,
+    role: playerPayload.role,
+    detail: playerPayload.detail,
     jersey: playerPayload.jersey,
     nick: String(fields.nick ?? target?.nick ?? '').trim(),
     bio: String(fields.bio ?? target?.bio ?? '').trim(),
-    updatedMs: Date.now(),
-    updatedAt: serverStamp()
+    socials: cleanSocials,
+    updatedMs: now,
+    ...('image' in fields && fields.image !== undefined && fields.image !== null ? { image: String(fields.image) } : {})
   });
-  if ('image' in fields && fields.image !== undefined && fields.image !== null) {
-    profPayload.image = String(fields.image);
-  }
 
   try {
     await db.collection('TeamPlayers').doc(playerId).set(playerPayload, { merge: true });
@@ -1067,7 +1191,7 @@ export async function adminSaveBrandSettings(fields) {
   const db = getDB();
   if (!db || !isVerifiedAdmin()) throw new Error('ADMIN_REQUIRED');
   const parsedCode = Number(fields.appVersionCode);
-  const payload = sanitizePayload({
+  const payload = sanitizeCollectionPayload('BrandSettings', {
     appVersion: String(fields.appVersion || CLUB_INFO.appVersion).trim(),
     appVersionCode: Number.isFinite(parsedCode) && parsedCode > 0 ? parsedCode : state.appVersionCode || APP_BUILD_INFO.versionCode,
     updateNotes: String(fields.updateNotes ?? '').trim(),
@@ -1075,11 +1199,8 @@ export async function adminSaveBrandSettings(fields) {
     apkDownloadUrl: String(fields.apkDownloadUrl || CLUB_INFO.apkDownloadUrl).trim(),
     apkReleasesUrl: String(fields.apkReleasesUrl || CLUB_INFO.apkReleasesUrl).trim(),
     updatedMs: Date.now(),
-    updatedAt: serverStamp()
+    ...(fields.logo ? { logo: String(fields.logo) } : {})
   });
-  if (fields.logo) {
-    payload.logo = String(fields.logo);
-  }
   try {
     await db.collection('BrandSettings').doc('main').set(payload, { merge: true });
     await loadClubData();
@@ -1291,11 +1412,11 @@ export async function adminRemovePlayer(playerId) {
   const isSeed = SEED_PLAYERS.some(p => p.id === playerId);
   try {
     if (isSeed) {
-      await db.collection('TeamPlayers').doc(playerId).set({
+      await db.collection('TeamPlayers').doc(playerId).set(sanitizeCollectionPayload('TeamPlayers', {
         id: playerId,
         active: false,
-        updatedAt: serverStamp()
-      }, { merge: true });
+        updatedMs: Date.now()
+      }), { merge: true });
     } else {
       await db.collection('TeamPlayers').doc(playerId).delete();
     }
@@ -1316,13 +1437,13 @@ export async function adminSetPinned(collection, targetId, pinned) {
         const batch = db.batch();
         snap.docs.forEach(d => {
           if (d.id !== targetId) {
-            batch.set(d.ref, { pinned: false, updatedAt: serverStamp() }, { merge: true });
+            batch.set(d.ref, sanitizeCollectionPayload(collection, { pinned: false }), { merge: true });
           }
         });
         await batch.commit();
       }
     }
-    await db.collection(collection).doc(targetId).set({ pinned: !!pinned, updatedAt: serverStamp() }, { merge: true });
+    await db.collection(collection).doc(targetId).set(sanitizeCollectionPayload(collection, { pinned: !!pinned }), { merge: true });
     await loadClubData();
   } catch (err) {
     throw mapFirestoreWriteError(err);

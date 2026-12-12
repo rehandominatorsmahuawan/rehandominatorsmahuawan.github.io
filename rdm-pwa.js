@@ -6,7 +6,7 @@
     if (role !== 'admin' && role !== 'player') return null;
     const key = (new URLSearchParams(location.search).get('key') || '').trim();
     if (!key) return null;
-    return new URL('rdm-portal.webmanifest?key=' + encodeURIComponent(key) + '&v=19000', location.href).href;
+    return new URL('rdm-portal.webmanifest?key=' + encodeURIComponent(key) + '&v=36000', location.href).href;
   }
 
   function upgradePortalManifestUrl(){
@@ -27,7 +27,7 @@
         navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {});
         return;
       }
-      navigator.serviceWorker.register('sw.js?v=20000').then(reg => {
+      navigator.serviceWorker.register('sw.js?v=36000').then(reg => {
         if (reg && reg.active) upgradePortalManifestUrl();
       }).catch(console.warn);
       navigator.serviceWorker.addEventListener('controllerchange', upgradePortalManifestUrl);
@@ -159,7 +159,7 @@
     m.innerHTML = `<div class="dialog rdmUnifiedDialog installGuideDialog" role="dialog" aria-modal="true">
       <button class="close" type="button" aria-label="Close">×</button>
       <div class="installGuideHead">
-        <img src="assets/rdm-logo.png?v=19000" alt="RDM Logo">
+        <img src="assets/rdm-logo.png?v=24000" alt="RDM Logo">
         <div>
           <span class="sectionKicker">Official App</span>
           <h2>${info.title}</h2>

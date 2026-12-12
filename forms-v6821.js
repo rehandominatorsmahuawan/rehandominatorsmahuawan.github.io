@@ -103,13 +103,14 @@
       const idx = XD.stats.findIndex(z => z.playerId === id);
       if (idx >= 0) XD.stats[idx] = rec;
       else XD.stats.push(rec);
-      window.xSaveOverride?.('stats', XD.stats, true);
       let synced = true;
       try {
-        await rdmDB.collection('PlayerStats').doc(id).set({ ...strip(payload), updatedAt: rdmStamp() }, { merge: true });
+        const clean = window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload('PlayerStats', payload) : { ...strip(payload), updatedAt: rdmStamp() };
+        await rdmDB.collection('PlayerStats').doc(id).set(clean, { merge: true });
         window.xClearOverride?.('stats', true);
       } catch (err) {
         synced = false;
+        window.xSaveOverride?.('stats', XD.stats, true);
         reportErr(err, 'Player stats sync');
       }
       xrender?.();
@@ -129,14 +130,15 @@
       const payload = { title: String(d.title || '').trim(), playerName: String(d.playerName || 'TEAM').trim(), detail: String(d.detail || '').trim(), createdMs: Date.now() };
       const rec = { ...payload, _docId: 'loc_' + Date.now() };
       XD.achievements.unshift(rec);
-      window.xSaveOverride?.('achievements', XD.achievements, true);
       let synced = true;
       try {
-        const ref = await rdmDB.collection('Achievements').add({ ...strip(payload), updatedAt: rdmStamp() });
+        const clean = window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload('Achievements', payload) : { ...strip(payload), updatedAt: rdmStamp() };
+        const ref = await rdmDB.collection('Achievements').add(clean);
         rec._docId = ref.id;
         window.xClearOverride?.('achievements', true);
       } catch (err) {
         synced = false;
+        window.xSaveOverride?.('achievements', XD.achievements, true);
         reportErr(err, 'Add achievement sync');
       }
       xrender?.();
@@ -156,19 +158,19 @@
     ], async d => {
       const cleanObj = { title: String(d.title || '').trim(), playerName: String(d.playerName || 'TEAM').trim(), detail: String(d.detail || '').trim() };
       Object.assign(a, cleanObj);
-      window.xSaveOverride?.('achievements', XD.achievements, true);
       let synced = true;
       try {
-        const clean = { ...strip(cleanObj), updatedAt: rdmStamp() };
+        const clean = window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload('Achievements', cleanObj) : { ...strip(cleanObj), updatedAt: rdmStamp() };
         if (id && !String(id).startsWith('loc_')) {
           await rdmDB.collection('Achievements').doc(id).set(clean, { merge: true });
         } else {
-          const ref = await rdmDB.collection('Achievements').add({ ...clean, createdMs: a.createdMs || Date.now() });
+          const ref = await rdmDB.collection('Achievements').add(window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload('Achievements', { ...cleanObj, createdMs: a.createdMs || Date.now() }) : { ...clean, createdMs: a.createdMs || Date.now() });
           a._docId = ref.id;
         }
         window.xClearOverride?.('achievements', true);
       } catch (err) {
         synced = false;
+        window.xSaveOverride?.('achievements', XD.achievements, true);
         reportErr(err, 'Edit achievement sync');
       }
       xrender?.();
@@ -185,18 +187,19 @@
     modal('Player Availability', [
       { name: 'status', label: 'Matchday Status', type: 'select', value: a.status || 'AVAILABLE', options: ['AVAILABLE', 'UNAVAILABLE'] }
     ], async d => {
-      const payload = { playerId: id, status: String(d.status || 'AVAILABLE').toUpperCase(), updatedMs: Date.now() };
+      const payload = { playerId: id, status: String(d.status || 'AVAILABLE').toUpperCase() };
       const rec = { ...payload, _docId: id };
       const idx = XD.availability.findIndex(z => z.playerId === id);
       if (idx >= 0) XD.availability[idx] = rec;
       else XD.availability.push(rec);
-      window.xSaveOverride?.('availability', XD.availability, true);
       let synced = true;
       try {
-        await rdmDB.collection('Availability').doc(id).set({ ...strip(payload), updatedAt: rdmStamp() }, { merge: true });
+        const clean = window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload('Availability', payload) : { ...strip(payload), updatedAt: rdmStamp() };
+        await rdmDB.collection('Availability').doc(id).set(clean, { merge: true });
         window.xClearOverride?.('availability', true);
       } catch (err) {
         synced = false;
+        window.xSaveOverride?.('availability', XD.availability, true);
         reportErr(err, 'Availability sync');
       }
       xrender?.();
@@ -223,16 +226,21 @@
       if (players.length !== 11) { toast?.('Exactly 11 unique RDM IDs required'); throw Error('PLAYING_XI_MUST_HAVE_11'); }
       const payload = { title: String(d.title || 'PLAYING XI').trim(), match: String(d.match || '').trim(), players, subs, createdMs: Date.now() };
       const rec = { ...payload, _docId: 'loc_' + Date.now() };
+      let synced = true;
       try {
-        const ref = await rdmDB.collection('PlayingXI').add({ ...strip(payload), updatedAt: rdmStamp() });
+        const clean = window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload('PlayingXI', payload) : { ...strip(payload), updatedAt: rdmStamp() };
+        const ref = await rdmDB.collection('PlayingXI').add(clean);
         rec._docId = ref.id;
+        window.xClearOverride?.('lineups', true);
       } catch (err) {
+        synced = false;
+        window.xSaveOverride?.('lineups', [rec, ...(XD.lineups || [])], true);
         reportErr(err, 'Playing XI sync');
       }
       XD.lineups.unshift(rec);
       xrender?.();
       window.refreshAdminSectionManager?.();
-      toast?.('Playing XI published & synced');
+      if (synced) toast?.('Playing XI published & synced');
     });
   };
 
@@ -258,21 +266,25 @@
       const nextSubs = subs.map(id => id === sub ? xi : id);
       l.players = nextPlayers;
       l.subs = nextSubs;
+      let synced = true;
       try {
-        const clean = { players: nextPlayers, subs: nextSubs, updatedAt: rdmStamp() };
+        const clean = window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload('PlayingXI', { players: nextPlayers, subs: nextSubs }) : { players: nextPlayers, subs: nextSubs, updatedAt: rdmStamp() };
         if (docId && !String(docId).startsWith('loc_')) {
           await rdmDB.collection('PlayingXI').doc(docId).set(clean, { merge: true });
         } else {
-          const ref = await rdmDB.collection('PlayingXI').add({ title: l.title || 'PLAYING XI', match: l.match || '', ...clean, createdMs: l.createdMs || Date.now() });
+          const fullClean = window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload('PlayingXI', { title: l.title || 'PLAYING XI', match: l.match || '', players: nextPlayers, subs: nextSubs, createdMs: l.createdMs || Date.now() }) : { title: l.title || 'PLAYING XI', match: l.match || '', ...clean, createdMs: l.createdMs || Date.now() };
+          const ref = await rdmDB.collection('PlayingXI').add(fullClean);
           l._docId = ref.id;
         }
+        window.xClearOverride?.('lineups', true);
       } catch (err) {
-        window.xSaveOverride?.('lineups', XD.lineups);
+        synced = false;
+        window.xSaveOverride?.('lineups', XD.lineups, true);
         reportErr(err, 'Swap XI sync');
       }
       xrender?.();
       window.refreshAdminSectionManager?.();
-      toast?.('Playing XI updated & synced');
+      if (synced) toast?.('Playing XI updated & synced');
     });
   };
 
@@ -289,16 +301,21 @@
     ], async d => {
       const payload = { ...d, note: d.result, status: 'RESULT', createdMs: Date.now() };
       const rec = { ...payload, _docId: 'loc_' + Date.now() };
+      let synced = true;
       try {
-        const ref = await rdmDB.collection('Matches').add({ ...strip(payload), updatedAt: rdmStamp() });
+        const clean = window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload('Matches', payload) : { ...strip(payload), updatedAt: rdmStamp() };
+        const ref = await rdmDB.collection('Matches').add(clean);
         rec._docId = ref.id;
+        window.rdmClearCollectionOverride?.('matches', true);
       } catch (err) {
+        synced = false;
+        window.rdmSaveCollectionOverride?.('matches', [rec, ...(D.matches || [])]);
         reportErr(err, 'Add scorecard sync');
       }
       D.matches.unshift(rec);
       rdmRefresh?.();
       window.refreshAdminSectionManager?.();
-      toast?.('Scorecard saved & synced');
+      if (synced) toast?.('Scorecard saved & synced');
     });
   };
 
@@ -315,17 +332,20 @@
       const rec = { ...payload, _docId: id || 'loc_' + Date.now() };
       if (id) Object.assign(x, rec);
       else V6.opponents.unshift(rec);
+      let synced = true;
       try {
-        const clean = strip({ ...payload, updatedAt: rdmStamp() });
+        const clean = window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload('Opponents', payload) : strip({ ...payload, updatedAt: rdmStamp() });
         if (id && !String(id).startsWith('loc_')) await rdmDB.collection('Opponents').doc(id).set(clean, { merge: true });
         else { const ref = await rdmDB.collection('Opponents').add(clean); rec._docId = ref.id; }
+        window.v6ClearOverride?.('opponents', true);
       } catch (err) {
-        window.v6SaveOverride?.('opponents', V6.opponents);
+        synced = false;
+        window.v6SaveOverride?.('opponents', V6.opponents, true);
         reportErr(err, 'Opponent sync');
       }
       v6render?.();
       window.refreshAdminSectionManager?.();
-      toast?.('Opponent saved & synced');
+      if (synced) toast?.('Opponent saved & synced');
     });
   };
 
@@ -347,22 +367,26 @@
         d.partnerships = `${txt ? txt + '\n' : ''}${liveMatchToken}`.slice(0, 3980);
       }
       Object.assign(m, d);
+      let synced = true;
       try {
-        const clean = { ...strip(d), updatedAt: rdmStamp() };
+        const clean = window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload('Matches', { ...d, updatedMs: Date.now() }) : { ...strip(d), updatedAt: rdmStamp() };
         if (id && !String(id).startsWith('loc_')) {
           await rdmDB.collection('Matches').doc(id).set(clean, { merge: true });
         } else {
-          const ref = await rdmDB.collection('Matches').add({ ...clean, opponent: m.opponent || 'Opponent', createdMs: m.createdMs || Date.now() });
+          const fullClean = window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload('Matches', { ...d, opponent: m.opponent || 'Opponent', createdMs: m.createdMs || Date.now(), updatedMs: Date.now() }) : { ...clean, opponent: m.opponent || 'Opponent', createdMs: m.createdMs || Date.now() };
+          const ref = await rdmDB.collection('Matches').add(fullClean);
           m._docId = ref.id;
         }
+        window.rdmClearCollectionOverride?.('matches', true);
       } catch (err) {
+        synced = false;
         window.rdmSaveCollectionOverride?.('matches', D.matches);
         reportErr(err, 'Match details sync');
       }
       rdmRefresh?.();
       setTimeout(v6render, 100);
       window.refreshAdminSectionManager?.();
-      toast?.('Match updated & synced');
+      if (synced) toast?.('Match updated & synced');
     });
   };
 
@@ -530,9 +554,10 @@ window.rdmConfirmModal = function (title, message, onConfirm) {
       if (id) Object.assign(x, rec);
       else D.matches.unshift(rec);
       try {
-        const clean = strip({ ...d, updatedAt: rdmStamp() });
+        const clean = window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload('Matches', d) : strip({ ...d, updatedAt: rdmStamp() });
         if (id && !String(id).startsWith('loc_')) await rdmDB.collection('Matches').doc(id).set(clean, { merge: true });
         else { const ref = await rdmDB.collection('Matches').add(clean); rec._docId = ref.id; }
+        window.rdmClearCollectionOverride?.('matches', true);
       } catch (err) {
         window.rdmSaveCollectionOverride?.('matches', D.matches);
         reportErr(err, 'Match sync');
@@ -595,9 +620,10 @@ window.rdmConfirmModal = function (title, message, onConfirm) {
       if (id) Object.assign(x, rec);
       else D.matches.unshift(rec);
       try {
-        const clean = strip({ ...d, updatedAt: rdmStamp() });
+        const clean = window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload('Matches', d) : strip({ ...d, updatedAt: rdmStamp() });
         if (id && !String(id).startsWith('loc_')) await rdmDB.collection('Matches').doc(id).set(clean, { merge: true });
         else { const ref = await rdmDB.collection('Matches').add(clean); rec._docId = ref.id; }
+        window.rdmClearCollectionOverride?.('matches', true);
       } catch (err) {
         window.rdmSaveCollectionOverride?.('matches', D.matches);
         reportErr(err, 'Scorecard sync');
@@ -640,9 +666,10 @@ window.rdmConfirmModal = function (title, message, onConfirm) {
       if (id) Object.assign(x, rec);
       else V6.tournaments.unshift(rec);
       try {
-        const clean = strip({ ...d, updatedAt: rdmStamp() });
+        const clean = window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload('Tournaments', d) : strip({ ...d, updatedAt: rdmStamp() });
         if (id && !String(id).startsWith('loc_')) await rdmDB.collection('Tournaments').doc(id).set(clean, { merge: true });
         else { const ref = await rdmDB.collection('Tournaments').add(clean); rec._docId = ref.id; }
+        window.v6ClearOverride?.('tournaments', true);
       } catch (err) {
         window.v6SaveOverride?.('tournaments', V6.tournaments);
         reportErr(err, 'Tournament sync');

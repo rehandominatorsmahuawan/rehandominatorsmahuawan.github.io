@@ -21,8 +21,67 @@ let rdmProfileDocsCache = [];
 let rdmRealtimeActive = false;
 let rdmRealtimeTimer = null;
 
+const RDM_BEST_MARKER_RE = /\s*\[\[RDM_BEST\]\]\s*/g;
+const RDM_ALLOWED_FIELDS = {
+  TeamPlayers: ['id', 'name', 'role', 'detail', 'jersey', 'image', 'order', 'active', 'nick', 'bio', 'socials', 'pass', 'createdMs', 'updatedMs', 'updatedAt'],
+  PlayerProfiles: ['playerId', 'name', 'role', 'detail', 'jersey', 'nick', 'bio', 'image', 'socials', 'updatedMs', 'updatedAt'],
+  Matches: [
+    'opponent', 'matchType', 'date', 'time', 'matchDate', 'matchTime',
+    'dateTime', 'scheduledAt', 'startTime', 'overs', 'matchStatus', 'status',
+    'tossWinner', 'tossDecision', 'venueName', 'venue', 'area', 'district',
+    'state', 'latitude', 'longitude', 'venueType', 'pitchType', 'official',
+    'tournament', 'note', 'ourScore', 'oppScore', 'ourOvers', 'oppOvers',
+    'result', 'margin', 'potm', 'ourWickets', 'oppWickets', 'ourExtras',
+    'oppExtras', 'batting', 'bowling', 'partnerships', 'fow',
+    'createdMs', 'updatedMs', 'updatedAt'
+  ],
+  News: ['title', 'text', 'pinned', 'createdMs', 'updatedMs', 'updatedAt'],
+  Updates: ['category', 'title', 'text', 'date', 'url', 'pinned', 'createdMs', 'updatedMs', 'updatedAt', 'done', 'doneAt'],
+  Honours: ['year', 'title', 'sub', 'image', 'order', 'createdMs', 'updatedAt'],
+  Gallery: ['image', 'caption', 'album', 'createdMs', 'updatedAt'],
+  Socials: ['name', 'displayName', 'url', 'icon', 'image', 'order', 'createdMs', 'updatedAt'],
+  PlayerStats: [
+    'playerId', 'matches', 'runs', 'wickets', 'highScore', 'bestBowling',
+    'fours', 'sixes', 'fifties', 'hundreds', 'runOuts', 'strikeRate',
+    'economy', 'ballsFaced', 'last5', 'season', 'updatedMs', 'updatedAt'
+  ],
+  Achievements: ['title', 'playerName', 'detail', 'season', 'createdMs', 'updatedAt'],
+  Availability: ['playerId', 'status', 'updatedAt'],
+  PlayingXI: ['title', 'match', 'players', 'subs', 'createdMs', 'updatedAt'],
+  TeamRecords: [
+    'recordType', 'category', 'season', 'title', 'value', 'player', 'player2',
+    'wicket', 'opponent', 'date', 'note', 'createdMs', 'updatedAt'
+  ],
+  Tournaments: [
+    'name', 'season', 'status', 'position', 'startDate', 'endDate', 'dates',
+    'organizer', 'teams', 'matches', 'wins', 'losses', 'draws',
+    'venueName', 'venue', 'area', 'district', 'state', 'latitude', 'longitude',
+    'fixtures', 'createdMs', 'updatedAt'
+  ],
+  Opponents: ['name', 'played', 'won', 'lost', 'createdMs', 'updatedAt'],
+  BrandSettings: [
+    'logo', 'favicon', 'appIcon', 'socialPreview', 'brandVersion',
+    'appVersion', 'appVersionCode', 'updateNotes', 'forceUpdate',
+    'apkDownloadUrl', 'apkReleasesUrl', 'updatedMs', 'updatedAt'
+  ]
+};
+
+function rdmCleanBestMarker(note) {
+  return String(note ?? '').replace(RDM_BEST_MARKER_RE, ' ').replace(/[ \t]+\n/g, '\n').trim();
+}
+function rdmDocData(d) {
+  const raw = d.data() || {};
+  const out = { ...raw, _docId: d.id };
+  if (typeof out.note === 'string' && /\[\[RDM_BEST\]\]/.test(out.note)) {
+    out.isBestMatch = true;
+    out.bestMatch = true;
+    out.note = rdmCleanBestMarker(out.note);
+  }
+  return out;
+}
+window.rdmCleanBestMarker = rdmCleanBestMarker;
+
 const rdmStamp = () => firebase.firestore.FieldValue.serverTimestamp();
-const rdmDocData = d => ({ ...d.data(), _docId: d.id });
 const rdmAdmin = () => session?.mode === 'admin' && window.__rdmUrlKeyRole === 'admin' && (typeof window.rdmIsAdminUnlocked !== 'function' || window.rdmIsAdminUnlocked());
 const rdmPlayerUnlockedNow = id => typeof window.rdmIsPlayerUnlocked === 'function' ? window.rdmIsPlayerUnlocked(id) : true;
 const rdmPlayer = () => {
@@ -39,13 +98,61 @@ function rdmStripDocMeta(obj) {
   const clean = {};
   if (!obj || typeof obj !== 'object') return clean;
   for (const [k, v] of Object.entries(obj)) {
-    if (k === '_docId' || k === '_profileUid' || k === '_col') continue;
+    if (k === '_docId' || k === '_profileUid' || k === '_col' || k === '_pending') continue;
     if (v === undefined || v === null) continue;
+    if (typeof v === 'number' && !Number.isFinite(v)) continue;
     clean[k] = v;
   }
   return clean;
 }
 window.rdmStripDocMeta = rdmStripDocMeta;
+
+function rdmPrepareFirestorePayload(collection, rawObj, { includeTimestamp = true } = {}) {
+  const base = rdmStripDocMeta(rawObj);
+  if (collection === 'Matches') {
+    const wantsBest = base.isBestMatch === true || base.bestMatch === true || String(base.isBestMatch || '').toUpperCase() === 'YES';
+    const hasFlag = 'isBestMatch' in base || 'bestMatch' in base;
+    if (hasFlag || (typeof base.note === 'string' && /\[\[RDM_BEST\]\]/.test(base.note))) {
+      const cleaned = rdmCleanBestMarker(base.note || '');
+      base.note = wantsBest ? `${cleaned}${cleaned ? ' ' : ''}[[RDM_BEST]]`.slice(0, 4000) : cleaned.slice(0, 4000);
+    }
+    delete base.isBestMatch;
+    delete base.bestMatch;
+    if (typeof base.opponent === 'string') base.opponent = base.opponent.slice(0, 160);
+    if (typeof base.note === 'string') base.note = base.note.slice(0, 4000);
+    if (typeof base.batting === 'string') base.batting = base.batting.slice(0, 8000);
+    if (typeof base.bowling === 'string') base.bowling = base.bowling.slice(0, 8000);
+    if (typeof base.partnerships === 'string') base.partnerships = base.partnerships.slice(0, 4000);
+    if (typeof base.fow === 'string') base.fow = base.fow.slice(0, 4000);
+  }
+  if (collection === 'Availability') {
+    const st = String(base.status || 'AVAILABLE').toUpperCase();
+    base.status = ['AVAILABLE', 'UNAVAILABLE', 'NOT SET'].includes(st) ? st : 'AVAILABLE';
+  }
+  if (collection === 'PlayerProfiles' && Array.isArray(base.socials)) {
+    base.socials = base.socials.slice(0, 3);
+  }
+  if (collection === 'PlayingXI') {
+    if (Array.isArray(base.players)) base.players = base.players.slice(0, 15);
+    if (Array.isArray(base.subs)) base.subs = base.subs.slice(0, 15);
+  }
+  const allowed = RDM_ALLOWED_FIELDS[collection];
+  const out = {};
+  if (Array.isArray(allowed)) {
+    for (const k of allowed) {
+      if (k in base && base[k] !== undefined && base[k] !== null) {
+        out[k] = base[k];
+      }
+    }
+  } else {
+    Object.assign(out, base);
+  }
+  if (includeTimestamp && !('updatedAt' in out)) {
+    out.updatedAt = rdmStamp();
+  }
+  return out;
+}
+window.rdmPrepareFirestorePayload = rdmPrepareFirestorePayload;
 
 function rdmReportWriteError(err, label = 'Cloud sync') {
   console.warn(label + ' error:', err?.code || err?.message || err);
@@ -164,10 +271,15 @@ function rdmProfileTime(pr) {
 
 function rdmApplyProfileRecord(p, pr) {
   if (!p || !pr) return;
-  if ('name' in pr && pr.name) p.name = String(pr.name);
-  if ('role' in pr && pr.role) p.role = String(pr.role);
-  if ('detail' in pr && pr.detail !== undefined && pr.detail !== null && String(pr.detail).trim()) p.detail = String(pr.detail);
-  if ('jersey' in pr && pr.jersey !== undefined && pr.jersey !== null) p.jersey = String(pr.jersey);
+  const prMs = rdmProfileTime(pr);
+  const teamMs = Number(p.updatedMs || 0);
+  const teamNewer = teamMs > 0 && prMs > 0 && teamMs > prMs;
+  if (!teamNewer) {
+    if ('name' in pr && pr.name) p.name = String(pr.name);
+    if ('role' in pr && pr.role) p.role = String(pr.role);
+    if ('detail' in pr && pr.detail !== undefined && pr.detail !== null && String(pr.detail).trim()) p.detail = String(pr.detail);
+    if ('jersey' in pr && pr.jersey !== undefined && pr.jersey !== null) p.jersey = String(pr.jersey);
+  }
   if ('nick' in pr && pr.nick !== undefined && pr.nick !== null) {
     p.nick = String(pr.nick);
     p._nickCustom = true;
@@ -176,7 +288,7 @@ function rdmApplyProfileRecord(p, pr) {
     p.bio = String(pr.bio);
     p._bioCustom = true;
   }
-  if ('image' in pr && pr.image !== undefined && pr.image !== null) {
+  if ('image' in pr && pr.image !== undefined && pr.image !== null && (!teamNewer || !p.image)) {
     p.image = rdmStaticPlayerImage(pr.image) ? '' : String(pr.image);
     p._imageCustom = true;
   }
@@ -271,7 +383,10 @@ function rdmMergePlayersAndProfiles(teamDocs, profileDocs) {
     if (!p || !localPr) return;
     const localMs = Number(localPr.updatedMs || 0);
     const remoteMs = Number(remoteLatestById[p.id] || 0);
-    if (localPr._pending || localMs >= remoteMs) {
+    // Only apply local override if it is genuinely newer than Firestore; never let stale _pending block APK edits
+    if (localPr._pending && localMs > remoteMs) {
+      rdmApplyProfileRecord(p, localPr);
+    } else if (!localPr._pending && localMs > remoteMs) {
       rdmApplyProfileRecord(p, localPr);
     }
   });
@@ -322,10 +437,137 @@ async function rdmSeedIfNeeded() {
   } catch (_) {}
 }
 
+let rdmFlushingOverrides = false;
+async function rdmFlushPendingOverrides() {
+  if (rdmFlushingOverrides || typeof rdmDB === 'undefined') return;
+  const o = rdmGetOverrides();
+  const hasAnyPending =
+    Object.values(o.collectionsPending || {}).some(Boolean) ||
+    Object.values(o.xdPending || {}).some(Boolean) ||
+    Object.values(o.v6Pending || {}).some(Boolean) ||
+    Boolean(o.updatesPending) ||
+    Object.values(o.playerProfiles || {}).some(p => p && p._pending);
+  if (!hasAnyPending) return;
+
+  rdmFlushingOverrides = true;
+  try {
+    const pushList = async (colName, items, onDone) => {
+      if (!Array.isArray(items)) return onDone();
+      let ok = true;
+      for (const item of items) {
+        if (!item || typeof item !== 'object') continue;
+        // Only push unsynced local-only records (loc_*) so we never overwrite newer APK edits on existing remote docs
+        if (item._docId && !String(item._docId).startsWith('loc_')) continue;
+        try {
+          const payload = rdmPrepareFirestorePayload(colName, item);
+          const ref = await rdmDB.collection(colName).add(payload);
+          item._docId = ref.id;
+        } catch (err) {
+          console.warn('Pending flush skipped:', colName, err?.code || err);
+          ok = false;
+        }
+      }
+      if (ok) onDone();
+    };
+
+    const colMap = { matches: 'Matches', news: 'News', honours: 'Honours', gallery: 'Gallery', socials: 'Socials' };
+    for (const [key, col] of Object.entries(colMap)) {
+      if (o.collectionsPending?.[key]) {
+        await pushList(col, o.collections?.[key], () => rdmClearCollectionOverride(key, true));
+      }
+    }
+
+    const xdMap = { stats: 'PlayerStats', achievements: 'Achievements', availability: 'Availability', lineups: 'PlayingXI' };
+    for (const [key, col] of Object.entries(xdMap)) {
+      if (o.xdPending?.[key]) {
+        if (key === 'availability' || key === 'stats') {
+          let ok = true;
+          for (const item of (o.xd?.[key] || [])) {
+            const docId = item?.playerId || item?._docId;
+            if (!docId || String(docId).startsWith('loc_')) continue;
+            try {
+              await rdmDB.collection(col).doc(String(docId)).set(rdmPrepareFirestorePayload(col, item), { merge: true });
+            } catch (_) { ok = false; }
+          }
+          if (ok) window.xClearOverride?.(key, true);
+        } else {
+          await pushList(col, o.xd?.[key], () => window.xClearOverride?.(key, true));
+        }
+      }
+    }
+
+    const v6Map = { records: 'TeamRecords', tournaments: 'Tournaments', opponents: 'Opponents' };
+    for (const [key, col] of Object.entries(v6Map)) {
+      if (o.v6Pending?.[key]) {
+        await pushList(col, o.v6?.[key], () => window.v6ClearOverride?.(key, true));
+      }
+    }
+
+    if (o.updatesPending) {
+      await pushList('Updates', o.updates, () => rdmSetOverrides(x => { delete x.updates; delete x.updatesPending; }));
+    }
+
+    for (const [pid, pr] of Object.entries(o.playerProfiles || {})) {
+      if (!pr?._pending) continue;
+      try {
+        const uid = pr._docId || ('profile_' + pid);
+        await rdmDB.collection('PlayerProfiles').doc(uid).set(rdmPrepareFirestorePayload('PlayerProfiles', pr), { merge: true });
+        rdmSetOverrides(x => {
+          if (x.playerProfiles?.[pid]) x.playerProfiles[pid]._pending = false;
+        });
+      } catch (_) {}
+    }
+
+    // Also clear any leftover stale pending flags on collections that had zero loc_* items so live Firestore sync resumes immediately
+    rdmSetOverrides(x => {
+      if (x.collectionsPending) {
+        Object.keys(x.collectionsPending).forEach(k => {
+          const arr = x.collections?.[k];
+          if (!Array.isArray(arr) || !arr.some(it => String(it?._docId || '').startsWith('loc_'))) {
+            delete x.collectionsPending[k];
+            if (x.collections) delete x.collections[k];
+          }
+        });
+      }
+      if (x.xdPending) {
+        Object.keys(x.xdPending).forEach(k => {
+          if (k === 'stats' || k === 'availability') {
+            delete x.xdPending[k];
+            if (x.xd) delete x.xd[k];
+          } else {
+            const arr = x.xd?.[k];
+            if (!Array.isArray(arr) || !arr.some(it => String(it?._docId || '').startsWith('loc_'))) {
+              delete x.xdPending[k];
+              if (x.xd) delete x.xd[k];
+            }
+          }
+        });
+      }
+      if (x.v6Pending) {
+        Object.keys(x.v6Pending).forEach(k => {
+          const arr = x.v6?.[k];
+          if (!Array.isArray(arr) || !arr.some(it => String(it?._docId || '').startsWith('loc_'))) {
+            delete x.v6Pending[k];
+            if (x.v6) delete x.v6[k];
+          }
+        });
+      }
+      if (x.updatesPending && (!Array.isArray(x.updates) || !x.updates.some(it => String(it?._docId || '').startsWith('loc_')))) {
+        delete x.updatesPending;
+        delete x.updates;
+      }
+    });
+  } finally {
+    rdmFlushingOverrides = false;
+  }
+}
+window.rdmFlushPendingOverrides = rdmFlushPendingOverrides;
+
 async function rdmLoadAll() {
   if (rdmLoading || typeof rdmDB === 'undefined') return;
   rdmLoading = true;
   try {
+    await rdmFlushPendingOverrides().catch(() => {});
     const [ps, ms, ns, hs, gs, ss, profiles] = await Promise.all([
       rdmDB.collection(RCOL.players).get(),
       rdmDB.collection(RCOL.matches).get(),
@@ -340,22 +582,21 @@ async function rdmLoadAll() {
     rdmProfileDocsCache = profiles.docs.map(rdmDocData);
     rdmMergePlayersAndProfiles(rdmTeamDocsCache, rdmProfileDocsCache);
 
-    const ov = rdmGetOverrides();
-    if (rdmHasPendingCollection('matches')) D.matches = ov.collections.matches;
-    else { D.matches = ms.docs.map(rdmDocData).sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0)); rdmClearCollectionOverride('matches'); }
+    D.matches = ms.docs.map(rdmDocData).sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0));
+    rdmClearCollectionOverride('matches', true);
     window.rdmRefreshOpenLiveModal?.();
 
-    if (rdmHasPendingCollection('news')) D.news = ov.collections.news;
-    else { D.news = ns.docs.map(rdmDocData).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.createdMs || 0) - (a.createdMs || 0)); rdmClearCollectionOverride('news'); }
+    D.news = ns.docs.map(rdmDocData).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.createdMs || 0) - (a.createdMs || 0));
+    rdmClearCollectionOverride('news', true);
 
-    if (rdmHasPendingCollection('honours')) D.honours = ov.collections.honours;
-    else { if (!hs.empty) D.honours = hs.docs.map(rdmDocData).sort((a, b) => (a.order || 999) - (b.order || 999)); rdmClearCollectionOverride('honours'); }
+    if (!hs.empty) D.honours = hs.docs.map(rdmDocData).sort((a, b) => (a.order || 999) - (b.order || 999));
+    rdmClearCollectionOverride('honours', true);
 
-    if (rdmHasPendingCollection('gallery')) D.gallery = ov.collections.gallery;
-    else { D.gallery = gs.docs.map(rdmDocData).sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0)); rdmClearCollectionOverride('gallery'); }
+    D.gallery = gs.docs.map(rdmDocData).sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0));
+    rdmClearCollectionOverride('gallery', true);
 
-    if (rdmHasPendingCollection('socials')) D.socials = ov.collections.socials;
-    else { if (!ss.empty) D.socials = ss.docs.map(rdmDocData).sort((a, b) => (a.order || 999) - (b.order || 999)); rdmClearCollectionOverride('socials'); }
+    if (!ss.empty) D.socials = ss.docs.map(rdmDocData).sort((a, b) => (a.order || 999) - (b.order || 999));
+    rdmClearCollectionOverride('socials', true);
 
     if (typeof save === 'function') save();
     rdmRemoteReady = true;
@@ -380,6 +621,7 @@ function rdmStartRealtimeSync() {
         rdmRemoteReady = true;
         if (typeof save === 'function') save();
         rdmScheduleRefresh();
+        window.refreshAdminSectionManager?.();
       }, err => {
         console.warn('Realtime watch error:', col, err?.code || err);
       });
@@ -397,30 +639,25 @@ function rdmStartRealtimeSync() {
     rdmMergePlayersAndProfiles(rdmTeamDocsCache, rdmProfileDocsCache);
   });
   watch(RCOL.matches, docs => {
-    if (rdmHasPendingCollection('matches')) return;
     D.matches = docs.sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0));
-    rdmClearCollectionOverride('matches');
+    rdmClearCollectionOverride('matches', true);
     window.rdmRefreshOpenLiveModal?.();
   });
   watch(RCOL.news, docs => {
-    if (rdmHasPendingCollection('news')) return;
     D.news = docs.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.createdMs || 0) - (a.createdMs || 0));
-    rdmClearCollectionOverride('news');
+    rdmClearCollectionOverride('news', true);
   });
   watch(RCOL.honours, docs => {
-    if (rdmHasPendingCollection('honours')) return;
     if (docs.length) D.honours = docs.sort((a, b) => (a.order || 999) - (b.order || 999));
-    rdmClearCollectionOverride('honours');
+    rdmClearCollectionOverride('honours', true);
   });
   watch(RCOL.gallery, docs => {
-    if (rdmHasPendingCollection('gallery')) return;
     D.gallery = docs.sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0));
-    rdmClearCollectionOverride('gallery');
+    rdmClearCollectionOverride('gallery', true);
   });
   watch(RCOL.socials, docs => {
-    if (rdmHasPendingCollection('socials')) return;
     if (docs.length) D.socials = docs.sort((a, b) => (a.order || 999) - (b.order || 999));
-    rdmClearCollectionOverride('socials');
+    rdmClearCollectionOverride('socials', true);
   });
 }
 
@@ -460,7 +697,20 @@ window.rdmBackendAuthReady = async (user, account) => {
 rdmLoadAll();
 setTimeout(rdmStartRealtimeSync, 150);
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) rdmLoadAll();
+  if (!document.hidden) {
+    rdmLoadAll();
+    window.xload?.();
+    window.v6load?.();
+    window.loadUpdates?.();
+  }
+});
+window.addEventListener('online', () => {
+  rdmFlushPendingOverrides().then(() => {
+    rdmLoadAll();
+    window.xload?.();
+    window.v6load?.();
+    window.loadUpdates?.();
+  }).catch(() => {});
 });
 
 async function rdmProfileUid(playerId) {
@@ -503,22 +753,20 @@ async function rdmProfileWrite(p, extra = {}) {
   else rdmProfileDocsCache.push({ ...localSnap });
   if (typeof save === 'function') save();
 
-  const remotePayload = { ...localSnap, updatedAt: rdmStamp() };
-  delete remotePayload._docId;
+  const remotePayload = rdmPrepareFirestorePayload('PlayerProfiles', localSnap);
 
   try {
     await rdmDB.collection('PlayerProfiles').doc(uid).set(remotePayload, { merge: true });
     if ('jersey' in remotePayload || 'image' in extra || 'name' in extra || 'role' in extra || 'detail' in extra) {
-      const teamPatch = {
+      const teamPatch = rdmPrepareFirestorePayload(RCOL.players, {
         id: p.id,
         jersey: remotePayload.jersey,
         updatedMs: nowMs,
-        updatedAt: rdmStamp()
-      };
-      if ('image' in extra) teamPatch.image = extra.image;
-      if ('name' in extra) teamPatch.name = extra.name;
-      if ('role' in extra) teamPatch.role = extra.role;
-      if ('detail' in extra) teamPatch.detail = extra.detail;
+        ...('image' in extra ? { image: extra.image } : {}),
+        ...('name' in extra ? { name: extra.name } : {}),
+        ...('role' in extra ? { role: extra.role } : {}),
+        ...('detail' in extra ? { detail: extra.detail } : {})
+      });
       try {
         await rdmDB.collection(RCOL.players).doc(p.id).set(teamPatch, { merge: true });
       } catch (_) {}
@@ -888,20 +1136,20 @@ window.rdmSetPlayerAvailability = async function (id, nextStatus) {
   if (!rdmAdmin() && !canSelf) return toast?.('Unlock profile first');
   const status = String(nextStatus || 'AVAILABLE').toUpperCase();
   if (!['AVAILABLE', 'UNAVAILABLE'].includes(status)) return;
-  const payload = { playerId: id, status, updatedMs: Date.now() };
+  const payload = { playerId: id, status };
   const rec = { ...payload, _docId: id };
   if (typeof XD !== 'undefined' && Array.isArray(XD.availability)) {
     const idx = XD.availability.findIndex(z => z.playerId === id);
     if (idx >= 0) XD.availability[idx] = rec;
     else XD.availability.push(rec);
   }
-  window.xSaveOverride?.('availability', XD?.availability || [rec], true);
   let synced = true;
   try {
-    await rdmDB.collection('Availability').doc(id).set({ ...rdmStripDocMeta(payload), updatedAt: rdmStamp() }, { merge: true });
+    await rdmDB.collection('Availability').doc(id).set(rdmPrepareFirestorePayload('Availability', payload), { merge: true });
     window.xClearOverride?.('availability', true);
   } catch (err) {
     synced = false;
+    window.xSaveOverride?.('availability', XD?.availability || [rec], true);
     rdmReportWriteError(err, 'Availability sync');
   }
   window.xrender?.();
@@ -1205,7 +1453,14 @@ q('#editForm').onsubmit = async e => {
     if (editMode === 'match') {
       const payload = { opponent: v('e1'), date: v('e2'), venue: v('e3'), note: v('e4'), createdMs: now };
       const rec = { ...payload, _docId: 'loc_' + now };
-      try { const ref = await rdmDB.collection(RCOL.matches).add({ ...payload, updatedAt: rdmStamp() }); rec._docId = ref.id; } catch (err) { rdmSaveCollectionOverride('matches', [rec, ...(D.matches || [])]); rdmReportWriteError(err, 'Add Match'); }
+      try {
+        const ref = await rdmDB.collection(RCOL.matches).add(rdmPrepareFirestorePayload(RCOL.matches, payload));
+        rec._docId = ref.id;
+        rdmClearCollectionOverride('matches', true);
+      } catch (err) {
+        rdmSaveCollectionOverride('matches', [rec, ...(D.matches || [])]);
+        rdmReportWriteError(err, 'Add Match');
+      }
       D.matches.unshift(rec);
     }
     if (editMode === 'news') {
@@ -1217,11 +1472,12 @@ q('#editForm').onsubmit = async e => {
         if (pinned) {
           const prevPins = await rdmDB.collection(RCOL.news).where('pinned', '==', true).get();
           const b = rdmDB.batch();
-          prevPins.docs.forEach(d => b.set(d.ref, { pinned: false, updatedAt: rdmStamp() }, { merge: true }));
+          prevPins.docs.forEach(d => b.set(d.ref, rdmPrepareFirestorePayload(RCOL.news, { pinned: false }), { merge: true }));
           if (!prevPins.empty) await b.commit();
         }
-        const ref = await rdmDB.collection(RCOL.news).add({ ...payload, updatedAt: rdmStamp() });
+        const ref = await rdmDB.collection(RCOL.news).add(rdmPrepareFirestorePayload(RCOL.news, payload));
         rec._docId = ref.id;
+        rdmClearCollectionOverride('news', true);
       } catch (err) {
         rdmSaveCollectionOverride('news', [rec, ...(D.news || [])]);
         rdmReportWriteError(err, 'Add News');
@@ -1241,18 +1497,33 @@ q('#editForm').onsubmit = async e => {
       if (!payload.name) return toast('Player name required');
       const np = { ...payload, _docId: id };
       D.players.push(np);
-      rdmSetOverrides(o => {
-        o.extraPlayers = (o.extraPlayers || []).filter(ep => ep.id !== id);
-        o.extraPlayers.push(np);
-        o.removedPlayerIds = (o.removedPlayerIds || []).filter(x => x !== id);
-      });
-      try { await rdmDB.collection(RCOL.players).doc(id).set({ ...payload, updatedAt: rdmStamp() }); } catch (err) { rdmReportWriteError(err, 'Add Player'); }
+      try {
+        await rdmDB.collection(RCOL.players).doc(id).set(rdmPrepareFirestorePayload(RCOL.players, { ...payload, createdMs: now }));
+        rdmSetOverrides(o => {
+          if (Array.isArray(o.extraPlayers)) o.extraPlayers = o.extraPlayers.filter(ep => ep.id !== id);
+          if (Array.isArray(o.removedPlayerIds)) o.removedPlayerIds = o.removedPlayerIds.filter(x => x !== id);
+        });
+      } catch (err) {
+        rdmSetOverrides(o => {
+          o.extraPlayers = (o.extraPlayers || []).filter(ep => ep.id !== id);
+          o.extraPlayers.push(np);
+          o.removedPlayerIds = (o.removedPlayerIds || []).filter(x => x !== id);
+        });
+        rdmReportWriteError(err, 'Add Player');
+      }
       await rdmProfileWrite(np, { name: np.name, role: np.role, detail: np.detail, ...(img ? { image: img } : {}) });
     }
     if (editMode === 'honour') {
       const payload = { year: v('e1'), title: v('e2'), sub: v('e3'), image: img || RDM_FALLBACK_LOGO, order: D.honours.length + 1, createdMs: now };
       const rec = { ...payload, _docId: 'loc_' + now };
-      try { const ref = await rdmDB.collection(RCOL.honours).add({ ...payload, updatedAt: rdmStamp() }); rec._docId = ref.id; } catch (err) { rdmSaveCollectionOverride('honours', [rec, ...(D.honours || [])]); rdmReportWriteError(err, 'Add Honour'); }
+      try {
+        const ref = await rdmDB.collection(RCOL.honours).add(rdmPrepareFirestorePayload(RCOL.honours, payload));
+        rec._docId = ref.id;
+        rdmClearCollectionOverride('honours', true);
+      } catch (err) {
+        rdmSaveCollectionOverride('honours', [rec, ...(D.honours || [])]);
+        rdmReportWriteError(err, 'Add Honour');
+      }
       D.honours.unshift(rec);
     }
     if (editMode === 'editHonour' && editObj) {
@@ -1260,14 +1531,15 @@ q('#editForm').onsubmit = async e => {
       editObj.title = v('e2');
       editObj.sub = v('e3');
       if (img) editObj.image = img;
-      const patch = { year: editObj.year, title: editObj.title, sub: editObj.sub, ...(img ? { image: img } : {}), updatedAt: rdmStamp() };
+      const patch = rdmPrepareFirestorePayload(RCOL.honours, { year: editObj.year, title: editObj.title, sub: editObj.sub, ...(img ? { image: img } : {}) });
       try {
         if (editObj._docId && !String(editObj._docId).startsWith('loc_')) {
           await rdmDB.collection(RCOL.honours).doc(editObj._docId).set(patch, { merge: true });
         } else {
-          const ref = await rdmDB.collection(RCOL.honours).add({ ...patch, image: editObj.image || RDM_FALLBACK_LOGO, order: editObj.order || 1, createdMs: editObj.createdMs || now });
+          const ref = await rdmDB.collection(RCOL.honours).add(rdmPrepareFirestorePayload(RCOL.honours, { ...patch, image: editObj.image || RDM_FALLBACK_LOGO, order: editObj.order || 1, createdMs: editObj.createdMs || now }));
           editObj._docId = ref.id;
         }
+        rdmClearCollectionOverride('honours', true);
       } catch (err) {
         rdmSaveCollectionOverride('honours', D.honours);
         rdmReportWriteError(err, 'Edit Honour');
@@ -1277,21 +1549,29 @@ q('#editForm').onsubmit = async e => {
       if (!img) return toast('Select an image');
       const payload = { image: img, caption: v('e1') || 'RDM Memory', album: v('e2') || 'MEMORIES', createdMs: now };
       const rec = { ...payload, _docId: 'loc_' + now };
-      try { const ref = await rdmDB.collection(RCOL.gallery).add({ ...payload, updatedAt: rdmStamp() }); rec._docId = ref.id; } catch (err) { rdmSaveCollectionOverride('gallery', [rec, ...(D.gallery || [])]); rdmReportWriteError(err, 'Add Gallery'); }
+      try {
+        const ref = await rdmDB.collection(RCOL.gallery).add(rdmPrepareFirestorePayload(RCOL.gallery, payload));
+        rec._docId = ref.id;
+        rdmClearCollectionOverride('gallery', true);
+      } catch (err) {
+        rdmSaveCollectionOverride('gallery', [rec, ...(D.gallery || [])]);
+        rdmReportWriteError(err, 'Add Gallery');
+      }
       D.gallery.unshift(rec);
     }
     if (editMode === 'editGallery' && editObj) {
       editObj.caption = v('e1') || 'RDM Memory';
       editObj.album = v('e2') || 'MEMORIES';
       if (img) editObj.image = img;
-      const patch = { caption: editObj.caption, album: editObj.album, ...(img ? { image: img } : {}), updatedAt: rdmStamp() };
+      const patch = rdmPrepareFirestorePayload(RCOL.gallery, { caption: editObj.caption, album: editObj.album, ...(img ? { image: img } : {}) });
       try {
         if (editObj._docId && !String(editObj._docId).startsWith('loc_')) {
           await rdmDB.collection(RCOL.gallery).doc(editObj._docId).set(patch, { merge: true });
         } else {
-          const ref = await rdmDB.collection(RCOL.gallery).add({ ...patch, image: editObj.image, createdMs: editObj.createdMs || now });
+          const ref = await rdmDB.collection(RCOL.gallery).add(rdmPrepareFirestorePayload(RCOL.gallery, { ...patch, image: editObj.image, createdMs: editObj.createdMs || now }));
           editObj._docId = ref.id;
         }
+        rdmClearCollectionOverride('gallery', true);
       } catch (err) {
         rdmSaveCollectionOverride('gallery', D.gallery);
         rdmReportWriteError(err, 'Edit Gallery');
@@ -1300,7 +1580,14 @@ q('#editForm').onsubmit = async e => {
     if (editMode === 'social') {
       const payload = { name: v('e1').toUpperCase(), displayName: v('e4') || v('e1'), url: v('e2'), icon: v('e3') || '↗', image: img || '', order: D.socials.length + 1, createdMs: now };
       const rec = { ...payload, _docId: 'loc_' + now };
-      try { const ref = await rdmDB.collection(RCOL.socials).add({ ...payload, updatedAt: rdmStamp() }); rec._docId = ref.id; } catch (err) { rdmSaveCollectionOverride('socials', [...(D.socials || []), rec]); rdmReportWriteError(err, 'Add Social'); }
+      try {
+        const ref = await rdmDB.collection(RCOL.socials).add(rdmPrepareFirestorePayload(RCOL.socials, payload));
+        rec._docId = ref.id;
+        rdmClearCollectionOverride('socials', true);
+      } catch (err) {
+        rdmSaveCollectionOverride('socials', [...(D.socials || []), rec]);
+        rdmReportWriteError(err, 'Add Social');
+      }
       D.socials.push(rec);
     }
     if (editMode === 'editSocial') {
@@ -1309,22 +1596,23 @@ q('#editForm').onsubmit = async e => {
       editObj.url = v('e2');
       editObj.icon = v('e3') || editObj.icon || '↗';
       if (img) editObj.image = img;
+      const patch = rdmPrepareFirestorePayload(RCOL.socials, {
+        name: editObj.name, displayName: editObj.displayName, url: editObj.url, icon: editObj.icon,
+        ...(img ? { image: img } : {})
+      });
       if (editObj._docId && !String(editObj._docId).startsWith('loc_')) {
         try {
-          await rdmDB.collection(RCOL.socials).doc(editObj._docId).set({
-            name: editObj.name, displayName: editObj.displayName, url: editObj.url, icon: editObj.icon,
-            ...(img ? { image: img } : {}), updatedAt: rdmStamp()
-          }, { merge: true });
-        } catch (err) { rdmReportWriteError(err, 'Edit Social'); }
+          await rdmDB.collection(RCOL.socials).doc(editObj._docId).set(patch, { merge: true });
+          rdmClearCollectionOverride('socials', true);
+        } catch (err) { rdmSaveCollectionOverride('socials', D.socials); rdmReportWriteError(err, 'Edit Social'); }
       } else {
         try {
-          const ref = await rdmDB.collection(RCOL.socials).add({
-            name: editObj.name, displayName: editObj.displayName, url: editObj.url, icon: editObj.icon,
-            order: editObj.order || D.socials.length, createdMs: editObj.createdMs || now,
-            ...(img ? { image: img } : {}), updatedAt: rdmStamp()
-          });
+          const ref = await rdmDB.collection(RCOL.socials).add(rdmPrepareFirestorePayload(RCOL.socials, {
+            ...patch, order: editObj.order || D.socials.length, createdMs: editObj.createdMs || now
+          }));
           editObj._docId = ref.id;
-        } catch (err) { rdmReportWriteError(err, 'Edit Social'); }
+          rdmClearCollectionOverride('socials', true);
+        } catch (err) { rdmSaveCollectionOverride('socials', D.socials); rdmReportWriteError(err, 'Edit Social'); }
       }
     }
     if (editMode === 'editPlayer') {
@@ -1337,10 +1625,10 @@ q('#editForm').onsubmit = async e => {
       p.bio = v('e6');
       if (img) p.image = img;
       try {
-        await rdmDB.collection(RCOL.players).doc(p.id).set({
+        await rdmDB.collection(RCOL.players).doc(p.id).set(rdmPrepareFirestorePayload(RCOL.players, {
           name: p.name, role: p.role, detail: p.detail, jersey: p.jersey,
-          ...(img ? { image: img } : {}), updatedMs: now, updatedAt: rdmStamp()
-        }, { merge: true });
+          ...(img ? { image: img } : {}), updatedMs: now
+        }), { merge: true });
       } catch (err) { rdmReportWriteError(err, 'Edit Player'); }
       await rdmProfileWrite(p, { name: p.name, role: p.role, detail: p.detail, ...(img ? { image: img } : {}) });
     }
@@ -1775,20 +2063,26 @@ window.adminRemovePlayer = function (id) {
   const p = D.players.find(x => x.id === id);
   if (!p) return;
   const run = async () => {
+    let synced = true;
     try {
-      await rdmDB.collection(RCOL.players).doc(id).set({ active: false, updatedMs: Date.now(), updatedAt: rdmStamp() }, { merge: true });
+      await rdmDB.collection(RCOL.players).doc(id).set(rdmPrepareFirestorePayload(RCOL.players, { id, active: false, updatedMs: Date.now() }), { merge: true });
+      rdmSetOverrides(o => {
+        if (Array.isArray(o.removedPlayerIds)) o.removedPlayerIds = o.removedPlayerIds.filter(x => x !== id);
+        if (Array.isArray(o.extraPlayers)) o.extraPlayers = o.extraPlayers.filter(ep => ep.id !== id);
+      });
     } catch (err) {
+      synced = false;
+      rdmSetOverrides(o => {
+        o.removedPlayerIds = [...new Set([...(o.removedPlayerIds || []), id])];
+        if (Array.isArray(o.extraPlayers)) o.extraPlayers = o.extraPlayers.filter(ep => ep.id !== id);
+      });
       rdmReportWriteError(err, 'Remove player');
     }
-    rdmSetOverrides(o => {
-      o.removedPlayerIds = [...new Set([...(o.removedPlayerIds || []), id])];
-      if (Array.isArray(o.extraPlayers)) o.extraPlayers = o.extraPlayers.filter(ep => ep.id !== id);
-    });
     D.players = D.players.filter(x => x.id !== id);
     document.getElementById('adminPlayerProfileModal')?.classList.remove('show');
     rdmRefresh();
     window.refreshAdminSectionManager?.();
-    toast(`${mini(p.name)} removed from active squad`);
+    if (synced) toast(`${mini(p.name)} removed from active squad`);
   };
   if (typeof window.rdmConfirmModal === 'function') {
     return window.rdmConfirmModal('Remove Player', `Remove ${mini(p.name)} (${id}) from the active squad roster?`, run);
@@ -1890,9 +2184,9 @@ window.adminEditPlayerProfile = function (id) {
     });
     const now = Date.now();
     try {
-      await rdmDB.collection(RCOL.players).doc(p.id).set({
-        id: p.id, name: p.name, role: p.role, detail: p.detail, jersey: p.jersey, updatedMs: now, updatedAt: rdmStamp()
-      }, { merge: true });
+      await rdmDB.collection(RCOL.players).doc(p.id).set(rdmPrepareFirestorePayload(RCOL.players, {
+        id: p.id, name: p.name, role: p.role, detail: p.detail, jersey: p.jersey, updatedMs: now
+      }), { merge: true });
     } catch (err) {
       rdmReportWriteError(err, 'TeamPlayer save');
     }
