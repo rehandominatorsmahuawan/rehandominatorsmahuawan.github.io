@@ -1,8 +1,8 @@
 {
-  "otaBuild": 614,
+  "otaBuild": 618,
   "otaVersion": "1.3.1",
   "minNativeVersionCode": 6,
-  "sha256": "720bda0e55ecce8d6301cd31afc6a686cf3ee6d2d892dfb5c409786508bca446",
+  "sha256": "0d68ece95f5782be18e8f682a09f29fc259c83fe2d4d4c93485ff9a3c3dec975",
   "zipUrl": "https://rehandominatorsmahuawan.github.io/ota/android-ota.zip",
   "notes": "• Unified RDM Crimson & Mineral Chalk theme + Oswald typography\n• Cleaner Matchday Hero, Club Sections hub & quick Cloud Sync\n• Automatic silent OTA & in-app APK updates without uninstalling"
 }

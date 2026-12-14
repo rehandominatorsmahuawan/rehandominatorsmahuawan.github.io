@@ -1,16 +1,21 @@
 package com.rdm.official;
 
 import android.app.Activity;
+import android.content.ContentResolver;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
-import android.content.pm.SigningInfo;
+import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Environment;
+import android.provider.MediaStore;
 import android.provider.Settings;
+import android.util.Base64;
 import androidx.core.content.FileProvider;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -23,6 +28,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -99,6 +105,118 @@ public class RdmUpdaterPlugin extends Plugin {
         } catch (Exception e) {
             call.reject("Unable to open install permission settings: " + e.getMessage());
         }
+    }
+
+    @PluginMethod
+    public void saveImageToGallery(PluginCall call) {
+        final String raw = call.getString("dataUrl", "");
+        String reqName = call.getString("fileName", "RDM-Player-Card.png");
+        if (raw == null || raw.trim().isEmpty()) {
+            call.reject("Image data is required.");
+            return;
+        }
+        final String safeName = (reqName == null || reqName.trim().isEmpty()
+            ? "RDM-Player-Card.png"
+            : reqName.replaceAll("[^a-zA-Z0-9._-]", "_"));
+        final String finalName = safeName.toLowerCase().endsWith(".png") ? safeName : (safeName + ".png");
+
+        String base64Part = raw.trim();
+        int commaIdx = base64Part.indexOf(',');
+        if (commaIdx >= 0) {
+            base64Part = base64Part.substring(commaIdx + 1);
+        }
+
+        final byte[] bytes;
+        try {
+            bytes = Base64.decode(base64Part, Base64.DEFAULT);
+        } catch (Exception e) {
+            call.reject("Invalid image encoding.");
+            return;
+        }
+
+        final Context ctx = getContext();
+        executor.execute(() -> {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    ContentResolver resolver = ctx.getContentResolver();
+                    ContentValues values = new ContentValues();
+                    values.put(MediaStore.MediaColumns.DISPLAY_NAME, finalName);
+                    values.put(MediaStore.MediaColumns.MIME_TYPE, "image/png");
+                    values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/RDM Official");
+                    values.put(MediaStore.MediaColumns.IS_PENDING, 1);
+
+                    Uri collection = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
+                    Uri itemUri = resolver.insert(collection, values);
+                    if (itemUri == null) {
+                        throw new Exception("Unable to allocate gallery entry");
+                    }
+                    try (OutputStream out = resolver.openOutputStream(itemUri)) {
+                        if (out == null) throw new Exception("Unable to open gallery stream");
+                        out.write(bytes);
+                        out.flush();
+                    }
+                    values.clear();
+                    values.put(MediaStore.MediaColumns.IS_PENDING, 0);
+                    resolver.update(itemUri, values, null, null);
+
+                    JSObject res = new JSObject();
+                    res.put("saved", true);
+                    res.put("gallery", true);
+                    res.put("shared", false);
+                    res.put("fileName", finalName);
+                    call.resolve(res);
+                    return;
+                }
+
+                // Android 9 and below: try Pictures/RDM Official, fall back to share intent if blocked
+                try {
+                    File picDir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "RDM Official");
+                    if (!picDir.exists()) picDir.mkdirs();
+                    File outFile = new File(picDir, finalName);
+                    try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                        fos.write(bytes);
+                        fos.flush();
+                    }
+                    MediaScannerConnection.scanFile(ctx, new String[]{outFile.getAbsolutePath()}, new String[]{"image/png"}, null);
+                    JSObject res = new JSObject();
+                    res.put("saved", true);
+                    res.put("gallery", true);
+                    res.put("shared", false);
+                    res.put("fileName", finalName);
+                    call.resolve(res);
+                    return;
+                } catch (Exception legacyErr) {
+                    File shareDir = new File(ctx.getCacheDir(), "updates");
+                    if (!shareDir.exists()) shareDir.mkdirs();
+                    File cardFile = new File(shareDir, finalName);
+                    try (FileOutputStream fos = new FileOutputStream(cardFile)) {
+                        fos.write(bytes);
+                        fos.flush();
+                    }
+                    Uri uri = FileProvider.getUriForFile(ctx, ctx.getPackageName() + ".fileprovider", cardFile);
+                    Intent shareIntent = new Intent(Intent.ACTION_SEND);
+                    shareIntent.setType("image/png");
+                    shareIntent.putExtra(Intent.EXTRA_STREAM, uri);
+                    shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                    Intent chooser = Intent.createChooser(shareIntent, "Save Player Card");
+                    chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    Activity act = getActivity();
+                    if (act != null) {
+                        act.runOnUiThread(() -> act.startActivity(chooser));
+                    } else {
+                        ctx.startActivity(chooser);
+                    }
+                    JSObject res = new JSObject();
+                    res.put("saved", true);
+                    res.put("gallery", false);
+                    res.put("shared", true);
+                    res.put("fileName", finalName);
+                    call.resolve(res);
+                }
+            } catch (Exception e) {
+                call.reject("Unable to save player card: " + e.getMessage());
+            }
+        });
     }
 
     @PluginMethod

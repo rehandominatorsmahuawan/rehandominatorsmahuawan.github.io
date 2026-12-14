@@ -5,6 +5,8 @@ import {
   formatTextCase,
   resolvePlayerImage
 } from '../data/roster.js';
+import { THEMES } from '../data/themes.js';
+import { saveImageToDeviceGallery } from '../services/native-bridge.js';
 
 let activeModalStack = [];
 
@@ -54,7 +56,7 @@ export function openConfirmSheet({ title, message, confirmLabel = 'Confirm', dan
       <div class="sheetHandle"></div>
       <div class="sheetHeader">
         <h3>${escHtml(title)}</h3>
-        <button type="button" class="iconCloseBtn" data-close-sheet aria-label="Close">×</button>
+        <button type="button" class="iconCloseBtn" data-close-sheet aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       </div>
       <p class="confirmMessage">${escHtml(message)}</p>
       <div class="sheetActions">
@@ -147,7 +149,7 @@ export function openFormSheet({ title, subtitle = '', fields, submitLabel = 'Sav
           <h3>${escHtml(title)}</h3>
           ${subtitle ? `<p class="sheetSub">${escHtml(subtitle)}</p>` : ''}
         </div>
-        <button type="button" class="iconCloseBtn" data-close-sheet aria-label="Close">×</button>
+        <button type="button" class="iconCloseBtn" data-close-sheet aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       </div>
       <div class="formStack">${fieldsHtml}</div>
       <div class="sheetFooterSticky">
@@ -195,32 +197,6 @@ export function openFormSheet({ title, subtitle = '', fields, submitLabel = 'Sav
 export function openThemeSheet({ currentTheme, onSelectTheme }) {
   const overlay = document.createElement('div');
   overlay.className = 'sheetOverlay show';
-  const themes = [
-    {
-      id: 'crimson',
-      name: 'RDM Crimson',
-      desc: 'Official Mineral Chalk & RDM Crimson',
-      swatches: ['#F6F5F0', '#FFFFFF', '#C81E25']
-    },
-    {
-      id: 'floodlight',
-      name: 'Floodlight Carbon',
-      desc: 'Stadium Night Carbon & Championship Gold',
-      swatches: ['#070A0F', '#0F141D', '#DC2626']
-    },
-    {
-      id: 'royal',
-      name: 'Royal Cobalt',
-      desc: 'Crisp Daylight Frost & Midnight Cobalt',
-      swatches: ['#F5F7FB', '#FFFFFF', '#1D4ED8']
-    },
-    {
-      id: 'emerald',
-      name: 'Pavilion Emerald',
-      desc: 'Classic Turf Mint & Pavilion Emerald',
-      swatches: ['#F6F9F7', '#FFFFFF', '#0F5132']
-    }
-  ];
 
   overlay.innerHTML = `
     <div class="sheetCard" role="dialog" aria-modal="true">
@@ -228,18 +204,18 @@ export function openThemeSheet({ currentTheme, onSelectTheme }) {
       <div class="sheetHeader">
         <div>
           <h3>App Appearance</h3>
-          <p class="sheetSub">Tap a palette to apply immediately</p>
+          <p class="sheetSub">20 curated stadium &amp; editorial palettes</p>
         </div>
-        <button type="button" class="iconCloseBtn" data-close-sheet aria-label="Close">×</button>
+        <button type="button" class="iconCloseBtn" data-close-sheet aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       </div>
       <div class="themeChoiceList">
-        ${themes.map(t => `
+        ${THEMES.map(t => `
           <button type="button" class="themeChoiceRow ${currentTheme === t.id ? 'active' : ''}" data-pick-theme="${t.id}">
             <div class="themeSwatchGroup" aria-hidden="true">
               ${t.swatches.map(c => `<span style="background:${c}"></span>`).join('')}
             </div>
             <div class="themeChoiceCopy">
-              <strong>${escHtml(t.name)}</strong>
+              <strong>${escHtml(t.label)}</strong>
               <span>${escHtml(t.desc)}</span>
             </div>
             <span class="themeChoiceCheck">${currentTheme === t.id ? 'Active' : 'Apply'}</span>
@@ -306,7 +282,7 @@ export function openAvatarCropper({ onSaveDataUrl }) {
                 <h3>Adjust Profile Photo</h3>
                 <p class="sheetSub">Drag to center and slide zoom</p>
               </div>
-              <button type="button" class="iconCloseBtn" data-close-sheet aria-label="Close">×</button>
+              <button type="button" class="iconCloseBtn" data-close-sheet aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
             </div>
             <div class="cropStageWrap">
               <canvas id="rdmCropCanvas" width="300" height="300"></canvas>
@@ -393,9 +369,103 @@ export function openAvatarCropper({ onSaveDataUrl }) {
   input.click();
 }
 
-export async function downloadPlayerProfileCard({ player, brandLogo }) {
+export async function downloadPlayerProfileCard({
+  player,
+  stat = null,
+  availability = '',
+  potmCount = 0,
+  brandLogo
+}) {
+  try {
+    if (document.fonts?.ready) {
+      await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 400))]);
+    }
+  } catch (_) {}
+
   const W = 1080;
-  const H = 1350;
+  const measureCanvas = document.createElement('canvas');
+  const mctx = measureCanvas.getContext('2d');
+
+  const wrapLines = (ctx2d, rawText, maxW, font) => {
+    ctx2d.font = font;
+    const paragraphs = String(rawText || '').replace(/\r/g, '').split('\n');
+    const out = [];
+    for (const para of paragraphs) {
+      const trimmed = para.trim();
+      if (!trimmed) {
+        if (out.length && out[out.length - 1] !== '') out.push('');
+        continue;
+      }
+      const words = trimmed.split(/\s+/);
+      let line = '';
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (ctx2d.measureText(test).width <= maxW) {
+          line = test;
+        } else {
+          if (line) out.push(line);
+          if (ctx2d.measureText(word).width <= maxW) {
+            line = word;
+          } else {
+            let chunk = '';
+            for (const ch of word) {
+              if (ctx2d.measureText(chunk + ch).width <= maxW) {
+                chunk += ch;
+              } else {
+                if (chunk) out.push(chunk);
+                chunk = ch;
+              }
+            }
+            line = chunk;
+          }
+        }
+      }
+      if (line) out.push(line);
+    }
+    while (out.length && out[out.length - 1] === '') out.pop();
+    return out;
+  };
+
+  const code = PLAYER_CODES[player.id] || player.id;
+  const fullName = formatTextCase(player.name || 'RDM Player');
+  const roleLabel = formatTextCase(player.role || 'Squad Member');
+  const detailText = formatTextCase(player.detail || '');
+  const nickText = formatTextCase(player.nick || '');
+  const statusText = formatTextCase(availability || 'Squad Member');
+  const bioText = formatTextCase(player.bio || '');
+  const socials = (Array.isArray(player.socials) ? player.socials : []).filter(s => s && (typeof s === 'string' || s.url || s.name));
+
+  const nameLines = wrapLines(mctx, fullName, 840, '700 48px "Outfit", "Plus Jakarta Sans", sans-serif');
+  const detailLines = detailText
+    ? wrapLines(mctx, detailText, 820, '500 22px "Plus Jakarta Sans", sans-serif')
+    : [];
+  const bioLines = bioText
+    ? wrapLines(mctx, bioText, 856, '500 22px "Plus Jakarta Sans", sans-serif')
+    : [];
+
+  // Calculate dynamic Apple card layout heights
+  const nameBlockH = Math.max(1, nameLines.length) * 56;
+  const detailBlockH = detailLines.length ? (detailLines.length * 32 + 12) : 0;
+  const nickBlockH = nickText ? 34 : 0;
+  const potmPillH = potmCount > 0 ? 44 : 0;
+  const heroH = 440 + nameBlockH + detailBlockH + nickBlockH + potmPillH;
+
+  const metaStripH = 114;
+  const statsSectionH = 386;
+  const bioCardH = bioLines.length
+    ? (96 + bioLines.length * 32)
+    : 120;
+  const socialsRows = socials.length ? Math.ceil(socials.length / 2) : 0;
+  const socialsSectionH = socialsRows ? (88 + socialsRows * 80) : 0;
+  const footerH = 110;
+
+  const cardInnerStart = 68;
+  const gap = 24;
+  let totalCardH = 24 + heroH + gap + metaStripH + gap + statsSectionH + gap + bioCardH;
+  if (socialsSectionH) totalCardH += gap + socialsSectionH;
+  totalCardH += gap + footerH;
+
+  const H = Math.max(1520, totalCardH + 88);
   const c = document.createElement('canvas');
   c.width = W;
   c.height = H;
@@ -409,139 +479,353 @@ export async function downloadPlayerProfileCard({ player, brandLogo }) {
     im.src = src;
   });
 
-  const roundRect = (x, y, w, h, r, fill, stroke) => {
+  const roundRectPath = (x, y, w, h, r) => {
+    const rad = Math.min(r, w / 2, h / 2);
     ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
     ctx.closePath();
-    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
   };
 
-  const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, '#F6F5F0');
-  bg.addColorStop(1, '#EBE9E1');
+  const drawBox = (x, y, w, h, r, fill, stroke, lineWidth = 1.5) => {
+    roundRectPath(x, y, w, h, r);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth; ctx.stroke(); }
+  };
+
+  // Apple Titanium Outer Backdrop
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#E9EAF0');
+  bg.addColorStop(0.45, '#F5F5F7');
+  bg.addColorStop(1, '#E6E7ED');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  roundRect(40, 40, W - 80, H - 80, 28, '#FFFFFF', '#DFDDD3');
-  roundRect(80, 80, W - 160, 8, 4, '#C81E25', null);
+  // Subtle ambient top tint
+  const glow = ctx.createRadialGradient(W / 2, 160, 40, W / 2, 160, 560);
+  glow.addColorStop(0, 'rgba(200, 30, 37, 0.10)');
+  glow.addColorStop(1, 'rgba(200, 30, 37, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, 720);
 
+  // Outer Floating Apple Card Shell
+  ctx.save();
+  ctx.shadowColor = 'rgba(15, 23, 42, 0.14)';
+  ctx.shadowBlur = 42;
+  ctx.shadowOffsetY = 16;
+  drawBox(44, 44, W - 88, H - 88, 44, '#FFFFFF', null);
+  ctx.restore();
+  drawBox(44, 44, W - 88, H - 88, 44, null, '#DCDCE3', 2);
+
+  // 1. Apple Dark Obsidian-Crimson Stadium Hero Banner
+  const heroX = 68;
+  const heroY = cardInnerStart;
+  const heroW = W - 136;
+  ctx.save();
+  roundRectPath(heroX, heroY, heroW, heroH, 34);
+  ctx.clip();
+
+  const heroGrad = ctx.createLinearGradient(heroX, heroY, heroX + heroW, heroY + heroH);
+  heroGrad.addColorStop(0, '#101217');
+  heroGrad.addColorStop(0.55, '#1D0A10');
+  heroGrad.addColorStop(1, '#2D0D16');
+  ctx.fillStyle = heroGrad;
+  ctx.fillRect(heroX, heroY, heroW, heroH);
+
+  const portraitGlow = ctx.createRadialGradient(W / 2, heroY + 250, 20, W / 2, heroY + 250, 340);
+  portraitGlow.addColorStop(0, 'rgba(225, 29, 72, 0.28)');
+  portraitGlow.addColorStop(1, 'rgba(225, 29, 72, 0)');
+  ctx.fillStyle = portraitGlow;
+  ctx.fillRect(heroX, heroY, heroW, heroH);
+
+  // Hero Top Bar (Crest + Club Title + Code Pill)
   let logo = null;
   try { logo = await loadImg(brandLogo || CLUB_INFO.logoPath); } catch (_) {}
   if (logo) {
     ctx.save();
     ctx.beginPath();
-    ctx.arc(121, 157, 37, 0, Math.PI * 2);
+    ctx.arc(heroX + 60, heroY + 56, 28, 0, Math.PI * 2);
     ctx.fillStyle = '#9E9E9E';
     ctx.fill();
     ctx.clip();
-    ctx.drawImage(logo, 84, 120, 74, 74);
+    ctx.drawImage(logo, heroX + 32, heroY + 28, 56, 56);
     ctx.restore();
-    ctx.strokeStyle = '#DFDDD3';
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(121, 157, 37, 0, Math.PI * 2);
+    ctx.arc(heroX + 60, heroY + 56, 28, 0, Math.PI * 2);
     ctx.stroke();
   }
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#0B0F17';
-  ctx.font = '700 32px "Outfit", "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('Rehan Dominators Mahuawan', 176, 156);
-  ctx.fillStyle = '#5C6575';
-  ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('Mahuawan · Gopalganj · Bihar', 176, 186);
 
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 24px "Outfit", "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('Rehan Dominators Mahuawan', heroX + 102, heroY + 52);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.68)';
+  ctx.font = '600 15px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('Official Cricket Team · Mahuawan, Gopalganj, Bihar', heroX + 102, heroY + 75);
+
+  const badgeText = `${code} · ${player.id}`;
+  ctx.font = '700 16px "JetBrains Mono", monospace';
+  const badgeW = Math.max(150, ctx.measureText(badgeText).width + 36);
+  drawBox(heroX + heroW - badgeW - 30, heroY + 34, badgeW, 40, 20, 'rgba(255,255,255,0.10)', 'rgba(255,255,255,0.22)', 1.5);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#F8FAFC';
+  ctx.fillText(badgeText, heroX + heroW - badgeW / 2 - 30, heroY + 60);
+
+  // Portrait Circle
   let avatar = null;
   try {
     avatar = await loadImg(resolvePlayerImage(player.image, brandLogo));
   } catch (_) {
     avatar = logo;
   }
+  const avatarY = heroY + 236;
+  const avatarR = 118;
   if (avatar) {
     ctx.save();
     ctx.beginPath();
-    ctx.arc(W / 2, 370, 140, 0, Math.PI * 2);
+    ctx.arc(W / 2, avatarY, avatarR, 0, Math.PI * 2);
+    ctx.fillStyle = '#18181B';
+    ctx.fill();
     ctx.clip();
-    const sc = Math.max(280 / avatar.width, 280 / avatar.height);
-    ctx.drawImage(avatar, W / 2 - (avatar.width * sc) / 2, 370 - (avatar.height * sc) / 2, avatar.width * sc, avatar.height * sc);
+    const sc = Math.max((avatarR * 2) / avatar.width, (avatarR * 2) / avatar.height);
+    ctx.drawImage(avatar, W / 2 - (avatar.width * sc) / 2, avatarY - (avatar.height * sc) / 2, avatar.width * sc, avatar.height * sc);
     ctx.restore();
-    ctx.strokeStyle = '#C81E25';
-    ctx.lineWidth = 8;
-    ctx.beginPath();
-    ctx.arc(W / 2, 370, 146, 0, Math.PI * 2);
-    ctx.stroke();
+  }
+  ctx.strokeStyle = '#E11D48';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.arc(W / 2, avatarY, avatarR + 5, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(W / 2, avatarY, avatarR + 13, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Role Pill just below portrait
+  ctx.font = '700 18px "Plus Jakarta Sans", sans-serif';
+  const rolePillW = Math.min(heroW - 80, Math.max(200, ctx.measureText(roleLabel).width + 48));
+  drawBox(W / 2 - rolePillW / 2, heroY + 372, rolePillW, 38, 19, 'rgba(225, 29, 72, 0.24)', 'rgba(253, 164, 175, 0.45)', 1.5);
+  ctx.fillStyle = '#FECDD3';
+  ctx.textAlign = 'center';
+  ctx.fillText(roleLabel, W / 2, heroY + 397);
+
+  // Player Name
+  let hy = heroY + 462;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 48px "Outfit", "Plus Jakarta Sans", sans-serif';
+  for (const line of nameLines) {
+    ctx.fillText(line, W / 2, hy);
+    hy += 56;
   }
 
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#0B0F17';
-  ctx.font = '700 52px "Outfit", "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(formatTextCase(player.name), W / 2, 580);
+  if (potmCount > 0) {
+    const potmLabel = `★ ${potmCount}× Player of the Match`;
+    ctx.font = '700 17px "Plus Jakarta Sans", sans-serif';
+    const pw = Math.max(210, ctx.measureText(potmLabel).width + 40);
+    drawBox(W / 2 - pw / 2, hy - 22, pw, 36, 18, 'rgba(245, 158, 11, 0.22)', 'rgba(251, 191, 36, 0.5)', 1.5);
+    ctx.fillStyle = '#FDE68A';
+    ctx.fillText(potmLabel, W / 2, hy + 2);
+    hy += 44;
+  }
 
-  roundRect(120, 620, 840, 124, 18, '#F6F5F0', '#DFDDD3');
-  ctx.fillStyle = '#B91C1C';
-  ctx.font = '700 16px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('PLAYER CODE', 330, 662);
-  ctx.fillText('JERSEY NUMBER', 750, 662);
-  ctx.fillStyle = '#0B0F17';
-  ctx.font = '600 30px "JetBrains Mono", monospace';
-  ctx.fillText(PLAYER_CODES[player.id] || player.id, 330, 708);
-  ctx.fillText(player.jersey ? `#${player.jersey}` : '—', 750, 708);
+  if (nickText) {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+    ctx.font = '600 19px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(`Nickname: "${nickText}"`, W / 2, hy);
+    hy += 34;
+  }
 
-  roundRect(120, 774, 840, 140, 18, '#EBE9E1', '#DFDDD3');
-  ctx.fillStyle = '#B91C1C';
-  ctx.font = '700 24px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(formatTextCase(player.role || ''), W / 2, 828);
-  ctx.fillStyle = '#343C4A';
-  ctx.font = '600 20px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(formatTextCase(player.detail || '').slice(0, 66), W / 2, 872);
-
-  ctx.fillStyle = '#B45309';
-  ctx.font = '700 18px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('ONE TEAM · ONE DREAM · ONE DOMINATION', W / 2, 1234);
-  ctx.fillStyle = '#576780';
-  ctx.font = '600 15px "JetBrains Mono", monospace';
-  ctx.fillText('RDM OFFICIAL · PLAYER IDENTITY CARD', W / 2, 1266);
-
-  const fileName = `${player.id}-${String(player.name || 'PLAYER').replace(/\s+/g, '-')}-RDM-CARD.png`;
-  const blob = await new Promise(resolve => c.toBlob(resolve, 'image/png'));
-
-  if (blob && typeof navigator !== 'undefined' && typeof navigator.share === 'function' && typeof File === 'function') {
-    try {
-      const file = new File([blob], fileName, { type: 'image/png' });
-      const canShareFiles = typeof navigator.canShare === 'function' ? navigator.canShare({ files: [file] }) : true;
-      if (canShareFiles) {
-        await navigator.share({
-          files: [file],
-          title: `${formatTextCase(player.name)} · RDM Player Card`,
-          text: `${formatTextCase(player.name)} (${PLAYER_CODES[player.id] || player.id}) — Rehan Dominators Mahuawan`
-        });
-        showToast('Player card ready to save or share');
-        return;
-      }
-    } catch (err) {
-      if (err && err.name === 'AbortError') return;
+  if (detailLines.length) {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
+    ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
+    for (const line of detailLines) {
+      ctx.fillText(line, W / 2, hy + 6);
+      hy += 32;
     }
   }
 
-  const dataUrl = c.toDataURL('image/png');
-  const isCapacitorNative = Boolean(window.Capacitor?.isNativePlatform?.());
-  if (!isCapacitorNative) {
-    const a = document.createElement('a');
-    a.href = dataUrl;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    showToast('Player card downloaded');
-    return;
+  ctx.restore();
+  drawBox(heroX, heroY, heroW, heroH, 34, null, 'rgba(255,255,255,0.12)', 1.5);
+
+  let curY = heroY + heroH + gap;
+
+  // 2. Identity Metadata Bento Strip (4 equal Apple cells)
+  const metaItems = [
+    ['PLAYER CODE', code],
+    ['SQUAD ID', player.id || '—'],
+    ['JERSEY NO', player.jersey ? `#${player.jersey}` : '—'],
+    ['MATCH STATUS', statusText]
+  ];
+  const cellW4 = (heroW - 36) / 4;
+  metaItems.forEach(([k, v], i) => {
+    const cx = heroX + i * (cellW4 + 12);
+    drawBox(cx, curY, cellW4, metaStripH, 22, '#F5F5F7', '#E4E4EA', 1.5);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#C81E25';
+    ctx.font = '700 13px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(k, cx + cellW4 / 2, curY + 38);
+    ctx.fillStyle = '#0F172A';
+    ctx.font = v.length > 10 ? '700 20px "Outfit", sans-serif' : '700 24px "JetBrains Mono", monospace';
+    ctx.fillText(v, cx + cellW4 / 2, curY + 78, cellW4 - 20);
+  });
+
+  curY += metaStripH + gap;
+
+  // 3. Verified Career Statistics Section
+  drawBox(heroX, curY, heroW, statsSectionH, 28, '#F5F5F7', '#E4E4EA', 1.5);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#C81E25';
+  ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('PERFORMANCE RECORD', heroX + 28, curY + 38);
+  ctx.fillStyle = '#0F172A';
+  ctx.font = '700 26px "Outfit", "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('Verified Career Statistics', heroX + 28, curY + 70);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#64748B';
+  ctx.font = '600 15px "JetBrains Mono", monospace';
+  ctx.fillText(stat ? 'OFFICIAL MATCH STATS' : 'SEASON LOG READY', heroX + heroW - 28, curY + 56);
+
+  const primaryStats = [
+    ['MATCHES', String(Number(stat?.matches || 0))],
+    ['RUNS SCORED', String(Number(stat?.runs || 0))],
+    ['HIGH SCORE', String(Number(stat?.highScore || 0))],
+    ['WICKETS', String(Number(stat?.wickets || 0))]
+  ];
+  const statCardW = (heroW - 56 - 36) / 4;
+  const statRowY = curY + 94;
+  primaryStats.forEach(([label, val], i) => {
+    const sx = heroX + 28 + i * (statCardW + 12);
+    drawBox(sx, statRowY, statCardW, 118, 20, '#FFFFFF', '#E4E4EA', 1.5);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#0F172A';
+    ctx.font = '700 42px "Outfit", sans-serif';
+    ctx.fillText(val, sx + statCardW / 2, statRowY + 62);
+    ctx.fillStyle = '#64748B';
+    ctx.font = '700 13px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(label, sx + statCardW / 2, statRowY + 94);
+  });
+
+  const secondaryStats = [
+    ['4s / 6s', `${Number(stat?.fours || 0)} / ${Number(stat?.sixes || 0)}`],
+    ['50s / 100s', `${Number(stat?.fifties || 0)} / ${Number(stat?.hundreds || 0)}`],
+    ['STRIKE RATE', String(Number(stat?.strikeRate || 0))],
+    ['ECONOMY', String(Number(stat?.economy || 0))],
+    ['BEST BOWLING', String(stat?.bestBowling || '—')],
+    ['POTM AWARDS', String(potmCount)]
+  ];
+  const subCellW = (heroW - 56 - 24) / 3;
+  const subRowY = statRowY + 134;
+  secondaryStats.forEach(([label, val], idx) => {
+    const col = idx % 3;
+    const row = Math.floor(idx / 3);
+    const bx = heroX + 28 + col * (subCellW + 12);
+    const by = subRowY + row * 68;
+    drawBox(bx, by, subCellW, 58, 16, '#FFFFFF', '#E4E4EA', 1.2);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#64748B';
+    ctx.font = '700 13px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(label, bx + 16, by + 34);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#0F172A';
+    ctx.font = '700 18px "JetBrains Mono", monospace';
+    ctx.fillText(val, bx + subCellW - 16, by + 35);
+  });
+
+  curY += statsSectionH + gap;
+
+  // 4. Full Player Biography & Profile Section (Zero truncation)
+  drawBox(heroX, curY, heroW, bioCardH, 28, '#F5F5F7', '#E4E4EA', 1.5);
+  drawBox(heroX + 24, curY + 26, 6, bioCardH - 52, 3, '#C81E25', null);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#C81E25';
+  ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('ABOUT PLAYER', heroX + 44, curY + 42);
+  ctx.fillStyle = '#0F172A';
+  ctx.font = '700 22px "Outfit", "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('Player Biography & Squad Profile', heroX + 44, curY + 70);
+
+  if (bioLines.length) {
+    ctx.fillStyle = '#334155';
+    ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
+    let by = curY + 104;
+    for (const line of bioLines) {
+      if (line) ctx.fillText(line, heroX + 44, by);
+      by += 32;
+    }
+  } else {
+    ctx.fillStyle = '#475569';
+    ctx.font = '500 21px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(`Official squad member of Rehan Dominators Mahuawan (${roleLabel}).`, heroX + 44, curY + 102);
   }
 
-  openLightbox(dataUrl, `${formatTextCase(player.name)} · RDM Player Card`);
-  showToast('Player card generated');
+  curY += bioCardH + gap;
+
+  // 5. Official Social Links (if player has socials)
+  if (socialsSectionH) {
+    drawBox(heroX, curY, heroW, socialsSectionH, 28, '#F5F5F7', '#E4E4EA', 1.5);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#C81E25';
+    ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('OFFICIAL CONNECTIONS', heroX + 28, curY + 38);
+    ctx.fillStyle = '#0F172A';
+    ctx.font = '700 22px "Outfit", sans-serif';
+    ctx.fillText('Verified Social Profiles', heroX + 28, curY + 66);
+
+    const socW = (heroW - 56 - 14) / 2;
+    socials.forEach((s, idx) => {
+      const col = idx % 2;
+      const row = Math.floor(idx / 2);
+      const sx = heroX + 28 + col * (socW + 14);
+      const sy = curY + 84 + row * 74;
+      const sName = formatTextCase(typeof s === 'string' ? `Social ${idx + 1}` : (s.name || `Social ${idx + 1}`));
+      const sUrl = String(typeof s === 'string' ? s : (s.url || '')).replace(/^https?:\/\//i, '').replace(/\/$/, '');
+      drawBox(sx, sy, socW, 64, 18, '#FFFFFF', '#E4E4EA', 1.2);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#0F172A';
+      ctx.font = '700 17px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(sName, sx + 18, sy + 27, socW - 36);
+      ctx.fillStyle = '#64748B';
+      ctx.font = '500 14px "JetBrains Mono", monospace';
+      ctx.fillText(sUrl || 'Verified RDM Link', sx + 18, sy + 49, socW - 36);
+    });
+    curY += socialsSectionH + gap;
+  }
+
+  // 6. Apple Collector Footer
+  ctx.strokeStyle = '#E4E4EA';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(heroX, curY + 4);
+  ctx.lineTo(heroX + heroW, curY + 4);
+  ctx.stroke();
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#B45309';
+  ctx.font = '700 18px "Outfit", "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('ONE TEAM · ONE DREAM · ONE DOMINATION', W / 2, curY + 44);
+  ctx.fillStyle = '#64748B';
+  ctx.font = '600 14px "JetBrains Mono", monospace';
+  ctx.fillText('REHAN DOMINATORS MAHUWAN · OFFICIAL PLAYER IDENTITY CARD · EST. 2024', W / 2, curY + 74);
+
+  const fileName = `${player.id}-${String(player.name || 'PLAYER').replace(/\s+/g, '-')}-RDM-CARD.png`;
+  const blob = await new Promise(resolve => c.toBlob(resolve, 'image/png'));
+  const dataUrl = c.toDataURL('image/png');
+
+  const saveRes = await saveImageToDeviceGallery({ dataUrl, blob, fileName });
+  if (saveRes?.method === 'gallery') {
+    showToast('Player card saved to Gallery');
+  } else if (saveRes?.method === 'share') {
+    showToast('Select Save / Photos to store card');
+  } else {
+    showToast('Player card saved to Gallery / Downloads');
+  }
 }
 
 export function openAppUpdateSheet({
@@ -583,7 +867,7 @@ export function openAppUpdateSheet({
           <span class="sectionKicker">New Version Available</span>
           <h3>${isNative ? 'Update RDM Official' : 'Update RDM Official APK'}</h3>
         </div>
-        ${forceUpdate ? '' : '<button type="button" class="iconCloseBtn" data-close-sheet aria-label="Close">×</button>'}
+        ${forceUpdate ? '' : '<button type="button" class="iconCloseBtn" data-close-sheet aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>'}
       </div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
         <span class="metaCode">Installed: v${escHtml(currentVersion)}${escHtml(curCodeSuffix)}</span>
@@ -727,7 +1011,7 @@ export function openCustomSheet({ title, subtitle = '', bodyHtml = '', wide = fa
           <h3>${escHtml(title)}</h3>
           ${subtitle ? `<p class="sheetSub">${escHtml(subtitle)}</p>` : ''}
         </div>
-        <button type="button" class="iconCloseBtn" data-close-sheet aria-label="Close">×</button>
+        <button type="button" class="iconCloseBtn" data-close-sheet aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       </div>
       <div class="customSheetBody">${bodyHtml}</div>
     </div>

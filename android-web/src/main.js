@@ -16,6 +16,7 @@ import {
   resolvePlayerImage,
   safeExternalUrl
 } from './data/roster.js';
+import { THEMES, getThemeInfo, migrateThemeId } from './data/themes.js';
 import { ADMIN_CONSOLE_ENABLED, PORTAL_ENABLED, resolvePortalKey } from 'virtual:rdm-portal';
 import {
   adminDeleteDoc,
@@ -111,12 +112,7 @@ import {
   switchLiveInnings
 } from './utils/live-score.js';
 
-const THEMES = [
-  { id: 'crimson', label: 'RDM Crimson', desc: 'Official Mineral Chalk & RDM Crimson', swatches: ['#F6F5F0', '#FFFFFF', '#C81E25'] },
-  { id: 'floodlight', label: 'Floodlight Carbon', desc: 'Stadium Night Carbon & Championship Gold', swatches: ['#070A0F', '#0F141D', '#DC2626'] },
-  { id: 'royal', label: 'Royal Cobalt', desc: 'Crisp Daylight Frost & Midnight Cobalt', swatches: ['#F5F7FB', '#FFFFFF', '#1D4ED8'] },
-  { id: 'emerald', label: 'Pavilion Emerald', desc: 'Classic Turf Mint & Pavilion Emerald', swatches: ['#F6F9F7', '#FFFFFF', '#0F5132'] }
-];
+// Shared THEMES loaded from ./data/themes.js
 
 const ui = {
   screen: 'public', // 'public' | 'playerDetail' | 'subpage' | 'admin' | 'playerPortal' | 'portalAuth' | 'playerAuth'
@@ -275,12 +271,6 @@ function stepBackOne() {
   return false;
 }
 
-function migrateThemeId(id) {
-  if (id === 'copper' || id === 'leather' || id === 'turf' || id === 'azure' || id === 'alabaster' || id === 'daylight') return 'crimson';
-  if (id === 'carbon' || id === 'night') return 'floodlight';
-  return THEMES.some(t => t.id === id) ? id : 'crimson';
-}
-
 function loadInitialTheme() {
   try {
     const raw = localStorage.getItem('rdm-app-theme') || 'crimson';
@@ -293,7 +283,7 @@ function loadInitialTheme() {
 }
 
 function getThemeLabel(id) {
-  return THEMES.find(t => t.id === id)?.label || 'RDM Crimson';
+  return getThemeInfo(id).label;
 }
 
 function applyTheme(nextTheme) {
@@ -377,7 +367,7 @@ function renderTopBar({ title = 'RDM Official', showBack = false, showPublicNav 
          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
        </button>`;
 
-  const themeBtnHtml = `<button type="button" class="topThemeBtn" id="topThemeBtn" data-pick-theme="1" aria-label="Change theme"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-15.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2m-15.66 6.34 1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>`;
+  const themeBtnHtml = `<button type="button" class="topThemeBtn" id="topThemeBtn" data-pick-theme="1" aria-label="Change theme"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".75" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".75" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".75" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".75" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2Z"/></svg></button>`;
   const defaultRight = rightActionHtml || themeBtnHtml;
 
   return `
@@ -480,7 +470,7 @@ function renderWebFooter() {
           <button type="button" class="webFooterLink" data-open-subpage="records">Records</button>
           <button type="button" class="webFooterLink" data-open-subpage="honours">Honours</button>
           <button type="button" class="webFooterLink" data-open-subpage="download">Android App</button>
-          <button type="button" class="webFooterLink" data-ext-url="${escHtml(CLUB_INFO.captainContactUrl)}">WhatsApp Captain ↗</button>
+          <button type="button" class="webFooterLink" data-ext-url="${escHtml(CLUB_INFO.captainContactUrl)}">WhatsApp Captain</button>
           ${PORTAL_ENABLED ? `<button type="button" class="webFooterLink" id="btnFooterPlayerPortal">${activePlayer ? 'My Player Portal' : 'Player Login'}</button>` : ''}
           ${ADMIN_CONSOLE_ENABLED ? `<button type="button" class="webFooterLink" id="btnFooterAdminPortal">Admin Panel</button>` : ''}
         </div>
@@ -817,8 +807,8 @@ function renderHomeTab() {
           ` : '<p class="sectionSub">Official news, fixtures, and team notices appear here when posted by team management.</p>'}
         </div>
         ${(pinnedUpdate?.url && safeExternalUrl(pinnedUpdate.url)) ? `
-          <div style="margin-top:14px;">
-            <button type="button" class="btnSecondary btnSm" data-ext-url="${escHtml(safeExternalUrl(pinnedUpdate.url))}">Open Link ↗</button>
+          <div class="equalBtnGrid" style="margin-top:14px;">
+            <button type="button" class="btnSecondary btnSm" data-ext-url="${escHtml(safeExternalUrl(pinnedUpdate.url))}">Open Link</button>
           </div>
         ` : ''}
       </article>
@@ -1286,7 +1276,6 @@ function renderGalleryTab() {
 }
 
 function renderOfficialChannelsHtml() {
-  const extSvg = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>';
   const chIcon = name => {
     const k = String(name || '').toLowerCase();
     if (k.includes('whatsapp')) {
@@ -1349,7 +1338,7 @@ function renderOfficialChannelsHtml() {
               ${r.sub ? `<span>${escHtml(r.sub)}</span>` : ''}
             </div>
           </div>
-          <button type="button" class="btnPrimary btnSm" data-ext-url="${escHtml(r.url)}"><span>${escHtml(r.actionLabel)}</span>${extSvg}</button>
+          <button type="button" class="btnPrimary btnSm" data-ext-url="${escHtml(r.url)}"><span>${escHtml(r.actionLabel)}</span></button>
         </article>
       `).join('')}
     </div>
@@ -1375,7 +1364,7 @@ function renderMoreTab() {
       <div>
         <span class="sectionKicker">Team Hub &amp; Preferences</span>
         <h2 class="sectionTitle">Settings &amp; More</h2>
-        <p class="sectionSub">Team sections, theme studio, official channels &amp; app updates.</p>
+        <p class="sectionSub">Team sections, official channels &amp; app updates.</p>
       </div>
     </div>
 
@@ -1391,30 +1380,6 @@ function renderMoreTab() {
           <button type="button" class="moreQuickTile" data-open-subpage="${id}">
             <span class="moreQuickIcon" aria-hidden="true">${drawerIcon(id)}</span>
             <strong>${escHtml(label)}</strong>
-          </button>
-        `).join('')}
-      </div>
-    </section>
-
-    <section class="surfaceCard">
-      <div class="sectionHeader" style="margin-bottom:12px;">
-        <div>
-          <span class="sectionKicker">Theme Studio</span>
-          <h3 class="sectionTitle is-sub">Appearance &amp; Palette</h3>
-          <p class="sectionSub">Active: ${escHtml(getThemeLabel(ui.theme))}</p>
-        </div>
-      </div>
-      <div class="themeGrid">
-        ${THEMES.map(t => `
-          <button type="button" class="themeChoiceRow ${ui.theme === t.id ? 'active' : ''}" data-quick-theme="${t.id}">
-            <div class="themeSwatchGroup" aria-hidden="true">
-              ${t.swatches.map(c => `<span style="background:${c}"></span>`).join('')}
-            </div>
-            <div class="themeChoiceCopy">
-              <strong>${escHtml(t.label)}</strong>
-              <span>${escHtml(t.desc)}</span>
-            </div>
-            <span class="themeChoiceCheck">${ui.theme === t.id ? 'Active' : 'Apply'}</span>
           </button>
         `).join('')}
       </div>
@@ -1439,7 +1404,7 @@ function renderMoreTab() {
           <p class="sectionSub">${isNativePlatform() ? `Installed Build v${escHtml(state.nativeVersionName || APP_BUILD_INFO.versionName)} · Auto-Update Active` : 'Open the Android App & Updates centre'}</p>
         </div>
         <div class="rowActions">
-          <button type="button" class="btnPrimary btnSm" data-open-subpage="download">App &amp; Updates ›</button>
+          <button type="button" class="btnPrimary btnSm" data-open-subpage="download">App &amp; Updates</button>
           ${showWebInstall ? `<button type="button" class="btnSecondary btnSm" id="btnInstallWebApp">Install Web App</button>` : ''}
         </div>
       </div>
@@ -1530,7 +1495,7 @@ function renderPlayerDetailPage() {
             ${socials.map((s, idx) => {
               const url = safeExternalUrl(typeof s === 'string' ? s : s.url);
               const label = typeof s === 'string' ? `Social ${idx + 1}` : (s.name || `Social ${idx + 1}`);
-              return `<button type="button" class="linkActionBtn" data-ext-url="${escHtml(url)}">${escHtml(formatTextCase(label))} ↗</button>`;
+              return `<button type="button" class="linkActionBtn" data-ext-url="${escHtml(url)}">${escHtml(formatTextCase(label))}</button>`;
             }).join('')}
           </div>
         </section>
@@ -1574,7 +1539,7 @@ function renderTeamSubpage() {
             <span class="sectionKicker">${escHtml(formatTextCase(u.category || 'Official Update'))}${u.date ? ' · ' + escHtml(u.date) : ''}</span>
             <h3 class="sectionTitle is-sub richText" style="margin-bottom:6px;">${escHtml(formatTextCase(u.title || 'Update'))}</h3>
             <p class="richText" style="margin:0;color:var(--ink-secondary);font-size:0.88rem;">${escHtml(formatTextCase(u.text || ''))}</p>
-            ${(u.url && safeExternalUrl(u.url)) ? `<div style="margin-top:12px;"><button type="button" class="btnSecondary btnSm" data-ext-url="${escHtml(safeExternalUrl(u.url))}">Open Link ↗</button></div>` : ''}
+            ${(u.url && safeExternalUrl(u.url)) ? `<div class="equalBtnGrid" style="margin-top:12px;"><button type="button" class="btnSecondary btnSm" data-ext-url="${escHtml(safeExternalUrl(u.url))}">Open Link</button></div>` : ''}
           </article>
         `).join('')}</div>`
       : '<div class="emptyState">No official updates published yet.</div>';
@@ -2648,7 +2613,20 @@ function bindScreenEvents() {
     const p = state.players.find(x => x.id === ui.detailPlayerId);
     if (!p) return;
     try {
-      await downloadPlayerProfileCard({ player: p, brandLogo: currentLogo() });
+      const stat = state.stats.find(s => s.playerId === p.id) || null;
+      const availability = state.availability.find(a => a.playerId === p.id)?.status || '';
+      const pNameUp = String(p.name || '').trim().toUpperCase();
+      const potmCount = state.matches.filter(m => {
+        const pm = String(m?.potm || '').trim().toUpperCase();
+        return pm && (pm === p.id.toUpperCase() || (pNameUp && pm === pNameUp));
+      }).length;
+      await downloadPlayerProfileCard({
+        player: p,
+        stat,
+        availability,
+        potmCount,
+        brandLogo: currentLogo()
+      });
     } catch (_) {
       showToast('Unable to export profile card');
     }
@@ -2751,7 +2729,20 @@ function bindPlayerPortalEvents() {
 
   q('btnDownloadPortalCard')?.addEventListener('click', async () => {
     try {
-      await downloadPlayerProfileCard({ player, brandLogo: currentLogo() });
+      const stat = state.stats.find(s => s.playerId === player.id) || null;
+      const pAvail = state.availability.find(a => a.playerId === player.id)?.status || '';
+      const pNameUp = String(player.name || '').trim().toUpperCase();
+      const potmCount = state.matches.filter(m => {
+        const pm = String(m?.potm || '').trim().toUpperCase();
+        return pm && (pm === player.id.toUpperCase() || (pNameUp && pm === pNameUp));
+      }).length;
+      await downloadPlayerProfileCard({
+        player,
+        stat,
+        availability: pAvail,
+        potmCount,
+        brandLogo: currentLogo()
+      });
     } catch (_) {
       showToast('Unable to export profile card');
     }
@@ -3217,7 +3208,7 @@ function bindAdminDashboardEvents() {
             name: d.name.toUpperCase(),
             displayName: d.displayName || d.name,
             url: d.url,
-            icon: s.icon || '↗',
+            icon: s.icon === '↗' ? '' : (s.icon || ''),
             order: s.order || 9
           });
           renderApp();
@@ -3568,7 +3559,7 @@ function handleAdminCreateAction(action) {
         { name: 'url', label: 'URL', placeholder: 'https://...', required: true }
       ],
       onSubmit: async d => {
-        await adminUpsertDoc('Socials', null, { name: d.name.toUpperCase(), displayName: d.displayName || d.name, url: d.url, icon: '↗', order: state.socials.length + 1 });
+        await adminUpsertDoc('Socials', null, { name: d.name.toUpperCase(), displayName: d.displayName || d.name, url: d.url, icon: '', order: state.socials.length + 1 });
         renderApp();
         showToast('Social channel added');
       }

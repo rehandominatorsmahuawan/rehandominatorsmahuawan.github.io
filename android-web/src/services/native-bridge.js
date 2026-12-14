@@ -4,6 +4,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { Keyboard } from '@capacitor/keyboard';
 import { Browser } from '@capacitor/browser';
+import { getThemeInfo } from '../data/themes.js';
 
 const RdmUpdater = Capacitor.isNativePlatform() ? registerPlugin('RdmUpdater') : null;
 
@@ -44,18 +45,8 @@ export async function triggerWebPwaInstall() {
 }
 
 export async function syncStatusBarTheme(themeKey = 'crimson') {
-  const normalized =
-    themeKey === 'night' || themeKey === 'carbon' || themeKey === 'floodlight' ? 'floodlight' :
-    themeKey === 'emerald' ? 'emerald' :
-    themeKey === 'royal' ? 'royal' : 'crimson';
-
-  const colorMap = {
-    crimson: '#F6F5F0',
-    floodlight: '#070A0F',
-    royal: '#F4F6FA',
-    emerald: '#F4F7F5'
-  };
-  const color = colorMap[normalized] || colorMap.crimson;
+  const info = getThemeInfo(themeKey);
+  const color = info.statusBg || '#F5F5F7';
   const meta = document.getElementById('rdmThemeMeta');
   if (meta) meta.content = color;
 
@@ -63,7 +54,7 @@ export async function syncStatusBarTheme(themeKey = 'crimson') {
   try {
     await StatusBar.setOverlaysWebView({ overlay: false });
     await StatusBar.setBackgroundColor({ color });
-    await StatusBar.setStyle({ style: normalized === 'floodlight' ? Style.Dark : Style.Light });
+    await StatusBar.setStyle({ style: info.dark ? Style.Dark : Style.Light });
   } catch (_) {}
 }
 
@@ -255,4 +246,38 @@ export async function downloadApkFile(url) {
   a.click();
   a.remove();
   return true;
+}
+
+export async function saveImageToDeviceGallery({ dataUrl, blob = null, fileName = 'RDM-Player-Card.png' }) {
+  const safeName = String(fileName || 'RDM-Player-Card.png').replace(/[^a-zA-Z0-9._-]/g, '_');
+
+  if (isNativeAndroid() && RdmUpdater) {
+    const res = await RdmUpdater.saveImageToGallery({ dataUrl, fileName: safeName });
+    if (res?.saved) {
+      return { ok: true, method: res.shared ? 'share' : 'gallery', fileName: res.fileName || safeName };
+    }
+  }
+
+  let href = dataUrl;
+  let shouldRevoke = false;
+  if (blob && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+    href = URL.createObjectURL(blob);
+    shouldRevoke = true;
+  }
+
+  const a = document.createElement('a');
+  a.href = href;
+  a.download = safeName;
+  a.rel = 'noopener noreferrer';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  if (shouldRevoke) {
+    setTimeout(() => {
+      try { URL.revokeObjectURL(href); } catch (_) {}
+    }, 5000);
+  }
+
+  return { ok: true, method: 'download', fileName: safeName };
 }
