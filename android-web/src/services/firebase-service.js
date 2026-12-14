@@ -446,6 +446,8 @@ function mergeSeedPlayers(remoteDocs, profileDocs, uid) {
       if ('image' in pr && pr.image !== undefined && pr.image !== null) {
         target.image = isLegacyBrokenImage(pr.image) ? '' : String(pr.image);
       }
+    } else if (!target.image && pr.image && !isLegacyBrokenImage(pr.image)) {
+      target.image = String(pr.image);
     }
     if ('nick' in pr && pr.nick !== undefined && pr.nick !== null) {
       target.nick = String(pr.nick);

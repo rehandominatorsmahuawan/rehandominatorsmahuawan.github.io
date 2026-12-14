@@ -2,6 +2,9 @@ import '@fontsource/manrope/400.css';
 import '@fontsource/manrope/500.css';
 import '@fontsource/manrope/600.css';
 import '@fontsource/manrope/700.css';
+import '@fontsource/barlow-condensed/600.css';
+import '@fontsource/barlow-condensed/700.css';
+import '@fontsource/barlow-condensed/800.css';
 import '@fontsource/bricolage-grotesque/600.css';
 import '@fontsource/bricolage-grotesque/700.css';
 import '@fontsource/bricolage-grotesque/800.css';
@@ -378,7 +381,8 @@ function renderTopBar({ title = 'RDM Official', showBack = false, showPublicNav 
          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
        </button>`;
 
-  const defaultRight = rightActionHtml || '';
+  const themeBtnHtml = `<button type="button" class="topThemeBtn" id="topThemeBtn" data-pick-theme="1" aria-label="Change theme"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-15.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2m-15.66 6.34 1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>`;
+  const defaultRight = rightActionHtml || themeBtnHtml;
 
   return `
     <header class="topBar">
@@ -677,6 +681,7 @@ function renderHomeTab() {
   const liveMatch = state.matches.find(m => classifyMatchStatus(m) === 'LIVE');
   const upcoming = liveMatch || state.matches.find(m => classifyMatchStatus(m) === 'UPCOMING');
   const recent = state.matches.find(m => classifyMatchStatus(m) === 'COMPLETED');
+  const heroFixture = liveMatch || upcoming || recent;
   const pinnedUpdate = state.updates.find(u => u.pinned) || state.updates[0];
   const latestNews = state.news.find(n => n.pinned) || state.news[0];
   const featuredItem = pinnedUpdate || latestNews;
@@ -685,6 +690,32 @@ function renderHomeTab() {
   const vice = state.players.find(p => p.id === 'RDM003');
   const keeper = state.players.find(p => p.id === 'RDM006');
   const leaders = [captain, vice, keeper].filter(Boolean);
+
+  const heroTicketHtml = heroFixture ? `
+    <button type="button" class="heroMatchTicket" data-public-tab="matches">
+      <div class="heroTicketTop">
+        <span class="heroTicketLabel">${liveMatch ? 'Live Matchday' : upcoming ? 'Next Fixture' : 'Latest Result'}</span>
+        <span class="heroTicketMeta num">${escHtml(heroFixture.date || 'Scheduled')}${heroFixture.time ? ' · ' + escHtml(heroFixture.time) : ''}</span>
+      </div>
+      <div class="heroTicketTeams">RDM vs ${escHtml(formatTextCase(heroFixture.opponent || 'Opponent'))}</div>
+      <div class="heroTicketBottom">
+        <span>${escHtml(formatTextCase(heroFixture.venueName || heroFixture.venue || CLUB_INFO.locationLabel))}</span>
+        <span class="heroTicketAction">Match Centre ›</span>
+      </div>
+    </button>
+  ` : `
+    <button type="button" class="heroMatchTicket" data-open-subpage="records">
+      <div class="heroTicketTop">
+        <span class="heroTicketLabel">Season 2024–26</span>
+        <span class="heroTicketMeta num">${state.honours.length} Honours</span>
+      </div>
+      <div class="heroTicketTeams">${escHtml(formatTextCase(CLUB_INFO.motto))}</div>
+      <div class="heroTicketBottom">
+        <span>${escHtml(CLUB_INFO.locationLabel)}</span>
+        <span class="heroTicketAction">Team Records ›</span>
+      </div>
+    </button>
+  `;
 
   return `
     ${state.loadError ? `<div class="infoBanner"><span>${escHtml(state.loadError)}</span><button type="button" class="btnSecondary btnSm" id="btnRetrySync">Retry</button></div>` : ''}
@@ -696,55 +727,66 @@ function renderHomeTab() {
       <div class="heroBannerGrid">
         <div class="heroBannerInner">
           <div class="heroBannerTop">
+            <div class="heroCrestBadge">
+              <img src="${escHtml(currentLogo())}" alt="RDM Official Crest" referrerPolicy="no-referrer" onerror="this.onerror=null;this.src='${CLUB_INFO.logoPath}'">
+            </div>
             <div class="heroBannerCopy">
               <span class="heroEyebrow">Official Cricket Team · Est. ${escHtml(CLUB_INFO.founded)}</span>
-              <h1 class="heroDisplayTitle">${escHtml(CLUB_INFO.orgName)}</h1>
-              <p>${escHtml(CLUB_INFO.motto)}</p>
+              <h1 class="heroDisplayTitle">${escHtml(formatTextCase(CLUB_INFO.orgName))}</h1>
+              <p>${escHtml(CLUB_INFO.locationLabel)} · Limited Overs &amp; T20</p>
             </div>
           </div>
           <div class="heroBannerBottom">
-            <div class="heroBannerMeta">
-              <span>${escHtml(CLUB_INFO.locationLabel)}</span>
-              <span aria-hidden="true">·</span>
-              <span>Limited Overs &amp; T20</span>
-            </div>
             <div class="heroToolbarActions">
-              <button type="button" class="heroGhostBtn" data-public-tab="matches">Match Centre</button>
               <button type="button" class="heroPrimaryBtn" data-public-tab="squad">Explore Squad</button>
+              <button type="button" class="heroGhostBtn" data-public-tab="matches">Match Centre</button>
             </div>
           </div>
         </div>
+        ${heroTicketHtml}
       </div>
     </section>
 
     <section class="kpiStripGrid" aria-label="Team overview metrics">
-      <button type="button" class="kpiCardBtn" data-public-tab="squad">
-        <div>
+      <button type="button" class="kpiCardBtn is-featured" data-public-tab="squad">
+        <div class="kpiTopRow">
+          <span class="kpiIconBox" aria-hidden="true">${tabIcon('squad')}</span>
+          <span class="kpiArrow" aria-hidden="true">›</span>
+        </div>
+        <div class="kpiBottomBlock">
           <strong class="kpiValue num">${state.players.length}</strong>
           <span class="kpiLabel">Squad Players</span>
         </div>
-        <span class="kpiIconBox" aria-hidden="true">${tabIcon('squad')}</span>
       </button>
       <button type="button" class="kpiCardBtn" data-open-subpage="honours">
-        <div>
+        <div class="kpiTopRow">
+          <span class="kpiIconBox" aria-hidden="true">${drawerIcon('honours')}</span>
+          <span class="kpiArrow" aria-hidden="true">›</span>
+        </div>
+        <div class="kpiBottomBlock">
           <strong class="kpiValue num">${state.honours.length}</strong>
           <span class="kpiLabel">Team Honours</span>
         </div>
-        <span class="kpiIconBox" aria-hidden="true">${drawerIcon('honours')}</span>
       </button>
       <button type="button" class="kpiCardBtn" data-public-tab="matches">
-        <div>
+        <div class="kpiTopRow">
+          <span class="kpiIconBox" aria-hidden="true">${tabIcon('matches')}</span>
+          <span class="kpiArrow" aria-hidden="true">›</span>
+        </div>
+        <div class="kpiBottomBlock">
           <strong class="kpiValue num">${state.matches.length}</strong>
           <span class="kpiLabel">Matches</span>
         </div>
-        <span class="kpiIconBox" aria-hidden="true">${tabIcon('matches')}</span>
       </button>
       <button type="button" class="kpiCardBtn" data-public-tab="gallery">
-        <div>
+        <div class="kpiTopRow">
+          <span class="kpiIconBox" aria-hidden="true">${tabIcon('gallery')}</span>
+          <span class="kpiArrow" aria-hidden="true">›</span>
+        </div>
+        <div class="kpiBottomBlock">
           <strong class="kpiValue num">${state.gallery.length}</strong>
           <span class="kpiLabel">Gallery Photos</span>
         </div>
-        <span class="kpiIconBox" aria-hidden="true">${tabIcon('gallery')}</span>
       </button>
     </section>
 
@@ -797,10 +839,14 @@ function renderHomeTab() {
       <div class="leaderRow">
         ${leaders.map(p => {
           const av = avatarAttrs(p.image);
+          const code = PLAYER_CODES[p.id] || p.id;
           return `
             <button type="button" class="leaderCard" data-open-player="${escHtml(p.id)}">
-              <img class="${av.cls}" src="${escHtml(av.src)}" alt="${escHtml(p.name)}" referrerPolicy="no-referrer" onerror="this.onerror=null;this.src='${CLUB_INFO.logoPath}'">
-              <div>
+              <div class="leaderCardTop">
+                <img class="${av.cls}" src="${escHtml(av.src)}" alt="${escHtml(p.name)}" referrerPolicy="no-referrer" onerror="this.onerror=null;this.src='${CLUB_INFO.logoPath}'">
+                <span class="metaCode">${escHtml(p.jersey ? '#' + p.jersey : code)}</span>
+              </div>
+              <div class="leaderCardBody">
                 <div class="leaderCardMeta">${escHtml(formatTextCase(p.role))}</div>
                 <div class="leaderCardTitle">${escHtml(formatTextCase(p.name))}</div>
                 ${p.detail ? `<div class="leaderCardSub">${escHtml(formatTextCase(p.detail))}</div>` : ''}
@@ -936,7 +982,10 @@ function renderSquadTab() {
       <button type="button" class="btnSecondary btnSm" data-compare-players="">Compare Players</button>
     </div>
 
-    <input id="squadSearchInput" class="searchInput" type="search" placeholder="Search player name, role, or jersey..." value="${escHtml(ui.squadQuery)}">
+    <div class="searchBoxWrap">
+      <svg class="searchBoxIcon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="squadSearchInput" class="searchInput" type="search" placeholder="Search player name, role, or jersey..." value="${escHtml(ui.squadQuery)}">
+    </div>
 
     <div class="filterRow">
       ${[
@@ -1433,8 +1482,9 @@ function renderPlayerDetailPage() {
     ${renderTopBar({ title: formatTextCase(player.name), showBack: true, showPublicNav: true })}
     <div class="tabContent fullPageContent">
       <section class="fullProfileHero">
+        <div class="profileBackdropBand" aria-hidden="true"></div>
         <img class="fullProfileAvatar ${av.cls}" src="${escHtml(av.src)}" alt="${escHtml(player.name)}" referrerPolicy="no-referrer" onerror="this.onerror=null;this.src='${CLUB_INFO.logoPath}'">
-        <div>
+        <div class="fullProfileIdentity">
           <span class="metaCode">${escHtml(code)} · ${escHtml(player.id)}${player.jersey ? ' · #' + escHtml(player.jersey) : ''}</span>
           <h1 class="fullProfileName">${escHtml(formatTextCase(player.name))}</h1>
           <div class="fullProfileRole">${escHtml(formatTextCase(player.role))}</div>
@@ -1806,8 +1856,9 @@ function renderPlayerPortalScreen() {
       </div>
 
       <section class="fullProfileHero">
+        <div class="profileBackdropBand" aria-hidden="true"></div>
         <img class="fullProfileAvatar ${av.cls}" src="${escHtml(av.src)}" alt="${escHtml(player.name)}" referrerPolicy="no-referrer" onerror="this.onerror=null;this.src='${CLUB_INFO.logoPath}'">
-        <div>
+        <div class="fullProfileIdentity">
           <span class="metaCode">${escHtml(code)} · ${escHtml(player.id)}${player.jersey ? ' · #' + escHtml(player.jersey) : ''}</span>
           <h1 class="fullProfileName">${escHtml(formatTextCase(player.name))}</h1>
           <div class="fullProfileRole">${escHtml(formatTextCase(player.role))}</div>

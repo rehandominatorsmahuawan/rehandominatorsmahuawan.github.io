@@ -190,6 +190,7 @@ export function safeExternalUrl(url = '') {
 export function isLegacyBrokenImage(src = '') {
   const s = String(src || '').trim();
   if (!s || /^data:image\/svg\+xml/i.test(s)) return true;
+  if (/^data:image\//i.test(s) && s.length < 4000) return true;
   if (/(?:logo\.jpg|CRICKET_YOUR_TAGLINE_HERE|rdm_crest_emblem|^assets\/(?:rehan\.png|players\/))/i.test(s)) return true;
   return false;
 }
