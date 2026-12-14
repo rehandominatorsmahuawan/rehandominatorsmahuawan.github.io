@@ -1,16 +1,12 @@
-import '@fontsource/manrope/400.css';
-import '@fontsource/manrope/500.css';
-import '@fontsource/manrope/600.css';
-import '@fontsource/manrope/700.css';
-import '@fontsource/barlow-condensed/600.css';
-import '@fontsource/barlow-condensed/700.css';
-import '@fontsource/barlow-condensed/800.css';
-import '@fontsource/bricolage-grotesque/600.css';
-import '@fontsource/bricolage-grotesque/700.css';
-import '@fontsource/bricolage-grotesque/800.css';
+import '@fontsource/plus-jakarta-sans/400.css';
+import '@fontsource/plus-jakarta-sans/500.css';
+import '@fontsource/plus-jakarta-sans/600.css';
+import '@fontsource/plus-jakarta-sans/700.css';
+import '@fontsource/outfit/500.css';
+import '@fontsource/outfit/600.css';
+import '@fontsource/outfit/700.css';
 import '@fontsource/jetbrains-mono/500.css';
 import '@fontsource/jetbrains-mono/600.css';
-import '@fontsource/jetbrains-mono/700.css';
 import {
   APP_BUILD_INFO,
   CLUB_INFO,
@@ -1131,7 +1127,7 @@ function renderMatchesTab() {
       ${renderMatchSummaryStripHtml(matchStats)}
       ${bestInfo ? `<div style="margin-bottom:4px;">${renderBestMatchCardHtml(bestInfo, { compact: false })}</div>` : ''}
       ${state.matches.length ? `
-        <div class="filterRow">
+        <div class="filterRow filterRowAuto">
           ${statusTabs.map(([k, label, cnt]) => `<button type="button" class="segTab ${ui.matchesStatusFilter === k ? 'active' : ''}" data-matches-status-filter="${k}">${label} (${cnt})</button>`).join('')}
         </div>
       ` : ''}
@@ -1154,9 +1150,9 @@ function renderMatchesTab() {
     </div>
     <div class="filterRow">
       ${[
-        ['fixtures', 'Fixtures & Results'],
+        ['fixtures', 'Fixtures'],
         ['xi', 'Playing XI'],
-        ['tournaments', 'Tournaments & Records']
+        ['tournaments', 'Tournaments']
       ].map(([id, label]) => `<button type="button" class="segTab ${ui.matchesSubTab === id ? 'active' : ''}" data-matches-sub="${id}">${label}</button>`).join('')}
     </div>
     ${body}
@@ -1259,7 +1255,7 @@ function renderGalleryTab() {
     </div>
 
     <div class="filterRow">
-      ${albums.map(alb => `<button type="button" class="segTab ${ui.galleryAlbum === alb ? 'active' : ''}" data-gallery-album="${alb}">${escHtml(formatTextCase(alb))}</button>`).join('')}
+      ${albums.map(alb => `<button type="button" class="segTab ${ui.galleryAlbum === alb ? 'active' : ''}" data-gallery-album="${alb}">${escHtml(alb === 'ALL' ? 'All Photos' : formatTextCase(alb))}</button>`).join('')}
     </div>
 
     ${items.length ? `
@@ -1492,7 +1488,7 @@ function renderPlayerDetailPage() {
           ${player.nick ? `<p class="sectionSub" style="margin-top:6px;">Nickname: ${escHtml(formatTextCase(player.nick))}</p>` : ''}
           ${availability?.status ? `<p class="sectionSub" style="margin-top:4px;font-weight:700;color:var(--brand-text);">Match Status: ${escHtml(formatTextCase(availability.status))}</p>` : ''}
         </div>
-        <div class="rowActions" style="justify-content:center;">
+        <div class="profileCardActions">
           <button type="button" class="btnPrimary btnSm" id="btnDownloadDetailCard">Download Player Card</button>
           ${PORTAL_ENABLED ? `<button type="button" class="btnSecondary btnSm" id="btnDetailPlayerPortal" data-detail-login-player="${escHtml(player.id)}">${(isVerifiedPlayer(player.id) || isVerifiedAdmin()) ? 'Edit My Profile' : 'Player Login'}</button>` : ''}
         </div>
@@ -1655,7 +1651,7 @@ function renderTeamSubpage() {
           <span class="metaCode">${isNativePlatform() ? `Installed: v${escHtml(upd.currentVersion)} (Code ${Number(upd.currentCode) || APP_BUILD_INFO.versionCode})${escHtml(otaLabel)}` : `Web Version: v${escHtml(upd.currentVersion)}`}</span>
           <span class="metaCode">Latest APK: v${escHtml(upd.latestVersion)} (Code ${Number(upd.latestCode) || APP_BUILD_INFO.versionCode})</span>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <div class="equalBtnGrid">
           ${isNativeAndroid()
             ? (upd.hasUpdate ? `<button type="button" class="btnPrimary btnSm" id="btnDownloadLatestApk">Update In-Place (v${escHtml(upd.latestVersion)})</button>` : '')
             : `<button type="button" class="btnPrimary btnSm" id="btnDownloadLatestApk">Download Latest APK (v${escHtml(upd.latestVersion)})</button>`}
@@ -1865,7 +1861,7 @@ function renderPlayerPortalScreen() {
           ${player.detail ? `<p class="fullProfileMeta richText" style="margin:6px auto 0;">${escHtml(formatTextCase(player.detail))}</p>` : ''}
           ${player.nick ? `<p class="sectionSub" style="margin-top:6px;">Nickname: ${escHtml(formatTextCase(player.nick))}</p>` : ''}
         </div>
-        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;">
+        <div class="profileCardActions">
           <button type="button" class="btnPrimary btnSm" id="btnPortalPhoto"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>Change Photo</span></button>
           <button type="button" class="btnSecondary btnSm" id="btnPortalResetPhoto">Use RDM Logo</button>
           <button type="button" class="btnSecondary btnSm" id="btnDownloadPortalCard"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Download Card</span></button>
@@ -1879,7 +1875,7 @@ function renderPlayerPortalScreen() {
             <h2 class="sectionTitle is-sub">My Match Availability</h2>
             <p class="sectionSub" style="font-weight:700;color:var(--brand-text);">Current: ${escHtml(formatTextCase(availability))}</p>
           </div>
-          <div class="rowActions">
+          <div class="equalBtnGrid availEqualGrid">
             <button type="button" class="btnPrimary btnSm" id="btnPortalAvailYes">Available</button>
             <button type="button" class="btnSecondary btnSm" id="btnPortalAvailNo">Unavailable</button>
           </div>
@@ -3973,10 +3969,10 @@ function openLiveScorecardSheet(docId) {
         <span>RDM: ${escHtml(strat.ourDisplay)}</span>
         <span>${escHtml(oppName)}: ${escHtml(strat.oppDisplay)}</span>
       </div>
-      <div class="filterRow" style="margin-bottom:10px;">
+      <div class="filterRow filterRowAuto" style="margin-bottom:10px;">
         <button type="button" class="segTab ${activeTab === 'strategy' ? 'active' : ''}" data-live-sc-tab="strategy">Summary</button>
         <button type="button" class="segTab ${activeTab === 'scorecard' ? 'active' : ''}" data-live-sc-tab="scorecard">Scorecard</button>
-        <button type="button" class="segTab ${activeTab === 'graphs' ? 'active' : ''}" data-live-sc-tab="graphs">Overs &amp; Graphs</button>
+        <button type="button" class="segTab ${activeTab === 'graphs' ? 'active' : ''}" data-live-sc-tab="graphs">Overs &amp; Stats</button>
         <button type="button" class="segTab ${activeTab === 'balls' ? 'active' : ''}" data-live-sc-tab="balls">Balls</button>
       </div>
       ${tabHtml}
