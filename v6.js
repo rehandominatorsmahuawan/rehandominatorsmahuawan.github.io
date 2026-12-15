@@ -1316,7 +1316,7 @@ window.rdmEnhanceMatchCentre = function () {
     }
     const venueText = m.venueName || m.venue || '';
     if (venueText && !el.querySelector('.proMapCardBlock')) {
-      const mapRow = `<div class="matchVenueMapRow"><a class="tinyBtn mapBtn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venueText)}">View Venue on Map ↗</a></div>`;
+      const mapRow = `<div class="matchVenueMapRow"><a class="tinyBtn mapBtn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venueText)}">View Venue on Map</a></div>`;
       if (actionsEl) actionsEl.insertAdjacentHTML('beforebegin', mapRow);
       else el.insertAdjacentHTML('beforeend', mapRow);
     }
@@ -1366,7 +1366,7 @@ function v6Poster(id) {
   const box = document.createElement('div');
   box.id = 'v6PosterModal';
   box.className = 'modal show rdmUnifiedModal';
-  box.innerHTML = `<div class="dialog rdmUnifiedDialog matchPosterDialog"><button class="close" type="button" aria-label="Close">×</button><div class="matchPosterCard"><span class="sectionKicker">Rehan Dominators Mahuawan</span><h2>RDM vs ${esc(m.opponent || 'Opponent')}</h2><p class="posterMeta">${esc(m.date || '')} · ${esc(m.venue || '')}</p>${m.ourScore || m.oppScore ? `<div class="posterScore">${esc(m.ourScore || '—')}${m.oppScore ? ' — ' + esc(m.oppScore) : ''}</div>` : ''}<p>${esc(m.note || 'Upcoming Match')}</p><small>One Team · One Dream · One Domination</small></div></div>`;
+  box.innerHTML = `<div class="dialog rdmUnifiedDialog matchPosterDialog"><button class="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button><div class="matchPosterCard"><span class="sectionKicker">Rehan Dominators Mahuawan</span><h2>RDM vs ${esc(m.opponent || 'Opponent')}</h2><p class="posterMeta">${esc(m.date || '')} · ${esc(m.venue || '')}</p>${m.ourScore || m.oppScore ? `<div class="posterScore">${esc(m.ourScore || '—')}${m.oppScore ? ' — ' + esc(m.oppScore) : ''}</div>` : ''}<p>${esc(m.note || 'Upcoming Match')}</p><small>One Team · One Dream · One Domination</small></div></div>`;
   document.body.appendChild(box);
   box.querySelector('.close').onclick = () => box.remove();
   box.addEventListener('click', e => { if (e.target === box) box.remove(); });
@@ -1662,7 +1662,7 @@ window.openAdminSectionManager = function (type) {
     document.body.appendChild(m);
   }
   m.className = 'modal show rdmUnifiedModal';
-  m.innerHTML = `<div class="dialog publicDialog rdmAdminManagerDialog" role="dialog" aria-modal="true"><button class="close" type="button" aria-label="Close">×</button><div class="adminManagerHead"><span class="sectionKicker">Command Console</span><h2>${spec.title}</h2><p>${spec.sub}</p></div>${spec.top}${spec.body}</div>`;
+  m.innerHTML = `<div class="dialog publicDialog rdmAdminManagerDialog" role="dialog" aria-modal="true"><button class="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button><div class="adminManagerHead"><span class="sectionKicker">Command Console</span><h2>${spec.title}</h2><p>${spec.sub}</p></div>${spec.top}${spec.body}</div>`;
   const close = () => { _rdmCurrentAdminManager = null; window._admMgrFilter = ''; m.remove(); };
   m.querySelector('.close').onclick = close;
   m.onclick = e => { if (e.target === m) close(); };
@@ -1711,7 +1711,7 @@ window.refreshAdminWorkspaceKpis = function () {
   if (sideBtn) sideBtn.textContent = `Squad Profiles (${nPlayers})`;
   const authSlot = document.getElementById('adminSessionAuthSlot');
   if (authSlot) {
-    authSlot.innerHTML = `<a class="secondary" href="./">Public Website ↗</a>`;
+    authSlot.innerHTML = `<a class="secondary" href="./">Public Website</a>`;
   }
 };
 
@@ -1732,7 +1732,7 @@ function v61Admin(force = false) {
   const nNews = Array.isArray(window.D?.news) ? D.news.length : 0;
   const nUpdates = Array.isArray(window.RDM_UPDATES) ? RDM_UPDATES.length : 0;
   const nGallery = Array.isArray(window.D?.gallery) ? D.gallery.length : 0;
-  const publicSiteBtnHtml = `<a class="secondary" href="./">Public Website ↗</a>`;
+  const publicSiteBtnHtml = `<a class="secondary" href="./">Public Website</a>`;
 
   const jump = id => `document.getElementById('${id}')?.scrollIntoView({behavior:'smooth',block:'start'})`;
 
@@ -1752,7 +1752,7 @@ function v61Admin(force = false) {
         <button type="button" onclick="${jump('adminFirebaseEmailCard')}">Auth Email SDK</button>
       </nav>
       <div class="adminSideFooter">
-        <a class="secondary" href="./portals.html" target="_blank" rel="noopener">Portals Hub ↗</a>
+        <a class="secondary" href="./portals.html" target="_blank" rel="noopener">Portals Hub</a>
         <button type="button" class="primary" id="adminInstallAppBtn" data-rdm-install-btn>Install Admin App</button>
       </div>
     </aside>
@@ -1884,7 +1884,7 @@ function v62Modal(title, fields, values, onSave) {
     if (f.type === 'select') return `<label class="${f.full ? 'full' : ''}">${f.label}<select data-k="${f.k}">${f.options.map(o => `<option value="${esc(o)}" ${String(values[f.k] || '') === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
     return `<label class="${f.full ? 'full' : ''}">${f.label}<input data-k="${f.k}" type="${f.type || 'text'}" value="${val}" placeholder="${esc(f.ph || '')}"></label>`;
   }).join('');
-  m.innerHTML = `<form class="dialog rdmUnifiedDialog"><button class="close" type="button">×</button><h2>${title}</h2><div class="v62Grid">${html}</div><button class="primary wide" type="submit">Save &amp; Sync</button></form>`;
+  m.innerHTML = `<form class="dialog rdmUnifiedDialog"><button class="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button><h2>${title}</h2><div class="v62Grid">${html}</div><button class="primary wide" type="submit">Save &amp; Sync</button></form>`;
   document.body.appendChild(m);
   m.querySelector('.close').onclick = () => m.remove();
   m.addEventListener('click', e => { if (e.target === m) m.remove(); });

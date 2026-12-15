@@ -90,8 +90,8 @@
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 
-  <link rel="stylesheet" href="style.css?v=36.0.0">
-  <link rel="stylesheet" href="rdm-v6890-fix.css?v=36.0.0">
+  <link rel="stylesheet" href="style.css?v=37.0.0">
+  <link rel="stylesheet" href="rdm-v6890-fix.css?v=37.0.0">
   <script>(function(){try{if(window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true)document.documentElement.classList.add('rdm-standalone');}catch(e){}})();</script>
 
   <meta property="og:type" content="website">
@@ -127,7 +127,7 @@
     "logo": "assets/rdm-logo.png?v=24000"
   }
   </script>
-  <script>(function(){try{var m=localStorage.getItem('rdm-theme')||'dark';if(!/^(auto|light|dark)$/.test(m))m='dark';var d=m==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):m;document.documentElement.dataset.rdmThemeMode=m;document.documentElement.dataset.rdmTheme=d;}catch(e){document.documentElement.dataset.rdmThemeMode='dark';document.documentElement.dataset.rdmTheme='dark';}})();</script>
+  <script>(function(){try{var m=localStorage.getItem('rdm-theme')||'dark';var DARK=/^(dark|floodlight|obsidian|midnight|turf-night|amethyst|ember|arctic-dark|graphite)$/;var OK=/^(auto|light|dark|floodlight|crimson|royal|emerald|saffron|gold|violet|teal|rose|indigo|jade|amber|cyan|obsidian|midnight|turf-night|amethyst|ember|arctic-dark|graphite)$/;if(!OK.test(m))m='dark';var d=m==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):m;document.documentElement.dataset.rdmThemeMode=m;document.documentElement.dataset.rdmTheme=d;document.documentElement.dataset.rdmScheme=DARK.test(d)?'dark':'light';}catch(e){document.documentElement.dataset.rdmThemeMode='dark';document.documentElement.dataset.rdmTheme='dark';document.documentElement.dataset.rdmScheme='dark';}})();</script>
 </head>
 <body>
   <header class="top">
@@ -162,6 +162,13 @@
     </nav>
 
     <div class="headActions">
+      <button type="button" class="topWebsiteCircleBtn" id="topWebsiteAlertBtn" aria-label="Team Alerts and Permissions" title="Team Alerts &amp; Permissions">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="topWebsiteAlertDot" id="topWebsiteAlertDot" hidden></span>
+      </button>
+      <button type="button" class="topWebsiteCircleBtn topWebsiteThemeBtn" id="topWebsiteThemeBtn" aria-label="Switch Website Theme" title="Website Theme &amp; Colors">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+      </button>
       <a class="primary headPortalsCta" href="portals.html">Portals</a>
       <button type="button" class="tinyBtn mobileMenuBtn" id="mobileMenuBtn" aria-label="Toggle Menu" aria-expanded="false">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
@@ -193,7 +200,7 @@
           <div class="actions homeActions">
             <button class="primary" data-go="squad">Explore 17-Man Squad</button>
             <button class="secondary" data-go="matches">Match Centre</button>
-            <a class="heroTextLink" href="https://wa.me/918521254605" target="_blank" rel="noopener">Contact Captain ↗</a>
+            <a class="heroTextLink" href="https://wa.me/918521254605" target="_blank" rel="noopener">Contact Captain</a>
           </div>
         </div>
 
@@ -467,7 +474,7 @@
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
           <input id="playerSearch" class="searchPlayer" type="search" autocomplete="off" placeholder="Search by player name, role, or RDM ID..." aria-label="Search squad players by name or role">
-          <button id="squadSearchClear" class="squadSearchClear" type="button" aria-label="Clear search" hidden>×</button>
+          <button id="squadSearchClear" class="squadSearchClear" type="button" aria-label="Clear search" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
         </div>
         <div class="squadRoleFilters" id="squadRoleFilters" role="group" aria-label="Filter players by role">
           <button type="button" class="squadRoleBtn active" data-role="ALL">All</button>
@@ -633,7 +640,7 @@
           <small>WhatsApp &amp; Match Inquiries · +91 85212 54605 · Mahuawan, Gopalganj, Bihar</small>
         </div>
         <div class="teamContactBarActions">
-          <a class="primary" href="https://wa.me/918521254605" target="_blank" rel="noopener">WhatsApp Captain ↗</a>
+          <a class="primary" href="https://wa.me/918521254605" target="_blank" rel="noopener">WhatsApp Captain</a>
           <a class="secondary" href="tel:+918521254605">Call +91 85212 54605</a>
         </div>
       </div>
@@ -732,7 +739,7 @@
       </div>
 
       <div class="footerActionsRow">
-        <a class="tinyBtn footerPortalHomeLink" href="./">Public Website ↗</a>
+        <a class="tinyBtn footerPortalHomeLink" href="./">Public Website</a>
         <div class="themeControl" id="themeControl">
           <button type="button" class="themeToggle" id="themeToggle" aria-label="Theme" aria-expanded="false">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-15.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2m-15.66 6.34 1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
@@ -766,7 +773,7 @@
 
   <div class="modal" id="editor">
     <form class="dialog" id="editForm">
-      <button class="close" type="button" aria-label="Close">×</button>
+      <button class="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       <h2 id="editTitle">Edit</h2>
       <div id="editFields"></div>
       <button class="primary wide">Save</button>
@@ -775,7 +782,7 @@
 
   <div class="modal" id="cropModal">
     <div class="dialog">
-      <button class="close" type="button" aria-label="Close">×</button>
+      <button class="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       <h2>Adjust Profile Photo</h2>
       <p class="cropHelp">Drag photo and adjust zoom to frame your circular profile portrait</p>
       <div class="cropStage"><canvas id="cropCanvas" width="320" height="320"></canvas></div>
@@ -786,7 +793,7 @@
 
   <div class="modal" id="lightbox">
     <div class="light">
-      <button class="close" type="button" aria-label="Close">×</button>
+      <button class="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       <img id="lightImg" alt="Gallery preview" referrerPolicy="no-referrer">
     </div>
   </div>
@@ -797,34 +804,37 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-  <script defer src="firebase-config.js?v=36.0.0"></script>
-  <script defer src="app.js?v=36.0.0"></script>
-  <script defer src="firebase-login.js?v=36.0.0"></script>
-  <script defer src="access-links.js?v=36.0.0"></script>
-  <script defer src="firebase-backend.js?v=36.0.0"></script>
-  <script defer src="enhancements.js?v=36.0.0"></script>
-  <script defer src="admin-player-manager.js?v=36.0.0"></script>
-  <script defer src="admin-auth-email.js?v=36.0.0"></script>
-  <script defer src="assets/d3.min.js?v=36.0.0"></script>
-  <script defer src="live-score.js?v=36.0.0"></script>
-  <script defer src="v6.js?v=36.0.0"></script>
-  <script defer src="gallery-v686.js?v=36.0.0"></script>
-  <script defer src="updates.js?v=36.0.0"></script>
-  <script defer src="forms-v6821.js?v=36.0.0"></script>
+  <script defer src="firebase-config.js?v=37.0.0"></script>
+  <script defer src="app.js?v=37.0.0"></script>
+  <script defer src="firebase-login.js?v=37.0.0"></script>
+  <script defer src="access-links.js?v=37.0.0"></script>
+  <script defer src="firebase-backend.js?v=37.0.0"></script>
+  <script defer src="enhancements.js?v=37.0.0"></script>
+  <script defer src="admin-player-manager.js?v=37.0.0"></script>
+  <script defer src="admin-auth-email.js?v=37.0.0"></script>
+  <script defer src="assets/d3.min.js?v=37.0.0"></script>
+  <script defer src="live-score.js?v=37.0.0"></script>
+  <script defer src="v6.js?v=37.0.0"></script>
+  <script defer src="gallery-v686.js?v=37.0.0"></script>
+  <script defer src="updates.js?v=37.0.0"></script>
+  <script defer src="forms-v6821.js?v=37.0.0"></script>
 
   <script>(function(){
     var control=document.getElementById('themeControl'),toggle=document.getElementById('themeToggle'),toggleLabel=document.getElementById('themeToggleLabel'),menu=document.getElementById('themeMenu');
     var mq=window.matchMedia('(prefers-color-scheme: dark)');
-    var labels={auto:'Auto',light:'Daylight',dark:'Night Pro'};
-    function mode(){var m=localStorage.getItem('rdm-theme')||'dark';return /^(auto|light|dark)$/.test(m)?m:'dark'}
+    var DARK=/^(dark|floodlight|obsidian|midnight|turf-night|amethyst|ember|arctic-dark|graphite)$/;
+    var OK=/^(auto|light|dark|floodlight|crimson|royal|emerald|saffron|gold|violet|teal|rose|indigo|jade|amber|cyan|obsidian|midnight|turf-night|amethyst|ember|arctic-dark|graphite)$/;
+    var labels={auto:'Auto',light:'Daylight',dark:'Floodlight Carbon',floodlight:'Floodlight Carbon',crimson:'RDM Crimson',royal:'Royal Cobalt',emerald:'Pavilion Emerald',saffron:'Bharat Saffron',gold:'Trophy Gold',violet:'Imperial Plum',teal:'Coastal Teal',rose:'Sunset Rose',indigo:'Deccan Indigo',jade:'Outfield Jade',amber:'Pitch Terracotta',cyan:'Glacier Cyan',obsidian:'Obsidian Gold',midnight:'Midnight Sapphire','turf-night':'Night Outfield',amethyst:'Dusk Amethyst',ember:'Volcanic Ember','arctic-dark':'Nordic Cyber',graphite:'Titanium Pro'};
+    function mode(){var m=localStorage.getItem('rdm-theme')||'dark';return OK.test(m)?m:'dark'}
     function resolved(m){return m==='auto'?(mq.matches?'dark':'light'):m}
     function paint(m){
       var d=resolved(m);
       document.documentElement.dataset.rdmThemeMode=m;
       document.documentElement.dataset.rdmTheme=d;
+      document.documentElement.dataset.rdmScheme=DARK.test(d)?'dark':'light';
       if(toggle){
-        if(toggleLabel)toggleLabel.textContent='Theme: '+(labels[m]||'Auto');
-        else toggle.textContent='Theme: '+(labels[m]||'Auto');
+        if(toggleLabel)toggleLabel.textContent='Theme: '+(labels[m]||'Theme');
+        else toggle.textContent='Theme: '+(labels[m]||'Theme');
         toggle.setAttribute('aria-label','Theme: '+m);
       }
       document.querySelectorAll('[data-theme-mode]').forEach(function(b){
@@ -834,11 +844,13 @@
       });
     }
     function choose(m){
+      if(!OK.test(m))m='crimson';
       localStorage.setItem('rdm-theme',m);
       paint(m);
       if(menu)menu.hidden=true;
       if(toggle)toggle.setAttribute('aria-expanded','false');
     }
+    window.__rdmPaintTheme=paint;
     paint(mode());
 
     var nav=document.getElementById('nav'),
@@ -875,6 +887,12 @@
       if(control&&toggle&&menu){
         if(e.target===toggle||toggle.contains(e.target)){
           e.stopPropagation();
+          if(typeof window.rdmOpenThemeSheet==='function'){
+            menu.hidden=true;
+            toggle.setAttribute('aria-expanded','false');
+            window.rdmOpenThemeSheet();
+            return;
+          }
           menu.hidden=!menu.hidden;
           toggle.setAttribute('aria-expanded',String(!menu.hidden));
           return;
@@ -926,10 +944,10 @@
     }
   })();</script>
 
-  <script defer src="rdm-v6900.js?v=36.0.0"></script>
-  <script defer src="rdm-v6901.js?v=36.0.0"></script>
-  <script defer src="rdm-v6902.js?v=36.0.0"></script>
-  <script defer src="rdm-global-mini.js?v=36.0.0"></script>
-  <script defer src="rdm-pwa.js?v=36.0.0"></script>
+  <script defer src="rdm-v6900.js?v=37.0.0"></script>
+  <script defer src="rdm-v6901.js?v=37.0.0"></script>
+  <script defer src="rdm-v6902.js?v=37.0.0"></script>
+  <script defer src="rdm-global-mini.js?v=37.0.0"></script>
+  <script defer src="rdm-pwa.js?v=37.0.0"></script>
 </body>
 </html>

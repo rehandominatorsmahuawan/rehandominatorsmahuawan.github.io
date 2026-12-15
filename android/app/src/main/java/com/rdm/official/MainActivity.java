@@ -8,5 +8,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(RdmUpdaterPlugin.class);
         super.onCreate(savedInstanceState);
+        RdmNotificationHelper.ensureChannel(this);
+        RdmNotificationHelper.scheduleBackgroundSync(this);
     }
 }

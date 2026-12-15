@@ -251,27 +251,33 @@ export async function downloadApkFile(url) {
 export async function saveImageToDeviceGallery({ dataUrl, blob = null, fileName = 'RDM-Player-Card.png' }) {
   const safeName = String(fileName || 'RDM-Player-Card.png').replace(/[^a-zA-Z0-9._-]/g, '_');
 
-  if (isNativeAndroid() && RdmUpdater) {
-    const res = await RdmUpdater.saveImageToGallery({ dataUrl, fileName: safeName });
-    if (res?.saved) {
-      return { ok: true, method: res.shared ? 'share' : 'gallery', fileName: res.fileName || safeName };
+  if (isNativeAndroid() && RdmUpdater && dataUrl) {
+    try {
+      const res = await RdmUpdater.saveImageToGallery({ dataUrl, fileName: safeName });
+      if (res?.saved) {
+        return { ok: true, method: res.shared ? 'share' : 'gallery', fileName: res.fileName || safeName };
+      }
+    } catch (_) {
+      // Fallback cleanly to browser Share / Blob download if OTA JS runs on older APK shell
     }
   }
 
-  let href = dataUrl;
+  let href = dataUrl || '';
   let shouldRevoke = false;
   if (blob && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
     href = URL.createObjectURL(blob);
     shouldRevoke = true;
   }
 
-  const a = document.createElement('a');
-  a.href = href;
-  a.download = safeName;
-  a.rel = 'noopener noreferrer';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
+  if (href) {
+    const a = document.createElement('a');
+    a.href = href;
+    a.download = safeName;
+    a.rel = 'noopener noreferrer';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
 
   if (shouldRevoke) {
     setTimeout(() => {
@@ -281,3 +287,109 @@ export async function saveImageToDeviceGallery({ dataUrl, blob = null, fileName 
 
   return { ok: true, method: 'download', fileName: safeName };
 }
+
+export async function getAllAppPermissions() {
+  if (isNativeAndroid() && RdmUpdater) {
+    try {
+      const res = await RdmUpdater.getPermissionStates();
+      return {
+        notifications: Boolean(res?.notifications),
+        media: Boolean(res?.media),
+        camera: Boolean(res?.camera),
+        installUpdates: Boolean(res?.installUpdates),
+        allRuntimeGranted: Boolean(res?.allRuntimeGranted),
+        native: true
+      };
+    } catch (_) {}
+  }
+
+  const notifState = typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
+  return {
+    notifications: notifState === 'granted',
+    notificationState: notifState,
+    media: true,
+    camera: true,
+    installUpdates: true,
+    allRuntimeGranted: notifState === 'granted',
+    native: false
+  };
+}
+
+export async function requestAllAppPermissions() {
+  if (isNativeAndroid() && RdmUpdater) {
+    try {
+      await RdmUpdater.requestRdmPermissions();
+      await new Promise(r => setTimeout(r, 350));
+      return await getAllAppPermissions();
+    } catch (_) {}
+  }
+
+  if (typeof Notification !== 'undefined' && typeof Notification.requestPermission === 'function') {
+    try {
+      await Notification.requestPermission();
+    } catch (_) {}
+  }
+  return await getAllAppPermissions();
+}
+
+export async function openAppNotificationSettings() {
+  if (isNativeAndroid() && RdmUpdater) {
+    try {
+      const res = await RdmUpdater.openAppSettings();
+      return Boolean(res?.opened);
+    } catch (_) {}
+  }
+  return false;
+}
+
+export async function sendSystemNotification({ title, body, tag = 'updates', id }) {
+  const safeTitle = String(title || 'Rehan Dominators Mahuawan');
+  const safeBody = String(body || 'New update available in RDM Official.');
+
+  if (isNativeAndroid() && RdmUpdater) {
+    try {
+      const res = await RdmUpdater.showNotification({
+        title: safeTitle,
+        body: safeBody,
+        tag,
+        id: Number(id) || Math.floor(Date.now() % 100000)
+      });
+      if (res?.posted) return true;
+    } catch (_) {}
+  }
+
+  if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+    try {
+      if (navigator.serviceWorker?.ready) {
+        const reg = await navigator.serviceWorker.ready;
+        if (reg?.showNotification) {
+          await reg.showNotification(safeTitle, {
+            body: safeBody,
+            icon: '/assets/rdm-logo.png',
+            badge: '/assets/rdm-logo.png',
+            tag: `rdm-${tag}`
+          });
+          return true;
+        }
+      }
+      new Notification(safeTitle, {
+        body: safeBody,
+        icon: '/assets/rdm-logo.png',
+        tag: `rdm-${tag}`
+      });
+      return true;
+    } catch (_) {}
+  }
+  return false;
+}
+
+export async function syncNativeNotificationBaseline() {
+  if (!isNativeAndroid() || !RdmUpdater) return false;
+  try {
+    const res = await RdmUpdater.syncNotificationBaseline();
+    return Boolean(res?.scheduled);
+  } catch (_) {
+    return false;
+  }
+}
+

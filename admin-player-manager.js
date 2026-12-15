@@ -145,7 +145,7 @@
           </div>
           <div class="accessLinkBtns">
             <button type="button" class="tinyBtn" data-copy-url="${escHtml(url)}">Copy</button>
-            <a class="tinyBtn" href="${escHtml(url)}" target="_blank" rel="noopener">Open ↗</a>
+            <a class="tinyBtn" href="${escHtml(url)}" target="_blank" rel="noopener">Open</a>
           </div>
         </div>
         <input class="accessLinkInput" type="text" readonly value="${escHtml(url)}" aria-label="${escHtml(mini(p.name))} portal link" onclick="this.select()">
@@ -169,7 +169,7 @@
             </div>
             <div class="accessLinkBtns">
               <button type="button" class="tinyBtn" data-copy-url="${escHtml(portalsUrl)}">Copy</button>
-              <a class="primary" href="./portals.html" target="_blank" rel="noopener">Open Hub ↗</a>
+              <a class="primary" href="./portals.html" target="_blank" rel="noopener">Open Hub</a>
             </div>
           </div>
           <input class="accessLinkInput" type="text" readonly value="${escHtml(portalsUrl)}" aria-label="Portals directory URL" onclick="this.select()">
@@ -182,7 +182,7 @@
             </div>
             <div class="accessLinkBtns">
               <button type="button" class="tinyBtn" data-copy-url="${escHtml(base)}">Copy</button>
-              <a class="tinyBtn" href="${escHtml(base)}" target="_blank" rel="noopener">Open ↗</a>
+              <a class="tinyBtn" href="${escHtml(base)}" target="_blank" rel="noopener">Open</a>
             </div>
           </div>
           <input class="accessLinkInput" type="text" readonly value="${escHtml(base)}" aria-label="Public website link" onclick="this.select()">

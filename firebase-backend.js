@@ -807,7 +807,7 @@ function profileHtml(p, editable = false) {
             <strong>${esc(mini(s.name || ('Social ' + (i + 1))))}</strong>
             ${href ? `<small>${esc(href.replace(/^https?:\/\/(www\.)?/i, '').slice(0, 42))}</small>` : ''}
           </div>
-          ${href ? `<a class="tinyBtn" href="${esc(href)}" target="_blank" rel="noopener">Open ↗</a>` : ''}
+          ${href ? `<a class="tinyBtn" href="${esc(href)}" target="_blank" rel="noopener">Open</a>` : ''}
         </div>`;
       }).join('')}</div>`
     : '<p class="mutedMini">No social links added yet</p>';
@@ -847,6 +847,8 @@ function profileHtml(p, editable = false) {
         <button type="button" class="secondary" id="playerInstallAppBtn" data-rdm-install-btn>Install My App</button>
       </div>
     </div>` : `<div class="publicProfileFooterActions" style="margin-top:4px;">
+      <button type="button" class="primary" onclick="window.rdmDownloadPlayerCardById?.('${esc(p.id)}')">Download Player Card</button>
+      <button type="button" class="secondary shareProfileBtn" data-share-player="${esc(p.id)}">Share Player Profile</button>
       <button type="button" class="secondary" onclick="document.getElementById('publicProfileModal')?.classList.remove('show');window.openPlayerComparison?.('${esc(p.id)}')">Compare Player</button>
     </div>`}
   </article>`;
@@ -1006,17 +1008,17 @@ render = function () {
     : '<div class="empty">No gallery photo added yet</div>';
 
   q('#socialList').innerHTML = D.socials.map((o, i) => {
-    o = Array.isArray(o) ? { name: o[0], url: o[1], icon: '↗' } : o;
+    o = Array.isArray(o) ? { name: o[0], url: o[1], icon: '' } : o;
     const svg = window.rdmSocialSvg?.(o.name) || '';
+    const globeSvg = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
     const media = (o.image && !/CRICKET_YOUR_TAGLINE_HERE|logo\.jpg/i.test(o.image))
       ? `<img src="${esc(o.image)}" alt="${esc(o.name)}">`
-      : (svg || `<span>${esc(o.icon || '↗')}</span>`);
+      : (svg || globeSvg);
     const titleText = String(o.displayName || o.name || '').trim();
     const rawName = String(o.name || '').trim();
     const showPlatform = Boolean(rawName && titleText && rawName.toLowerCase() !== titleText.toLowerCase());
-    const extSvg = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>';
     const open = o.url
-      ? `<a class="primary socialAction" href="${esc(safeUrl(o.url))}" target="_blank" rel="noopener">Open ${extSvg}</a>`
+      ? `<a class="primary socialAction" href="${esc(safeUrl(o.url))}" target="_blank" rel="noopener">Open</a>`
       : `<button class="secondary socialAction" disabled>Pending</button>`;
     return `<article class="socialCard">
       <div class="socialIcon">${media}</div>
@@ -1166,7 +1168,7 @@ window.openPlayerProfile = id => {
     m = document.createElement('div');
     m.id = 'publicProfileModal';
     m.className = 'modal';
-    m.innerHTML = '<div class="dialog publicDialog"><button class="close" type="button" aria-label="Close">×</button><div id="publicProfileBody"></div></div>';
+    m.innerHTML = '<div class="dialog publicDialog"><button class="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button><div id="publicProfileBody"></div></div>';
     document.body.appendChild(m);
     m.querySelector('.close').onclick = () => m.classList.remove('show');
     m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); });
@@ -1198,7 +1200,7 @@ window.openProfileEditMenu = function () {
   const m = document.createElement('div');
   m.id = 'profileEditModal';
   m.className = 'modal show profileEditOverlay';
-  m.innerHTML = `<div class="dialog rdmUnifiedDialog profileEditDialog"><button class="close" type="button">×</button><h2>Edit Profile</h2>${profileEditRows()}</div>`;
+  m.innerHTML = `<div class="dialog rdmUnifiedDialog profileEditDialog"><button class="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button><h2>Edit Profile</h2>${profileEditRows()}</div>`;
   document.body.appendChild(m);
   const c = m.querySelector('.close');
   if (c) c.onclick = () => closeProfileEditMenu();
@@ -1264,7 +1266,7 @@ window.openOwnSocialManager = function () {
   const m = document.createElement('div');
   m.id = 'ownSocialManager';
   m.className = 'modal show profileEditOverlay';
-  m.innerHTML = `<div class="dialog rdmUnifiedDialog socialManagerDialog"><button class="close" type="button">×</button><h2>Social Links</h2><div class="socialManagerList">${socials.length ? socials.map((s, i) => `<div class="socialManagerRow"><div class="socialManagerInfo"><b>${esc(mini(s.name || ('Social ' + (i + 1))))}</b>${s.url ? `<small>${esc(String(s.url).replace(/^https?:\/\/(www\.)?/i, '').slice(0, 44))}</small>` : ''}</div><div><button type="button" class="tinyBtn" data-edit="${i}">Edit</button><button type="button" class="tinyBtn danger" data-delete="${i}">Delete</button></div></div>`).join('') : '<p class="mutedMini">No social links added yet</p>'}</div>${socials.length < 3 ? '<button type="button" class="primary wide socialManagerAdd">+ Add Social Link</button>' : ''}</div>`;
+  m.innerHTML = `<div class="dialog rdmUnifiedDialog socialManagerDialog"><button class="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button><h2>Social Links</h2><div class="socialManagerList">${socials.length ? socials.map((s, i) => `<div class="socialManagerRow"><div class="socialManagerInfo"><b>${esc(mini(s.name || ('Social ' + (i + 1))))}</b>${s.url ? `<small>${esc(String(s.url).replace(/^https?:\/\/(www\.)?/i, '').slice(0, 44))}</small>` : ''}</div><div><button type="button" class="tinyBtn" data-edit="${i}">Edit</button><button type="button" class="tinyBtn danger" data-delete="${i}">Delete</button></div></div>`).join('') : '<p class="mutedMini">No social links added yet</p>'}</div>${socials.length < 3 ? '<button type="button" class="primary wide socialManagerAdd">+ Add Social Link</button>' : ''}</div>`;
   document.body.appendChild(m);
   const close = () => m.remove();
   m.querySelector('.close').onclick = close;
@@ -1578,7 +1580,7 @@ q('#editForm').onsubmit = async e => {
       }
     }
     if (editMode === 'social') {
-      const payload = { name: v('e1').toUpperCase(), displayName: v('e4') || v('e1'), url: v('e2'), icon: v('e3') || '↗', image: img || '', order: D.socials.length + 1, createdMs: now };
+      const payload = { name: v('e1').toUpperCase(), displayName: v('e4') || v('e1'), url: v('e2'), icon: v('e3') || '', image: img || '', order: D.socials.length + 1, createdMs: now };
       const rec = { ...payload, _docId: 'loc_' + now };
       try {
         const ref = await rdmDB.collection(RCOL.socials).add(rdmPrepareFirestorePayload(RCOL.socials, payload));
@@ -1594,7 +1596,7 @@ q('#editForm').onsubmit = async e => {
       editObj.name = v('e1').toUpperCase();
       editObj.displayName = v('e4') || v('e1');
       editObj.url = v('e2');
-      editObj.icon = v('e3') || editObj.icon || '↗';
+      editObj.icon = v('e3') || editObj.icon || '';
       if (img) editObj.image = img;
       const patch = rdmPrepareFirestorePayload(RCOL.socials, {
         name: editObj.name, displayName: editObj.displayName, url: editObj.url, icon: editObj.icon,
@@ -1644,7 +1646,7 @@ q('#editForm').onsubmit = async e => {
 };
 rdmRefresh();
 
-function rdmCanvasRoundRect(ctx, x, y, w, h, r, fill, stroke) {
+function rdmCanvasRoundRect(ctx, x, y, w, h, r, fill, stroke, lineWidth = 1.5) {
   r = Math.min(r, w / 2, h / 2);
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -1654,166 +1656,485 @@ function rdmCanvasRoundRect(ctx, x, y, w, h, r, fill, stroke) {
   ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
   if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth; ctx.stroke(); }
 }
-function rdmWrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 5) {
-  const words = String(text || '').replace(/\s+/g, ' ').trim().split(' ');
-  let line = '', lines = [];
-  for (const word of words) {
-    const test = line ? line + ' ' + word : word;
-    if (ctx.measureText(test).width > maxWidth && line) {
-      lines.push(line);
-      line = word;
-    } else line = test;
-    if (lines.length >= maxLines) break;
-  }
-  if (line && lines.length < maxLines) lines.push(line);
-  lines.slice(0, maxLines).forEach((ln, i) => ctx.fillText(ln, x, y + i * lineHeight));
-  return lines.length * lineHeight;
-}
-function rdmLoadImage(src) {
-  return new Promise((resolve, reject) => {
+async function rdmLoadImage(src, tempUrls = null) {
+  const clean = String(src || '').trim();
+  if (!clean) throw new Error('empty image');
+
+  const loadEl = resolvedSrc => new Promise((resolve, reject) => {
     const im = new Image();
-    im.onload = () => resolve(im);
-    im.onerror = reject;
-    im.src = src;
+    if (!resolvedSrc.startsWith('data:') && !resolvedSrc.startsWith('blob:')) {
+      im.crossOrigin = 'anonymous';
+    }
+    const timer = setTimeout(() => reject(new Error('image timeout')), 6500);
+    im.onload = () => { clearTimeout(timer); resolve(im); };
+    im.onerror = () => { clearTimeout(timer); reject(new Error('image failed')); };
+    im.src = resolvedSrc;
   });
+
+  if (/^https?:\/\//i.test(clean) && typeof fetch === 'function') {
+    const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const ft = ac ? setTimeout(() => { try { ac.abort(); } catch {} }, 6000) : null;
+    try {
+      const resp = await fetch(clean, { mode: 'cors', credentials: 'omit', cache: 'no-store', signal: ac?.signal });
+      if (resp.ok) {
+        const b = await resp.blob();
+        const objUrl = URL.createObjectURL(b);
+        if (Array.isArray(tempUrls)) tempUrls.push(objUrl);
+        return await loadEl(objUrl);
+      }
+    } catch {} finally {
+      if (ft) clearTimeout(ft);
+    }
+  }
+  return await loadEl(clean);
 }
 function rdmExportMini(v) {
   return typeof mini === 'function' ? mini(String(v ?? '')) : String(v ?? '');
 }
-function rdmCanvasFont(ctx, weight, size) {
-  ctx.font = `${weight} ${size}px "Plus Jakarta Sans", "Outfit", sans-serif`;
+function rdmWrapCardLines(ctx2d, rawText, maxW, font) {
+  ctx2d.font = font;
+  const paragraphs = String(rawText || '').replace(/\r/g, '').split('\n');
+  const out = [];
+  for (const para of paragraphs) {
+    const trimmed = para.trim();
+    if (!trimmed) {
+      if (out.length && out[out.length - 1] !== '') out.push('');
+      continue;
+    }
+    const words = trimmed.split(/\s+/);
+    let line = '';
+    for (const word of words) {
+      const test = line ? `${line} ${word}` : word;
+      if (ctx2d.measureText(test).width <= maxW) {
+        line = test;
+      } else {
+        if (line) out.push(line);
+        if (ctx2d.measureText(word).width <= maxW) {
+          line = word;
+        } else {
+          let chunk = '';
+          for (const ch of word) {
+            if (ctx2d.measureText(chunk + ch).width <= maxW) chunk += ch;
+            else { if (chunk) out.push(chunk); chunk = ch; }
+          }
+          line = chunk;
+        }
+      }
+    }
+    if (line) out.push(line);
+  }
+  while (out.length && out[out.length - 1] === '') out.pop();
+  return out;
 }
+window.rdmDownloadPlayerCardById = async function (playerId, format = 'png') {
+  const p = (typeof D !== 'undefined' && Array.isArray(D.players))
+    ? D.players.find(x => x.id === playerId)
+    : null;
+  if (!p) return toast?.('Player record not found');
+
+  try {
+    if (document.fonts?.ready) {
+      await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 400))]);
+    }
+  } catch {}
+
+  const st = (typeof XD !== 'undefined' && Array.isArray(XD.stats)) ? (XD.stats.find(z => z.playerId === p.id) || null) : null;
+  const av = (typeof XD !== 'undefined' && Array.isArray(XD.availability)) ? XD.availability.find(z => z.playerId === p.id) : null;
+  const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const pKey = norm(p.name), idKey = norm(p.id);
+  const potmCount = Math.max(
+    ((typeof D !== 'undefined' ? D.matches : []) || []).filter(m => { const pm = norm(m.potm); return pm && ((pKey && pm.includes(pKey)) || (idKey && pm.includes(idKey))); }).length,
+    ((typeof XD !== 'undefined' ? XD.achievements : []) || []).filter(a => /player of the match|potm/i.test(`${a.title || ''} ${a.detail || ''}`) && ((pKey && norm(a.playerName).includes(pKey)) || (idKey && norm(a.playerName).includes(idKey)))).length
+  );
+
+  const W = 1080;
+  const mCanvas = document.createElement('canvas');
+  const mctx = mCanvas.getContext('2d');
+
+  const code = typeof playerCode === 'function' ? playerCode(p.id) : p.id;
+  const fullName = rdmExportMini(p.name || 'RDM Player');
+  const roleLabel = rdmExportMini(p.role || 'Squad Member');
+  const detailText = rdmExportMini(p.detail || '');
+  const nickText = rdmExportMini(p.nick || '');
+  const statusText = rdmExportMini((av?.status || 'Squad Member').toUpperCase());
+  const bioText = rdmExportMini(p.bio || '');
+  const socials = (Array.isArray(p.socials) ? p.socials : []).map(socialObj).filter(s => s && (s.url || s.name));
+
+  const nameLines = rdmWrapCardLines(mctx, fullName, 840, '700 48px "Outfit", "Plus Jakarta Sans", sans-serif');
+  const detailLines = detailText ? rdmWrapCardLines(mctx, detailText, 820, '500 22px "Plus Jakarta Sans", sans-serif') : [];
+  const bioLines = bioText ? rdmWrapCardLines(mctx, bioText, 856, '500 22px "Plus Jakarta Sans", sans-serif') : [];
+
+  const nameBlockH = Math.max(1, nameLines.length) * 56;
+  const detailBlockH = detailLines.length ? (detailLines.length * 32 + 12) : 0;
+  const nickBlockH = nickText ? 34 : 0;
+  const potmPillH = potmCount > 0 ? 44 : 0;
+  const heroH = 440 + nameBlockH + detailBlockH + nickBlockH + potmPillH;
+  const metaStripH = 114;
+  const statsSectionH = 386;
+  const bioCardH = bioLines.length ? (96 + bioLines.length * 32) : 120;
+  const socialsRows = socials.length ? Math.ceil(socials.length / 2) : 0;
+  const socialsSectionH = socialsRows ? (88 + socialsRows * 80) : 0;
+  const footerH = 110;
+  const gap = 24;
+
+  let totalCardH = 24 + heroH + gap + metaStripH + gap + statsSectionH + gap + bioCardH;
+  if (socialsSectionH) totalCardH += gap + socialsSectionH;
+  totalCardH += gap + footerH;
+
+  const H = Math.max(1520, totalCardH + 88);
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  const tempObjectUrls = [];
+
+  try {
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#E9EAF0');
+    bg.addColorStop(0.45, '#F5F5F7');
+    bg.addColorStop(1, '#E6E7ED');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const glow = ctx.createRadialGradient(W / 2, 160, 40, W / 2, 160, 560);
+    glow.addColorStop(0, 'rgba(200, 30, 37, 0.10)');
+    glow.addColorStop(1, 'rgba(200, 30, 37, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, 720);
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(15, 23, 42, 0.14)';
+    ctx.shadowBlur = 42;
+    ctx.shadowOffsetY = 16;
+    rdmCanvasRoundRect(ctx, 44, 44, W - 88, H - 88, 44, '#FFFFFF', null);
+    ctx.restore();
+    rdmCanvasRoundRect(ctx, 44, 44, W - 88, H - 88, 44, null, '#DCDCE3', 2);
+
+    const heroX = 68, heroY = 68, heroW = W - 136;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(heroX + 34, heroY);
+    ctx.arcTo(heroX + heroW, heroY, heroX + heroW, heroY + heroH, 34);
+    ctx.arcTo(heroX + heroW, heroY + heroH, heroX, heroY + heroH, 34);
+    ctx.arcTo(heroX, heroY + heroH, heroX, heroY, 34);
+    ctx.arcTo(heroX, heroY, heroX + heroW, heroY, 34);
+    ctx.closePath();
+    ctx.clip();
+
+    const heroGrad = ctx.createLinearGradient(heroX, heroY, heroX + heroW, heroY + heroH);
+    heroGrad.addColorStop(0, '#101217');
+    heroGrad.addColorStop(0.55, '#1D0A10');
+    heroGrad.addColorStop(1, '#2D0D16');
+    ctx.fillStyle = heroGrad;
+    ctx.fillRect(heroX, heroY, heroW, heroH);
+
+    const portraitGlow = ctx.createRadialGradient(W / 2, heroY + 250, 20, W / 2, heroY + 250, 340);
+    portraitGlow.addColorStop(0, 'rgba(225, 29, 72, 0.28)');
+    portraitGlow.addColorStop(1, 'rgba(225, 29, 72, 0)');
+    ctx.fillStyle = portraitGlow;
+    ctx.fillRect(heroX, heroY, heroW, heroH);
+
+    let logo = null;
+    try { logo = await rdmLoadImage(RDM_FALLBACK_LOGO, tempObjectUrls); } catch {}
+    if (logo) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(heroX + 60, heroY + 56, 28, 0, Math.PI * 2);
+      ctx.fillStyle = '#9E9E9E';
+      ctx.fill();
+      ctx.clip();
+      ctx.drawImage(logo, heroX + 32, heroY + 28, 56, 56);
+      ctx.restore();
+    } else {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(heroX + 60, heroY + 56, 28, 0, Math.PI * 2);
+      ctx.fillStyle = '#C81E25';
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 18px "Outfit", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('RDM', heroX + 60, heroY + 62);
+      ctx.restore();
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(heroX + 60, heroY + 56, 28, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '700 24px "Outfit", "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Rehan Dominators Mahuawan', heroX + 102, heroY + 52);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.68)';
+    ctx.font = '600 15px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Official Cricket Team · Mahuawan, Gopalganj, Bihar', heroX + 102, heroY + 75);
+
+    const badgeText = `${code} · ${p.id}`;
+    ctx.font = '700 16px "JetBrains Mono", monospace';
+    const badgeW = Math.max(150, ctx.measureText(badgeText).width + 36);
+    rdmCanvasRoundRect(ctx, heroX + heroW - badgeW - 30, heroY + 34, badgeW, 40, 20, 'rgba(255,255,255,0.10)', 'rgba(255,255,255,0.22)', 1.5);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#F8FAFC';
+    ctx.fillText(badgeText, heroX + heroW - badgeW / 2 - 30, heroY + 60);
+
+    let avatar = null;
+    try { avatar = await rdmLoadImage(playerPhotoUrl(p.image), tempObjectUrls); }
+    catch { avatar = logo; }
+
+    const avatarY = heroY + 236, avatarR = 118;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(W / 2, avatarY, avatarR, 0, Math.PI * 2);
+    ctx.fillStyle = '#18181B';
+    ctx.fill();
+    ctx.clip();
+    if (avatar) {
+      const sc = Math.max((avatarR * 2) / avatar.width, (avatarR * 2) / avatar.height);
+      ctx.drawImage(avatar, W / 2 - (avatar.width * sc) / 2, avatarY - (avatar.height * sc) / 2, avatar.width * sc, avatar.height * sc);
+    } else {
+      const initials = fullName.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'RD';
+      ctx.fillStyle = '#E11D48';
+      ctx.fillRect(W / 2 - avatarR, avatarY - avatarR, avatarR * 2, avatarR * 2);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 72px "Outfit", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(initials, W / 2, avatarY + 24);
+    }
+    ctx.restore();
+    ctx.strokeStyle = '#E11D48';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.arc(W / 2, avatarY, avatarR + 5, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(W / 2, avatarY, avatarR + 13, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.font = '700 18px "Plus Jakarta Sans", sans-serif';
+    const rolePillW = Math.min(heroW - 80, Math.max(200, ctx.measureText(roleLabel).width + 48));
+    rdmCanvasRoundRect(ctx, W / 2 - rolePillW / 2, heroY + 372, rolePillW, 38, 19, 'rgba(225, 29, 72, 0.24)', 'rgba(253, 164, 175, 0.45)', 1.5);
+    ctx.fillStyle = '#FECDD3';
+    ctx.textAlign = 'center';
+    ctx.fillText(roleLabel, W / 2, heroY + 397);
+
+    let hy = heroY + 462;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '700 48px "Outfit", "Plus Jakarta Sans", sans-serif';
+    for (const line of nameLines) {
+      ctx.fillText(line, W / 2, hy);
+      hy += 56;
+    }
+    if (potmCount > 0) {
+      const potmLabel = `★ ${potmCount}× Player of the Match`;
+      ctx.font = '700 17px "Plus Jakarta Sans", sans-serif';
+      const pw = Math.max(210, ctx.measureText(potmLabel).width + 40);
+      rdmCanvasRoundRect(ctx, W / 2 - pw / 2, hy - 22, pw, 36, 18, 'rgba(245, 158, 11, 0.22)', 'rgba(251, 191, 36, 0.5)', 1.5);
+      ctx.fillStyle = '#FDE68A';
+      ctx.fillText(potmLabel, W / 2, hy + 2);
+      hy += 44;
+    }
+    if (nickText) {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+      ctx.font = '600 19px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`Nickname: "${nickText}"`, W / 2, hy);
+      hy += 34;
+    }
+    if (detailLines.length) {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
+      ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
+      for (const line of detailLines) {
+        ctx.fillText(line, W / 2, hy + 6);
+        hy += 32;
+      }
+    }
+    ctx.restore();
+    rdmCanvasRoundRect(ctx, heroX, heroY, heroW, heroH, 34, null, 'rgba(255,255,255,0.12)', 1.5);
+
+    let curY = heroY + heroH + gap;
+    const metaItems = [
+      ['PLAYER CODE', code],
+      ['SQUAD ID', p.id || '—'],
+      ['JERSEY NO', p.jersey ? `#${p.jersey}` : '—'],
+      ['MATCH STATUS', statusText]
+    ];
+    const cellW4 = (heroW - 36) / 4;
+    metaItems.forEach(([k, val], i) => {
+      const cx = heroX + i * (cellW4 + 12);
+      rdmCanvasRoundRect(ctx, cx, curY, cellW4, metaStripH, 22, '#F5F5F7', '#E4E4EA', 1.5);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#C81E25';
+      ctx.font = '700 13px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(k, cx + cellW4 / 2, curY + 38);
+      ctx.fillStyle = '#0F172A';
+      ctx.font = val.length > 10 ? '700 20px "Outfit", sans-serif' : '700 24px "JetBrains Mono", monospace';
+      ctx.fillText(val, cx + cellW4 / 2, curY + 78, cellW4 - 20);
+    });
+
+    curY += metaStripH + gap;
+    rdmCanvasRoundRect(ctx, heroX, curY, heroW, statsSectionH, 28, '#F5F5F7', '#E4E4EA', 1.5);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#C81E25';
+    ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('PERFORMANCE RECORD', heroX + 28, curY + 38);
+    ctx.fillStyle = '#0F172A';
+    ctx.font = '700 26px "Outfit", "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Verified Career Statistics', heroX + 28, curY + 70);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#64748B';
+    ctx.font = '600 15px "JetBrains Mono", monospace';
+    ctx.fillText(st ? 'OFFICIAL MATCH STATS' : 'SEASON LOG READY', heroX + heroW - 28, curY + 56);
+
+    const primaryStats = [
+      ['MATCHES', String(Number(st?.matches || 0))],
+      ['RUNS SCORED', String(Number(st?.runs || 0))],
+      ['HIGH SCORE', String(Number(st?.highScore || 0))],
+      ['WICKETS', String(Number(st?.wickets || 0))]
+    ];
+    const statCardW = (heroW - 56 - 36) / 4;
+    const statRowY = curY + 94;
+    primaryStats.forEach(([label, val], i) => {
+      const sx = heroX + 28 + i * (statCardW + 12);
+      rdmCanvasRoundRect(ctx, sx, statRowY, statCardW, 118, 20, '#FFFFFF', '#E4E4EA', 1.5);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#0F172A';
+      ctx.font = '700 42px "Outfit", sans-serif';
+      ctx.fillText(val, sx + statCardW / 2, statRowY + 62);
+      ctx.fillStyle = '#64748B';
+      ctx.font = '700 13px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(label, sx + statCardW / 2, statRowY + 94);
+    });
+
+    const secondaryStats = [
+      ['4s / 6s', `${Number(st?.fours || 0)} / ${Number(st?.sixes || 0)}`],
+      ['50s / 100s', `${Number(st?.fifties || 0)} / ${Number(st?.hundreds || 0)}`],
+      ['STRIKE RATE', String(Number(st?.strikeRate || 0))],
+      ['ECONOMY', String(Number(st?.economy || 0))],
+      ['BEST BOWLING', String(st?.bestBowling || '—')],
+      ['POTM AWARDS', String(potmCount)]
+    ];
+    const subCellW = (heroW - 56 - 24) / 3;
+    const subRowY = statRowY + 134;
+    secondaryStats.forEach(([label, val], idx) => {
+      const col = idx % 3, row = Math.floor(idx / 3);
+      const bx = heroX + 28 + col * (subCellW + 12), by = subRowY + row * 68;
+      rdmCanvasRoundRect(ctx, bx, by, subCellW, 58, 16, '#FFFFFF', '#E4E4EA', 1.2);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#64748B';
+      ctx.font = '700 13px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(label, bx + 16, by + 34);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#0F172A';
+      ctx.font = '700 18px "JetBrains Mono", monospace';
+      ctx.fillText(val, bx + subCellW - 16, by + 35);
+    });
+
+    curY += statsSectionH + gap;
+    rdmCanvasRoundRect(ctx, heroX, curY, heroW, bioCardH, 28, '#F5F5F7', '#E4E4EA', 1.5);
+    rdmCanvasRoundRect(ctx, heroX + 24, curY + 26, 6, bioCardH - 52, 3, '#C81E25', null);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#C81E25';
+    ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('ABOUT PLAYER', heroX + 44, curY + 42);
+    ctx.fillStyle = '#0F172A';
+    ctx.font = '700 22px "Outfit", "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Player Biography & Squad Profile', heroX + 44, curY + 70);
+    if (bioLines.length) {
+      ctx.fillStyle = '#334155';
+      ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
+      let by = curY + 104;
+      for (const line of bioLines) {
+        if (line) ctx.fillText(line, heroX + 44, by);
+        by += 32;
+      }
+    } else {
+      ctx.fillStyle = '#475569';
+      ctx.font = '500 21px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`Official squad member of Rehan Dominators Mahuawan (${roleLabel}).`, heroX + 44, curY + 102);
+    }
+
+    curY += bioCardH + gap;
+    if (socialsSectionH) {
+      rdmCanvasRoundRect(ctx, heroX, curY, heroW, socialsSectionH, 28, '#F5F5F7', '#E4E4EA', 1.5);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#C81E25';
+      ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('OFFICIAL CONNECTIONS', heroX + 28, curY + 38);
+      ctx.fillStyle = '#0F172A';
+      ctx.font = '700 22px "Outfit", sans-serif';
+      ctx.fillText('Verified Social Profiles', heroX + 28, curY + 66);
+
+      const socW = (heroW - 56 - 14) / 2;
+      socials.forEach((s, idx) => {
+        const col = idx % 2, row = Math.floor(idx / 2);
+        const sx = heroX + 28 + col * (socW + 14), sy = curY + 84 + row * 74;
+        const sName = rdmExportMini(s.name || `Social ${idx + 1}`);
+        const sUrl = String(s.url || '').replace(/^https?:\/\//i, '').replace(/\/$/, '');
+        rdmCanvasRoundRect(ctx, sx, sy, socW, 64, 18, '#FFFFFF', '#E4E4EA', 1.2);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '700 17px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(sName, sx + 18, sy + 27, socW - 36);
+        ctx.fillStyle = '#64748B';
+        ctx.font = '500 14px "JetBrains Mono", monospace';
+        ctx.fillText(sUrl || 'Verified RDM Link', sx + 18, sy + 49, socW - 36);
+      });
+      curY += socialsSectionH + gap;
+    }
+
+    ctx.strokeStyle = '#E4E4EA';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(heroX, curY + 4);
+    ctx.lineTo(heroX + heroW, curY + 4);
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#B45309';
+    ctx.font = '700 18px "Outfit", "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('ONE TEAM · ONE DREAM · ONE DOMINATION', W / 2, curY + 44);
+    ctx.fillStyle = '#64748B';
+    ctx.font = '600 14px "JetBrains Mono", monospace';
+    ctx.fillText('REHAN DOMINATORS MAHUWAN · OFFICIAL PLAYER IDENTITY CARD · EST. 2024', W / 2, curY + 74);
+
+    const mime = format === 'jpg' ? 'image/jpeg' : 'image/png';
+    const ext = format === 'jpg' ? 'jpg' : 'png';
+    const fileName = `${String(p.id || 'RDM')}-${String(p.name || 'PLAYER').replace(/\s+/g, '-')}-RDM-CARD.${ext}`;
+    let blob = null;
+    try {
+      blob = await new Promise(resolve => {
+        try { c.toBlob(resolve, mime, format === 'jpg' ? 0.95 : 1); } catch { resolve(null); }
+      });
+    } catch {}
+    let outUrl = '';
+    if (blob) {
+      outUrl = URL.createObjectURL(blob);
+      tempObjectUrls.push(outUrl);
+    } else {
+      outUrl = c.toDataURL(mime, format === 'jpg' ? 0.95 : 1);
+    }
+    const a = document.createElement('a');
+    a.href = outUrl;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast?.(`Player Card ${ext.toUpperCase()} downloaded`);
+  } finally {
+    setTimeout(() => {
+      tempObjectUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch {} });
+    }, 3000);
+  }
+};
+
 async function rdmDrawProfileImage(format = 'png') {
   const p = rdmPlayer();
   if (!p) return;
-  const W = 1080, H = 1350, c = document.createElement('canvas');
-  c.width = W; c.height = H;
-  const ctx = c.getContext('2d');
-  const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, '#eef3ef');
-  bg.addColorStop(0.5, '#f8faf8');
-  bg.addColorStop(1, '#e6efe9');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
-  rdmCanvasRoundRect(ctx, 36, 36, W - 72, H - 72, 24, '#ffffff', '#cddad0');
-  const band = ctx.createLinearGradient(72, 0, W - 72, 0);
-  band.addColorStop(0, '#047857');
-  band.addColorStop(0.6, '#b45309');
-  band.addColorStop(1, '#0b1a13');
-  rdmCanvasRoundRect(ctx, 72, 72, W - 144, 10, 5, band, null);
-
-  let logo = null;
-  try { logo = await rdmLoadImage(RDM_FALLBACK_LOGO); } catch {}
-  if (logo) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(112, 134, 38, 0, Math.PI * 2);
-    ctx.clip();
-    ctx.drawImage(logo, 74, 96, 76, 76);
-    ctx.restore();
-    ctx.strokeStyle = '#047857';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(112, 134, 40, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#0b1a13';
-  rdmCanvasFont(ctx, 800, 26);
-  ctx.fillText('Rehan Dominators Mahuawan', 170, 128);
-  ctx.fillStyle = '#475a50';
-  rdmCanvasFont(ctx, 600, 15);
-  ctx.fillText('Mahuawan · Gopalganj · Bihar', 170, 155);
-
-  let avatar = null;
-  try { avatar = await rdmLoadImage(playerPhotoUrl(p.image)); } catch { try { avatar = await rdmLoadImage(RDM_FALLBACK_LOGO); } catch {} }
-  if (avatar) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(W / 2, 315, 132, 0, Math.PI * 2);
-    ctx.clip();
-    const s = Math.max(264 / avatar.width, 264 / avatar.height), dw = avatar.width * s, dh = avatar.height * s;
-    ctx.drawImage(avatar, W / 2 - dw / 2, 315 - dh / 2, dw, dh);
-    ctx.restore();
-    ctx.strokeStyle = '#047857';
-    ctx.lineWidth = 8;
-    ctx.beginPath();
-    ctx.arc(W / 2, 315, 136, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#0b1a13';
-  rdmCanvasFont(ctx, 800, 44);
-  ctx.fillText(rdmExportMini(p.name || 'Player'), W / 2, 505);
-  rdmCanvasRoundRect(ctx, 120, 545, 840, 120, 16, '#f3f6f3', '#cddad0');
-  ctx.fillStyle = '#b45309';
-  rdmCanvasFont(ctx, 700, 15);
-  ctx.fillText('Player ID', 330, 583);
-  ctx.fillText('Jersey Number', 750, 583);
-  ctx.fillStyle = '#0b1a13';
-  rdmCanvasFont(ctx, 800, 28);
-  ctx.fillText(rdmExportMini(p.id || '—'), 330, 628);
-  ctx.fillText(p.jersey ? '#' + p.jersey : '—', 750, 628);
-  ctx.strokeStyle = '#cddad0';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(540, 564);
-  ctx.lineTo(540, 648);
-  ctx.stroke();
-
-  let y = 712;
-  if (p.nick) {
-    ctx.fillStyle = '#047857';
-    rdmCanvasFont(ctx, 700, 20);
-    ctx.fillText(rdmExportMini(p.nick), W / 2, y);
-    y += 48;
-  }
-  const roleH = 140;
-  rdmCanvasRoundRect(ctx, 120, y, 840, roleH, 16, '#f3f6f3', '#cddad0');
-  ctx.fillStyle = '#0b1a13';
-  rdmCanvasFont(ctx, 800, 22);
-  ctx.fillText(rdmExportMini(p.role || ''), W / 2, y + 44);
-  ctx.fillStyle = '#475a50';
-  rdmCanvasFont(ctx, 600, 18);
-  rdmWrapCanvasText(ctx, rdmExportMini(p.detail || ''), W / 2, y + 84, 740, 28, 2);
-  y += roleH + 48;
-  if (p.bio) {
-    ctx.fillStyle = '#2d4036';
-    rdmCanvasFont(ctx, 500, 18);
-    const used = rdmWrapCanvasText(ctx, rdmExportMini(p.bio), W / 2, y, 780, 28, 4);
-    y += used + 28;
-  }
-  const socials = (p.socials || []).map(socialObj).filter(s => s.name || s.url).slice(0, 3);
-  if (socials.length) {
-    const sh = 56 + socials.length * 32;
-    rdmCanvasRoundRect(ctx, 135, y, 810, sh, 16, '#f3f6f3', '#cddad0');
-    ctx.fillStyle = '#b45309';
-    rdmCanvasFont(ctx, 700, 15);
-    ctx.fillText('Official Socials', W / 2, y + 30);
-    ctx.fillStyle = '#0b1a13';
-    rdmCanvasFont(ctx, 600, 16);
-    socials.forEach((s, i) => ctx.fillText(rdmExportMini(s.name || ('Social ' + (i + 1))), W / 2, y + 62 + i * 30));
-    y += sh + 18;
-  }
-  const footerY = Math.min(1272, Math.max(1220, y + 32));
-  ctx.fillStyle = '#047857';
-  rdmCanvasFont(ctx, 800, 15);
-  ctx.fillText('One Team · One Dream · One Domination', W / 2, footerY);
-  ctx.fillStyle = '#475a50';
-  rdmCanvasFont(ctx, 600, 13);
-  ctx.fillText('Official Player Profile · RDM', W / 2, footerY + 30);
-
-  const mime = format === 'jpg' ? 'image/jpeg' : 'image/png', ext = format === 'jpg' ? 'jpg' : 'png';
-  const outUrl = c.toDataURL(mime, format === 'jpg' ? 0.95 : 1);
-  const a = document.createElement('a');
-  a.href = outUrl;
-  a.download = `${String(p.id || 'RDM')}-${String(p.name || 'PLAYER').replace(/\s+/g, '-')}-PROFILE.${ext}`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  toast?.(`Profile ${ext.toUpperCase()} ready`);
+  return window.rdmDownloadPlayerCardById(p.id, format);
 }
 
 window.openProfileDownload = function () {
@@ -1822,9 +2143,9 @@ window.openProfileDownload = function () {
   m.id = 'profileDownloadModal';
   m.className = 'modal show profileDownloadOverlay';
   m.innerHTML = `<div class="dialog rdmUnifiedDialog profileDownloadDialog">
-    <button class="close" type="button">×</button>
+    <button class="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     <h2>Download Profile Card</h2>
-    <p class="profileDownloadNote">Choose high-resolution export format</p>
+    <p class="profileDownloadNote">Apple Collector Edition · Complete Career Stats, Bio &amp; Profile</p>
     <div class="profileDownloadChoices">
       <button type="button" class="primary" data-format="png">PNG · Best Quality</button>
       <button type="button" class="secondary" data-format="jpg">JPG · Smaller File</button>
@@ -1967,7 +2288,7 @@ window.openPlayerShareModal = function (id) {
   m.id = 'playerShareModal';
   m.className = 'modal show rdmUnifiedModal';
   m.innerHTML = `<div class="dialog rdmUnifiedDialog playerShareDialog" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
-    <button class="close" type="button" aria-label="Close">×</button>
+    <button class="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     <div class="sharePlayerPreview">
       <img src="${esc(avatar)}" alt="${esc(name)}" referrerPolicy="no-referrer">
       <div>
@@ -2036,7 +2357,7 @@ window.openSquadEditMenu = function (id) {
   m.id = 'squadEditModal';
   m.className = 'modal show';
   m.innerHTML = `<div class="dialog rdmUnifiedDialog squadEditDialog">
-    <button class="close" type="button" aria-label="Close">×</button>
+    <button class="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     <h2>Edit ${esc(mini(p.name))}</h2>
     <div class="squadEditChoices">
       <button class="squadEditChoice" type="button"><span><b>Change Player Photo</b><small>Upload &amp; crop circular portrait</small></span></button>
@@ -2099,7 +2420,7 @@ window.adminOpenPlayerProfile = function (id) {
     m = document.createElement('div');
     m.id = 'adminPlayerProfileModal';
     m.className = 'modal';
-    m.innerHTML = '<div class="dialog publicDialog adminPlayerDialog"><button class="close" type="button">×</button><div id="adminPlayerProfileBody"></div></div>';
+    m.innerHTML = '<div class="dialog publicDialog adminPlayerDialog"><button class="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button><div id="adminPlayerProfileBody"></div></div>';
     document.body.appendChild(m);
     m.querySelector('.close').onclick = () => m.classList.remove('show');
     m.onclick = e => { if (e.target === m) m.classList.remove('show'); };

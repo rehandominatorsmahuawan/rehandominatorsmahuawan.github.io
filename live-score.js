@@ -1563,7 +1563,7 @@
     const isLive = classifyMatch(initial) === 'LIVE';
     modal.innerHTML = `
       <div class="dialog rdmUnifiedDialog rdmLiveDialog">
-        <button class="close" type="button" aria-label="Close">×</button>
+        <button class="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
         <span class="rdmLiveModalKicker">${isLive ? '<span class="rdmLiveTag"><span class="rdmLiveDot"></span>LIVE Real-Time Match Centre</span>' : 'Match Scorecard &amp; Analytics'}</span>
         <h2>RDM vs ${formatLabel(initial.opponent || 'Opponent')}</h2>
         <div id="rdmLiveScorecardBody"></div>
@@ -2000,7 +2000,7 @@
 
     modal.innerHTML = `
       <div class="dialog rdmUnifiedDialog rdmLiveDialog">
-        <button class="close" type="button" aria-label="Close">×</button>
+        <button class="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
         <span class="rdmLiveModalKicker">Admin Ball-by-Ball Control</span>
         <h2>Live Match Scorer</h2>
         <div id="rdmLiveScorerBody"></div>

@@ -19,7 +19,7 @@
     m.id = 'galleryMoveModal';
     m.className = 'modal show';
     m.innerHTML = `<form class="dialog rdmUnifiedDialog galleryMoveDialog">
-      <button class="close" type="button" aria-label="Close">×</button>
+      <button class="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       <h2>Move Photo</h2>
       <p class="authModalSub">Select destination album for this gallery item</p>
       <label>Album<select id="moveAlbum">${DEST.map(a => `<option value="${esc(a)}" ${a === current ? 'selected' : ''}>${mini(a)}</option>`).join('')}</select></label>

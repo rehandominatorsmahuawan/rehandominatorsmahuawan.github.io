@@ -387,7 +387,7 @@ window.openPlayerProfile = function (id) {
   oldOpen(id);
   setTimeout(() => {
     const c = document.querySelector('#publicProfileModal .publicProfileCard');
-    if (c && !c.querySelector('.shareProfileBtn')) {
+    if (c && !c.querySelector('.shareProfileBtn') && !c.querySelector('[data-share-player]')) {
       c.insertAdjacentHTML('beforeend', `<div class="publicProfileFooterActions"><button type="button" class="shareProfileBtn" data-share-player="${esc(id)}">Share Player Profile</button></div>`);
     }
   }, 50);

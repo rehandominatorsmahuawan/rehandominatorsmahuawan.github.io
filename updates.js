@@ -100,7 +100,7 @@ function renderUpdates() {
           </div>
           <h3>${mini(x.title || 'Update')}</h3>
           <p class="preserveLines">${mini(x.text || '')}</p>
-          ${updUrl(x.url) ? `<a class="secondary updateLink" href="${updEsc(updUrl(x.url))}" target="_blank" rel="noopener">Open Link ↗</a>` : ''}
+          ${updUrl(x.url) ? `<a class="secondary updateLink" href="${updEsc(updUrl(x.url))}" target="_blank" rel="noopener">Open Link</a>` : ''}
           ${rdmAdmin() ? `<div class="updateActions">
             <button type="button" class="tinyBtn updateEditBtn" onclick="editUpdate('${x._docId}')">Edit</button>
             <button type="button" class="tinyBtn updatePinBtn" onclick="pinUpdate('${x._docId}',${!x.pinned})">${x.pinned ? 'Unpin' : 'Pin to Home'}</button>
@@ -146,7 +146,7 @@ function updateModal(item = {}) {
   m.id = 'updateEditor';
   m.className = 'modal show';
   m.innerHTML = `<form class="dialog updateDialog">
-    <button class="close" type="button" aria-label="Close">×</button>
+    <button class="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     <h2>${item._docId ? 'Edit' : 'Add'} Official Update</h2>
     <label>Category<select id="uCat"><option value="WEBSITE">Website</option><option value="SOCIAL MEDIA">Social Media</option><option value="PLATFORM">Platform</option><option value="ACCOUNT">Account</option><option value="FEATURE">Feature</option><option value="OTHER">Other</option></select></label>
     <label>Title<input id="uTitle" value="${updEsc(item.title || '')}" required></label>

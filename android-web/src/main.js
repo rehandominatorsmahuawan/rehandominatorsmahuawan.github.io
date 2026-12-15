@@ -59,17 +59,30 @@ import {
   downloadAndInstallNativeApk,
   downloadApkFile,
   exitNativeApp,
+  getAllAppPermissions,
   hideNativeSplash,
   initNativeShell,
   isNativeAndroid,
   isNativePlatform,
   onApkDownloadProgress,
   openApkInstallPermissionSettings,
+  openAppNotificationSettings,
   openExternalUrl,
+  requestAllAppPermissions,
   subscribeAppResume,
+  syncNativeNotificationBaseline,
   syncStatusBarTheme,
   triggerWebPwaInstall
 } from './services/native-bridge.js';
+import {
+  clearAlertsHistory,
+  getAlertsHistory,
+  getUnreadAlertCount,
+  markAllAlertsRead,
+  markPermissionPromptSeen,
+  shouldAutoPromptPermissions,
+  syncRealtimeNotifications
+} from './services/notifications.js';
 import { promptApkUpdateIfOutdated } from './services/version-check.js';
 import {
   closeTopOverlay,
@@ -81,6 +94,7 @@ import {
   openCustomSheet,
   openFormSheet,
   openLightbox,
+  openPermissionsSheet,
   openThemeSheet,
   showToast
 } from './ui/components.js';
@@ -343,6 +357,7 @@ function drawerIcon(name) {
     updates: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
     socials: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
     about: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>',
+    alerts: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
     download: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg>'
   };
   return icons[name] || '';
@@ -367,8 +382,10 @@ function renderTopBar({ title = 'RDM Official', showBack = false, showPublicNav 
          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
        </button>`;
 
+  const unreadCount = getUnreadAlertCount();
+  const alertBtnHtml = `<button type="button" class="topAlertBtn" id="btnOpenAlerts" aria-label="Alerts &amp; Permissions"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>${unreadCount > 0 ? '<span class="topAlertDot" aria-hidden="true"></span>' : ''}</button>`;
   const themeBtnHtml = `<button type="button" class="topThemeBtn" id="topThemeBtn" data-pick-theme="1" aria-label="Change theme"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".75" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".75" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".75" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".75" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2Z"/></svg></button>`;
-  const defaultRight = rightActionHtml || themeBtnHtml;
+  const defaultRight = rightActionHtml ? `${alertBtnHtml}${rightActionHtml}` : `${alertBtnHtml}${themeBtnHtml}`;
 
   return `
     <header class="topBar">
@@ -402,6 +419,7 @@ function renderSideDrawer() {
     ['news', 'Team News'],
     ['updates', 'Official Updates'],
     ['socials', 'Channels & Contact'],
+    ['alerts', 'Alerts & Permissions'],
     ['about', 'About RDM'],
     ['download', 'Get Android App']
   ];
@@ -1356,6 +1374,7 @@ function renderMoreTab() {
     ['news', 'Team News'],
     ['updates', 'Official Updates'],
     ['socials', 'Channels & Contact'],
+    ['alerts', 'Alerts & Permissions'],
     ['about', 'About RDM']
   ];
 
@@ -2269,6 +2288,36 @@ function bindScreenEvents() {
     drawerPanel.addEventListener('touchcancel', finishSwipe, { passive: true });
   }
 
+  const openAlertsSheet = async () => {
+    const perms = await getAllAppPermissions();
+    openPermissionsSheet({
+      perms,
+      alerts: getAlertsHistory(),
+      isNative: isNativeAndroid(),
+      onAllowAll: async () => {
+        markPermissionPromptSeen();
+        const updated = await requestAllAppPermissions();
+        await syncNativeNotificationBaseline();
+        return updated;
+      },
+      onOpenAppSettings: () => openAppNotificationSettings(),
+      onOpenInstallSettings: () => openApkInstallPermissionSettings(),
+      onMarkAllRead: () => {
+        markAllAlertsRead();
+        refreshAlertButtonDot();
+      },
+      onClearAlerts: () => {
+        clearAlertsHistory();
+        refreshAlertButtonDot();
+      },
+      onOpenAlertTarget: target => navigateTo(target)
+    });
+  };
+
+  q('btnOpenAlerts')?.addEventListener('click', () => {
+    openAlertsSheet();
+  });
+
   q('btnPickTheme')?.addEventListener('click', () => {
     openThemeSheet({ currentTheme: ui.theme, onSelectTheme: applyTheme });
   });
@@ -2571,6 +2620,11 @@ function bindScreenEvents() {
 
   document.querySelectorAll('[data-open-subpage]').forEach(btn => {
     btn.addEventListener('click', () => {
+      if (btn.dataset.openSubpage === 'alerts') {
+        setDrawerOpen(false);
+        openAlertsSheet();
+        return;
+      }
       navigateTo({ screen: 'subpage', morePage: btn.dataset.openSubpage });
     });
   });
@@ -4848,8 +4902,74 @@ async function bootstrap() {
 
   await loadClubData();
 
+  const checkInitialPermissions = async () => {
+    try {
+      await syncNativeNotificationBaseline();
+      if (!shouldAutoPromptPermissions()) return;
+      const perms = await getAllAppPermissions();
+      if (perms.allRuntimeGranted) {
+        markPermissionPromptSeen();
+        return;
+      }
+      if (isNativeAndroid()) {
+        markPermissionPromptSeen();
+        await requestAllAppPermissions();
+        return;
+      }
+      setTimeout(async () => {
+        if (hasOpenOverlay()) return;
+        const latestPerms = await getAllAppPermissions();
+        if (latestPerms.notifications) {
+          markPermissionPromptSeen();
+          return;
+        }
+        markPermissionPromptSeen();
+        openPermissionsSheet({
+          perms: latestPerms,
+          alerts: getAlertsHistory(),
+          isNative: isNativeAndroid(),
+          onAllowAll: async () => {
+            const updated = await requestAllAppPermissions();
+            return updated;
+          },
+          onOpenAppSettings: () => openAppNotificationSettings(),
+          onOpenInstallSettings: () => openApkInstallPermissionSettings(),
+          onMarkAllRead: () => {
+            markAllAlertsRead();
+            refreshAlertButtonDot();
+          },
+          onClearAlerts: () => {
+            clearAlertsHistory();
+            refreshAlertButtonDot();
+          },
+          onOpenAlertTarget: target => navigateTo(target)
+        });
+      }, 1800);
+    } catch (_) {}
+  };
+
+  function refreshAlertButtonDot() {
+    const btn = document.getElementById('btnOpenAlerts');
+    if (!btn) return;
+    const count = getUnreadAlertCount();
+    let dot = btn.querySelector('.topAlertDot');
+    if (count > 0 && !dot) {
+      dot = document.createElement('span');
+      dot.className = 'topAlertDot';
+      dot.setAttribute('aria-hidden', 'true');
+      btn.appendChild(dot);
+    } else if (count === 0 && dot) {
+      dot.remove();
+    }
+  }
+
+  window.addEventListener('rdm-alerts-updated', refreshAlertButtonDot);
+
   let lastAutoCheckAt = Date.now();
   let pendingRealtimeRender = false;
+  syncRealtimeNotifications(state).catch(() => {});
+  checkInitialPermissions();
+
   runAutomaticAppUpdates().then(res => {
     if (res?.otaResult?.updated) {
       showToast(`Updated silently to v${res.otaResult.otaVersion || ''}`);
@@ -4859,6 +4979,7 @@ async function bootstrap() {
 
   subscribeAppResume(() => {
     loadClubData().then(() => {
+      syncRealtimeNotifications(state).catch(() => {});
       if (!hasOpenOverlay()) renderApp();
       else pendingRealtimeRender = true;
     }).catch(() => {});
@@ -4872,6 +4993,7 @@ async function bootstrap() {
 
   window.addEventListener('online', () => {
     loadClubData().then(() => {
+      syncRealtimeNotifications(state).catch(() => {});
       if (!hasOpenOverlay()) renderApp();
       else pendingRealtimeRender = true;
     }).catch(() => {});
@@ -4886,6 +5008,7 @@ async function bootstrap() {
   });
 
   subscribeClubDataRealtime(() => {
+    syncRealtimeNotifications(state).catch(() => {});
     const activeEl = document.activeElement;
     const isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT');
     if (!hasOpenOverlay() && !isTyping) {

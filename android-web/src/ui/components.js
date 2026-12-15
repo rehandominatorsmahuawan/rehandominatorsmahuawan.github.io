@@ -471,361 +471,594 @@ export async function downloadPlayerProfileCard({
   c.height = H;
   const ctx = c.getContext('2d');
 
-  const loadImg = src => new Promise((res, rej) => {
-    const im = new Image();
-    im.crossOrigin = 'anonymous';
-    im.onload = () => res(im);
-    im.onerror = rej;
-    im.src = src;
-  });
+  const loadImg = async src => {
+    const clean = String(src || '').trim();
+    if (!clean) throw new Error('empty image');
 
-  const roundRectPath = (x, y, w, h, r) => {
-    const rad = Math.min(r, w / 2, h / 2);
-    ctx.beginPath();
-    ctx.moveTo(x + rad, y);
-    ctx.arcTo(x + w, y, x + w, y + h, rad);
-    ctx.arcTo(x + w, y + h, x, y + h, rad);
-    ctx.arcTo(x, y + h, x, y, rad);
-    ctx.arcTo(x, y, x + w, y, rad);
-    ctx.closePath();
+    const loadElement = resolvedSrc => new Promise((res, rej) => {
+      const im = new Image();
+      if (!resolvedSrc.startsWith('data:') && !resolvedSrc.startsWith('blob:')) {
+        im.crossOrigin = 'anonymous';
+      }
+      const timer = setTimeout(() => rej(new Error('image timeout')), 6500);
+      im.onload = () => {
+        clearTimeout(timer);
+        res(im);
+      };
+      im.onerror = () => {
+        clearTimeout(timer);
+        rej(new Error('image load failed'));
+      };
+      im.src = resolvedSrc;
+    });
+
+    if (/^https?:\/\//i.test(clean) && typeof fetch === 'function') {
+      const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const ft = ac ? setTimeout(() => { try { ac.abort(); } catch (_) {} }, 6000) : null;
+      try {
+        const resp = await fetch(clean, { mode: 'cors', credentials: 'omit', cache: 'no-store', signal: ac?.signal });
+        if (resp.ok) {
+          const b = await resp.blob();
+          const objUrl = URL.createObjectURL(b);
+          tempObjectUrls.push(objUrl);
+          return await loadElement(objUrl);
+        }
+      } catch (_) {
+        // Fallback to direct image attempt or crest/monogram below
+      } finally {
+        if (ft) clearTimeout(ft);
+      }
+    }
+
+    return await loadElement(clean);
   };
 
-  const drawBox = (x, y, w, h, r, fill, stroke, lineWidth = 1.5) => {
-    roundRectPath(x, y, w, h, r);
-    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth; ctx.stroke(); }
-  };
+  const tempObjectUrls = [];
+  try {
+    const roundRectPath = (x, y, w, h, r) => {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rad);
+      ctx.arcTo(x + w, y + h, x, y + h, rad);
+      ctx.arcTo(x, y + h, x, y, rad);
+      ctx.arcTo(x, y, x + w, y, rad);
+      ctx.closePath();
+    };
 
-  // Apple Titanium Outer Backdrop
-  const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, '#E9EAF0');
-  bg.addColorStop(0.45, '#F5F5F7');
-  bg.addColorStop(1, '#E6E7ED');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
+    const drawBox = (x, y, w, h, r, fill, stroke, lineWidth = 1.5) => {
+      roundRectPath(x, y, w, h, r);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth; ctx.stroke(); }
+    };
 
-  // Subtle ambient top tint
-  const glow = ctx.createRadialGradient(W / 2, 160, 40, W / 2, 160, 560);
-  glow.addColorStop(0, 'rgba(200, 30, 37, 0.10)');
-  glow.addColorStop(1, 'rgba(200, 30, 37, 0)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, W, 720);
+    // Apple Titanium Outer Backdrop
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#E9EAF0');
+    bg.addColorStop(0.45, '#F5F5F7');
+    bg.addColorStop(1, '#E6E7ED');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
 
-  // Outer Floating Apple Card Shell
-  ctx.save();
-  ctx.shadowColor = 'rgba(15, 23, 42, 0.14)';
-  ctx.shadowBlur = 42;
-  ctx.shadowOffsetY = 16;
-  drawBox(44, 44, W - 88, H - 88, 44, '#FFFFFF', null);
-  ctx.restore();
-  drawBox(44, 44, W - 88, H - 88, 44, null, '#DCDCE3', 2);
+    // Subtle ambient top tint
+    const glow = ctx.createRadialGradient(W / 2, 160, 40, W / 2, 160, 560);
+    glow.addColorStop(0, 'rgba(200, 30, 37, 0.10)');
+    glow.addColorStop(1, 'rgba(200, 30, 37, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, 720);
 
-  // 1. Apple Dark Obsidian-Crimson Stadium Hero Banner
-  const heroX = 68;
-  const heroY = cardInnerStart;
-  const heroW = W - 136;
-  ctx.save();
-  roundRectPath(heroX, heroY, heroW, heroH, 34);
-  ctx.clip();
-
-  const heroGrad = ctx.createLinearGradient(heroX, heroY, heroX + heroW, heroY + heroH);
-  heroGrad.addColorStop(0, '#101217');
-  heroGrad.addColorStop(0.55, '#1D0A10');
-  heroGrad.addColorStop(1, '#2D0D16');
-  ctx.fillStyle = heroGrad;
-  ctx.fillRect(heroX, heroY, heroW, heroH);
-
-  const portraitGlow = ctx.createRadialGradient(W / 2, heroY + 250, 20, W / 2, heroY + 250, 340);
-  portraitGlow.addColorStop(0, 'rgba(225, 29, 72, 0.28)');
-  portraitGlow.addColorStop(1, 'rgba(225, 29, 72, 0)');
-  ctx.fillStyle = portraitGlow;
-  ctx.fillRect(heroX, heroY, heroW, heroH);
-
-  // Hero Top Bar (Crest + Club Title + Code Pill)
-  let logo = null;
-  try { logo = await loadImg(brandLogo || CLUB_INFO.logoPath); } catch (_) {}
-  if (logo) {
+    // Outer Floating Apple Card Shell
     ctx.save();
-    ctx.beginPath();
-    ctx.arc(heroX + 60, heroY + 56, 28, 0, Math.PI * 2);
-    ctx.fillStyle = '#9E9E9E';
-    ctx.fill();
-    ctx.clip();
-    ctx.drawImage(logo, heroX + 32, heroY + 28, 56, 56);
+    ctx.shadowColor = 'rgba(15, 23, 42, 0.14)';
+    ctx.shadowBlur = 42;
+    ctx.shadowOffsetY = 16;
+    drawBox(44, 44, W - 88, H - 88, 44, '#FFFFFF', null);
     ctx.restore();
+    drawBox(44, 44, W - 88, H - 88, 44, null, '#DCDCE3', 2);
+
+    // 1. Apple Dark Obsidian-Crimson Stadium Hero Banner
+    const heroX = 68;
+    const heroY = cardInnerStart;
+    const heroW = W - 136;
+    ctx.save();
+    roundRectPath(heroX, heroY, heroW, heroH, 34);
+    ctx.clip();
+
+    const heroGrad = ctx.createLinearGradient(heroX, heroY, heroX + heroW, heroY + heroH);
+    heroGrad.addColorStop(0, '#101217');
+    heroGrad.addColorStop(0.55, '#1D0A10');
+    heroGrad.addColorStop(1, '#2D0D16');
+    ctx.fillStyle = heroGrad;
+    ctx.fillRect(heroX, heroY, heroW, heroH);
+
+    const portraitGlow = ctx.createRadialGradient(W / 2, heroY + 250, 20, W / 2, heroY + 250, 340);
+    portraitGlow.addColorStop(0, 'rgba(225, 29, 72, 0.28)');
+    portraitGlow.addColorStop(1, 'rgba(225, 29, 72, 0)');
+    ctx.fillStyle = portraitGlow;
+    ctx.fillRect(heroX, heroY, heroW, heroH);
+
+    // Hero Top Bar (Crest + Club Title + Code Pill)
+    let logo = null;
+    try { logo = await loadImg(brandLogo || CLUB_INFO.logoPath); } catch (_) {
+      try { logo = await loadImg(CLUB_INFO.logoPath); } catch (_) {}
+    }
+    if (logo) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(heroX + 60, heroY + 56, 28, 0, Math.PI * 2);
+      ctx.fillStyle = '#9E9E9E';
+      ctx.fill();
+      ctx.clip();
+      ctx.drawImage(logo, heroX + 32, heroY + 28, 56, 56);
+      ctx.restore();
+    } else {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(heroX + 60, heroY + 56, 28, 0, Math.PI * 2);
+      ctx.fillStyle = '#C81E25';
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 18px "Outfit", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('RDM', heroX + 60, heroY + 62);
+      ctx.restore();
+    }
     ctx.strokeStyle = 'rgba(255,255,255,0.28)';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(heroX + 60, heroY + 56, 28, 0, Math.PI * 2);
     ctx.stroke();
-  }
 
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = '700 24px "Outfit", "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('Rehan Dominators Mahuawan', heroX + 102, heroY + 52);
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.68)';
-  ctx.font = '600 15px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('Official Cricket Team · Mahuawan, Gopalganj, Bihar', heroX + 102, heroY + 75);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '700 24px "Outfit", "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Rehan Dominators Mahuawan', heroX + 102, heroY + 52);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.68)';
+    ctx.font = '600 15px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Official Cricket Team · Mahuawan, Gopalganj, Bihar', heroX + 102, heroY + 75);
 
-  const badgeText = `${code} · ${player.id}`;
-  ctx.font = '700 16px "JetBrains Mono", monospace';
-  const badgeW = Math.max(150, ctx.measureText(badgeText).width + 36);
-  drawBox(heroX + heroW - badgeW - 30, heroY + 34, badgeW, 40, 20, 'rgba(255,255,255,0.10)', 'rgba(255,255,255,0.22)', 1.5);
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#F8FAFC';
-  ctx.fillText(badgeText, heroX + heroW - badgeW / 2 - 30, heroY + 60);
+    const badgeText = `${code} · ${player.id}`;
+    ctx.font = '700 16px "JetBrains Mono", monospace';
+    const badgeW = Math.max(150, ctx.measureText(badgeText).width + 36);
+    drawBox(heroX + heroW - badgeW - 30, heroY + 34, badgeW, 40, 20, 'rgba(255,255,255,0.10)', 'rgba(255,255,255,0.22)', 1.5);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#F8FAFC';
+    ctx.fillText(badgeText, heroX + heroW - badgeW / 2 - 30, heroY + 60);
 
-  // Portrait Circle
-  let avatar = null;
-  try {
-    avatar = await loadImg(resolvePlayerImage(player.image, brandLogo));
-  } catch (_) {
-    avatar = logo;
-  }
-  const avatarY = heroY + 236;
-  const avatarR = 118;
-  if (avatar) {
+    // Portrait Circle
+    let avatar = null;
+    try {
+      avatar = await loadImg(resolvePlayerImage(player.image, brandLogo));
+    } catch (_) {
+      avatar = logo;
+    }
+    const avatarY = heroY + 236;
+    const avatarR = 118;
     ctx.save();
     ctx.beginPath();
     ctx.arc(W / 2, avatarY, avatarR, 0, Math.PI * 2);
     ctx.fillStyle = '#18181B';
     ctx.fill();
     ctx.clip();
-    const sc = Math.max((avatarR * 2) / avatar.width, (avatarR * 2) / avatar.height);
-    ctx.drawImage(avatar, W / 2 - (avatar.width * sc) / 2, avatarY - (avatar.height * sc) / 2, avatar.width * sc, avatar.height * sc);
+    if (avatar) {
+      const sc = Math.max((avatarR * 2) / avatar.width, (avatarR * 2) / avatar.height);
+      ctx.drawImage(avatar, W / 2 - (avatar.width * sc) / 2, avatarY - (avatar.height * sc) / 2, avatar.width * sc, avatar.height * sc);
+    } else {
+      const initials = fullName.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'RD';
+      ctx.fillStyle = '#E11D48';
+      ctx.fillRect(W / 2 - avatarR, avatarY - avatarR, avatarR * 2, avatarR * 2);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 72px "Outfit", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(initials, W / 2, avatarY + 24);
+    }
     ctx.restore();
-  }
-  ctx.strokeStyle = '#E11D48';
-  ctx.lineWidth = 6;
-  ctx.beginPath();
-  ctx.arc(W / 2, avatarY, avatarR + 5, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(W / 2, avatarY, avatarR + 13, 0, Math.PI * 2);
-  ctx.stroke();
+    ctx.strokeStyle = '#E11D48';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.arc(W / 2, avatarY, avatarR + 5, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(W / 2, avatarY, avatarR + 13, 0, Math.PI * 2);
+    ctx.stroke();
 
-  // Role Pill just below portrait
-  ctx.font = '700 18px "Plus Jakarta Sans", sans-serif';
-  const rolePillW = Math.min(heroW - 80, Math.max(200, ctx.measureText(roleLabel).width + 48));
-  drawBox(W / 2 - rolePillW / 2, heroY + 372, rolePillW, 38, 19, 'rgba(225, 29, 72, 0.24)', 'rgba(253, 164, 175, 0.45)', 1.5);
-  ctx.fillStyle = '#FECDD3';
-  ctx.textAlign = 'center';
-  ctx.fillText(roleLabel, W / 2, heroY + 397);
-
-  // Player Name
-  let hy = heroY + 462;
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = '700 48px "Outfit", "Plus Jakarta Sans", sans-serif';
-  for (const line of nameLines) {
-    ctx.fillText(line, W / 2, hy);
-    hy += 56;
-  }
-
-  if (potmCount > 0) {
-    const potmLabel = `★ ${potmCount}× Player of the Match`;
-    ctx.font = '700 17px "Plus Jakarta Sans", sans-serif';
-    const pw = Math.max(210, ctx.measureText(potmLabel).width + 40);
-    drawBox(W / 2 - pw / 2, hy - 22, pw, 36, 18, 'rgba(245, 158, 11, 0.22)', 'rgba(251, 191, 36, 0.5)', 1.5);
-    ctx.fillStyle = '#FDE68A';
-    ctx.fillText(potmLabel, W / 2, hy + 2);
-    hy += 44;
-  }
-
-  if (nickText) {
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
-    ctx.font = '600 19px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText(`Nickname: "${nickText}"`, W / 2, hy);
-    hy += 34;
-  }
-
-  if (detailLines.length) {
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
-    ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
-    for (const line of detailLines) {
-      ctx.fillText(line, W / 2, hy + 6);
-      hy += 32;
-    }
-  }
-
-  ctx.restore();
-  drawBox(heroX, heroY, heroW, heroH, 34, null, 'rgba(255,255,255,0.12)', 1.5);
-
-  let curY = heroY + heroH + gap;
-
-  // 2. Identity Metadata Bento Strip (4 equal Apple cells)
-  const metaItems = [
-    ['PLAYER CODE', code],
-    ['SQUAD ID', player.id || '—'],
-    ['JERSEY NO', player.jersey ? `#${player.jersey}` : '—'],
-    ['MATCH STATUS', statusText]
-  ];
-  const cellW4 = (heroW - 36) / 4;
-  metaItems.forEach(([k, v], i) => {
-    const cx = heroX + i * (cellW4 + 12);
-    drawBox(cx, curY, cellW4, metaStripH, 22, '#F5F5F7', '#E4E4EA', 1.5);
+    // Role Pill just below portrait
+    ctx.font = '700 18px "Plus Jakarta Sans", sans-serif';
+    const rolePillW = Math.min(heroW - 80, Math.max(200, ctx.measureText(roleLabel).width + 48));
+    drawBox(W / 2 - rolePillW / 2, heroY + 372, rolePillW, 38, 19, 'rgba(225, 29, 72, 0.24)', 'rgba(253, 164, 175, 0.45)', 1.5);
+    ctx.fillStyle = '#FECDD3';
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#C81E25';
-    ctx.font = '700 13px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText(k, cx + cellW4 / 2, curY + 38);
-    ctx.fillStyle = '#0F172A';
-    ctx.font = v.length > 10 ? '700 20px "Outfit", sans-serif' : '700 24px "JetBrains Mono", monospace';
-    ctx.fillText(v, cx + cellW4 / 2, curY + 78, cellW4 - 20);
-  });
+    ctx.fillText(roleLabel, W / 2, heroY + 397);
 
-  curY += metaStripH + gap;
-
-  // 3. Verified Career Statistics Section
-  drawBox(heroX, curY, heroW, statsSectionH, 28, '#F5F5F7', '#E4E4EA', 1.5);
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#C81E25';
-  ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('PERFORMANCE RECORD', heroX + 28, curY + 38);
-  ctx.fillStyle = '#0F172A';
-  ctx.font = '700 26px "Outfit", "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('Verified Career Statistics', heroX + 28, curY + 70);
-
-  ctx.textAlign = 'right';
-  ctx.fillStyle = '#64748B';
-  ctx.font = '600 15px "JetBrains Mono", monospace';
-  ctx.fillText(stat ? 'OFFICIAL MATCH STATS' : 'SEASON LOG READY', heroX + heroW - 28, curY + 56);
-
-  const primaryStats = [
-    ['MATCHES', String(Number(stat?.matches || 0))],
-    ['RUNS SCORED', String(Number(stat?.runs || 0))],
-    ['HIGH SCORE', String(Number(stat?.highScore || 0))],
-    ['WICKETS', String(Number(stat?.wickets || 0))]
-  ];
-  const statCardW = (heroW - 56 - 36) / 4;
-  const statRowY = curY + 94;
-  primaryStats.forEach(([label, val], i) => {
-    const sx = heroX + 28 + i * (statCardW + 12);
-    drawBox(sx, statRowY, statCardW, 118, 20, '#FFFFFF', '#E4E4EA', 1.5);
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#0F172A';
-    ctx.font = '700 42px "Outfit", sans-serif';
-    ctx.fillText(val, sx + statCardW / 2, statRowY + 62);
-    ctx.fillStyle = '#64748B';
-    ctx.font = '700 13px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText(label, sx + statCardW / 2, statRowY + 94);
-  });
-
-  const secondaryStats = [
-    ['4s / 6s', `${Number(stat?.fours || 0)} / ${Number(stat?.sixes || 0)}`],
-    ['50s / 100s', `${Number(stat?.fifties || 0)} / ${Number(stat?.hundreds || 0)}`],
-    ['STRIKE RATE', String(Number(stat?.strikeRate || 0))],
-    ['ECONOMY', String(Number(stat?.economy || 0))],
-    ['BEST BOWLING', String(stat?.bestBowling || '—')],
-    ['POTM AWARDS', String(potmCount)]
-  ];
-  const subCellW = (heroW - 56 - 24) / 3;
-  const subRowY = statRowY + 134;
-  secondaryStats.forEach(([label, val], idx) => {
-    const col = idx % 3;
-    const row = Math.floor(idx / 3);
-    const bx = heroX + 28 + col * (subCellW + 12);
-    const by = subRowY + row * 68;
-    drawBox(bx, by, subCellW, 58, 16, '#FFFFFF', '#E4E4EA', 1.2);
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#64748B';
-    ctx.font = '700 13px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText(label, bx + 16, by + 34);
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#0F172A';
-    ctx.font = '700 18px "JetBrains Mono", monospace';
-    ctx.fillText(val, bx + subCellW - 16, by + 35);
-  });
-
-  curY += statsSectionH + gap;
-
-  // 4. Full Player Biography & Profile Section (Zero truncation)
-  drawBox(heroX, curY, heroW, bioCardH, 28, '#F5F5F7', '#E4E4EA', 1.5);
-  drawBox(heroX + 24, curY + 26, 6, bioCardH - 52, 3, '#C81E25', null);
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#C81E25';
-  ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('ABOUT PLAYER', heroX + 44, curY + 42);
-  ctx.fillStyle = '#0F172A';
-  ctx.font = '700 22px "Outfit", "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('Player Biography & Squad Profile', heroX + 44, curY + 70);
-
-  if (bioLines.length) {
-    ctx.fillStyle = '#334155';
-    ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
-    let by = curY + 104;
-    for (const line of bioLines) {
-      if (line) ctx.fillText(line, heroX + 44, by);
-      by += 32;
+    // Player Name
+    let hy = heroY + 462;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '700 48px "Outfit", "Plus Jakarta Sans", sans-serif';
+    for (const line of nameLines) {
+      ctx.fillText(line, W / 2, hy);
+      hy += 56;
     }
-  } else {
-    ctx.fillStyle = '#475569';
-    ctx.font = '500 21px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText(`Official squad member of Rehan Dominators Mahuawan (${roleLabel}).`, heroX + 44, curY + 102);
-  }
 
-  curY += bioCardH + gap;
+    if (potmCount > 0) {
+      const potmLabel = `★ ${potmCount}× Player of the Match`;
+      ctx.font = '700 17px "Plus Jakarta Sans", sans-serif';
+      const pw = Math.max(210, ctx.measureText(potmLabel).width + 40);
+      drawBox(W / 2 - pw / 2, hy - 22, pw, 36, 18, 'rgba(245, 158, 11, 0.22)', 'rgba(251, 191, 36, 0.5)', 1.5);
+      ctx.fillStyle = '#FDE68A';
+      ctx.fillText(potmLabel, W / 2, hy + 2);
+      hy += 44;
+    }
 
-  // 5. Official Social Links (if player has socials)
-  if (socialsSectionH) {
-    drawBox(heroX, curY, heroW, socialsSectionH, 28, '#F5F5F7', '#E4E4EA', 1.5);
+    if (nickText) {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+      ctx.font = '600 19px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`Nickname: "${nickText}"`, W / 2, hy);
+      hy += 34;
+    }
+
+    if (detailLines.length) {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
+      ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
+      for (const line of detailLines) {
+        ctx.fillText(line, W / 2, hy + 6);
+        hy += 32;
+      }
+    }
+
+    ctx.restore();
+    drawBox(heroX, heroY, heroW, heroH, 34, null, 'rgba(255,255,255,0.12)', 1.5);
+
+    let curY = heroY + heroH + gap;
+
+    // 2. Identity Metadata Bento Strip (4 equal Apple cells)
+    const metaItems = [
+      ['PLAYER CODE', code],
+      ['SQUAD ID', player.id || '—'],
+      ['JERSEY NO', player.jersey ? `#${player.jersey}` : '—'],
+      ['MATCH STATUS', statusText]
+    ];
+    const cellW4 = (heroW - 36) / 4;
+    metaItems.forEach(([k, v], i) => {
+      const cx = heroX + i * (cellW4 + 12);
+      drawBox(cx, curY, cellW4, metaStripH, 22, '#F5F5F7', '#E4E4EA', 1.5);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#C81E25';
+      ctx.font = '700 13px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(k, cx + cellW4 / 2, curY + 38);
+      ctx.fillStyle = '#0F172A';
+      ctx.font = v.length > 10 ? '700 20px "Outfit", sans-serif' : '700 24px "JetBrains Mono", monospace';
+      ctx.fillText(v, cx + cellW4 / 2, curY + 78, cellW4 - 20);
+    });
+
+    curY += metaStripH + gap;
+
+    // 3. Verified Career Statistics Section
+    drawBox(heroX, curY, heroW, statsSectionH, 28, '#F5F5F7', '#E4E4EA', 1.5);
     ctx.textAlign = 'left';
     ctx.fillStyle = '#C81E25';
     ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('OFFICIAL CONNECTIONS', heroX + 28, curY + 38);
+    ctx.fillText('PERFORMANCE RECORD', heroX + 28, curY + 38);
     ctx.fillStyle = '#0F172A';
-    ctx.font = '700 22px "Outfit", sans-serif';
-    ctx.fillText('Verified Social Profiles', heroX + 28, curY + 66);
+    ctx.font = '700 26px "Outfit", "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Verified Career Statistics', heroX + 28, curY + 70);
 
-    const socW = (heroW - 56 - 14) / 2;
-    socials.forEach((s, idx) => {
-      const col = idx % 2;
-      const row = Math.floor(idx / 2);
-      const sx = heroX + 28 + col * (socW + 14);
-      const sy = curY + 84 + row * 74;
-      const sName = formatTextCase(typeof s === 'string' ? `Social ${idx + 1}` : (s.name || `Social ${idx + 1}`));
-      const sUrl = String(typeof s === 'string' ? s : (s.url || '')).replace(/^https?:\/\//i, '').replace(/\/$/, '');
-      drawBox(sx, sy, socW, 64, 18, '#FFFFFF', '#E4E4EA', 1.2);
-      ctx.textAlign = 'left';
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#64748B';
+    ctx.font = '600 15px "JetBrains Mono", monospace';
+    ctx.fillText(stat ? 'OFFICIAL MATCH STATS' : 'SEASON LOG READY', heroX + heroW - 28, curY + 56);
+
+    const primaryStats = [
+      ['MATCHES', String(Number(stat?.matches || 0))],
+      ['RUNS SCORED', String(Number(stat?.runs || 0))],
+      ['HIGH SCORE', String(Number(stat?.highScore || 0))],
+      ['WICKETS', String(Number(stat?.wickets || 0))]
+    ];
+    const statCardW = (heroW - 56 - 36) / 4;
+    const statRowY = curY + 94;
+    primaryStats.forEach(([label, val], i) => {
+      const sx = heroX + 28 + i * (statCardW + 12);
+      drawBox(sx, statRowY, statCardW, 118, 20, '#FFFFFF', '#E4E4EA', 1.5);
+      ctx.textAlign = 'center';
       ctx.fillStyle = '#0F172A';
-      ctx.font = '700 17px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText(sName, sx + 18, sy + 27, socW - 36);
+      ctx.font = '700 42px "Outfit", sans-serif';
+      ctx.fillText(val, sx + statCardW / 2, statRowY + 62);
       ctx.fillStyle = '#64748B';
-      ctx.font = '500 14px "JetBrains Mono", monospace';
-      ctx.fillText(sUrl || 'Verified RDM Link', sx + 18, sy + 49, socW - 36);
+      ctx.font = '700 13px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(label, sx + statCardW / 2, statRowY + 94);
     });
-    curY += socialsSectionH + gap;
+
+    const secondaryStats = [
+      ['4s / 6s', `${Number(stat?.fours || 0)} / ${Number(stat?.sixes || 0)}`],
+      ['50s / 100s', `${Number(stat?.fifties || 0)} / ${Number(stat?.hundreds || 0)}`],
+      ['STRIKE RATE', String(Number(stat?.strikeRate || 0))],
+      ['ECONOMY', String(Number(stat?.economy || 0))],
+      ['BEST BOWLING', String(stat?.bestBowling || '—')],
+      ['POTM AWARDS', String(potmCount)]
+    ];
+    const subCellW = (heroW - 56 - 24) / 3;
+    const subRowY = statRowY + 134;
+    secondaryStats.forEach(([label, val], idx) => {
+      const col = idx % 3;
+      const row = Math.floor(idx / 3);
+      const bx = heroX + 28 + col * (subCellW + 12);
+      const by = subRowY + row * 68;
+      drawBox(bx, by, subCellW, 58, 16, '#FFFFFF', '#E4E4EA', 1.2);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#64748B';
+      ctx.font = '700 13px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(label, bx + 16, by + 34);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#0F172A';
+      ctx.font = '700 18px "JetBrains Mono", monospace';
+      ctx.fillText(val, bx + subCellW - 16, by + 35);
+    });
+
+    curY += statsSectionH + gap;
+
+    // 4. Full Player Biography & Profile Section (Zero truncation)
+    drawBox(heroX, curY, heroW, bioCardH, 28, '#F5F5F7', '#E4E4EA', 1.5);
+    drawBox(heroX + 24, curY + 26, 6, bioCardH - 52, 3, '#C81E25', null);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#C81E25';
+    ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('ABOUT PLAYER', heroX + 44, curY + 42);
+    ctx.fillStyle = '#0F172A';
+    ctx.font = '700 22px "Outfit", "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Player Biography & Squad Profile', heroX + 44, curY + 70);
+
+    if (bioLines.length) {
+      ctx.fillStyle = '#334155';
+      ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
+      let by = curY + 104;
+      for (const line of bioLines) {
+        if (line) ctx.fillText(line, heroX + 44, by);
+        by += 32;
+      }
+    } else {
+      ctx.fillStyle = '#475569';
+      ctx.font = '500 21px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`Official squad member of Rehan Dominators Mahuawan (${roleLabel}).`, heroX + 44, curY + 102);
+    }
+
+    curY += bioCardH + gap;
+
+    // 5. Official Social Links (if player has socials)
+    if (socialsSectionH) {
+      drawBox(heroX, curY, heroW, socialsSectionH, 28, '#F5F5F7', '#E4E4EA', 1.5);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#C81E25';
+      ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('OFFICIAL CONNECTIONS', heroX + 28, curY + 38);
+      ctx.fillStyle = '#0F172A';
+      ctx.font = '700 22px "Outfit", sans-serif';
+      ctx.fillText('Verified Social Profiles', heroX + 28, curY + 66);
+
+      const socW = (heroW - 56 - 14) / 2;
+      socials.forEach((s, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const sx = heroX + 28 + col * (socW + 14);
+        const sy = curY + 84 + row * 74;
+        const sName = formatTextCase(typeof s === 'string' ? `Social ${idx + 1}` : (s.name || `Social ${idx + 1}`));
+        const sUrl = String(typeof s === 'string' ? s : (s.url || '')).replace(/^https?:\/\//i, '').replace(/\/$/, '');
+        drawBox(sx, sy, socW, 64, 18, '#FFFFFF', '#E4E4EA', 1.2);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '700 17px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(sName, sx + 18, sy + 27, socW - 36);
+        ctx.fillStyle = '#64748B';
+        ctx.font = '500 14px "JetBrains Mono", monospace';
+        ctx.fillText(sUrl || 'Verified RDM Link', sx + 18, sy + 49, socW - 36);
+      });
+      curY += socialsSectionH + gap;
+    }
+
+    // 6. Apple Collector Footer
+    ctx.strokeStyle = '#E4E4EA';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(heroX, curY + 4);
+    ctx.lineTo(heroX + heroW, curY + 4);
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#B45309';
+    ctx.font = '700 18px "Outfit", "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('ONE TEAM · ONE DREAM · ONE DOMINATION', W / 2, curY + 44);
+    ctx.fillStyle = '#64748B';
+    ctx.font = '600 14px "JetBrains Mono", monospace';
+    ctx.fillText('REHAN DOMINATORS MAHUWAN · OFFICIAL PLAYER IDENTITY CARD · EST. 2024', W / 2, curY + 74);
+
+    const fileName = `${player.id}-${String(player.name || 'PLAYER').replace(/\s+/g, '-')}-RDM-CARD.png`;
+    let blob = null;
+    try {
+      blob = await new Promise(resolve => {
+        try { c.toBlob(resolve, 'image/png'); } catch (_) { resolve(null); }
+      });
+    } catch (_) {}
+
+    let dataUrl = '';
+    try {
+      dataUrl = c.toDataURL('image/png');
+    } catch (_) {
+      if (blob && typeof FileReader !== 'undefined') {
+        dataUrl = await new Promise(res => {
+          const fr = new FileReader();
+          fr.onload = () => res(String(fr.result || ''));
+          fr.onerror = () => res('');
+          fr.readAsDataURL(blob);
+        });
+      }
+    }
+
+    const saveRes = await saveImageToDeviceGallery({ dataUrl, blob, fileName });
+    if (saveRes?.method === 'gallery') {
+      showToast('Player card saved to Gallery');
+    } else if (saveRes?.method === 'share') {
+      showToast('Select Save / Photos to store card');
+    } else {
+      showToast('Player card saved to Gallery / Downloads');
+    }
+  } finally {
+    tempObjectUrls.forEach(u => {
+      try { URL.revokeObjectURL(u); } catch (_) {}
+    });
   }
+}
 
-  // 6. Apple Collector Footer
-  ctx.strokeStyle = '#E4E4EA';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(heroX, curY + 4);
-  ctx.lineTo(heroX + heroW, curY + 4);
-  ctx.stroke();
+export function openPermissionsSheet({
+  perms = {},
+  alerts = [],
+  isNative = false,
+  onAllowAll,
+  onOpenAppSettings,
+  onOpenInstallSettings,
+  onMarkAllRead,
+  onClearAlerts,
+  onOpenAlertTarget
+}) {
+  const overlay = document.createElement('div');
+  overlay.className = 'sheetOverlay show';
 
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#B45309';
-  ctx.font = '700 18px "Outfit", "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('ONE TEAM · ONE DREAM · ONE DOMINATION', W / 2, curY + 44);
-  ctx.fillStyle = '#64748B';
-  ctx.font = '600 14px "JetBrains Mono", monospace';
-  ctx.fillText('REHAN DOMINATORS MAHUWAN · OFFICIAL PLAYER IDENTITY CARD · EST. 2024', W / 2, curY + 74);
+  const permRows = [
+    {
+      label: 'Live Notifications',
+      desc: 'Match updates, team news, official notices & squad alerts',
+      granted: Boolean(perms.notifications)
+    },
+    {
+      label: 'Photos & Gallery Storage',
+      desc: 'Save HD Player Cards and view gallery photos',
+      granted: Boolean(perms.media)
+    },
+    {
+      label: 'Camera Access',
+      desc: 'Capture and crop your player profile photo',
+      granted: Boolean(perms.camera)
+    },
+    ...(isNative ? [{
+      label: 'In-App APK Updates',
+      desc: 'Install official RDM updates directly without losing data',
+      granted: Boolean(perms.installUpdates)
+    }] : [])
+  ];
 
-  const fileName = `${player.id}-${String(player.name || 'PLAYER').replace(/\s+/g, '-')}-RDM-CARD.png`;
-  const blob = await new Promise(resolve => c.toBlob(resolve, 'image/png'));
-  const dataUrl = c.toDataURL('image/png');
+  const renderAlertsHtml = list => {
+    if (!list.length) {
+      return '<div class="emptyState" style="padding:18px;">No recent alerts yet. Live team updates will appear here automatically.</div>';
+    }
+    return `
+      <div class="alertList">
+        ${list.map((a, idx) => `
+          <button type="button" class="alertRow ${a.read ? '' : 'is-unread'}" data-alert-idx="${idx}">
+            <div class="alertRowTop">
+              <strong>${escHtml(formatTextCase(a.title || 'RDM Update'))}</strong>
+              <span>${a.timeMs ? new Date(a.timeMs).toLocaleDateString() : 'Now'}</span>
+            </div>
+            <p>${escHtml(formatTextCase(a.body || ''))}</p>
+          </button>
+        `).join('')}
+      </div>
+    `;
+  };
 
-  const saveRes = await saveImageToDeviceGallery({ dataUrl, blob, fileName });
-  if (saveRes?.method === 'gallery') {
-    showToast('Player card saved to Gallery');
-  } else if (saveRes?.method === 'share') {
-    showToast('Select Save / Photos to store card');
-  } else {
-    showToast('Player card saved to Gallery / Downloads');
-  }
+  overlay.innerHTML = `
+    <div class="sheetCard is-wide" role="dialog" aria-modal="true" aria-label="Alerts & Permissions">
+      <div class="sheetHandle"></div>
+      <div class="sheetHeader">
+        <div>
+          <h3>Alerts &amp; App Permissions</h3>
+          <p class="sheetSub">Live match &amp; notice alerts + device permissions</p>
+        </div>
+        <button type="button" class="iconCloseBtn" data-close-sheet aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+
+      <div class="permList">
+        ${permRows.map(r => `
+          <div class="permRow">
+            <div class="permCopy">
+              <strong>${escHtml(r.label)}</strong>
+              <span>${escHtml(r.desc)}</span>
+            </div>
+            <span class="permBadge ${r.granted ? 'is-ok' : 'is-needed'}">${r.granted ? 'Allowed' : 'Needed'}</span>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="equalBtnGrid" style="margin-top:12px;">
+        <button type="button" class="btnPrimary btnSm" data-allow-all>Allow All Permissions</button>
+        ${isNative
+          ? '<button type="button" class="btnSecondary btnSm" data-open-settings>App Settings</button>'
+          : ''}
+        ${(isNative && !perms.installUpdates)
+          ? '<button type="button" class="btnSecondary btnSm" data-install-perm>Allow App Updates</button>'
+          : ''}
+      </div>
+
+      <div class="sectionHeader" style="margin:18px 0 8px;">
+        <div>
+          <span class="sectionKicker">Notification Inbox</span>
+          <h4 class="sectionTitle is-sub" style="margin:0;">Recent Live Alerts</h4>
+        </div>
+        <div class="rowActions">
+          <button type="button" class="btnGhost btnSm" data-mark-read>Mark Read</button>
+          <button type="button" class="btnGhost btnSm" data-clear-alerts>Clear</button>
+        </div>
+      </div>
+      <div id="rdmAlertsInboxWrap">${renderAlertsHtml(alerts)}</div>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+  const close = registerModal(overlay);
+  overlay.querySelector('[data-close-sheet]').onclick = close;
+  overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
+
+  overlay.querySelector('[data-allow-all]')?.addEventListener('click', async e => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    try {
+      const next = await onAllowAll?.();
+      showToast(next?.notifications ? 'All permissions updated' : 'Please allow permissions when prompted');
+      close();
+    } catch (_) {
+      btn.disabled = false;
+    }
+  });
+
+  overlay.querySelector('[data-open-settings]')?.addEventListener('click', () => {
+    onOpenAppSettings?.();
+  });
+
+  overlay.querySelector('[data-install-perm]')?.addEventListener('click', () => {
+    onOpenInstallSettings?.();
+  });
+
+  overlay.querySelector('[data-mark-read]')?.addEventListener('click', () => {
+    onMarkAllRead?.();
+    overlay.querySelectorAll('.alertRow.is-unread').forEach(el => el.classList.remove('is-unread'));
+    showToast('All alerts marked read');
+  });
+
+  overlay.querySelector('[data-clear-alerts]')?.addEventListener('click', () => {
+    onClearAlerts?.();
+    const wrap = overlay.querySelector('#rdmAlertsInboxWrap');
+    if (wrap) wrap.innerHTML = renderAlertsHtml([]);
+    showToast('Alerts cleared');
+  });
+
+  overlay.querySelectorAll('[data-alert-idx]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = alerts[Number(btn.dataset.alertIdx)];
+      onMarkAllRead?.();
+      close();
+      if (item?.target && typeof onOpenAlertTarget === 'function') {
+        onOpenAlertTarget(item.target);
+      }
+    });
+  });
 }
 
 export function openAppUpdateSheet({

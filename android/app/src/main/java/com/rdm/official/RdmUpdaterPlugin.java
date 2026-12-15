@@ -1,5 +1,6 @@
 package com.rdm.official;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ContentResolver;
 import android.content.ContentValues;
@@ -16,6 +17,8 @@ import android.os.Environment;
 import android.provider.MediaStore;
 import android.provider.Settings;
 import android.util.Base64;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -105,6 +108,120 @@ public class RdmUpdaterPlugin extends Plugin {
         } catch (Exception e) {
             call.reject("Unable to open install permission settings: " + e.getMessage());
         }
+    }
+
+    private JSObject buildPermissionSnapshot(Context ctx) {
+        boolean notif = RdmNotificationHelper.canPostNotifications(ctx);
+        boolean camera = ContextCompat.checkSelfPermission(ctx, Manifest.permission.CAMERA)
+            == PackageManager.PERMISSION_GRANTED;
+        boolean media;
+        if (Build.VERSION.SDK_INT >= 33) {
+            media = ContextCompat.checkSelfPermission(ctx, Manifest.permission.READ_MEDIA_IMAGES)
+                == PackageManager.PERMISSION_GRANTED;
+        } else if (Build.VERSION.SDK_INT <= 28) {
+            media = ContextCompat.checkSelfPermission(ctx, Manifest.permission.READ_EXTERNAL_STORAGE)
+                == PackageManager.PERMISSION_GRANTED
+                && ContextCompat.checkSelfPermission(ctx, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                == PackageManager.PERMISSION_GRANTED;
+        } else {
+            media = ContextCompat.checkSelfPermission(ctx, Manifest.permission.READ_EXTERNAL_STORAGE)
+                == PackageManager.PERMISSION_GRANTED;
+        }
+        boolean install = canRequestPackageInstallsCompat(ctx);
+
+        JSObject res = new JSObject();
+        res.put("notifications", notif);
+        res.put("media", media);
+        res.put("camera", camera);
+        res.put("installUpdates", install);
+        res.put("allRuntimeGranted", notif && media && camera);
+        return res;
+    }
+
+    @PluginMethod
+    public void getPermissionStates(PluginCall call) {
+        Context ctx = getContext();
+        RdmNotificationHelper.ensureChannel(ctx);
+        call.resolve(buildPermissionSnapshot(ctx));
+    }
+
+    @PluginMethod
+    public void requestRdmPermissions(PluginCall call) {
+        Context ctx = getContext();
+        Activity act = getActivity();
+        RdmNotificationHelper.ensureChannel(ctx);
+        RdmNotificationHelper.scheduleBackgroundSync(ctx);
+
+        List<String> missing = new ArrayList<>();
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            missing.add(Manifest.permission.POST_NOTIFICATIONS);
+        }
+        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            missing.add(Manifest.permission.CAMERA);
+        }
+        if (Build.VERSION.SDK_INT >= 33) {
+            if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.READ_MEDIA_IMAGES) != PackageManager.PERMISSION_GRANTED) {
+                missing.add(Manifest.permission.READ_MEDIA_IMAGES);
+            }
+        } else {
+            if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+                missing.add(Manifest.permission.READ_EXTERNAL_STORAGE);
+            }
+            if (Build.VERSION.SDK_INT <= 28 &&
+                ContextCompat.checkSelfPermission(ctx, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+                missing.add(Manifest.permission.WRITE_EXTERNAL_STORAGE);
+            }
+        }
+
+        if (!missing.isEmpty() && act != null) {
+            final String[] reqArray = missing.toArray(new String[0]);
+            act.runOnUiThread(() -> ActivityCompat.requestPermissions(act, reqArray, 7101));
+        }
+
+        JSObject res = buildPermissionSnapshot(ctx);
+        res.put("requested", !missing.isEmpty());
+        call.resolve(res);
+    }
+
+    @PluginMethod
+    public void openAppSettings(PluginCall call) {
+        try {
+            Context ctx = getContext();
+            Intent intent = new Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:" + ctx.getPackageName())
+            );
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx.startActivity(intent);
+            JSObject res = new JSObject();
+            res.put("opened", true);
+            call.resolve(res);
+        } catch (Exception e) {
+            call.reject("Unable to open app settings: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void showNotification(PluginCall call) {
+        String title = call.getString("title", "Rehan Dominators Mahuawan");
+        String body = call.getString("body", "");
+        String tag = call.getString("tag", "updates");
+        int notifId = call.getInt("id", (int) (System.currentTimeMillis() & 0x7fffffff));
+        boolean posted = RdmNotificationHelper.showNotification(getContext(), title, body, tag, notifId);
+        JSObject res = new JSObject();
+        res.put("posted", posted);
+        call.resolve(res);
+    }
+
+    @PluginMethod
+    public void syncNotificationBaseline(PluginCall call) {
+        Context ctx = getContext();
+        RdmNotificationHelper.ensureChannel(ctx);
+        RdmNotificationHelper.scheduleBackgroundSync(ctx);
+        JSObject res = new JSObject();
+        res.put("scheduled", true);
+        call.resolve(res);
     }
 
     @PluginMethod

@@ -1092,7 +1092,9 @@ button:disabled {
 }
 
 .menuCircleBtn,
-.topThemeBtn {
+.topThemeBtn,
+.topAlertBtn {
+  position: relative;
   width: 42px;
   height: 42px;
   padding: 0;
@@ -1111,20 +1113,34 @@ button:disabled {
 }
 
 .menuCircleBtn svg,
-.topThemeBtn svg {
+.topThemeBtn svg,
+.topAlertBtn svg {
   display: block;
   flex-shrink: 0;
 }
 
 .menuCircleBtn:hover,
-.topThemeBtn:hover {
+.topThemeBtn:hover,
+.topAlertBtn:hover {
   background: var(--bg-subtle);
   border-color: var(--border-strong);
 }
 
 .menuCircleBtn:active,
-.topThemeBtn:active {
+.topThemeBtn:active,
+.topAlertBtn:active {
   transform: scale(0.94);
+}
+
+.topAlertDot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e11d48;
+  border: 1.5px solid var(--bg-surface);
 }
 
 .topThemeBtn {
@@ -2655,27 +2671,29 @@ button:disabled {
   align-items: center;
   justify-content: center;
   width: 100%;
-  padding: 14px;
+  height: 256px;
+  padding: 0;
   border: 0;
+  overflow: hidden;
   background: var(--bg-subtle);
   border-bottom: 1px solid var(--border-hairline);
   cursor: pointer;
 }
 
 .honourMediaBtn img {
-  width: 204px;
-  height: 204px;
-  aspect-ratio: 1 / 1;
+  width: 100%;
+  height: 100%;
+  display: block;
   object-fit: cover;
-  object-position: center 42%;
-  border-radius: 50%;
-  border: 2px solid var(--border-strong);
-  box-shadow: var(--shadow-soft);
+  object-position: center 40%;
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
 }
 
 .honourMediaBtn img.is-crest {
-  width: 148px;
-  height: 148px;
+  width: 152px;
+  height: 152px;
   aspect-ratio: 1 / 1;
   border-radius: 50%;
   background: #9E9E9E;
@@ -2683,6 +2701,7 @@ button:disabled {
   padding: 0;
   object-fit: contain;
   overflow: hidden;
+  box-shadow: var(--shadow-soft);
 }
 
 .honourCardBody {
@@ -3680,6 +3699,84 @@ body.keyboard-open .bottomNav {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.permList,
+.alertList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.permRow,
+.alertRow {
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.alertRow {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.alertRow.is-unread {
+  border-color: color-mix(in srgb, var(--brand-text) 34%, var(--border-hairline));
+  background: color-mix(in srgb, var(--brand-soft) 55%, var(--bg-surface));
+}
+
+.alertRowTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.alertRowTop strong,
+.permCopy strong {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  display: block;
+}
+
+.alertRowTop span,
+.permCopy span,
+.alertRow p {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+.permCopy {
+  min-width: 0;
+}
+
+.permBadge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.permBadge.is-ok {
+  background: rgba(16, 185, 129, 0.14);
+  color: #059669;
+}
+
+.permBadge.is-needed {
+  background: rgba(225, 29, 72, 0.14);
+  color: #e11d48;
 }
 
 .rdmToast {

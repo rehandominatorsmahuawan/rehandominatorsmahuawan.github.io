@@ -15,19 +15,23 @@
   <link rel="preload" href="assets/fonts/outfit-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=36.0.0">
-  <link rel="stylesheet" href="rdm-v6890-fix.css?v=36.0.0">
+  <link rel="stylesheet" href="style.css?v=37.0.0">
+  <link rel="stylesheet" href="rdm-v6890-fix.css?v=37.0.0">
   <script>
     (function(){
       try {
         var m = localStorage.getItem('rdm-theme') || 'dark';
-        if (!/^(auto|light|dark)$/.test(m)) m = 'dark';
+        var DARK = /^(dark|floodlight|obsidian|midnight|turf-night|amethyst|ember|arctic-dark|graphite)$/;
+        var OK = /^(auto|light|dark|floodlight|crimson|royal|emerald|saffron|gold|violet|teal|rose|indigo|jade|amber|cyan|obsidian|midnight|turf-night|amethyst|ember|arctic-dark|graphite)$/;
+        if (!OK.test(m)) m = 'dark';
         var d = m === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : m;
         document.documentElement.dataset.rdmThemeMode = m;
         document.documentElement.dataset.rdmTheme = d;
+        document.documentElement.dataset.rdmScheme = DARK.test(d) ? 'dark' : 'light';
       } catch (e) {
         document.documentElement.dataset.rdmThemeMode = 'dark';
         document.documentElement.dataset.rdmTheme = 'dark';
+        document.documentElement.dataset.rdmScheme = 'dark';
       }
     })();
   </script>
@@ -45,6 +49,9 @@
       <a class="navLink" href="#playerPortalsGrid">Player Portals</a>
     </nav>
     <div class="headActions">
+      <button type="button" class="topWebsiteCircleBtn topWebsiteThemeBtn" id="topWebsiteThemeBtn" aria-label="Switch Website Theme" title="Website Theme &amp; Colors">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+      </button>
       <a class="primary headPortalsCta" href="./">Public Site</a>
     </div>
   </header>
@@ -101,7 +108,7 @@
               <p>View-only team portal for supporters and rivals — Squad Roster, Match Centre, Career Leaderboard, Playing XI, Honours, Gallery, News, Official Updates, and Android APK.</p>
             </div>
             <div class="portalActions">
-              <a class="primary" href="./">Open Website ↗</a>
+              <a class="primary" href="./">Open Website</a>
               <button type="button" class="secondary" data-copy-target="publicPortalUrl">Copy Link</button>
             </div>
           </div>
@@ -119,7 +126,7 @@
               <p class="portalLockPill">Password protected on entry · Synced to Web &amp; APK</p>
             </div>
             <div class="portalActions">
-              <a class="primary" id="adminPortalOpen" href="./?key=0AqlZ35wF8lcXYiAkgz04KjzGeiSfnHs&amp;portal=hub">Open Admin Panel ↗</a>
+              <a class="primary" id="adminPortalOpen" href="./?key=0AqlZ35wF8lcXYiAkgz04KjzGeiSfnHs&amp;portal=hub">Open Admin Panel</a>
               <button type="button" class="secondary" data-copy-target="adminPortalUrl">Copy Link</button>
             </div>
           </div>
@@ -306,7 +313,7 @@
                 </div>
               </div>
               <div class="portalActions">
-                <a class="primary" href="${esc(url)}">Open Profile ↗</a>
+                <a class="primary" href="${esc(url)}">Open Profile</a>
                 <button type="button" class="secondary" data-copy-url="${esc(url)}">Copy Link</button>
               </div>
             </div>
@@ -353,15 +360,19 @@
           toggleLabel = document.getElementById('themeToggleLabel'),
           menu = document.getElementById('themeMenu');
       var mq = window.matchMedia('(prefers-color-scheme: dark)');
-      var labels = { auto: 'Auto', light: 'Daylight', dark: 'Night Pro' };
-      function mode() { var m = localStorage.getItem('rdm-theme') || 'dark'; return /^(auto|light|dark)$/.test(m) ? m : 'dark'; }
+      var DARK = /^(dark|floodlight|obsidian|midnight|turf-night|amethyst|ember|arctic-dark|graphite)$/;
+      var OK = /^(auto|light|dark|floodlight|crimson|royal|emerald|saffron|gold|violet|teal|rose|indigo|jade|amber|cyan|obsidian|midnight|turf-night|amethyst|ember|arctic-dark|graphite)$/;
+      var labels = { auto: 'Auto', light: 'Daylight', dark: 'Floodlight Carbon', floodlight: 'Floodlight Carbon', crimson: 'RDM Crimson', royal: 'Royal Cobalt', emerald: 'Pavilion Emerald', saffron: 'Bharat Saffron', gold: 'Trophy Gold', violet: 'Imperial Plum', teal: 'Coastal Teal', rose: 'Sunset Rose', indigo: 'Deccan Indigo', jade: 'Outfield Jade', amber: 'Pitch Terracotta', cyan: 'Glacier Cyan', obsidian: 'Obsidian Gold', midnight: 'Midnight Sapphire', 'turf-night': 'Night Outfield', amethyst: 'Dusk Amethyst', ember: 'Volcanic Ember', 'arctic-dark': 'Nordic Cyber', graphite: 'Titanium Pro' };
+      function mode() { var m = localStorage.getItem('rdm-theme') || 'dark'; return OK.test(m) ? m : 'dark'; }
       function resolved(m) { return m === 'auto' ? (mq.matches ? 'dark' : 'light') : m; }
       function paint(m) {
+        var d = resolved(m);
         document.documentElement.dataset.rdmThemeMode = m;
-        document.documentElement.dataset.rdmTheme = resolved(m);
+        document.documentElement.dataset.rdmTheme = d;
+        document.documentElement.dataset.rdmScheme = DARK.test(d) ? 'dark' : 'light';
         if (toggle) {
-          if (toggleLabel) toggleLabel.textContent = 'Theme: ' + (labels[m] || 'Auto');
-          else toggle.textContent = 'Theme: ' + (labels[m] || 'Auto');
+          if (toggleLabel) toggleLabel.textContent = 'Theme: ' + (labels[m] || 'Theme');
+          else toggle.textContent = 'Theme: ' + (labels[m] || 'Theme');
           toggle.setAttribute('aria-label', 'Theme: ' + m);
         }
         document.querySelectorAll('[data-theme-mode]').forEach(b => {
@@ -371,11 +382,13 @@
         });
       }
       function choose(m) {
+        if (!OK.test(m)) m = 'crimson';
         localStorage.setItem('rdm-theme', m);
         paint(m);
         if (menu) menu.hidden = true;
         if (toggle) toggle.setAttribute('aria-expanded', 'false');
       }
+      window.__rdmPaintTheme = paint;
       paint(mode());
       document.addEventListener('click', function(e){
         var tb = e.target.closest('[data-theme-mode]');
@@ -383,6 +396,12 @@
         if (control && toggle && menu) {
           if (e.target === toggle || toggle.contains(e.target)) {
             e.stopPropagation();
+            if (typeof window.rdmOpenThemeSheet === 'function') {
+              menu.hidden = true;
+              toggle.setAttribute('aria-expanded', 'false');
+              window.rdmOpenThemeSheet();
+              return;
+            }
             menu.hidden = !menu.hidden;
             toggle.setAttribute('aria-expanded', String(!menu.hidden));
             return;
@@ -405,5 +424,6 @@
       renderPlayers();
     })();
   </script>
+  <script defer src="rdm-v6901.js?v=37.0.0"></script>
 </body>
 </html>

@@ -1,29 +1,29 @@
-const CACHE = 'rdm-v36000';
+const CACHE = 'rdm-v37000';
 const CORE = [
   './',
   'index.html',
   'portals.html',
-  'style.css?v=36.0.0',
-  'rdm-v6890-fix.css?v=36.0.0',
-  'firebase-config.js?v=36.0.0',
-  'app.js?v=36.0.0',
-  'firebase-login.js?v=36.0.0',
-  'access-links.js?v=36.0.0',
-  'firebase-backend.js?v=36.0.0',
-  'enhancements.js?v=36.0.0',
-  'admin-player-manager.js?v=36.0.0',
-  'admin-auth-email.js?v=36.0.0',
-  'assets/d3.min.js?v=36.0.0',
-  'live-score.js?v=36.0.0',
-  'v6.js?v=36.0.0',
-  'gallery-v686.js?v=36.0.0',
-  'updates.js?v=36.0.0',
-  'forms-v6821.js?v=36.0.0',
-  'rdm-v6900.js?v=36.0.0',
-  'rdm-v6901.js?v=36.0.0',
-  'rdm-v6902.js?v=36.0.0',
-  'rdm-global-mini.js?v=36.0.0',
-  'rdm-pwa.js?v=36.0.0',
+  'style.css?v=37.0.0',
+  'rdm-v6890-fix.css?v=37.0.0',
+  'firebase-config.js?v=37.0.0',
+  'app.js?v=37.0.0',
+  'firebase-login.js?v=37.0.0',
+  'access-links.js?v=37.0.0',
+  'firebase-backend.js?v=37.0.0',
+  'enhancements.js?v=37.0.0',
+  'admin-player-manager.js?v=37.0.0',
+  'admin-auth-email.js?v=37.0.0',
+  'assets/d3.min.js?v=37.0.0',
+  'live-score.js?v=37.0.0',
+  'v6.js?v=37.0.0',
+  'gallery-v686.js?v=37.0.0',
+  'updates.js?v=37.0.0',
+  'forms-v6821.js?v=37.0.0',
+  'rdm-v6900.js?v=37.0.0',
+  'rdm-v6901.js?v=37.0.0',
+  'rdm-v6902.js?v=37.0.0',
+  'rdm-global-mini.js?v=37.0.0',
+  'rdm-pwa.js?v=37.0.0',
   'site.webmanifest?v=24000',
   'assets/rdm-logo.png?v=24000',
   'assets/trophy-2024.png',
@@ -174,6 +174,20 @@ self.addEventListener('fetch', e => {
         return res;
       }).catch(() => cached);
       return cached || net;
+    })
+  );
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const targetUrl = new URL('./', self.registration.scope).href;
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+      for (const client of list) {
+        if ('focus' in client) return client.focus();
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
+      return null;
     })
   );
 });

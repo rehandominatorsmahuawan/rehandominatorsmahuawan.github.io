@@ -44,7 +44,7 @@
     m.id = 'rdmUnifiedForm';
     m.className = 'modal show rdmUnifiedModal';
     m.innerHTML = `<form class="dialog rdmUnifiedDialog">
-      <button class="close" type="button" aria-label="Close">×</button>
+      <button class="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       <h2>${E(rdmMiniText(title))}</h2>
       <div class="rdmUnifiedFields">${fields.map(field).join('')}</div>
       <button class="primary wide" type="submit">Save &amp; Sync</button>
@@ -405,7 +405,7 @@ window.rdmConfirmModal = function (title, message, onConfirm) {
   m.id = 'rdmConfirmModal';
   m.className = 'modal show rdmUnifiedModal';
   m.innerHTML = `<div class="dialog rdmUnifiedDialog rdmConfirmDialog">
-    <button class="close" type="button" aria-label="Close">×</button>
+    <button class="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     <h2>${window.rdmMiniText?.(title || 'Confirm') || String(title || 'Confirm')}</h2>
     <p class="rdmConfirmText">${window.rdmMiniText?.(message || 'Are you sure?') || String(message || 'Are you sure?')}</p>
     <div class="rdmConfirmActions">
@@ -439,7 +439,7 @@ window.rdmConfirmModal = function (title, message, onConfirm) {
   const directionsUrl = (lat, lng) => lat && lng ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(lat + ',' + lng)}&travelmode=driving` : '';
   function proMapCard(lat, lng, label = 'Open Full Map & Directions') {
     if (!lat || !lng) return '';
-    return `<div class="proMapCardBlock"><div class="proMiniMap"><iframe loading="lazy" src="${H(mapUrl(lat, lng))}"></iframe></div><a class="proMapBelowBtn" href="${H(directionsUrl(lat, lng))}" target="_blank" rel="noopener">${label} ↗</a></div>`;
+    return `<div class="proMapCardBlock"><div class="proMiniMap"><iframe loading="lazy" src="${H(mapUrl(lat, lng))}"></iframe></div><a class="proMapBelowBtn" href="${H(directionsUrl(lat, lng))}" target="_blank" rel="noopener">${label}</a></div>`;
   }
   window.proMapCard = proMapCard;
 
@@ -477,7 +477,7 @@ window.rdmConfirmModal = function (title, message, onConfirm) {
     m.id = 'rdmProForm';
     m.className = 'modal show rdmUnifiedModal';
     m.innerHTML = `<form class="dialog rdmUnifiedDialog proDialog">
-      <button class="close" type="button" aria-label="Close">×</button>
+      <button class="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       <div class="proTitle"><h2>${H(title)}</h2><p>Complete RDM Official Record · Live Sync</p></div>
       ${body}
       <div class="proBottom"><button type="button" class="secondary proCancel">Cancel</button><button class="primary" type="submit">Save &amp; Sync</button></div>
