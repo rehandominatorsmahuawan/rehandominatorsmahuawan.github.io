@@ -248,44 +248,123 @@ export async function downloadApkFile(url) {
   return true;
 }
 
+function blobToDataUrl(blob) {
+  return new Promise(resolve => {
+    if (!blob || typeof FileReader === 'undefined') return resolve('');
+    try {
+      const fr = new FileReader();
+      fr.onload = () => resolve(String(fr.result || ''));
+      fr.onerror = () => resolve('');
+      fr.readAsDataURL(blob);
+    } catch (_) {
+      resolve('');
+    }
+  });
+}
+
+function dataUrlToBlob(dataUrl, fallbackMime = 'image/png') {
+  try {
+    const parts = String(dataUrl || '').split(',');
+    if (parts.length < 2) return null;
+    const m = /^data:([^;]+);base64/i.exec(parts[0]);
+    const mime = m ? m[1] : fallbackMime;
+    const bin = atob(parts[1]);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: mime });
+  } catch (_) {
+    return null;
+  }
+}
+
 export async function saveImageToDeviceGallery({ dataUrl, blob = null, fileName = 'RDM-Player-Card.png' }) {
   const safeName = String(fileName || 'RDM-Player-Card.png').replace(/[^a-zA-Z0-9._-]/g, '_');
+  const resolvedDataUrl = dataUrl || (blob ? await blobToDataUrl(blob) : '');
+  const resolvedBlob = blob || (resolvedDataUrl ? dataUrlToBlob(resolvedDataUrl) : null);
 
-  if (isNativeAndroid() && RdmUpdater && dataUrl) {
+  if (isNativeAndroid() && RdmUpdater && resolvedDataUrl) {
     try {
-      const res = await RdmUpdater.saveImageToGallery({ dataUrl, fileName: safeName });
+      const res = await RdmUpdater.saveImageToGallery({ dataUrl: resolvedDataUrl, fileName: safeName });
       if (res?.saved) {
-        return { ok: true, method: res.shared ? 'share' : 'gallery', fileName: res.fileName || safeName };
+        return {
+          ok: true,
+          method: res.shared ? 'share' : 'gallery',
+          fileName: res.fileName || safeName
+        };
       }
     } catch (_) {
-      // Fallback cleanly to browser Share / Blob download if OTA JS runs on older APK shell
+      // Older native APK shell without saveImageToGallery — try JavascriptInterface or File Share next
     }
   }
 
-  let href = dataUrl || '';
+  if (typeof window !== 'undefined' && window.RdmAndroidBridge?.saveImageToGallery && resolvedDataUrl) {
+    try {
+      const ok = window.RdmAndroidBridge.saveImageToGallery(resolvedDataUrl, safeName);
+      if (ok) {
+        return { ok: true, method: 'gallery', fileName: safeName };
+      }
+    } catch (_) {}
+  }
+
+  // On native Android (older APK shells updated via OTA) OR mobile share-capable environments,
+  // try system Share Sheet with File so user can tap "Photos / Gallery / Save Image" directly
+  if (resolvedBlob && typeof File !== 'undefined' && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    try {
+      const file = new File([resolvedBlob], safeName, { type: resolvedBlob.type || 'image/png' });
+      const canShareFiles = typeof navigator.canShare !== 'function' || navigator.canShare({ files: [file] });
+      if (canShareFiles) {
+        await navigator.share({
+          files: [file],
+          title: safeName,
+          text: 'Rehan Dominators Mahuawan — Player Card'
+        });
+        return { ok: true, method: 'share', fileName: safeName };
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') {
+        return { ok: false, method: 'cancelled', fileName: safeName };
+      }
+    }
+  }
+
+  // Inside native Android WebView, <a download> with blob:/data: does nothing unless native plugin handles it.
+  // Never return a fake "saved" success toast — open an interactive preview sheet instead.
+  if (Capacitor.isNativePlatform()) {
+    return {
+      ok: false,
+      method: 'preview',
+      dataUrl: resolvedDataUrl,
+      blob: resolvedBlob,
+      fileName: safeName
+    };
+  }
+
+  let href = resolvedDataUrl || '';
   let shouldRevoke = false;
-  if (blob && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
-    href = URL.createObjectURL(blob);
+  if (resolvedBlob && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+    href = URL.createObjectURL(resolvedBlob);
     shouldRevoke = true;
   }
 
-  if (href) {
-    const a = document.createElement('a');
-    a.href = href;
-    a.download = safeName;
-    a.rel = 'noopener noreferrer';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+  if (!href) {
+    throw new Error('Unable to generate image file');
   }
+
+  const a = document.createElement('a');
+  a.href = href;
+  a.download = safeName;
+  a.rel = 'noopener noreferrer';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
 
   if (shouldRevoke) {
     setTimeout(() => {
       try { URL.revokeObjectURL(href); } catch (_) {}
-    }, 5000);
+    }, 10000);
   }
 
-  return { ok: true, method: 'download', fileName: safeName };
+  return { ok: true, method: 'downloads', fileName: safeName };
 }
 
 export async function getAllAppPermissions() {

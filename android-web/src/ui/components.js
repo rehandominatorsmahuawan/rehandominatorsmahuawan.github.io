@@ -897,15 +897,70 @@ export async function downloadPlayerProfileCard({
     if (saveRes?.method === 'gallery') {
       showToast('Player card saved to Gallery');
     } else if (saveRes?.method === 'share') {
-      showToast('Select Save / Photos to store card');
+      showToast('Choose Photos / Gallery to save card');
+    } else if (saveRes?.method === 'downloads') {
+      showToast('Player card saved to Downloads');
+    } else if (saveRes?.method === 'cancelled') {
+      showToast('Card save cancelled');
+    } else if (saveRes?.method === 'preview') {
+      openPlayerCardPreviewSheet({
+        dataUrl: saveRes.dataUrl || dataUrl,
+        blob: saveRes.blob || blob,
+        fileName: saveRes.fileName || fileName,
+        playerName: fullName
+      });
     } else {
-      showToast('Player card saved to Gallery / Downloads');
+      showToast('Unable to save card to Gallery');
     }
   } finally {
-    tempObjectUrls.forEach(u => {
-      try { URL.revokeObjectURL(u); } catch (_) {}
-    });
+    setTimeout(() => {
+      tempObjectUrls.forEach(u => {
+        try { URL.revokeObjectURL(u); } catch (_) {}
+      });
+    }, 4000);
   }
+}
+
+export function openPlayerCardPreviewSheet({ dataUrl, blob, fileName, playerName = 'Player' }) {
+  const overlay = document.createElement('div');
+  overlay.className = 'sheetOverlay show';
+  const dlHref = dataUrl || (blob && typeof URL !== 'undefined' ? URL.createObjectURL(blob) : '');
+  overlay.innerHTML = `
+    <div class="sheetCard is-wide" role="dialog" aria-modal="true">
+      <div class="sheetHandle"></div>
+      <div class="sheetHeader">
+        <div>
+          <h3>${escHtml(playerName)} · Player Card</h3>
+          <p class="sheetSub">Tap Share / Save to Photos below, or press &amp; hold the card image to save directly to Gallery.</p>
+        </div>
+        <button type="button" class="iconCloseBtn" data-close-sheet aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <div class="cardPreviewImgWrap">
+        <img src="${escHtml(dlHref)}" alt="${escHtml(playerName)} Card">
+      </div>
+      <div class="equalBtnGrid">
+        <button type="button" class="btnPrimary btnSm" id="btnCardPreviewShare">Share / Save to Photos</button>
+        <a class="btnSecondary btnSm" id="btnCardPreviewDl" href="${escHtml(dlHref)}" download="${escHtml(fileName || 'RDM-Player-Card.png')}">Download PNG</a>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  const close = registerModal(overlay);
+  overlay.querySelector('[data-close-sheet]').onclick = close;
+  overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
+  overlay.querySelector('#btnCardPreviewShare')?.addEventListener('click', async () => {
+    try {
+      if (blob && typeof File !== 'undefined' && navigator.share) {
+        const file = new File([blob], fileName || 'RDM-Player-Card.png', { type: blob.type || 'image/png' });
+        await navigator.share({ files: [file], title: fileName || 'RDM Player Card' });
+        showToast('Choose Photos / Gallery to save card');
+        return;
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+    showToast('Press & hold the card image above to Save to Photos');
+  });
 }
 
 export function openPermissionsSheet({

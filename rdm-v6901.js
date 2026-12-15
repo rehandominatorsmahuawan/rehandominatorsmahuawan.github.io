@@ -534,8 +534,8 @@
       const btn = e.currentTarget;
       btn.disabled = true;
       btn.textContent = 'Requesting Permissions...';
-      await window.rdmRequestWebsiteAllPermissions();
-      window.toast?.(Notification.permission === 'granted' ? 'Permissions updated & alerts active' : 'Notification permission checked');
+      const permStatus = await window.rdmRequestWebsiteAllPermissions();
+      window.toast?.(permStatus === 'granted' ? 'Permissions updated & alerts active' : 'Permissions updated');
       close();
       window.rdmOpenAlertsModal();
     });

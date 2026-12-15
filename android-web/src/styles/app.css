@@ -3252,14 +3252,16 @@ body.keyboard-open .bottomNav {
   border-radius: var(--radius-sm);
   font-size: 0.8125rem;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
 }
 
 .infoBanner > span {
-  flex: 1 1 140px;
+  flex: 1 1 200px;
   min-width: 0;
+  line-height: 1.45;
 }
 
 .infoBanner button,
@@ -5396,4 +5398,24 @@ body.keyboard-open .bottomNav {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+.cardPreviewImgWrap {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  margin-bottom: 12px;
+  max-height: 58vh;
+  overflow: auto;
+  text-align: center;
+}
+
+.cardPreviewImgWrap img {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  margin: 0 auto;
+  border-radius: var(--radius-sm);
 }

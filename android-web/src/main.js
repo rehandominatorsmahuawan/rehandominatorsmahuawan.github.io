@@ -1828,12 +1828,6 @@ function renderPlayerPortalScreen() {
       rightActionHtml: `<button type="button" class="topActionBtn" id="btnPlayerLogout">Logout</button>`
     })}
     <div class="tabContent fullPageContent">
-      <div class="infoBanner">
-        <span>${firebaseSynced
-          ? `Cloud Sync Active (${escHtml(state.user?.email || 'Verified')}) — Edits update Website &amp; Android App live.`
-          : `Player Session Unlocked (${escHtml(code)}) — Edits sync live to Website &amp; Android App.`}</span>
-        ${!firebaseSynced ? `<div class="rowActions"><button type="button" class="btnSecondary btnSm" id="btnPlayerPortalVerify">Connect Sync</button></div>` : ''}
-      </div>
 
       <section class="fullProfileHero">
         <div class="profileBackdropBand" aria-hidden="true"></div>
@@ -1945,29 +1939,26 @@ function renderAdminDashboard() {
           <button type="button" class="btnPrimary btnSm" data-admin-action="addPlayer">+ Add Player</button>
           <button type="button" class="btnPrimary btnSm" data-admin-action="addMatch">+ Match / Result</button>
           <button type="button" class="btnPrimary btnSm" data-admin-action="addNews">+ Team News</button>
-          <button type="button" class="btnPrimary btnSm" data-admin-action="addUpdate">+ Official Update</button>
+          <button type="button" class="btnSecondary btnSm" data-admin-action="addUpdate">+ Official Update</button>
           <button type="button" class="btnSecondary btnSm" data-admin-action="addGallery">+ Gallery Photo</button>
           <button type="button" class="btnSecondary btnSm" data-admin-action="addLineup">+ Playing XI</button>
           <button type="button" class="btnSecondary btnSm" data-admin-action="addHonour">+ Team Honour</button>
           <button type="button" class="btnSecondary btnSm" data-admin-action="addRecord">+ Team Record</button>
           <button type="button" class="btnSecondary btnSm" data-admin-action="addTournament">+ Tournament</button>
           <button type="button" class="btnSecondary btnSm" data-admin-action="addSocial">+ Social Link</button>
-          <button type="button" class="btnSecondary btnSm" data-admin-action="editAppConfig">App &amp; APK Update</button>
         </div>
       </div>
 
       <div class="surfaceCard">
-        <div class="sectionHeader" style="margin-bottom:8px;">
+        <div class="sectionHeader" style="margin-bottom:10px;">
           <div>
-            <span class="sectionKicker">APK Admin v${escHtml(currentAppVersion())} · ${isFirebaseCloudAdmin() ? 'Firebase Cloud Sync Live' : 'Local Admin Unlocked'}</span>
+            <span class="sectionKicker">APK Admin v${escHtml(currentAppVersion())} · ${isFirebaseCloudAdmin() ? 'Firebase Auth Active' : 'Live Sync Enabled'}</span>
             <h3 class="sectionTitle is-sub">Website, PWA &amp; Android APK Connected</h3>
-            <p class="sectionSub">${isFirebaseCloudAdmin()
-              ? 'Every change published here saves to Firebase and updates Website, PWA, and all installed Android APKs in real time.'
-              : 'APK Admin unlocked with password. Connect Firebase Cloud Sync once if live cloud rules require signed-in Firebase Admin Auth.'}</p>
+            <p class="sectionSub">Every change published here saves directly to Firebase and updates Website, PWA, and all installed Android APKs in real time.</p>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            ${!isFirebaseCloudAdmin() ? '<button type="button" class="btnPrimary btnSm" id="btnAdminConnectFirebase">Connect Cloud Sync</button>' : ''}
+          <div class="equalBtnGrid" style="width:100%;">
             <button type="button" class="btnSecondary btnSm" data-admin-action="editAppConfig">Configure APK</button>
+            ${!isFirebaseCloudAdmin() ? '<button type="button" class="btnPrimary btnSm" id="btnAdminConnectFirebase">Connect Cloud Sync</button>' : ''}
           </div>
         </div>
       </div>
@@ -2182,12 +2173,6 @@ function renderAdminDashboard() {
     })}
 
     <div class="tabContent fullPageContent">
-      ${!isFirebaseCloudAdmin() ? `
-        <div class="infoBanner">
-          <span><strong>Local Admin Mode:</strong> Connect Firebase Cloud Sync once if deleting or saving records returns a permission error.</span>
-          <button type="button" class="btnPrimary btnSm" id="btnAdminConnectFirebaseBanner">Connect Sync</button>
-        </div>
-      ` : ''}
       <div class="filterRow adminTabsRow">
         ${[
           ['overview', 'Overview'],
@@ -2982,9 +2967,6 @@ function bindAdminDashboardEvents() {
   });
 
   document.getElementById('btnAdminConnectFirebase')?.addEventListener('click', () => {
-    openConnectCloudSyncSheet();
-  });
-  document.getElementById('btnAdminConnectFirebaseBanner')?.addEventListener('click', () => {
     openConnectCloudSyncSheet();
   });
 

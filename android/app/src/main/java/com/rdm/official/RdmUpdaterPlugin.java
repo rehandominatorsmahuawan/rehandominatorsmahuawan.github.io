@@ -232,10 +232,14 @@ public class RdmUpdaterPlugin extends Plugin {
             call.reject("Image data is required.");
             return;
         }
+        final boolean isJpg = raw.trim().toLowerCase().startsWith("data:image/jpeg") ||
+            (reqName != null && reqName.trim().toLowerCase().matches(".*\\.jpe?g$"));
+        final String mimeType = isJpg ? "image/jpeg" : "image/png";
+        final String ext = isJpg ? ".jpg" : ".png";
         final String safeName = (reqName == null || reqName.trim().isEmpty()
-            ? "RDM-Player-Card.png"
+            ? "RDM-Player-Card" + ext
             : reqName.replaceAll("[^a-zA-Z0-9._-]", "_"));
-        final String finalName = safeName.toLowerCase().endsWith(".png") ? safeName : (safeName + ".png");
+        final String finalName = safeName.toLowerCase().matches(".*\\.(png|jpe?g)$") ? safeName : (safeName + ext);
 
         String base64Part = raw.trim();
         int commaIdx = base64Part.indexOf(',');
@@ -250,90 +254,153 @@ public class RdmUpdaterPlugin extends Plugin {
             call.reject("Invalid image encoding.");
             return;
         }
+        if (bytes == null || bytes.length == 0) {
+            call.reject("Image bytes are empty.");
+            return;
+        }
 
         final Context ctx = getContext();
+        final Activity act = getActivity();
         executor.execute(() -> {
             try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    ContentResolver resolver = ctx.getContentResolver();
+                JSObject res = saveImageBytesToGallery(ctx, act, bytes, finalName, mimeType);
+                call.resolve(res);
+            } catch (Exception e) {
+                call.reject("Unable to save player card: " + e.getMessage());
+            }
+        });
+    }
+
+    public static JSObject saveImageBytesToGallery(Context ctx, Activity act, byte[] bytes, String finalName, String mimeType) throws Exception {
+        if (ctx == null) throw new Exception("Missing context");
+        long nowMs = System.currentTimeMillis();
+        long nowSec = nowMs / 1000L;
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ContentResolver resolver = ctx.getContentResolver();
+            Uri[] collections = new Uri[] {
+                MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY),
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+            };
+            for (Uri collection : collections) {
+                try {
                     ContentValues values = new ContentValues();
                     values.put(MediaStore.MediaColumns.DISPLAY_NAME, finalName);
-                    values.put(MediaStore.MediaColumns.MIME_TYPE, "image/png");
+                    values.put(MediaStore.MediaColumns.MIME_TYPE, mimeType);
                     values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/RDM Official");
+                    values.put(MediaStore.MediaColumns.DATE_ADDED, nowSec);
+                    values.put(MediaStore.MediaColumns.DATE_MODIFIED, nowSec);
+                    values.put(MediaStore.Images.Media.DATE_TAKEN, nowMs);
                     values.put(MediaStore.MediaColumns.IS_PENDING, 1);
 
-                    Uri collection = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
                     Uri itemUri = resolver.insert(collection, values);
-                    if (itemUri == null) {
-                        throw new Exception("Unable to allocate gallery entry");
-                    }
+                    if (itemUri == null) continue;
                     try (OutputStream out = resolver.openOutputStream(itemUri)) {
                         if (out == null) throw new Exception("Unable to open gallery stream");
                         out.write(bytes);
                         out.flush();
                     }
-                    values.clear();
-                    values.put(MediaStore.MediaColumns.IS_PENDING, 0);
-                    resolver.update(itemUri, values, null, null);
+                    ContentValues clearPending = new ContentValues();
+                    clearPending.put(MediaStore.MediaColumns.IS_PENDING, 0);
+                    resolver.update(itemUri, clearPending, null, null);
+                    resolver.notifyChange(itemUri, null);
+                    resolver.notifyChange(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, null);
+
+                    // Force media scanner on resolved path for Xiaomi/ColorOS/Vivo/Samsung Gallery caches
+                    try (android.database.Cursor cursor = resolver.query(itemUri, new String[]{MediaStore.MediaColumns.DATA}, null, null, null)) {
+                        if (cursor != null && cursor.moveToFirst()) {
+                            String filePath = cursor.getString(0);
+                            if (filePath != null && !filePath.isEmpty()) {
+                                MediaScannerConnection.scanFile(ctx, new String[]{filePath}, new String[]{mimeType}, null);
+                            }
+                        }
+                    } catch (Exception ignored) {}
 
                     JSObject res = new JSObject();
                     res.put("saved", true);
                     res.put("gallery", true);
                     res.put("shared", false);
                     res.put("fileName", finalName);
-                    call.resolve(res);
-                    return;
-                }
-
-                // Android 9 and below: try Pictures/RDM Official, fall back to share intent if blocked
-                try {
-                    File picDir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "RDM Official");
-                    if (!picDir.exists()) picDir.mkdirs();
-                    File outFile = new File(picDir, finalName);
-                    try (FileOutputStream fos = new FileOutputStream(outFile)) {
-                        fos.write(bytes);
-                        fos.flush();
-                    }
-                    MediaScannerConnection.scanFile(ctx, new String[]{outFile.getAbsolutePath()}, new String[]{"image/png"}, null);
-                    JSObject res = new JSObject();
-                    res.put("saved", true);
-                    res.put("gallery", true);
-                    res.put("shared", false);
-                    res.put("fileName", finalName);
-                    call.resolve(res);
-                    return;
-                } catch (Exception legacyErr) {
-                    File shareDir = new File(ctx.getCacheDir(), "updates");
-                    if (!shareDir.exists()) shareDir.mkdirs();
-                    File cardFile = new File(shareDir, finalName);
-                    try (FileOutputStream fos = new FileOutputStream(cardFile)) {
-                        fos.write(bytes);
-                        fos.flush();
-                    }
-                    Uri uri = FileProvider.getUriForFile(ctx, ctx.getPackageName() + ".fileprovider", cardFile);
-                    Intent shareIntent = new Intent(Intent.ACTION_SEND);
-                    shareIntent.setType("image/png");
-                    shareIntent.putExtra(Intent.EXTRA_STREAM, uri);
-                    shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-                    Intent chooser = Intent.createChooser(shareIntent, "Save Player Card");
-                    chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    Activity act = getActivity();
-                    if (act != null) {
-                        act.runOnUiThread(() -> act.startActivity(chooser));
-                    } else {
-                        ctx.startActivity(chooser);
-                    }
-                    JSObject res = new JSObject();
-                    res.put("saved", true);
-                    res.put("gallery", false);
-                    res.put("shared", true);
-                    res.put("fileName", finalName);
-                    call.resolve(res);
-                }
-            } catch (Exception e) {
-                call.reject("Unable to save player card: " + e.getMessage());
+                    return res;
+                } catch (Exception ignored) {}
             }
-        });
+
+            // Secondary MediaStore fallback into Downloads/RDM Official
+            try {
+                ContentValues dlVals = new ContentValues();
+                dlVals.put(MediaStore.MediaColumns.DISPLAY_NAME, finalName);
+                dlVals.put(MediaStore.MediaColumns.MIME_TYPE, mimeType);
+                dlVals.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/RDM Official");
+                dlVals.put(MediaStore.MediaColumns.DATE_ADDED, nowSec);
+                dlVals.put(MediaStore.MediaColumns.IS_PENDING, 1);
+                Uri dlUri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, dlVals);
+                if (dlUri != null) {
+                    try (OutputStream out = resolver.openOutputStream(dlUri)) {
+                        if (out != null) {
+                            out.write(bytes);
+                            out.flush();
+                        }
+                    }
+                    ContentValues done = new ContentValues();
+                    done.put(MediaStore.MediaColumns.IS_PENDING, 0);
+                    resolver.update(dlUri, done, null, null);
+                    resolver.notifyChange(dlUri, null);
+                    JSObject res = new JSObject();
+                    res.put("saved", true);
+                    res.put("gallery", true);
+                    res.put("shared", false);
+                    res.put("fileName", finalName);
+                    return res;
+                }
+            } catch (Exception ignored) {}
+        }
+
+        // Android 9 and below (or fallback when MediaStore insert was blocked): write public Pictures/RDM Official
+        try {
+            File picDir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "RDM Official");
+            if (!picDir.exists()) picDir.mkdirs();
+            File outFile = new File(picDir, finalName);
+            try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                fos.write(bytes);
+                fos.flush();
+            }
+            if (outFile.exists() && outFile.length() > 0) {
+                MediaScannerConnection.scanFile(ctx, new String[]{outFile.getAbsolutePath()}, new String[]{mimeType}, null);
+                JSObject res = new JSObject();
+                res.put("saved", true);
+                res.put("gallery", true);
+                res.put("shared", false);
+                res.put("fileName", finalName);
+                return res;
+            }
+        } catch (Exception ignored) {}
+
+        // Last native fallback: Android Share Sheet via FileProvider so user can pick Save / Photos
+        File shareDir = new File(ctx.getCacheDir(), "updates");
+        if (!shareDir.exists()) shareDir.mkdirs();
+        File cardFile = new File(shareDir, finalName);
+        try (FileOutputStream fos = new FileOutputStream(cardFile)) {
+            fos.write(bytes);
+            fos.flush();
+        }
+        Uri uri = FileProvider.getUriForFile(ctx, ctx.getPackageName() + ".fileprovider", cardFile);
+        Intent shareIntent = new Intent(Intent.ACTION_SEND);
+        shareIntent.setType(mimeType);
+        shareIntent.putExtra(Intent.EXTRA_STREAM, uri);
+        shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+        Intent chooser = Intent.createChooser(shareIntent, "Save Player Card");
+        chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        if (act != null) {
+            act.runOnUiThread(() -> act.startActivity(chooser));
+        } else {
+            ctx.startActivity(chooser);
+        }
+        JSObject res = new JSObject();
+        res.put("saved", true);
+        res.put("gallery", false);
+        res.put("shared", true);
+        res.put("fileName", finalName);
+        return res;
     }
 
     @PluginMethod

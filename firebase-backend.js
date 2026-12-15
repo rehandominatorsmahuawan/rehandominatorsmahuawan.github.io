@@ -2110,6 +2110,23 @@ window.rdmDownloadPlayerCardById = async function (playerId, format = 'png') {
         try { c.toBlob(resolve, mime, format === 'jpg' ? 0.95 : 1); } catch { resolve(null); }
       });
     } catch {}
+
+    if (blob && typeof navigator !== 'undefined' && typeof File !== 'undefined' && typeof navigator.share === 'function' && /android|iphone|ipad/i.test(navigator.userAgent || '')) {
+      const isStandalone = window.matchMedia?.('(display-mode: standalone)')?.matches || navigator.standalone === true;
+      if (isStandalone && typeof navigator.canShare === 'function') {
+        try {
+          const shareFile = new File([blob], fileName, { type: mime });
+          if (navigator.canShare({ files: [shareFile] })) {
+            await navigator.share({ files: [shareFile], title: fileName, text: 'Official RDM Player Identity Card' });
+            toast?.('Choose Photos / Gallery to save card');
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+    }
+
     let outUrl = '';
     if (blob) {
       outUrl = URL.createObjectURL(blob);
@@ -2120,6 +2137,7 @@ window.rdmDownloadPlayerCardById = async function (playerId, format = 'png') {
     const a = document.createElement('a');
     a.href = outUrl;
     a.download = fileName;
+    a.rel = 'noopener';
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -2127,7 +2145,7 @@ window.rdmDownloadPlayerCardById = async function (playerId, format = 'png') {
   } finally {
     setTimeout(() => {
       tempObjectUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch {} });
-    }, 3000);
+    }, 10000);
   }
 };
 
