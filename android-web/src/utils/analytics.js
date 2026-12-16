@@ -306,7 +306,7 @@ export function computePlayerAnalytics(players, statsList, matches, achievements
   const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const list = (players || []).map(p => {
     const agg = (statsList || []).filter(s => s.playerId === p.id).reduce((a, z) => {
-      ['matches', 'runs', 'wickets', 'fours', 'sixes', 'fifties', 'hundreds', 'runOuts'].forEach(k => {
+      ['matches', 'runs', 'ballsFaced', 'wickets', 'fours', 'sixes', 'fifties', 'hundreds', 'runOuts'].forEach(k => {
         a[k] = xnum(a[k]) + xnum(z[k]);
       });
       a.highScore = Math.max(xnum(a.highScore), xnum(z.highScore));
@@ -315,7 +315,7 @@ export function computePlayerAnalytics(players, statsList, matches, achievements
       if (econ > 0) a.economy = a.economy > 0 ? Math.min(a.economy, econ) : econ;
       if (z.bestBowling) a.bestBowling = z.bestBowling;
       return a;
-    }, { matches: 0, runs: 0, wickets: 0, highScore: 0, fours: 0, sixes: 0, fifties: 0, hundreds: 0, runOuts: 0, strikeRate: 0, economy: 0, bestBowling: '' });
+    }, { matches: 0, runs: 0, ballsFaced: 0, wickets: 0, highScore: 0, fours: 0, sixes: 0, fifties: 0, hundreds: 0, runOuts: 0, strikeRate: 0, economy: 0, bestBowling: '' });
 
     const pKey = norm(p.name);
     const idKey = norm(p.id);
@@ -339,7 +339,7 @@ export function computePlayerAnalytics(players, statsList, matches, achievements
       agg.runOuts * 8 +
       potmCount * 30;
     const hasPerformance =
-      agg.matches > 0 || agg.runs > 0 || agg.wickets > 0 || agg.highScore > 0 ||
+      agg.matches > 0 || agg.runs > 0 || agg.ballsFaced > 0 || agg.wickets > 0 || agg.highScore > 0 ||
       agg.fours > 0 || agg.sixes > 0 || agg.runOuts > 0 || potmCount > 0;
     return { p, s: agg, potmCount, mvpPoints, hasPerformance };
   });

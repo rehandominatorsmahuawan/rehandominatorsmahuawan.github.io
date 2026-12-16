@@ -7,6 +7,15 @@ import {
 } from '../data/roster.js';
 import { THEMES } from '../data/themes.js';
 import { openExternalUrl, saveImageToDeviceGallery } from '../services/native-bridge.js';
+import { enhanceSelects } from './premium-select.js';
+import {
+  getEditPinLockoutSeconds,
+  isValidFourDigitPin,
+  normalizeFourDigitPinInput,
+  removePlayerEditPin,
+  setPlayerEditPin,
+  verifyPlayerEditPin
+} from '../services/player-pin.js';
 
 let activeModalStack = [];
 
@@ -20,10 +29,17 @@ export function showToast(message) {
 }
 
 export function hasOpenOverlay() {
-  return activeModalStack.length > 0;
+  return Boolean(document.querySelector('.rdmSelectOverlay')) || activeModalStack.length > 0;
 }
 
 export function closeTopOverlay() {
+  const selectOverlay = document.querySelector('.rdmSelectOverlay');
+  if (selectOverlay) {
+    const closeBtn = selectOverlay.querySelector('.rdmSelectClose');
+    if (closeBtn) closeBtn.click();
+    else selectOverlay.remove();
+    return true;
+  }
   const top = activeModalStack.pop();
   if (top && top.isConnected) {
     top.remove();
@@ -160,6 +176,7 @@ export function openFormSheet({ title, subtitle = '', fields, submitLabel = 'Sav
   `;
 
   document.body.appendChild(overlay);
+  enhanceSelects(overlay);
   const close = registerModal(overlay);
   overlay.querySelector('[data-cancel]').onclick = close;
   overlay.querySelector('[data-close-sheet]').onclick = close;
@@ -770,29 +787,31 @@ export async function downloadPlayerProfileCard({
     });
 
     const secondaryStats = [
+      ['BALLS FACED', String(Number(stat?.ballsFaced || 0))],
       ['4s / 6s', `${Number(stat?.fours || 0)} / ${Number(stat?.sixes || 0)}`],
       ['50s / 100s', `${Number(stat?.fifties || 0)} / ${Number(stat?.hundreds || 0)}`],
       ['STRIKE RATE', String(Number(stat?.strikeRate || 0))],
       ['ECONOMY', String(Number(stat?.economy || 0))],
       ['BEST BOWLING', String(stat?.bestBowling || '—')],
+      ['RUN OUTS', String(Number(stat?.runOuts || 0))],
       ['POTM AWARDS', String(potmCount)]
     ];
-    const subCellW = (heroW - 56 - 24) / 3;
+    const subCellW = (heroW - 56 - 36) / 4;
     const subRowY = statRowY + 134;
     secondaryStats.forEach(([label, val], idx) => {
-      const col = idx % 3;
-      const row = Math.floor(idx / 3);
+      const col = idx % 4;
+      const row = Math.floor(idx / 4);
       const bx = heroX + 28 + col * (subCellW + 12);
       const by = subRowY + row * 68;
       drawBox(bx, by, subCellW, 58, 16, '#FFFFFF', '#E4E4EA', 1.2);
       ctx.textAlign = 'left';
       ctx.fillStyle = '#64748B';
-      ctx.font = '700 13px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText(label, bx + 16, by + 34);
+      ctx.font = '700 12px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(label, bx + 12, by + 34);
       ctx.textAlign = 'right';
       ctx.fillStyle = '#0F172A';
-      ctx.font = '700 18px "JetBrains Mono", monospace';
-      ctx.fillText(val, bx + subCellW - 16, by + 35);
+      ctx.font = '700 17px "JetBrains Mono", monospace';
+      ctx.fillText(val, bx + subCellW - 12, by + 35);
     });
 
     curY += statsSectionH + gap;
@@ -1341,3 +1360,272 @@ export function openCustomSheet({ title, subtitle = '', bodyHtml = '', wide = fa
   return close;
 }
 
+export function openPlayerPinPromptSheet({ player, onUnlocked, onOpenPasswordReset }) {
+  const overlay = document.createElement('div');
+  overlay.className = 'sheetOverlay show';
+  const playerName = formatTextCase(player?.name || 'Player');
+  overlay.innerHTML = `
+    <div class="sheetCard confirmCard" role="dialog" aria-modal="true" aria-label="Enter 4-Digit Edit PIN">
+      <div class="sheetHandle"></div>
+      <div class="sheetHeader">
+        <div>
+          <h3>Edit Security PIN</h3>
+          <p class="sheetSub">${escHtml(playerName)} · Enter 4-digit PIN to edit profile</p>
+        </div>
+        <button type="button" class="iconCloseBtn" data-close-sheet aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <form id="rdmApkPinVerifyForm" class="sheetFormBody">
+        <div class="fieldGroup">
+          <label class="fieldLabel" for="rdmApkPinInput">4-Digit Profile Edit PIN</label>
+          <div class="pinInputRow">
+            <input id="rdmApkPinInput" class="fieldInput pinCodeInput" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="••••" required>
+            <button type="button" class="btnSecondary btnSm" id="rdmApkPinToggle">Show</button>
+          </div>
+        </div>
+        <div class="pinErrorBanner" id="rdmApkPinErr" hidden></div>
+        <div class="sheetActions">
+          <button type="button" class="btnSecondary" data-cancel-pin>Cancel</button>
+          <button type="submit" class="btnPrimary" id="rdmApkPinSubmit">Unlock Editing</button>
+        </div>
+        <button type="button" class="linkInlineBtn" id="rdmApkPinForgot">Forgot PIN? Reset with Password</button>
+      </form>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  const closeBase = registerModal(overlay);
+  let lockoutTimer = null;
+  const close = () => {
+    clearInterval(lockoutTimer);
+    closeBase();
+  };
+
+  const form = overlay.querySelector('#rdmApkPinVerifyForm');
+  const pinInput = overlay.querySelector('#rdmApkPinInput');
+  const toggleBtn = overlay.querySelector('#rdmApkPinToggle');
+  const errEl = overlay.querySelector('#rdmApkPinErr');
+  const submitBtn = overlay.querySelector('#rdmApkPinSubmit');
+
+  const syncLockoutBanner = () => {
+    const sec = getEditPinLockoutSeconds(player?.id);
+    if (sec > 0) {
+      errEl.textContent = `Too many wrong attempts. Try again in ${sec}s or reset PIN with your Password.`;
+      errEl.hidden = false;
+      submitBtn.disabled = true;
+    } else if (submitBtn.disabled && !lockoutTimer) {
+      submitBtn.disabled = false;
+    }
+    return sec;
+  };
+
+  if (syncLockoutBanner() > 0) {
+    lockoutTimer = setInterval(() => {
+      if (!overlay.isConnected) return clearInterval(lockoutTimer);
+      if (syncLockoutBanner() <= 0) {
+        clearInterval(lockoutTimer);
+        lockoutTimer = null;
+        errEl.hidden = true;
+        submitBtn.disabled = false;
+      }
+    }, 1000);
+  }
+
+  overlay.querySelector('[data-close-sheet]').onclick = close;
+  overlay.querySelector('[data-cancel-pin]').onclick = close;
+  overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
+
+  pinInput?.addEventListener('input', () => {
+    pinInput.value = normalizeFourDigitPinInput(pinInput.value);
+    if (getEditPinLockoutSeconds(player?.id) <= 0) errEl.hidden = true;
+  });
+
+  toggleBtn?.addEventListener('click', () => {
+    const show = pinInput.type === 'password';
+    pinInput.type = show ? 'text' : 'password';
+    toggleBtn.textContent = show ? 'Hide' : 'Show';
+  });
+
+  overlay.querySelector('#rdmApkPinForgot')?.addEventListener('click', () => {
+    close();
+    if (typeof onOpenPasswordReset === 'function') onOpenPasswordReset();
+  });
+
+  form?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const cleaned = normalizeFourDigitPinInput(pinInput?.value || '');
+    pinInput.value = cleaned;
+    if (!isValidFourDigitPin(cleaned)) {
+      errEl.textContent = 'Enter your exact 4-digit numeric PIN.';
+      errEl.hidden = false;
+      pinInput.focus();
+      return;
+    }
+    submitBtn.disabled = true;
+    try {
+      const res = await verifyPlayerEditPin(player?.id, cleaned);
+      if (res.ok) {
+        close();
+        showToast('Editing unlocked');
+        if (typeof onUnlocked === 'function') onUnlocked();
+        return;
+      }
+      if (res.code === 'LOCKED_OUT') {
+        clearInterval(lockoutTimer);
+        syncLockoutBanner();
+        lockoutTimer = setInterval(() => {
+          if (!overlay.isConnected) return clearInterval(lockoutTimer);
+          if (syncLockoutBanner() <= 0) {
+            clearInterval(lockoutTimer);
+            lockoutTimer = null;
+            errEl.hidden = true;
+            submitBtn.disabled = false;
+          }
+        }, 1000);
+      } else {
+        errEl.textContent = `Incorrect PIN. ${res.attemptsLeft} attempt${res.attemptsLeft === 1 ? '' : 's'} remaining.`;
+        errEl.hidden = false;
+        submitBtn.disabled = false;
+        pinInput.value = '';
+        pinInput.focus();
+      }
+    } catch (err) {
+      errEl.textContent = err?.message || 'Unable to verify PIN right now.';
+      errEl.hidden = false;
+      submitBtn.disabled = false;
+    }
+  });
+
+  setTimeout(() => pinInput?.focus(), 60);
+  return close;
+}
+
+export function openManagePlayerPinSheet({ player, mode = 'setup', verifyPassword, onChanged }) {
+  const overlay = document.createElement('div');
+  overlay.className = 'sheetOverlay show';
+  const playerName = formatTextCase(player?.name || 'Player');
+  const isRemove = mode === 'remove';
+  const titleMap = {
+    setup: 'Set 4-Digit Edit PIN',
+    change: 'Change 4-Digit Edit PIN',
+    reset: 'Reset 4-Digit Edit PIN',
+    remove: 'Remove 4-Digit Edit PIN'
+  };
+  const subMap = {
+    setup: 'Require a 4-digit PIN before any profile edits can be made.',
+    change: 'Verify your Player Password to choose a new 4-digit Edit PIN.',
+    reset: 'Verify your Player Password to reset a forgotten Edit PIN.',
+    remove: 'Verify your Player Password to turn off the 4-digit Edit PIN lock.'
+  };
+
+  overlay.innerHTML = `
+    <div class="sheetCard confirmCard" role="dialog" aria-modal="true" aria-label="${escHtml(titleMap[mode] || 'Edit PIN Settings')}">
+      <div class="sheetHandle"></div>
+      <div class="sheetHeader">
+        <div>
+          <h3>${escHtml(titleMap[mode] || 'Edit PIN Security')}</h3>
+          <p class="sheetSub">${escHtml(playerName)} · ${escHtml(subMap[mode] || '')}</p>
+        </div>
+        <button type="button" class="iconCloseBtn" data-close-sheet aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <form id="rdmApkPinManageForm" class="sheetFormBody">
+        <div class="fieldGroup">
+          <label class="fieldLabel" for="rdmApkPinPw">Player Password (Required)</label>
+          <input id="rdmApkPinPw" class="fieldInput" type="password" autocomplete="current-password" placeholder="Enter your player password" required>
+        </div>
+        ${isRemove ? '' : `
+          <div class="fieldGroup">
+            <label class="fieldLabel" for="rdmApkPinNew">${mode === 'setup' ? 'New 4-Digit Edit PIN' : 'New 4-Digit PIN'}</label>
+            <input id="rdmApkPinNew" class="fieldInput pinCodeInput" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="••••" required>
+          </div>
+          <div class="fieldGroup">
+            <label class="fieldLabel" for="rdmApkPinConfirm">Confirm 4-Digit PIN</label>
+            <input id="rdmApkPinConfirm" class="fieldInput pinCodeInput" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="••••" required>
+          </div>
+        `}
+        <div class="pinErrorBanner" id="rdmApkPinManageErr" hidden></div>
+        <div class="sheetActions">
+          <button type="button" class="btnSecondary" data-cancel-pin>Cancel</button>
+          <button type="submit" class="btnPrimary ${isRemove ? 'btnDanger' : ''}" id="rdmApkPinManageSubmit">${isRemove ? 'Remove PIN' : 'Save 4-Digit PIN'}</button>
+        </div>
+      </form>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  const close = registerModal(overlay);
+  overlay.querySelector('[data-close-sheet]').onclick = close;
+  overlay.querySelector('[data-cancel-pin]').onclick = close;
+  overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
+
+  const form = overlay.querySelector('#rdmApkPinManageForm');
+  const pwEl = overlay.querySelector('#rdmApkPinPw');
+  const pinNewEl = overlay.querySelector('#rdmApkPinNew');
+  const pinConfEl = overlay.querySelector('#rdmApkPinConfirm');
+  const errEl = overlay.querySelector('#rdmApkPinManageErr');
+  const submitBtn = overlay.querySelector('#rdmApkPinManageSubmit');
+
+  [pinNewEl, pinConfEl].forEach(el => {
+    el?.addEventListener('input', () => {
+      el.value = normalizeFourDigitPinInput(el.value);
+      errEl.hidden = true;
+    });
+  });
+
+  form?.addEventListener('submit', async e => {
+    e.preventDefault();
+    errEl.hidden = true;
+    const pw = String(pwEl?.value || '');
+    if (!pw.trim()) {
+      errEl.textContent = 'Enter your Player Password to continue.';
+      errEl.hidden = false;
+      pwEl?.focus();
+      return;
+    }
+
+    let nextPin = '';
+    if (!isRemove) {
+      nextPin = normalizeFourDigitPinInput(pinNewEl?.value || '');
+      const conf = normalizeFourDigitPinInput(pinConfEl?.value || '');
+      if (!isValidFourDigitPin(nextPin)) {
+        errEl.textContent = 'Enter a valid 4-digit numeric PIN (digits 0–9 only).';
+        errEl.hidden = false;
+        pinNewEl?.focus();
+        return;
+      }
+      if (nextPin !== conf) {
+        errEl.textContent = 'PIN confirmation does not match.';
+        errEl.hidden = false;
+        pinConfEl?.focus();
+        return;
+      }
+    }
+
+    submitBtn.disabled = true;
+    try {
+      const pwOk = await verifyPassword?.(player?.id, pw);
+      if (!pwOk) {
+        errEl.textContent = 'Incorrect Player Password.';
+        errEl.hidden = false;
+        submitBtn.disabled = false;
+        pwEl?.focus();
+        return;
+      }
+
+      if (isRemove) {
+        removePlayerEditPin(player?.id);
+        close();
+        showToast('Edit PIN lock removed');
+      } else {
+        await setPlayerEditPin(player?.id, nextPin);
+        close();
+        showToast(mode === 'setup' ? '4-digit Edit PIN enabled' : '4-digit Edit PIN updated');
+      }
+      if (typeof onChanged === 'function') onChanged();
+    } catch (err) {
+      errEl.textContent = err?.message || 'Unable to save PIN settings.';
+      errEl.hidden = false;
+      submitBtn.disabled = false;
+    }
+  });
+
+  setTimeout(() => pwEl?.focus(), 60);
+  return close;
+}

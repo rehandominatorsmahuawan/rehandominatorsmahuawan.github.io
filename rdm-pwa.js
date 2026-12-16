@@ -6,7 +6,7 @@
     if (role !== 'admin' && role !== 'player') return null;
     const key = (new URLSearchParams(location.search).get('key') || '').trim();
     if (!key) return null;
-    return new URL('rdm-portal.webmanifest?key=' + encodeURIComponent(key) + '&v=37200', location.href).href;
+    return new URL('rdm-portal.webmanifest?key=' + encodeURIComponent(key) + '&v=37400', location.href).href;
   }
 
   function upgradePortalManifestUrl(){
@@ -27,7 +27,7 @@
         navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {});
         return;
       }
-      navigator.serviceWorker.register('sw.js?v=37200').then(reg => {
+      navigator.serviceWorker.register('sw.js?v=37400').then(reg => {
         if (reg && reg.active) upgradePortalManifestUrl();
       }).catch(console.warn);
       navigator.serviceWorker.addEventListener('controllerchange', upgradePortalManifestUrl);

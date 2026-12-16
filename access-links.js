@@ -181,13 +181,21 @@
     }
   };
 
-  window.rdmVerifyPlayerPassword = async function (playerId, password) {
-    const expected = PLAYER_PW_HASHES[playerId];
+  window.rdmVerifyPlayerPasswordOnly = async function (playerId, password) {
+    const id = String(playerId || '').trim().toUpperCase();
+    const expected = PLAYER_PW_HASHES[id];
     if (!expected) return false;
-    const clean = String(password || '').trim();
+    const raw = String(password || '');
+    const clean = raw.trim();
     if (!clean) return false;
-    const digest = await sha256Hex(clean);
-    if (digest === expected) {
+    const digestExact = await sha256Hex(raw);
+    const digestClean = clean !== raw ? await sha256Hex(clean) : digestExact;
+    return digestExact === expected || digestClean === expected;
+  };
+
+  window.rdmVerifyPlayerPassword = async function (playerId, password) {
+    const ok = await window.rdmVerifyPlayerPasswordOnly(playerId, password);
+    if (ok) {
       window.__rdmUnlockedPlayerId = playerId;
       try { sessionStorage.setItem('rdm_player_pw_' + playerId, '1'); } catch (_) {}
       return true;
@@ -195,11 +203,167 @@
     return false;
   };
 
+  // --- 4-Digit Player Profile Edit PIN (salted SHA-256 + memory-only unlock session + 5-attempt lockout) ---
+  const WEB_PIN_PREFIX = 'rdm_web_player_edit_pin_v1_';
+  const WEB_PIN_ATTEMPT_PREFIX = 'rdm_web_player_pin_attempts_v1_';
+  const WEB_PIN_TTL_MS = 15 * 60 * 1000;
+  const WEB_PIN_MAX_ATTEMPTS = 5;
+  const WEB_PIN_LOCKOUT_MS = 60 * 1000;
+  const webUnlockedEditPins = new Map();
+
+  function normPinId(playerId) {
+    return String(playerId || '').trim().toUpperCase();
+  }
+
+  window.rdmNormalizePinInput = function (val) {
+    return String(val ?? '').replace(/\D+/g, '').slice(0, 4);
+  };
+
+  function generateSaltHex(bytes = 16) {
+    try {
+      if (globalThis.crypto?.getRandomValues) {
+        const buf = new Uint8Array(bytes);
+        globalThis.crypto.getRandomValues(buf);
+        return Array.from(buf, b => b.toString(16).padStart(2, '0')).join('');
+      }
+    } catch (_) {}
+    let out = '';
+    for (let i = 0; i < bytes; i++) out += Math.floor(Math.random() * 256).toString(16).padStart(2, '0');
+    return out;
+  }
+
+  function readWebPinRec(playerId) {
+    const id = normPinId(playerId);
+    if (!id) return null;
+    try {
+      const raw = localStorage.getItem(WEB_PIN_PREFIX + id);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.salt === 'string' && typeof parsed.hash === 'string' && parsed.hash.length === 64) {
+        return parsed;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function readWebPinAttempts(playerId) {
+    const id = normPinId(playerId);
+    if (!id) return { count: 0, lockUntil: 0 };
+    try {
+      const raw = localStorage.getItem(WEB_PIN_ATTEMPT_PREFIX + id);
+      if (raw) {
+        const p = JSON.parse(raw);
+        return { count: Number(p?.count) || 0, lockUntil: Number(p?.lockUntil) || 0 };
+      }
+    } catch (_) {}
+    return { count: 0, lockUntil: 0 };
+  }
+
+  function writeWebPinAttempts(playerId, count, lockUntil) {
+    const id = normPinId(playerId);
+    if (!id) return;
+    try {
+      if (count <= 0 && lockUntil <= 0) localStorage.removeItem(WEB_PIN_ATTEMPT_PREFIX + id);
+      else localStorage.setItem(WEB_PIN_ATTEMPT_PREFIX + id, JSON.stringify({ count, lockUntil }));
+    } catch (_) {}
+  }
+
+  async function computeWebPinDigest(playerId, salt, pin) {
+    return sha256Hex(`rdm-edit-pin-v1:${normPinId(playerId)}:${salt}:${pin}`);
+  }
+
+  window.rdmHasPlayerEditPin = function (playerId) {
+    return Boolean(readWebPinRec(playerId));
+  };
+
+  window.rdmIsPlayerEditPinUnlocked = function (playerId) {
+    const id = normPinId(playerId);
+    if (!id) return false;
+    if (!window.rdmHasPlayerEditPin(id)) return true;
+    const entry = webUnlockedEditPins.get(id);
+    if (!entry) return false;
+    if (Date.now() > entry.expiresAt) {
+      webUnlockedEditPins.delete(id);
+      return false;
+    }
+    return true;
+  };
+
+  window.rdmNeedsPlayerEditPin = function (playerId) {
+    const id = normPinId(playerId);
+    if (!id) return false;
+    return window.rdmHasPlayerEditPin(id) && !window.rdmIsPlayerEditPinUnlocked(id);
+  };
+
+  window.rdmLockPlayerEditPin = function (playerId) {
+    const id = normPinId(playerId);
+    if (id) webUnlockedEditPins.delete(id);
+  };
+
+  window.rdmGetEditPinLockoutSeconds = function (playerId) {
+    const st = readWebPinAttempts(playerId);
+    const rem = st.lockUntil - Date.now();
+    return rem > 0 ? Math.ceil(rem / 1000) : 0;
+  };
+
+  window.rdmSetPlayerEditPin = async function (playerId, pin) {
+    const id = normPinId(playerId);
+    const clean = window.rdmNormalizePinInput(pin);
+    if (!id || !/^\d{4}$/.test(clean)) throw new Error('Enter a valid 4-digit numeric PIN');
+    const salt = generateSaltHex(16);
+    const hash = await computeWebPinDigest(id, salt, clean);
+    localStorage.setItem(WEB_PIN_PREFIX + id, JSON.stringify({ v: 1, salt, hash, updatedMs: Date.now() }));
+    writeWebPinAttempts(id, 0, 0);
+    webUnlockedEditPins.set(id, { expiresAt: Date.now() + WEB_PIN_TTL_MS });
+    return true;
+  };
+
+  window.rdmRemovePlayerEditPin = function (playerId) {
+    const id = normPinId(playerId);
+    if (!id) return;
+    try {
+      localStorage.removeItem(WEB_PIN_PREFIX + id);
+      localStorage.removeItem(WEB_PIN_ATTEMPT_PREFIX + id);
+    } catch (_) {}
+    webUnlockedEditPins.delete(id);
+  };
+
+  window.rdmVerifyPlayerEditPin = async function (playerId, enteredPin) {
+    const id = normPinId(playerId);
+    const rec = readWebPinRec(id);
+    if (!rec) return { ok: true, skipped: true };
+
+    const lockSec = window.rdmGetEditPinLockoutSeconds(id);
+    if (lockSec > 0) return { ok: false, code: 'LOCKED_OUT', retryAfterSec: lockSec };
+
+    const clean = window.rdmNormalizePinInput(enteredPin);
+    if (!/^\d{4}$/.test(clean)) return { ok: false, code: 'INVALID_FORMAT' };
+
+    const digest = await computeWebPinDigest(id, rec.salt, clean);
+    if (digest === rec.hash) {
+      writeWebPinAttempts(id, 0, 0);
+      webUnlockedEditPins.set(id, { expiresAt: Date.now() + WEB_PIN_TTL_MS });
+      return { ok: true };
+    }
+
+    const prev = readWebPinAttempts(id);
+    const nextCount = (prev.lockUntil > 0 && Date.now() >= prev.lockUntil) ? 1 : (prev.count + 1);
+    if (nextCount >= WEB_PIN_MAX_ATTEMPTS) {
+      writeWebPinAttempts(id, nextCount, Date.now() + WEB_PIN_LOCKOUT_MS);
+      return { ok: false, code: 'LOCKED_OUT', retryAfterSec: Math.ceil(WEB_PIN_LOCKOUT_MS / 1000) };
+    }
+    writeWebPinAttempts(id, nextCount, 0);
+    return { ok: false, code: 'MISMATCH', attemptsLeft: Math.max(0, WEB_PIN_MAX_ATTEMPTS - nextCount) };
+  };
+
   window.rdmLockPlayer = function (playerId) {
     const id = playerId || window.__rdmUrlPlayerId;
     window.__rdmUnlockedPlayerId = null;
     if (id) {
+      window.rdmLockPlayerEditPin(id);
       try { sessionStorage.removeItem('rdm_player_pw_' + id); } catch (_) {}
+    } else {
+      webUnlockedEditPins.clear();
     }
     window.renderProfile?.();
     window.toast?.('Profile locked');

@@ -5419,3 +5419,498 @@ body.keyboard-open .bottomNav {
   margin: 0 auto;
   border-radius: var(--radius-sm);
 }
+
+.pinSecurityHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.pinBadge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.pinBadge.is-locked {
+  background: var(--win-soft);
+  color: var(--success-text);
+  border: 1px solid rgba(22, 163, 74, 0.28);
+}
+
+.pinBadge.is-unlocked {
+  background: var(--brass-soft);
+  color: var(--brand-brass);
+  border: 1px solid rgba(217, 119, 6, 0.28);
+}
+
+.pinBadge.is-off {
+  background: var(--bg-subtle);
+  color: var(--ink-muted);
+  border: 1px solid var(--border-hairline);
+}
+
+.pinSecurityActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pinInputRow {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.pinCodeInput {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.42em;
+  text-align: center;
+}
+
+.pinErrorBanner {
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.linkInlineBtn {
+  background: transparent;
+  border: 0;
+  color: var(--brand-blue);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 6px 0 0;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* ======================== PREMIUM SELECT SYSTEM ======================== */
+
+.rdmSelectWrap {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.rdmSelectWrap.is-disabled {
+  opacity: 0.56;
+  pointer-events: none;
+}
+
+.rdmNativeSelectHidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.rdmSelectTrigger {
+  width: 100%;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm, 12px);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+  transition: border-color 160ms var(--ease, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow 160ms var(--ease, cubic-bezier(0.16, 1, 0.3, 1)), background-color 160ms ease, transform 120ms ease;
+}
+
+.rdmSelectTrigger:hover {
+  border-color: var(--brand-blue);
+}
+
+.rdmSelectTrigger:focus-visible {
+  outline: none;
+  border-color: var(--brand-blue);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+
+.rdmSelectTrigger:active {
+  transform: scale(0.992);
+}
+
+.rdmSelectTriggerMain {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.rdmSelectTriggerValue {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.rdmSelectTriggerMeta {
+  flex-shrink: 0;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.rdmSelectChevron {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), background-color 160ms ease, color 160ms ease;
+}
+
+.rdmSelectTrigger[aria-expanded="true"] .rdmSelectChevron {
+  transform: rotate(180deg);
+  background: var(--brand-soft);
+  color: var(--brand-blue);
+}
+
+.rdmSelectOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 450;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  background: rgba(8, 10, 16, 0.56);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rdmSelectOverlay.is-open {
+  opacity: 1;
+}
+
+.rdmSelectDialog {
+  width: 100%;
+  max-width: 520px;
+  max-height: min(82dvh, 660px);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 24px 24px 0 0;
+  box-shadow: var(--shadow-elevated);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  transform: translateY(24px);
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+
+.rdmSelectOverlay.is-open .rdmSelectDialog {
+  transform: translateY(0);
+}
+
+@media (min-width: 720px) {
+  .rdmSelectOverlay {
+    align-items: center;
+    padding: 20px;
+  }
+
+  .rdmSelectDialog {
+    max-width: 460px;
+    border-radius: 20px;
+    padding-bottom: 6px;
+    transform: translateY(10px) scale(0.98);
+  }
+
+  .rdmSelectOverlay.is-open .rdmSelectDialog {
+    transform: translateY(0) scale(1);
+  }
+}
+
+.rdmSelectHandle {
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  margin: 10px auto 2px;
+  flex-shrink: 0;
+}
+
+@media (min-width: 720px) {
+  .rdmSelectHandle {
+    display: none;
+  }
+}
+
+.rdmSelectHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px 12px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.rdmSelectHeadText {
+  min-width: 0;
+}
+
+.rdmSelectKicker {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--brand-text);
+  margin-bottom: 2px;
+}
+
+.rdmSelectTitle {
+  margin: 0;
+  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink-primary);
+}
+
+.rdmSelectCount {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.rdmSelectClose {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.rdmSelectClose:hover {
+  background: var(--brand-soft);
+  color: var(--brand-blue);
+}
+
+.rdmSelectSearchWrap {
+  position: relative;
+  padding: 10px 16px 6px;
+}
+
+.rdmSelectSearchIcon {
+  position: absolute;
+  left: 28px;
+  top: 50%;
+  transform: translateY(-28%);
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+.rdmSelectSearchInput {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 14px 9px 38px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.rdmSelectSearchInput:focus {
+  outline: none;
+  border-color: var(--brand-blue);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+
+.rdmSelectList {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rdmSelectOption {
+  width: 100%;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-primary);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 100ms ease;
+}
+
+.rdmSelectOption:hover:not([disabled]) {
+  background: var(--bg-subtle);
+}
+
+.rdmSelectOption:focus-visible {
+  outline: none;
+  border-color: var(--brand-blue);
+  background: var(--bg-subtle);
+}
+
+.rdmSelectOption:active:not([disabled]) {
+  transform: scale(0.99);
+}
+
+.rdmSelectOption.is-selected {
+  background: var(--brand-soft);
+  border-color: rgba(209, 25, 36, 0.24);
+}
+
+.rdmSelectOption[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.rdmSelectAvatar {
+  position: relative;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-strong);
+  color: var(--brand-text);
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  overflow: hidden;
+}
+
+.rdmSelectOption.is-selected .rdmSelectAvatar {
+  background: var(--brand-blue);
+  border-color: var(--brand-blue);
+  color: #FFFFFF;
+}
+
+.rdmSelectAvatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+.rdmSelectOptionText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rdmSelectOptionTitle {
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rdmSelectOption.is-selected .rdmSelectOptionTitle {
+  font-weight: 700;
+  color: var(--brand-text);
+}
+
+.rdmSelectOptionSub {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rdmSelectCheck {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1.75px solid var(--border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  background: transparent;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.rdmSelectOption.is-selected .rdmSelectCheck {
+  border-color: var(--brand-blue);
+  background: var(--brand-blue);
+}
+
+.rdmSelectEmpty {
+  padding: 28px 16px;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+

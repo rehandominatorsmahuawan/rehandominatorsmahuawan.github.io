@@ -51,8 +51,15 @@ import {
   sendResetPasswordEmail,
   state,
   subscribeAuthChanges,
-  subscribeClubDataRealtime
+  subscribeClubDataRealtime,
+  verifyPlayerCurrentPassword
 } from './services/firebase-service.js';
+import {
+  hasPlayerEditPin,
+  isPlayerEditPinUnlocked,
+  lockPlayerEditPin,
+  needsPlayerEditPin
+} from './services/player-pin.js';
 import {
   canInstallNativeApk,
   canInstallWebPwa,
@@ -94,10 +101,17 @@ import {
   openCustomSheet,
   openFormSheet,
   openLightbox,
+  openManagePlayerPinSheet,
   openPermissionsSheet,
+  openPlayerPinPromptSheet,
   openThemeSheet,
   showToast
 } from './ui/components.js';
+import {
+  enhanceSelects,
+  initPremiumSelectSystem,
+  setPremiumSelectAvatarResolver
+} from './ui/premium-select.js';
 import {
   classifyMatchStatus,
   computeBestMatch,
@@ -1454,6 +1468,7 @@ function renderPlayerDetailPage() {
   const hasStats = stat && (
     Number(stat.matches) > 0 ||
     Number(stat.runs) > 0 ||
+    Number(stat.ballsFaced) > 0 ||
     Number(stat.wickets) > 0 ||
     Number(stat.highScore) > 0
   );
@@ -1497,6 +1512,7 @@ function renderPlayerDetailPage() {
             <div class="statCell"><strong class="num">${Number(stat.wickets || 0)}</strong><span>Wickets</span></div>
           </div>
           <div class="statSubRow num">
+            <span>Balls: ${Number(stat.ballsFaced || 0)}</span>
             <span>4s/6s: ${Number(stat.fours || 0)}/${Number(stat.sixes || 0)}</span>
             <span>50s/100s: ${Number(stat.fifties || 0)}/${Number(stat.hundreds || 0)}</span>
             <span>SR: ${Number(stat.strikeRate || 0)}</span>
@@ -1813,9 +1829,12 @@ function renderPlayerPortalScreen() {
   )).filter(s => safeExternalUrl(s.url));
   const firebaseSynced = isFirebaseCloudPlayer(player.id) || isFirebaseCloudAdmin();
 
+  const pinConfigured = hasPlayerEditPin(player.id);
+  const pinUnlocked = isPlayerEditPinUnlocked(player.id);
   const hasStats = stat && (
     Number(stat.matches) > 0 ||
     Number(stat.runs) > 0 ||
+    Number(stat.ballsFaced) > 0 ||
     Number(stat.wickets) > 0 ||
     Number(stat.highScore) > 0
   );
@@ -1843,6 +1862,26 @@ function renderPlayerPortalScreen() {
           <button type="button" class="btnPrimary btnSm" id="btnPortalPhoto"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>Change Photo</span></button>
           <button type="button" class="btnSecondary btnSm" id="btnPortalResetPhoto">Use RDM Logo</button>
           <button type="button" class="btnSecondary btnSm" id="btnDownloadPortalCard"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Download Card</span></button>
+        </div>
+      </section>
+
+      <section class="surfaceCard">
+        <div class="pinSecurityHead">
+          <div>
+            <span class="sectionKicker">Edit Security Lock</span>
+            <h2 class="sectionTitle is-sub">4-Digit Profile Edit PIN</h2>
+            <p class="sectionSub">${pinConfigured ? (pinUnlocked ? 'Editing unlocked for this session — lock anytime.' : 'Locked — 4-digit PIN required before any profile edit.') : 'Add an extra 4-digit numeric PIN alongside your Player Password.'}</p>
+          </div>
+          <span class="pinBadge ${pinConfigured ? (pinUnlocked ? 'is-unlocked' : 'is-locked') : 'is-off'}">${pinConfigured ? (pinUnlocked ? 'PIN Unlocked' : 'PIN Locked') : 'PIN Off'}</span>
+        </div>
+        <div class="pinSecurityActions">
+          ${pinConfigured ? `
+            <button type="button" class="btnPrimary btnSm" id="btnPortalTogglePinLock">${pinUnlocked ? 'Lock Editing' : 'Unlock Editing'}</button>
+            <button type="button" class="btnSecondary btnSm" id="btnPortalChangePin">Change PIN</button>
+            <button type="button" class="btnDanger btnSm" id="btnPortalRemovePin">Remove PIN</button>
+          ` : `
+            <button type="button" class="btnPrimary btnSm" id="btnPortalSetupPin">Set 4-Digit Edit PIN</button>
+          `}
         </div>
       </section>
 
@@ -1905,6 +1944,7 @@ function renderPlayerPortalScreen() {
             <div class="statCell"><strong class="num">${Number(stat.wickets || 0)}</strong><span>Wickets</span></div>
           </div>
           <div class="statSubRow num">
+            <span>Balls: ${Number(stat.ballsFaced || 0)}</span>
             <span>4s/6s: ${Number(stat.fours || 0)}/${Number(stat.sixes || 0)}</span>
             <span>50s/100s: ${Number(stat.fifties || 0)}/${Number(stat.hundreds || 0)}</span>
             <span>SR: ${Number(stat.strikeRate || 0)}</span>
@@ -2220,6 +2260,7 @@ function renderApp() {
 
   root.innerHTML = html + renderSideDrawer();
   bindScreenEvents();
+  enhanceSelects(root);
   if (ui.screen === 'public' && ui.publicTab === 'matches' && ui.matchesSubTab === 'fixtures') {
     const trendWrap = document.getElementById('androidMatchTrendWrap');
     if (trendWrap) {
@@ -2769,8 +2810,39 @@ function bindPlayerPortalEvents() {
     openPlayerPortalAuthPrompt(player);
     return false;
   };
+  const openPinManage = mode => {
+    openManagePlayerPinSheet({
+      player,
+      mode,
+      verifyPassword: verifyPlayerCurrentPassword,
+      onChanged: () => renderApp()
+    });
+  };
+  const requireEditPin = actionFn => {
+    if (!needsPlayerEditPin(player.id)) return actionFn();
+    openPlayerPinPromptSheet({
+      player,
+      onUnlocked: () => {
+        renderApp();
+        actionFn();
+      },
+      onOpenPasswordReset: () => openPinManage('reset')
+    });
+  };
 
   q('btnPlayerPortalVerify')?.addEventListener('click', () => openPlayerPortalAuthPrompt(player));
+  q('btnPortalSetupPin')?.addEventListener('click', () => openPinManage('setup'));
+  q('btnPortalChangePin')?.addEventListener('click', () => openPinManage('change'));
+  q('btnPortalRemovePin')?.addEventListener('click', () => openPinManage('remove'));
+  q('btnPortalTogglePinLock')?.addEventListener('click', () => {
+    if (isPlayerEditPinUnlocked(player.id)) {
+      lockPlayerEditPin(player.id);
+      renderApp();
+      showToast('Profile editing locked with 4-digit PIN');
+    } else {
+      requireEditPin(() => {});
+    }
+  });
 
   q('btnDownloadPortalCard')?.addEventListener('click', async () => {
     try {
@@ -2795,95 +2867,105 @@ function bindPlayerPortalEvents() {
 
   q('btnPortalPhoto')?.addEventListener('click', () => {
     if (!ensureCloudSync()) return;
-    openAvatarCropper({
-      onSaveDataUrl: async dataUrl => {
-        try {
-          await savePlayerPortalProfile(player.id, { image: dataUrl });
-          renderApp();
-          showToast('Profile photo updated live');
-        } catch (err) {
-          if (isPermissionDeniedError(err)) {
-            openPlayerPortalAuthPrompt(player);
-            return;
+    requireEditPin(() => {
+      openAvatarCropper({
+        onSaveDataUrl: async dataUrl => {
+          try {
+            await savePlayerPortalProfile(player.id, { image: dataUrl });
+            renderApp();
+            showToast('Profile photo updated live');
+          } catch (err) {
+            if (isPermissionDeniedError(err)) {
+              openPlayerPortalAuthPrompt(player);
+              return;
+            }
+            throw err;
           }
-          throw err;
         }
-      }
+      });
     });
   });
 
   q('btnPortalResetPhoto')?.addEventListener('click', () => {
     if (!ensureCloudSync()) return;
-    const runReset = async () => {
-      await savePlayerPortalProfile(player.id, { image: '' });
-      renderApp();
-      showToast('Photo reset to RDM logo');
-    };
-    openConfirmSheet({
-      title: 'Use RDM Crest',
-      message: 'Reset your profile photo to the official RDM logo?',
-      confirmLabel: 'Reset Photo',
-      onConfirm: runReset,
-      onPermissionDenied: () => openPlayerPortalAuthPrompt(player)
+    requireEditPin(() => {
+      const runReset = async () => {
+        await savePlayerPortalProfile(player.id, { image: '' });
+        renderApp();
+        showToast('Photo reset to RDM logo');
+      };
+      openConfirmSheet({
+        title: 'Use RDM Crest',
+        message: 'Reset your profile photo to the official RDM logo?',
+        confirmLabel: 'Reset Photo',
+        onConfirm: runReset,
+        onPermissionDenied: () => openPlayerPortalAuthPrompt(player)
+      });
     });
   });
 
   q('btnPortalEditProfile')?.addEventListener('click', () => {
     if (!ensureCloudSync()) return;
-    let lastPayload = null;
-    openFormSheet({
-      title: `Edit ${formatTextCase(player.name)}`,
-      fields: [
-        { name: 'jersey', label: 'Jersey Number', value: player.jersey || '' },
-        { name: 'nick', label: 'Nickname', value: player.nick || '' },
-        { name: 'bio', label: 'Bio', type: 'textarea', value: player.bio || '', placeholder: 'Write your cricket bio (spaces & Enter preserved)', rows: 4 }
-      ],
-      onSubmit: async d => {
-        lastPayload = { jersey: d.jersey, nick: d.nick, bio: d.bio };
-        await savePlayerPortalProfile(player.id, lastPayload);
-        renderApp();
-        showToast('Profile updated live');
-      },
-      onPermissionDenied: () => openPlayerPortalAuthPrompt(player)
+    requireEditPin(() => {
+      let lastPayload = null;
+      openFormSheet({
+        title: `Edit ${formatTextCase(player.name)}`,
+        fields: [
+          { name: 'jersey', label: 'Jersey Number', value: player.jersey || '' },
+          { name: 'nick', label: 'Nickname', value: player.nick || '' },
+          { name: 'bio', label: 'Bio', type: 'textarea', value: player.bio || '', placeholder: 'Write your cricket bio (spaces & Enter preserved)', rows: 4 }
+        ],
+        onSubmit: async d => {
+          lastPayload = { jersey: d.jersey, nick: d.nick, bio: d.bio };
+          await savePlayerPortalProfile(player.id, lastPayload);
+          renderApp();
+          showToast('Profile updated live');
+        },
+        onPermissionDenied: () => openPlayerPortalAuthPrompt(player)
+      });
     });
   });
 
-  const setAvail = async status => {
+  const setAvail = status => {
     if (!ensureCloudSync()) return;
-    try {
-      await savePlayerAvailability(player.id, status);
-      renderApp();
-      showToast(`Availability: ${status}`);
-    } catch (err) {
-      if (isPermissionDeniedError(err)) {
-        openPlayerPortalAuthPrompt(player);
-        return;
+    requireEditPin(async () => {
+      try {
+        await savePlayerAvailability(player.id, status);
+        renderApp();
+        showToast(`Availability: ${status}`);
+      } catch (err) {
+        if (isPermissionDeniedError(err)) {
+          openPlayerPortalAuthPrompt(player);
+          return;
+        }
+        showToast(err?.message || 'Failed to save availability');
       }
-      showToast(err?.message || 'Failed to save availability');
-    }
+    });
   };
   q('btnPortalAvailYes')?.addEventListener('click', () => setAvail('AVAILABLE'));
   q('btnPortalAvailNo')?.addEventListener('click', () => setAvail('UNAVAILABLE'));
 
   q('btnPortalAddSocial')?.addEventListener('click', () => {
     if (!ensureCloudSync()) return;
-    const existing = Array.isArray(player.socials) ? player.socials : [];
-    if (existing.length >= 3) return showToast('Maximum 3 social links allowed');
-    openFormSheet({
-      title: 'Add Social Link',
-      fields: [
-        { name: 'name', label: 'Platform Name', placeholder: 'Instagram / YouTube', required: true },
-        { name: 'url', label: 'Profile URL', placeholder: 'https://...', required: true }
-      ],
-      onSubmit: async d => {
-        const clean = safeExternalUrl(d.url);
-        if (!clean) throw new Error('Valid https:// link required');
-        const nextSocials = [...existing, { name: d.name, url: clean }].slice(0, 3);
-        await savePlayerPortalProfile(player.id, { socials: nextSocials });
-        renderApp();
-        showToast('Social link added live');
-      },
-      onPermissionDenied: () => openPlayerPortalAuthPrompt(player)
+    requireEditPin(() => {
+      const existing = Array.isArray(player.socials) ? player.socials : [];
+      if (existing.length >= 3) return showToast('Maximum 3 social links allowed');
+      openFormSheet({
+        title: 'Add Social Link',
+        fields: [
+          { name: 'name', label: 'Platform Name', placeholder: 'Instagram / YouTube', required: true },
+          { name: 'url', label: 'Profile URL', placeholder: 'https://...', required: true }
+        ],
+        onSubmit: async d => {
+          const clean = safeExternalUrl(d.url);
+          if (!clean) throw new Error('Valid https:// link required');
+          const nextSocials = [...existing, { name: d.name, url: clean }].slice(0, 3);
+          await savePlayerPortalProfile(player.id, { socials: nextSocials });
+          renderApp();
+          showToast('Social link added live');
+        },
+        onPermissionDenied: () => openPlayerPortalAuthPrompt(player)
+      });
     });
   });
 
@@ -2894,20 +2976,22 @@ function bindPlayerPortalEvents() {
   document.querySelectorAll('[data-portal-del-social]').forEach(btn => {
     btn.addEventListener('click', () => {
       if (!ensureCloudSync()) return;
-      const idx = Number(btn.dataset.portalDelSocial);
-      const existing = Array.isArray(player.socials) ? [...player.socials] : [];
-      existing.splice(idx, 1);
-      openConfirmSheet({
-        title: 'Remove Social Link',
-        message: 'Remove this social link from your profile?',
-        confirmLabel: 'Remove',
-        danger: true,
-        onConfirm: async () => {
-          await savePlayerPortalProfile(player.id, { socials: existing });
-          renderApp();
-          showToast('Social link removed');
-        },
-        onPermissionDenied: () => openPlayerPortalAuthPrompt(player)
+      requireEditPin(() => {
+        const idx = Number(btn.dataset.portalDelSocial);
+        const existing = Array.isArray(player.socials) ? [...player.socials] : [];
+        existing.splice(idx, 1);
+        openConfirmSheet({
+          title: 'Remove Social Link',
+          message: 'Remove this social link from your profile?',
+          confirmLabel: 'Remove',
+          danger: true,
+          onConfirm: async () => {
+            await savePlayerPortalProfile(player.id, { socials: existing });
+            renderApp();
+            showToast('Social link removed');
+          },
+          onPermissionDenied: () => openPlayerPortalAuthPrompt(player)
+        });
       });
     });
   });
@@ -2986,12 +3070,14 @@ function bindAdminDashboardEvents() {
         fields: [
           { name: 'matches', label: 'Matches', type: 'number', value: s.matches || 0 },
           { name: 'runs', label: 'Runs', type: 'number', value: s.runs || 0 },
+          { name: 'ballsFaced', label: 'Balls Faced', type: 'number', value: s.ballsFaced || 0 },
           { name: 'highScore', label: 'High Score', type: 'number', value: s.highScore || 0 },
           { name: 'wickets', label: 'Wickets', type: 'number', value: s.wickets || 0 },
           { name: 'fours', label: 'Fours', type: 'number', value: s.fours || 0 },
           { name: 'sixes', label: 'Sixes', type: 'number', value: s.sixes || 0 },
           { name: 'fifties', label: '50s', type: 'number', value: s.fifties || 0 },
           { name: 'hundreds', label: '100s', type: 'number', value: s.hundreds || 0 },
+          { name: 'runOuts', label: 'Run Outs', type: 'number', value: s.runOuts || 0 },
           { name: 'strikeRate', label: 'Strike Rate', type: 'number', value: s.strikeRate || 0 },
           { name: 'economy', label: 'Economy', type: 'number', value: s.economy || 0 },
           { name: 'bestBowling', label: 'Best Bowling', value: s.bestBowling || '' },
@@ -3003,12 +3089,14 @@ function bindAdminDashboardEvents() {
             playerId: id,
             matches: n(d.matches),
             runs: n(d.runs),
+            ballsFaced: n(d.ballsFaced),
             highScore: n(d.highScore),
             wickets: n(d.wickets),
             fours: n(d.fours),
             sixes: n(d.sixes),
             fifties: n(d.fifties),
             hundreds: n(d.hundreds),
+            runOuts: n(d.runOuts),
             strikeRate: n(d.strikeRate),
             economy: n(d.economy),
             bestBowling: String(d.bestBowling || '').trim(),
@@ -3634,6 +3722,7 @@ function openPlayerComparisonSheet(preferredAId = '') {
       ['MVP Points', entryA.mvpPoints, entryB.mvpPoints, 'high'],
       ['Matches', entryA.s.matches, entryB.s.matches, 'high'],
       ['Runs', entryA.s.runs, entryB.s.runs, 'high'],
+      ['Balls Faced', entryA.s.ballsFaced || 0, entryB.s.ballsFaced || 0, 'high'],
       ['High Score', entryA.s.highScore, entryB.s.highScore, 'high'],
       ['Wickets', entryA.s.wickets, entryB.s.wickets, 'high'],
       ['4s / 6s', `${entryA.s.fours}/${entryA.s.sixes}`, `${entryB.s.fours}/${entryB.s.sixes}`, 'none', entryA.s.fours + entryA.s.sixes * 2, entryB.s.fours + entryB.s.sixes * 2],
@@ -4831,6 +4920,11 @@ function initWelcomeSplash() {
 
 async function bootstrap() {
   applyTheme(ui.theme);
+  setPremiumSelectAvatarResolver(val => {
+    const p = (state.players || []).find(x => String(x?.id || '') === String(val || '').trim());
+    return p?.image ? resolvePlayerImage(p.image) : '';
+  });
+  initPremiumSelectSystem();
   initWelcomeSplash();
   requestAnimationFrame(() => hideNativeSplash());
 

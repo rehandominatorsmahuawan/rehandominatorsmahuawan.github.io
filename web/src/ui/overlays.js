@@ -70,10 +70,17 @@ export function showToast(message) {
 }
 
 export function hasOpenOverlay() {
-  return activeModalStack.length > 0;
+  return Boolean(document.querySelector('.rdmSelectOverlay')) || activeModalStack.length > 0;
 }
 
 export function closeTopOverlay() {
+  const selectOverlay = document.querySelector('.rdmSelectOverlay');
+  if (selectOverlay) {
+    const closeBtn = selectOverlay.querySelector('.rdmSelectClose');
+    if (closeBtn) closeBtn.click();
+    else selectOverlay.remove();
+    return true;
+  }
   const top = activeModalStack.pop();
   if (top && top.isConnected) {
     top.remove();

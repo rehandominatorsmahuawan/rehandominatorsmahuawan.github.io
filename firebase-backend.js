@@ -799,6 +799,9 @@ window.playerPhotoUrl = playerPhotoUrl;
 function profileHtml(p, editable = false) {
   const socials = (p.socials || []).map(socialObj).filter(s => s.url || s.name);
   const code = typeof playerCode === 'function' ? playerCode(p.id) : p.id;
+  const st = (typeof XD !== 'undefined' && Array.isArray(XD.stats)) ? (XD.stats.find(z => z.playerId === p.id) || {}) : {};
+  const nStat = v => Number(v || 0) || 0;
+  const hasPublicStats = nStat(st.matches) > 0 || nStat(st.runs) > 0 || nStat(st.ballsFaced) > 0 || nStat(st.wickets) > 0 || nStat(st.highScore) > 0;
   const sh = socials.length
     ? `<div class="profileSocialList">${socials.map((s, i) => {
         const href = safeUrl(s.url);
@@ -831,6 +834,18 @@ function profileHtml(p, editable = false) {
       <span>Player Bio</span>
       <p class="profileBio">${p.bio ? esc(mini(p.bio)) : '<em class="mutedMini">No bio written yet — add a short player note.</em>'}</p>
     </div>
+    ${!editable ? `<div class="profileStatsBlock">
+      <span>Verified Career Stats</span>
+      ${hasPublicStats ? `<div class="profileStatsSummaryGrid">
+        <b>${nStat(st.matches)}<small>Matches</small></b>
+        <b>${nStat(st.runs)}<small>Runs</small></b>
+        <b>${nStat(st.ballsFaced)}<small>Balls</small></b>
+        <b>${nStat(st.highScore)}<small>High Score</small></b>
+        <b>${nStat(st.strikeRate)}<small>Strike Rate</small></b>
+        <b>${nStat(st.wickets)}<small>Wickets</small></b>
+        <b>${nStat(st.economy)}<small>Economy</small></b>
+      </div>` : '<p class="mutedMini">No match statistics recorded yet</p>'}
+    </div>` : ''}
     <div class="profileSocialsBlock">
       <div class="profileBlockHead">
         <span>Official Socials (${socials.length}/3)</span>
@@ -1090,7 +1105,28 @@ renderProfile = function () {
   );
   const mvpPts = n(st.runs) + n(st.fours) + n(st.sixes) * 2 + n(st.fifties) * 15 + n(st.hundreds) * 35 + n(st.wickets) * 22 + n(st.runOuts) * 8 + potmCount * 30;
   const hasPending = !!rdmGetOverrides()?.playerProfiles?.[p.id]?._pending;
+  const pinSet = Boolean(window.rdmHasPlayerEditPin?.(p.id));
+  const pinOpen = Boolean(window.rdmIsPlayerEditPinUnlocked?.(p.id));
   const extras = `<div class="playerPortalExtras">
+    <section class="playerPortalCard playerPinCard">
+      <div class="playerPinHead">
+        <div>
+          <span class="sectionKicker">Edit Security Lock</span>
+          <h3>4-Digit Profile Edit PIN</h3>
+          <p class="mutedMini">${pinSet ? (pinOpen ? 'Editing unlocked for this session — lock anytime.' : 'Locked — 4-digit PIN required before any profile edit.') : 'Add an extra 4-digit PIN alongside your Player Password before any edits.'}</p>
+        </div>
+        <span class="pinStatusBadge ${pinSet ? (pinOpen ? 'is-unlocked' : 'is-locked') : 'is-off'}">${pinSet ? (pinOpen ? 'PIN Unlocked' : 'PIN Locked') : 'PIN Off'}</span>
+      </div>
+      <div class="playerPinActions">
+        ${pinSet ? `
+          <button type="button" class="tinyBtn" onclick="window.rdmTogglePlayerEditPinLock?.('${esc(p.id)}')">${pinOpen ? 'Lock Editing' : 'Unlock Editing'}</button>
+          <button type="button" class="tinyBtn" onclick="window.rdmOpenPlayerPinManageModal?.('${esc(p.id)}','change')">Change PIN</button>
+          <button type="button" class="tinyBtn danger" onclick="window.rdmOpenPlayerPinManageModal?.('${esc(p.id)}','remove')">Remove PIN</button>
+        ` : `
+          <button type="button" class="tinyBtn" onclick="window.rdmOpenPlayerPinManageModal?.('${esc(p.id)}','setup')">Set 4-Digit Edit PIN</button>
+        `}
+      </div>
+    </section>
     <section class="playerPortalCard">
       <div class="playerPortalAvailRow">
         <div>
@@ -1112,6 +1148,7 @@ renderProfile = function () {
       <div class="playerPortalStatsGrid">
         <b>${n(st.matches)}<small>Matches</small></b>
         <b>${n(st.runs)}<small>Runs</small></b>
+        <b>${n(st.ballsFaced)}<small>Balls Faced</small></b>
         <b>${n(st.highScore)}<small>High Score</small></b>
         <b>${n(st.wickets)}<small>Wickets</small></b>
         <b>${mvpPts}<small>MVP Points</small></b>
@@ -1120,6 +1157,7 @@ renderProfile = function () {
         <b>${n(st.strikeRate)}<small>Strike Rate</small></b>
         <b>${esc(st.bestBowling || '—')}<small>Best Bowling</small></b>
         <b>${n(st.economy)}<small>Economy</small></b>
+        <b>${n(st.runOuts)}<small>Run Outs</small></b>
       </div>
       ${st.last5 || st.season ? `<p class="squadStatLines">${st.last5 ? `Last 5 Form: ${esc(st.last5)} · ` : ''}Season: ${esc(st.season || '2027')}${potmCount ? ` · ${potmCount} POTM` : ''}</p>` : ''}
     </section>
@@ -1133,9 +1171,229 @@ renderProfile = function () {
   window.rdmSyncInstallButtons?.();
 };
 
+window.rdmOpenPlayerPinVerifyModal = function (playerId, onUnlocked) {
+  const p = D.players.find(x => x.id === playerId) || rdmPlayer();
+  if (!p) return;
+  document.getElementById('rdmWebPinVerifyModal')?.remove();
+  const m = document.createElement('div');
+  m.id = 'rdmWebPinVerifyModal';
+  m.className = 'modal show profileEditOverlay';
+  m.innerHTML = `<div class="dialog rdmUnifiedDialog playerLockCard" role="dialog" aria-modal="true" aria-label="Enter 4-Digit Edit PIN">
+    <button class="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    <span class="sectionKicker">Edit Security PIN</span>
+    <h2>${esc(mini(p.name))}</h2>
+    <p class="playerLockDesc">Enter your 4-digit Edit PIN to unlock profile modifications.</p>
+    <form id="rdmWebPinVerifyForm" class="playerLockForm">
+      <label class="playerLockField">
+        <span>4-Digit Edit PIN</span>
+        <div class="playerPwInputRow">
+          <input id="rdmWebPinVerifyInput" class="pinCodeInput" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="••••" required>
+          <button type="button" class="secondary" id="rdmWebPinVerifyToggle">Show</button>
+        </div>
+      </label>
+      <p id="rdmWebPinVerifyErr" class="playerLockError" hidden></p>
+      <div class="playerLockActions">
+        <button type="submit" class="primary" id="rdmWebPinVerifySubmit">Unlock Editing</button>
+        <button type="button" class="secondary" id="rdmWebPinForgotBtn">Forgot PIN? Reset</button>
+      </div>
+    </form>
+  </div>`;
+  document.body.appendChild(m);
+  let timer = null;
+  const close = () => { clearInterval(timer); m.remove(); };
+  m.querySelector('.close').onclick = close;
+  m.addEventListener('click', e => { if (e.target === m) close(); });
+
+  const form = document.getElementById('rdmWebPinVerifyForm');
+  const inp = document.getElementById('rdmWebPinVerifyInput');
+  const errEl = document.getElementById('rdmWebPinVerifyErr');
+  const submitBtn = document.getElementById('rdmWebPinVerifySubmit');
+  const syncLock = () => {
+    const sec = window.rdmGetEditPinLockoutSeconds?.(p.id) || 0;
+    if (sec > 0) {
+      errEl.textContent = `Too many wrong attempts. Try again in ${sec}s or reset PIN with your Password.`;
+      errEl.hidden = false;
+      submitBtn.disabled = true;
+    } else if (submitBtn.disabled && !timer) {
+      submitBtn.disabled = false;
+    }
+    return sec;
+  };
+  if (syncLock() > 0) {
+    timer = setInterval(() => {
+      if (!m.isConnected) return clearInterval(timer);
+      if (syncLock() <= 0) { clearInterval(timer); timer = null; errEl.hidden = true; submitBtn.disabled = false; }
+    }, 1000);
+  }
+  inp?.addEventListener('input', () => {
+    inp.value = window.rdmNormalizePinInput?.(inp.value) || inp.value;
+    if ((window.rdmGetEditPinLockoutSeconds?.(p.id) || 0) <= 0) errEl.hidden = true;
+  });
+  document.getElementById('rdmWebPinVerifyToggle')?.addEventListener('click', e => {
+    const show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    e.currentTarget.textContent = show ? 'Hide' : 'Show';
+  });
+  document.getElementById('rdmWebPinForgotBtn')?.addEventListener('click', () => {
+    close();
+    window.rdmOpenPlayerPinManageModal(p.id, 'reset');
+  });
+  form?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const cleaned = window.rdmNormalizePinInput?.(inp?.value || '') || '';
+    inp.value = cleaned;
+    if (!/^\d{4}$/.test(cleaned)) {
+      errEl.textContent = 'Enter your 4-digit numeric PIN.';
+      errEl.hidden = false;
+      inp?.focus();
+      return;
+    }
+    submitBtn.disabled = true;
+    const res = await window.rdmVerifyPlayerEditPin?.(p.id, cleaned);
+    if (res?.ok) {
+      close();
+      renderProfile();
+      toast?.('Editing unlocked');
+      if (typeof onUnlocked === 'function') onUnlocked();
+      return;
+    }
+    if (res?.code === 'LOCKED_OUT') {
+      clearInterval(timer);
+      syncLock();
+      timer = setInterval(() => {
+        if (!m.isConnected) return clearInterval(timer);
+        if (syncLock() <= 0) { clearInterval(timer); timer = null; errEl.hidden = true; submitBtn.disabled = false; }
+      }, 1000);
+    } else {
+      errEl.textContent = `Incorrect PIN. ${res?.attemptsLeft ?? 0} attempt${res?.attemptsLeft === 1 ? '' : 's'} remaining.`;
+      errEl.hidden = false;
+      submitBtn.disabled = false;
+      inp.value = '';
+      inp?.focus();
+    }
+  });
+  setTimeout(() => inp?.focus(), 40);
+};
+
+window.rdmOpenPlayerPinManageModal = function (playerId, mode = 'setup') {
+  const p = D.players.find(x => x.id === playerId) || rdmPlayer();
+  if (!p) return;
+  document.getElementById('rdmWebPinManageModal')?.remove();
+  const isRemove = mode === 'remove';
+  const titles = { setup: 'Set 4-Digit Edit PIN', change: 'Change 4-Digit Edit PIN', reset: 'Reset Forgotten Edit PIN', remove: 'Remove 4-Digit Edit PIN' };
+  const m = document.createElement('div');
+  m.id = 'rdmWebPinManageModal';
+  m.className = 'modal show profileEditOverlay';
+  m.innerHTML = `<div class="dialog rdmUnifiedDialog playerLockCard" role="dialog" aria-modal="true" aria-label="${esc(titles[mode] || 'Edit PIN Security')}">
+    <button class="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    <span class="sectionKicker">Security Settings</span>
+    <h2>${esc(titles[mode] || '4-Digit Edit PIN')}</h2>
+    <p class="playerLockDesc">${isRemove ? 'Verify your Player Password to turn off the 4-digit Edit PIN lock.' : 'Verify your Player Password to save a 4-digit numeric PIN for profile edits.'}</p>
+    <form id="rdmWebPinManageForm" class="playerLockForm">
+      <label class="playerLockField">
+        <span>Player Password (Required)</span>
+        <input id="rdmWebPinManagePw" type="password" autocomplete="current-password" placeholder="Enter your player password" required>
+      </label>
+      ${isRemove ? '' : `
+        <label class="playerLockField">
+          <span>New 4-Digit Edit PIN</span>
+          <input id="rdmWebPinNew" class="pinCodeInput" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="••••" required>
+        </label>
+        <label class="playerLockField">
+          <span>Confirm 4-Digit PIN</span>
+          <input id="rdmWebPinConf" class="pinCodeInput" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="••••" required>
+        </label>
+      `}
+      <p id="rdmWebPinManageErr" class="playerLockError" hidden></p>
+      <div class="playerLockActions">
+        <button type="submit" class="primary" id="rdmWebPinManageSubmit">${isRemove ? 'Remove PIN' : 'Save 4-Digit PIN'}</button>
+        <button type="button" class="secondary" data-cancel-pin-manage>Cancel</button>
+      </div>
+    </form>
+  </div>`;
+  document.body.appendChild(m);
+  const close = () => m.remove();
+  m.querySelector('.close').onclick = close;
+  m.querySelector('[data-cancel-pin-manage]').onclick = close;
+  m.addEventListener('click', e => { if (e.target === m) close(); });
+
+  const pwEl = document.getElementById('rdmWebPinManagePw');
+  const newEl = document.getElementById('rdmWebPinNew');
+  const confEl = document.getElementById('rdmWebPinConf');
+  const errEl = document.getElementById('rdmWebPinManageErr');
+  const submitBtn = document.getElementById('rdmWebPinManageSubmit');
+  [newEl, confEl].forEach(el => {
+    el?.addEventListener('input', () => {
+      el.value = window.rdmNormalizePinInput?.(el.value) || el.value;
+      errEl.hidden = true;
+    });
+  });
+
+  document.getElementById('rdmWebPinManageForm')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    errEl.hidden = true;
+    const pw = pwEl?.value || '';
+    let cleanPin = '';
+    if (!isRemove) {
+      cleanPin = window.rdmNormalizePinInput?.(newEl?.value || '') || '';
+      const confPin = window.rdmNormalizePinInput?.(confEl?.value || '') || '';
+      if (!/^\d{4}$/.test(cleanPin)) {
+        errEl.textContent = 'Enter a valid 4-digit numeric PIN.';
+        errEl.hidden = false;
+        newEl?.focus();
+        return;
+      }
+      if (cleanPin !== confPin) {
+        errEl.textContent = 'PIN confirmation does not match.';
+        errEl.hidden = false;
+        confEl?.focus();
+        return;
+      }
+    }
+    submitBtn.disabled = true;
+    const pwOk = await window.rdmVerifyPlayerPasswordOnly?.(p.id, pw);
+    if (!pwOk) {
+      errEl.textContent = 'Incorrect Player Password.';
+      errEl.hidden = false;
+      submitBtn.disabled = false;
+      pwEl?.focus();
+      return;
+    }
+    if (isRemove) {
+      window.rdmRemovePlayerEditPin?.(p.id);
+      close();
+      renderProfile();
+      toast?.('Edit PIN lock removed');
+    } else {
+      await window.rdmSetPlayerEditPin?.(p.id, cleanPin);
+      close();
+      renderProfile();
+      toast?.(mode === 'setup' ? '4-digit Edit PIN enabled' : '4-digit Edit PIN updated');
+    }
+  });
+  setTimeout(() => pwEl?.focus(), 40);
+};
+
+window.rdmTogglePlayerEditPinLock = function (playerId) {
+  if (window.rdmIsPlayerEditPinUnlocked?.(playerId)) {
+    window.rdmLockPlayerEditPin?.(playerId);
+    renderProfile();
+    toast?.('Editing locked with 4-digit PIN');
+  } else {
+    window.rdmOpenPlayerPinVerifyModal(playerId);
+  }
+};
+
+window.rdmRequirePlayerEditPin = function (playerId, onUnlocked) {
+  if (!window.rdmNeedsPlayerEditPin?.(playerId)) return true;
+  window.rdmOpenPlayerPinVerifyModal(playerId, onUnlocked);
+  return false;
+};
+
 window.rdmSetPlayerAvailability = async function (id, nextStatus) {
   const canSelf = window.__rdmUrlKeyRole === 'player' && session?.mode === 'player' && session.playerId === id && rdmPlayerUnlockedNow(id);
   if (!rdmAdmin() && !canSelf) return toast?.('Unlock profile first');
+  if (!rdmAdmin() && !window.rdmRequirePlayerEditPin(id, () => window.rdmSetPlayerAvailability(id, nextStatus))) return;
   const status = String(nextStatus || 'AVAILABLE').toUpperCase();
   if (!['AVAILABLE', 'UNAVAILABLE'].includes(status)) return;
   const payload = { playerId: id, status };
@@ -1196,6 +1454,7 @@ function profileEditRows() {
 window.openProfileEditMenu = function () {
   const p = rdmPlayer();
   if (!p || !rdmPlayerUnlockedNow(p.id)) return toast?.('Unlock profile first');
+  if (!rdmAdmin() && !window.rdmRequirePlayerEditPin(p.id, () => window.openProfileEditMenu())) return;
   closeProfileEditMenu();
   const m = document.createElement('div');
   m.id = 'profileEditModal';
@@ -1221,6 +1480,7 @@ window.runProfileEditAction = function (action) {
 window.openFullProfileEdit = async function () {
   const p = rdmPlayer();
   if (!p || !rdmPlayerUnlockedNow(p.id)) return toast?.('Unlock profile first');
+  if (!rdmAdmin() && !window.rdmRequirePlayerEditPin(p.id, () => window.openFullProfileEdit())) return;
   return rdmOpenSimpleModal('Edit Profile Details', [
     { name: 'jersey', label: 'Jersey Number', value: p.jersey || '', placeholder: 'e.g. 08' },
     { name: 'nick', label: 'Nickname', value: p.nick || '', placeholder: 'Your nickname' },
@@ -1237,6 +1497,7 @@ window.openFullProfileEdit = async function () {
 window.resetOwnPhoto = async function () {
   const p = rdmPlayer();
   if (!p || !rdmPlayerUnlockedNow(p.id)) return;
+  if (!rdmAdmin() && !window.rdmRequirePlayerEditPin(p.id, () => window.resetOwnPhoto())) return;
   p.image = '';
   const synced = await rdmProfileWrite(p, { image: '' });
   rdmRefresh();
@@ -1245,6 +1506,7 @@ window.resetOwnPhoto = async function () {
 window.selfEdit = async k => {
   const p = rdmPlayer();
   if (!p || !rdmPlayerUnlockedNow(p.id)) return;
+  if (!rdmAdmin() && !window.rdmRequirePlayerEditPin(p.id, () => window.selfEdit(k))) return;
   const config = {
     jersey: { title: 'Edit Jersey Number', field: { name: 'value', label: 'Jersey Number', value: p.jersey || '' } },
     nick: { title: 'Edit Nickname', field: { name: 'value', label: 'Nickname', value: p.nick || '' } },
@@ -1261,6 +1523,7 @@ window.selfEdit = async k => {
 window.openOwnSocialManager = function () {
   const p = rdmPlayer();
   if (!p || !rdmPlayerUnlockedNow(p.id)) return;
+  if (!rdmAdmin() && !window.rdmRequirePlayerEditPin(p.id, () => window.openOwnSocialManager())) return;
   document.getElementById('ownSocialManager')?.remove();
   const socials = (p.socials || []).map(socialObj);
   const m = document.createElement('div');
@@ -1278,6 +1541,7 @@ window.openOwnSocialManager = function () {
 window.addOwnSocial = async () => {
   const p = rdmPlayer();
   if (!p || !rdmPlayerUnlockedNow(p.id)) return;
+  if (!rdmAdmin() && !window.rdmRequirePlayerEditPin(p.id, () => window.addOwnSocial())) return;
   if ((p.socials || []).length >= 3) return toast('Maximum 3 socials allowed');
   return rdmOpenSimpleModal('Add Social Link', [
     { name: 'name', label: 'Platform Name', placeholder: 'Instagram', required: true },
@@ -1293,6 +1557,7 @@ window.addOwnSocial = async () => {
 window.editOwnSocial = async i => {
   const p = rdmPlayer(), s = socialObj(p?.socials?.[i], i);
   if (!p || !s || !rdmPlayerUnlockedNow(p.id)) return;
+  if (!rdmAdmin() && !window.rdmRequirePlayerEditPin(p.id, () => window.editOwnSocial(i))) return;
   return rdmOpenSimpleModal('Edit Social Link', [
     { name: 'name', label: 'Platform Name', value: s.name || '' },
     { name: 'url', label: 'Profile URL', value: s.url || '', placeholder: 'https://...', required: true }
@@ -1307,6 +1572,7 @@ window.editOwnSocial = async i => {
 window.deleteOwnSocial = async i => {
   const p = rdmPlayer();
   if (!p || !rdmPlayerUnlockedNow(p.id)) return;
+  if (!rdmAdmin() && !window.rdmRequirePlayerEditPin(p.id, () => window.deleteOwnSocial(i))) return;
   p.socials.splice(i, 1);
   const synced = await rdmProfileWrite(p);
   rdmRefresh();
@@ -1317,6 +1583,7 @@ const originalChooseDP = window.chooseDP;
 window.chooseDP = () => {
   const p = rdmPlayer();
   if (!p || !rdmPlayerUnlockedNow(p.id)) return toast?.('Unlock profile first');
+  if (!rdmAdmin() && !window.rdmRequirePlayerEditPin(p.id, () => window.chooseDP())) return;
   rdmCropTarget = p.id;
   originalChooseDP();
 };
@@ -2010,27 +2277,29 @@ window.rdmDownloadPlayerCardById = async function (playerId, format = 'png') {
     });
 
     const secondaryStats = [
+      ['BALLS FACED', String(Number(st?.ballsFaced || 0))],
       ['4s / 6s', `${Number(st?.fours || 0)} / ${Number(st?.sixes || 0)}`],
       ['50s / 100s', `${Number(st?.fifties || 0)} / ${Number(st?.hundreds || 0)}`],
       ['STRIKE RATE', String(Number(st?.strikeRate || 0))],
       ['ECONOMY', String(Number(st?.economy || 0))],
       ['BEST BOWLING', String(st?.bestBowling || '—')],
+      ['RUN OUTS', String(Number(st?.runOuts || 0))],
       ['POTM AWARDS', String(potmCount)]
     ];
-    const subCellW = (heroW - 56 - 24) / 3;
+    const subCellW = (heroW - 56 - 36) / 4;
     const subRowY = statRowY + 134;
     secondaryStats.forEach(([label, val], idx) => {
-      const col = idx % 3, row = Math.floor(idx / 3);
+      const col = idx % 4, row = Math.floor(idx / 4);
       const bx = heroX + 28 + col * (subCellW + 12), by = subRowY + row * 68;
       rdmCanvasRoundRect(ctx, bx, by, subCellW, 58, 16, '#FFFFFF', '#E4E4EA', 1.2);
       ctx.textAlign = 'left';
       ctx.fillStyle = '#64748B';
-      ctx.font = '700 13px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText(label, bx + 16, by + 34);
+      ctx.font = '700 12px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(label, bx + 12, by + 34);
       ctx.textAlign = 'right';
       ctx.fillStyle = '#0F172A';
-      ctx.font = '700 18px "JetBrains Mono", monospace';
-      ctx.fillText(val, bx + subCellW - 16, by + 35);
+      ctx.font = '700 17px "JetBrains Mono", monospace';
+      ctx.fillText(val, bx + subCellW - 12, by + 35);
     });
 
     curY += statsSectionH + gap;

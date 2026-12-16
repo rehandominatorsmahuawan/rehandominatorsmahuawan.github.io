@@ -57,6 +57,11 @@ import {
   showToast,
   triggerWebPwaInstall
 } from './ui/overlays.js';
+import {
+  enhanceSelects,
+  initPremiumSelectSystem,
+  setPremiumSelectAvatarResolver
+} from './ui/premium-select.js';
 
 const ui = {
   screen: 'public', // 'public' | 'playerDetail' | 'admin' | 'portalAuth' | 'playerPortal'
@@ -821,7 +826,7 @@ function renderPlayerDetailPage() {
   const avail = state.availability.find(a => a.playerId === player.id);
   const code = PLAYER_CODES[player.id] || player.id;
   const socials = (Array.isArray(player.socials) ? player.socials : []).filter(s => safeExternalUrl(s?.url || s));
-  const hasStats = stat && (Number(stat.matches) > 0 || Number(stat.runs) > 0 || Number(stat.wickets) > 0 || Number(stat.highScore) > 0);
+  const hasStats = stat && (Number(stat.matches) > 0 || Number(stat.runs) > 0 || Number(stat.ballsFaced) > 0 || Number(stat.wickets) > 0 || Number(stat.highScore) > 0);
 
   return `
     ${renderSiteHeader()}
@@ -860,6 +865,7 @@ function renderPlayerDetailPage() {
             <div class="statBox"><strong>${Number(stat.wickets || 0)}</strong><span>Wickets</span></div>
           </div>
           <div class="statExtrasRow num">
+            <span>Balls: ${Number(stat.ballsFaced || 0)}</span>
             <span>4s/6s: ${Number(stat.fours || 0)}/${Number(stat.sixes || 0)}</span>
             <span>50s/100s: ${Number(stat.fifties || 0)}/${Number(stat.hundreds || 0)}</span>
             <span>SR: ${Number(stat.strikeRate || 0)}</span>
@@ -1081,6 +1087,7 @@ function renderSite() {
   else root.innerHTML = renderPublicPage();
 
   bindSiteEvents();
+  enhanceSelects(root);
 }
 
 function bindSiteEvents() {
@@ -1465,6 +1472,11 @@ function handleAdminCreate(action) {
 
 async function bootstrap() {
   applyWebTheme(ui.theme);
+  setPremiumSelectAvatarResolver(val => {
+    const p = (state.players || []).find(x => String(x?.id || '') === String(val || '').trim());
+    return p?.image ? resolvePlayerImage(p.image) : '';
+  });
+  initPremiumSelectSystem();
 
   if (PORTAL_ENABLED) {
     try {

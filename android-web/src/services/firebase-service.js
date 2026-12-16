@@ -21,6 +21,7 @@ import {
   fetchWebsiteMetadataVersion,
   isApkVersionOutdated
 } from './version-check.js';
+import { clearAllEditPinUnlocks } from './player-pin.js';
 
 const APK_ADMIN_PW_HASH = '73442ec47da8d19de47638438c8563bb266e880cf4ce8cafa5579ed20d2b94be';
 const APK_ADMIN_SESSION_KEY = 'rdm_apk_admin_unlocked_v1';
@@ -837,6 +838,34 @@ export async function loginPlayerWithPassword(playerId, password) {
   return { ok: true, role: 'player', playerId: targetId, cloudSynced: isFirebaseCloudPlayer(targetId) };
 }
 
+export async function verifyPlayerCurrentPassword(playerId, password) {
+  const targetId = String(playerId || '').trim().toUpperCase();
+  const rawPass = String(password || '');
+  const trimmedPass = rawPass.trim();
+  if (!targetId || !trimmedPass) return false;
+
+  const expected = APK_PLAYER_PW_HASHES[targetId];
+  if (expected) {
+    const digestExact = await sha256Hex(rawPass);
+    const digestTrim = trimmedPass !== rawPass ? await sha256Hex(trimmedPass) : digestExact;
+    if (digestExact === expected || digestTrim === expected) {
+      return true;
+    }
+  }
+
+  const auth = getAuth();
+  if (auth?.currentUser?.email && isFirebaseCloudPlayer(targetId) && window.firebase?.auth?.EmailAuthProvider) {
+    try {
+      const cred = window.firebase.auth.EmailAuthProvider.credential(auth.currentUser.email, rawPass);
+      await auth.currentUser.reauthenticateWithCredential(cred);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+  return false;
+}
+
 export async function loginPlayerWithFirebase(identifier, password) {
   const res = await loginWithEmailPassword(identifier, password);
   if (res.role !== 'player' || !res.playerId) {
@@ -877,6 +906,7 @@ export async function sendResetPasswordEmail(identifier) {
 }
 
 export async function logoutPlayerAccount() {
+  clearAllEditPinUnlocks();
   state.apkPlayerId = null;
   writeApkPlayerId(null);
   if (state.role === 'player' || (state.account && state.account.role === 'player')) {
@@ -899,6 +929,7 @@ export async function logoutPlayerAccount() {
 }
 
 export async function logoutAccount() {
+  clearAllEditPinUnlocks();
   state.apkAdminUnlocked = false;
   state.apkPlayerId = null;
   writeApkAdminFlag(false);

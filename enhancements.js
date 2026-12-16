@@ -163,6 +163,7 @@ function renderStats() {
       <div class="statNums">
         <b>${xnum(s.matches)}<small>Matches</small></b>
         <b>${xnum(s.runs)}<small>Runs</small></b>
+        <b>${xnum(s.ballsFaced)}<small>Balls</small></b>
         <b>${xnum(s.wickets)}<small>Wickets</small></b>
         <b>${xnum(s.highScore)}<small>High Score</small></b>
         <b>${xnum(s.fours)}<small>4s</small></b>

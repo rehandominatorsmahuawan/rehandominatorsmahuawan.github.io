@@ -538,7 +538,7 @@ function rdmComputePlayerAnalytics(players, statsList, matches, achievements) {
   const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const list = (players || []).map(p => {
     const agg = (statsList || []).filter(s => s.playerId === p.id).reduce((a, z) => {
-      ['matches', 'runs', 'wickets', 'fours', 'sixes', 'fifties', 'hundreds', 'runOuts'].forEach(k => {
+      ['matches', 'runs', 'ballsFaced', 'wickets', 'fours', 'sixes', 'fifties', 'hundreds', 'runOuts'].forEach(k => {
         a[k] = xnum(a[k]) + xnum(z[k]);
       });
       a.highScore = Math.max(xnum(a.highScore), xnum(z.highScore));
@@ -547,7 +547,7 @@ function rdmComputePlayerAnalytics(players, statsList, matches, achievements) {
       if (econ > 0) a.economy = a.economy > 0 ? Math.min(a.economy, econ) : econ;
       if (z.bestBowling) a.bestBowling = z.bestBowling;
       return a;
-    }, { matches: 0, runs: 0, wickets: 0, highScore: 0, fours: 0, sixes: 0, fifties: 0, hundreds: 0, runOuts: 0, strikeRate: 0, economy: 0, bestBowling: '' });
+    }, { matches: 0, runs: 0, ballsFaced: 0, wickets: 0, highScore: 0, fours: 0, sixes: 0, fifties: 0, hundreds: 0, runOuts: 0, strikeRate: 0, economy: 0, bestBowling: '' });
 
     const pKey = norm(p.name);
     const idKey = norm(p.id);
@@ -571,7 +571,7 @@ function rdmComputePlayerAnalytics(players, statsList, matches, achievements) {
       agg.runOuts * 8 +
       potmCount * 30;
     const hasPerformance =
-      agg.matches > 0 || agg.runs > 0 || agg.wickets > 0 || agg.highScore > 0 ||
+      agg.matches > 0 || agg.runs > 0 || agg.ballsFaced > 0 || agg.wickets > 0 || agg.highScore > 0 ||
       agg.fours > 0 || agg.sixes > 0 || agg.runOuts > 0 || potmCount > 0;
     return { p, s: agg, potmCount, mvpPoints, hasPerformance };
   });
@@ -2126,6 +2126,7 @@ function v6Records() {
       ['Impact Score', entryA?.mvpPoints || 0, entryB?.mvpPoints || 0, false],
       ['Matches Played', entryA?.s.matches || 0, entryB?.s.matches || 0, false],
       ['Total Runs', entryA?.s.runs || 0, entryB?.s.runs || 0, false],
+      ['Balls Faced', entryA?.s.ballsFaced || 0, entryB?.s.ballsFaced || 0, false],
       ['Highest Score', entryA?.s.highScore || 0, entryB?.s.highScore || 0, false],
       ['Strike Rate', entryA?.s.strikeRate || 0, entryB?.s.strikeRate || 0, false],
       ['Fours (4s)', entryA?.s.fours || 0, entryB?.s.fours || 0, false],
@@ -2235,7 +2236,7 @@ function v6Records() {
   if (tblWrap) {
     const rows = [...ranked];
     const hasAnyStats = rows.some(r => r.hasPerformance);
-    tblWrap.innerHTML = `<div class="squadLeaderboardTitleRow"><h3>Squad Career Statistics</h3><span>${hasAnyStats ? 'Tap any player row to view full profile' : 'Stats update automatically when player figures are logged'}</span></div><div class="statsTableScroll"><table class="statsLeaderboardTable"><thead><tr><th>#</th><th>Player</th><th>Mat</th><th>Runs</th><th>HS</th><th>SR</th><th>4s/6s</th><th>Wkts</th><th>Econ</th><th>MVP Pts</th></tr></thead><tbody>${rows.map((r, idx) => `<tr onclick="openPlayerProfile?.('${esc(r.p.id)}')" title="View ${esc(mini(r.p.name))} profile"><td class="statsRankNum">${idx + 1}</td><td class="statsPlayerCell">${mini(r.p.name)}<small>${mini(r.p.role)}</small></td><td>${r.s.matches}</td><td class="statsHighlightVal">${r.s.runs}</td><td>${r.s.highScore}</td><td>${r.s.strikeRate || '—'}</td><td>${r.s.fours}/${r.s.sixes}</td><td class="statsHighlightVal">${r.s.wickets}</td><td>${r.s.economy || '—'}</td><td class="statsHighlightVal">${r.mvpPoints}</td></tr>`).join('')}</tbody></table></div>`;
+    tblWrap.innerHTML = `<div class="squadLeaderboardTitleRow"><h3>Squad Career Statistics</h3><span>${hasAnyStats ? 'Tap any player row to view full profile' : 'Stats update automatically when player figures are logged'}</span></div><div class="statsTableScroll"><table class="statsLeaderboardTable"><thead><tr><th>#</th><th>Player</th><th>Mat</th><th>Runs</th><th>Balls</th><th>HS</th><th>SR</th><th>4s/6s</th><th>Wkts</th><th>Econ</th><th>MVP Pts</th></tr></thead><tbody>${rows.map((r, idx) => `<tr onclick="openPlayerProfile?.('${esc(r.p.id)}')" title="View ${esc(mini(r.p.name))} profile"><td class="statsRankNum">${idx + 1}</td><td class="statsPlayerCell">${mini(r.p.name)}<small>${mini(r.p.role)}</small></td><td>${r.s.matches}</td><td class="statsHighlightVal">${r.s.runs}</td><td>${r.s.ballsFaced || 0}</td><td>${r.s.highScore}</td><td>${r.s.strikeRate || '—'}</td><td>${r.s.fours}/${r.s.sixes}</td><td class="statsHighlightVal">${r.s.wickets}</td><td>${r.s.economy || '—'}</td><td class="statsHighlightVal">${r.mvpPoints}</td></tr>`).join('')}</tbody></table></div>`;
   }
   const autoDefs = [['Highest Individual Score', 'highScore', ' Runs'], ['Most Runs', 'runs', ' Runs'], ['Most Wickets', 'wickets', ' Wickets'], ['Most Sixes', 'sixes', ' Sixes'], ['Most Fours', 'fours', ' Fours'], ['Most 50s', 'fifties', ''], ['Most 100s', 'hundreds', ''], ['Most Run Outs', 'runOuts', ''], ['Best Strike Rate', 'strikeRate', ''], ['Best Economy', 'economy', '', true]];
   const pr = document.getElementById('playerRecordList');
