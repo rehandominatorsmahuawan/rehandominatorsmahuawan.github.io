@@ -213,7 +213,7 @@ function navigateTo(patch, { push = true, replace = false } = {}) {
     const requestedId = patch.portalPlayerId || ui.portalPlayerId || getVerifiedPlayerId();
     if (!PORTAL_ENABLED) {
       patch = { screen: 'public', publicTab: 'home' };
-    } else if (!requestedId || (!isVerifiedPlayer(requestedId) && !isVerifiedAdmin())) {
+    } else if (!requestedId || !isVerifiedPlayer(requestedId)) {
       patch = {
         screen: 'playerAuth',
         playerAuthSelectedId: requestedId || ui.playerAuthSelectedId || 'RDM001'
@@ -1474,7 +1474,7 @@ function renderPlayerDetailPage() {
         </div>
         <div class="profileCardActions">
           <button type="button" class="btnPrimary btnSm" id="btnDownloadDetailCard">Download Player Card</button>
-          ${PORTAL_ENABLED ? `<button type="button" class="btnSecondary btnSm" id="btnDetailPlayerPortal" data-detail-login-player="${escHtml(player.id)}">${(isVerifiedPlayer(player.id) || isVerifiedAdmin()) ? 'Edit My Profile' : 'Player Login'}</button>` : ''}
+          ${PORTAL_ENABLED ? `<button type="button" class="btnSecondary btnSm" id="btnDetailPlayerPortal" data-detail-login-player="${escHtml(player.id)}">${isVerifiedPlayer(player.id) ? 'Edit My Profile' : 'Player Login'}</button>` : ''}
         </div>
       </section>
 
@@ -1784,7 +1784,7 @@ function renderPlayerAuthScreen() {
 function renderPlayerPortalScreen() {
   const targetId = ui.portalPlayerId || getVerifiedPlayerId();
   if (!PORTAL_ENABLED) return renderPublicScreen();
-  if (!targetId || (!isVerifiedPlayer(targetId) && !isVerifiedAdmin())) {
+  if (!targetId || !isVerifiedPlayer(targetId)) {
     return renderPlayerAuthScreen();
   }
   const player = state.players.find(p => p.id === targetId);
@@ -2335,20 +2335,26 @@ function bindScreenEvents() {
   const openPlayerPortalFlow = (preferredPlayerId = null) => {
     setDrawerOpen(false);
     const activePlayerId = getVerifiedPlayerId();
-    if (preferredPlayerId && (isVerifiedPlayer(preferredPlayerId) || isVerifiedAdmin())) {
-      ui.portalMode = 'player';
-      ui.portalPlayerId = preferredPlayerId;
-      navigateTo({ screen: 'playerPortal' });
+    if (preferredPlayerId) {
+      if (isVerifiedPlayer(preferredPlayerId)) {
+        ui.portalMode = 'player';
+        ui.portalPlayerId = preferredPlayerId;
+        navigateTo({ screen: 'playerPortal' });
+        return;
+      }
+      ui.playerLoginError = '';
+      ui.playerAuthSelectedId = preferredPlayerId;
+      navigateTo({ screen: 'playerAuth', playerAuthSelectedId: preferredPlayerId });
       return;
     }
-    if (!preferredPlayerId && activePlayerId) {
+    if (activePlayerId && isVerifiedPlayer(activePlayerId)) {
       ui.portalMode = 'player';
       ui.portalPlayerId = activePlayerId;
       navigateTo({ screen: 'playerPortal' });
       return;
     }
     ui.playerLoginError = '';
-    ui.playerAuthSelectedId = preferredPlayerId || ui.playerAuthSelectedId || state.players[0]?.id || 'RDM001';
+    ui.playerAuthSelectedId = ui.playerAuthSelectedId || state.players[0]?.id || 'RDM001';
     navigateTo({ screen: 'playerAuth', playerAuthSelectedId: ui.playerAuthSelectedId });
   };
 
@@ -2753,7 +2759,7 @@ function openPlayerPortalAuthPrompt(player) {
 function bindPlayerPortalEvents() {
   const targetId = ui.portalPlayerId || getVerifiedPlayerId();
   if (!PORTAL_ENABLED || ui.screen !== 'playerPortal' || !targetId) return;
-  if (!isVerifiedPlayer(targetId) && !isVerifiedAdmin()) return;
+  if (!isVerifiedPlayer(targetId)) return;
   const player = state.players.find(p => p.id === targetId);
   if (!player) return;
 
@@ -5022,8 +5028,8 @@ async function bootstrap() {
       navigateTo({ screen: 'admin', adminTab: 'overview' }, { replace: true });
     } else if (ui.screen === 'admin' && !(verified && role === 'admin')) {
       navigateTo({ screen: 'portalAuth' }, { replace: true });
-    } else if (ui.screen === 'playerPortal' && !(isVerifiedPlayer(ui.portalPlayerId || getVerifiedPlayerId()) || isVerifiedAdmin())) {
-      navigateTo({ screen: 'playerAuth' }, { replace: true });
+    } else if (ui.screen === 'playerPortal' && !isVerifiedPlayer(ui.portalPlayerId || getVerifiedPlayerId())) {
+      navigateTo({ screen: 'playerAuth', playerAuthSelectedId: ui.portalPlayerId || getVerifiedPlayerId() || 'RDM001' }, { replace: true });
     } else {
       renderApp();
     }

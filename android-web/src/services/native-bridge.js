@@ -277,7 +277,7 @@ function dataUrlToBlob(dataUrl, fallbackMime = 'image/png') {
   }
 }
 
-export async function saveImageToDeviceGallery({ dataUrl, blob = null, fileName = 'RDM-Player-Card.png' }) {
+export async function saveImageToDeviceGallery({ dataUrl, blob = null, fileName = 'RDM-Player-Card.png', playerId = '' }) {
   const safeName = String(fileName || 'RDM-Player-Card.png').replace(/[^a-zA-Z0-9._-]/g, '_');
   const resolvedDataUrl = dataUrl || (blob ? await blobToDataUrl(blob) : '');
   const resolvedBlob = blob || (resolvedDataUrl ? dataUrlToBlob(resolvedDataUrl) : null);
@@ -306,8 +306,7 @@ export async function saveImageToDeviceGallery({ dataUrl, blob = null, fileName 
     } catch (_) {}
   }
 
-  // On native Android (older APK shells updated via OTA) OR mobile share-capable environments,
-  // try system Share Sheet with File so user can tap "Photos / Gallery / Save Image" directly
+  // Try system Share Sheet with File where supported (PWA / mobile Chrome / capable WebViews)
   if (resolvedBlob && typeof File !== 'undefined' && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
     try {
       const file = new File([resolvedBlob], safeName, { type: resolvedBlob.type || 'image/png' });
@@ -327,15 +326,15 @@ export async function saveImageToDeviceGallery({ dataUrl, blob = null, fileName 
     }
   }
 
-  // Inside native Android WebView, <a download> with blob:/data: does nothing unless native plugin handles it.
-  // Never return a fake "saved" success toast — open an interactive preview sheet instead.
+  // Inside native Android WebView without native Gallery plugin yet, return preview with playerId for Chrome Browser download fallback.
   if (Capacitor.isNativePlatform()) {
     return {
       ok: false,
       method: 'preview',
       dataUrl: resolvedDataUrl,
       blob: resolvedBlob,
-      fileName: safeName
+      fileName: safeName,
+      playerId: String(playerId || '').trim()
     };
   }
 

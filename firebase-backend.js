@@ -2537,3 +2537,36 @@ window.adminEditPlayerProfile = function (id) {
     if (synced) toast('Player profile saved & synced');
   });
 };
+
+(() => {
+  try {
+    const reqCardId = new URLSearchParams(location.search).get('downloadCard')?.trim();
+    if (!reqCardId || window.__rdmDownloadCardBootstrapped) return;
+    window.__rdmDownloadCardBootstrapped = true;
+
+    const triggerCardDownload = () => {
+      const target = (typeof D !== 'undefined' && Array.isArray(D.players))
+        ? D.players.find(p => p.id.toUpperCase() === reqCardId.toUpperCase())
+        : null;
+      if (!target) return false;
+      if (typeof window.openPlayerProfile === 'function') {
+        window.openPlayerProfile(target.id);
+      }
+      setTimeout(() => {
+        window.rdmDownloadPlayerCardById?.(target.id, 'png');
+      }, 280);
+      return true;
+    };
+
+    const waitAndRun = (attempt = 0) => {
+      if (triggerCardDownload()) return;
+      if (attempt < 24) setTimeout(() => waitAndRun(attempt + 1), 350);
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => setTimeout(() => waitAndRun(0), 500), { once: true });
+    } else {
+      setTimeout(() => waitAndRun(0), 500);
+    }
+  } catch {}
+})();

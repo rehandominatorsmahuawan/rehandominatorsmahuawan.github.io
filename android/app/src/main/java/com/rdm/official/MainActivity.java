@@ -11,33 +11,45 @@ import com.getcapacitor.JSObject;
 import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
+    private boolean webHelpersBound = false;
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(RdmUpdaterPlugin.class);
         super.onCreate(savedInstanceState);
         RdmNotificationHelper.ensureChannel(this);
         RdmNotificationHelper.scheduleBackgroundSync(this);
+        bindWebViewHelpers();
+    }
 
+    @Override
+    public void onStart() {
+        super.onStart();
+        bindWebViewHelpers();
+    }
+
+    private void bindWebViewHelpers() {
+        if (webHelpersBound) return;
         try {
             WebView webView = getBridge() != null ? getBridge().getWebView() : null;
-            if (webView != null) {
-                webView.addJavascriptInterface(new RdmAndroidBridge(), "RdmAndroidBridge");
-                webView.setDownloadListener((url, userAgent, contentDisposition, mimetype, contentLength) -> {
-                    if (url == null) return;
-                    String guessedName = URLUtil.guessFileName(url, contentDisposition, mimetype);
-                    if (guessedName == null || guessedName.trim().isEmpty()) {
-                        guessedName = "RDM-Player-Card.png";
-                    }
-                    if (url.startsWith("data:")) {
-                        handleBase64Save(url, guessedName);
-                    } else if (url.startsWith("blob:")) {
-                        String safeName = JSONObject.quote(guessedName);
-                        String safeUrl = JSONObject.quote(url);
-                        String js = "(function(){try{fetch(" + safeUrl + ").then(function(r){return r.blob();}).then(function(b){var fr=new FileReader();fr.onloadend=function(){if(window.RdmAndroidBridge){window.RdmAndroidBridge.saveImageToGallery(String(fr.result||'')," + safeName + ");}};fr.readAsDataURL(b);});}catch(e){}})();";
-                        webView.post(() -> webView.evaluateJavascript(js, null));
-                    }
-                });
-            }
+            if (webView == null) return;
+            webHelpersBound = true;
+            webView.addJavascriptInterface(new RdmAndroidBridge(), "RdmAndroidBridge");
+            webView.setDownloadListener((url, userAgent, contentDisposition, mimetype, contentLength) -> {
+                if (url == null) return;
+                String guessedName = URLUtil.guessFileName(url, contentDisposition, mimetype);
+                if (guessedName == null || guessedName.trim().isEmpty()) {
+                    guessedName = "RDM-Player-Card.png";
+                }
+                if (url.startsWith("data:")) {
+                    handleBase64Save(url, guessedName);
+                } else if (url.startsWith("blob:")) {
+                    String safeName = JSONObject.quote(guessedName);
+                    String safeUrl = JSONObject.quote(url);
+                    String js = "(function(){try{fetch(" + safeUrl + ").then(function(r){return r.blob();}).then(function(b){var fr=new FileReader();fr.onloadend=function(){if(window.RdmAndroidBridge){window.RdmAndroidBridge.saveImageToGallery(String(fr.result||'')," + safeName + ");}};fr.readAsDataURL(b);});}catch(e){}})();";
+                    webView.post(() -> webView.evaluateJavascript(js, null));
+                }
+            });
         } catch (Exception ignored) {}
     }
 

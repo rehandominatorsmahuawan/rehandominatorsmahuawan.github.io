@@ -6,7 +6,7 @@ import {
   resolvePlayerImage
 } from '../data/roster.js';
 import { THEMES } from '../data/themes.js';
-import { saveImageToDeviceGallery } from '../services/native-bridge.js';
+import { openExternalUrl, saveImageToDeviceGallery } from '../services/native-bridge.js';
 
 let activeModalStack = [];
 
@@ -893,7 +893,7 @@ export async function downloadPlayerProfileCard({
       }
     }
 
-    const saveRes = await saveImageToDeviceGallery({ dataUrl, blob, fileName });
+    const saveRes = await saveImageToDeviceGallery({ dataUrl, blob, fileName, playerId: player.id });
     if (saveRes?.method === 'gallery') {
       showToast('Player card saved to Gallery');
     } else if (saveRes?.method === 'share') {
@@ -907,7 +907,8 @@ export async function downloadPlayerProfileCard({
         dataUrl: saveRes.dataUrl || dataUrl,
         blob: saveRes.blob || blob,
         fileName: saveRes.fileName || fileName,
-        playerName: fullName
+        playerName: fullName,
+        playerId: saveRes.playerId || player.id
       });
     } else {
       showToast('Unable to save card to Gallery');
@@ -921,17 +922,21 @@ export async function downloadPlayerProfileCard({
   }
 }
 
-export function openPlayerCardPreviewSheet({ dataUrl, blob, fileName, playerName = 'Player' }) {
+export function openPlayerCardPreviewSheet({ dataUrl, blob, fileName, playerName = 'Player', playerId = '' }) {
   const overlay = document.createElement('div');
   overlay.className = 'sheetOverlay show';
   const dlHref = dataUrl || (blob && typeof URL !== 'undefined' ? URL.createObjectURL(blob) : '');
+  const webCardUrl = playerId
+    ? `${CLUB_INFO.websiteUrl}?downloadCard=${encodeURIComponent(playerId)}`
+    : CLUB_INFO.websiteUrl;
+
   overlay.innerHTML = `
     <div class="sheetCard is-wide" role="dialog" aria-modal="true">
       <div class="sheetHandle"></div>
       <div class="sheetHeader">
         <div>
           <h3>${escHtml(playerName)} · Player Card</h3>
-          <p class="sheetSub">Tap Share / Save to Photos below, or press &amp; hold the card image to save directly to Gallery.</p>
+          <p class="sheetSub">Tap Open in Chrome to save PNG immediately, or update the APK once for direct 1-tap Gallery saving.</p>
         </div>
         <button type="button" class="iconCloseBtn" data-close-sheet aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       </div>
@@ -939,8 +944,8 @@ export function openPlayerCardPreviewSheet({ dataUrl, blob, fileName, playerName
         <img src="${escHtml(dlHref)}" alt="${escHtml(playerName)} Card">
       </div>
       <div class="equalBtnGrid">
-        <button type="button" class="btnPrimary btnSm" id="btnCardPreviewShare">Share / Save to Photos</button>
-        <a class="btnSecondary btnSm" id="btnCardPreviewDl" href="${escHtml(dlHref)}" download="${escHtml(fileName || 'RDM-Player-Card.png')}">Download PNG</a>
+        <button type="button" class="btnPrimary btnSm" id="btnCardOpenChrome">Open in Chrome &amp; Save</button>
+        <button type="button" class="btnSecondary btnSm" id="btnCardPreviewShare">Share / Save via App</button>
       </div>
     </div>
   `;
@@ -948,18 +953,38 @@ export function openPlayerCardPreviewSheet({ dataUrl, blob, fileName, playerName
   const close = registerModal(overlay);
   overlay.querySelector('[data-close-sheet]').onclick = close;
   overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
+
+  overlay.querySelector('#btnCardOpenChrome')?.addEventListener('click', async () => {
+    const opened = await openExternalUrl(webCardUrl);
+    if (!opened) {
+      showToast('Unable to open browser — check internet connection');
+    }
+  });
+
   overlay.querySelector('#btnCardPreviewShare')?.addEventListener('click', async () => {
     try {
+      if (typeof window !== 'undefined' && window.RdmAndroidBridge?.saveImageToGallery && dataUrl) {
+        const saved = window.RdmAndroidBridge.saveImageToGallery(dataUrl, fileName || 'RDM-Player-Card.png');
+        if (saved) {
+          showToast('Player card saved to Gallery');
+          close();
+          return;
+        }
+      }
       if (blob && typeof File !== 'undefined' && navigator.share) {
         const file = new File([blob], fileName || 'RDM-Player-Card.png', { type: blob.type || 'image/png' });
-        await navigator.share({ files: [file], title: fileName || 'RDM Player Card' });
-        showToast('Choose Photos / Gallery to save card');
-        return;
+        const canShare = typeof navigator.canShare !== 'function' || navigator.canShare({ files: [file] });
+        if (canShare) {
+          await navigator.share({ files: [file], title: fileName || 'RDM Player Card' });
+          showToast('Choose Photos / Gallery to save card');
+          close();
+          return;
+        }
       }
     } catch (err) {
       if (err && err.name === 'AbortError') return;
     }
-    showToast('Press & hold the card image above to Save to Photos');
+    showToast('Use "Open in Chrome & Save" or install latest APK update for direct Gallery save');
   });
 }
 

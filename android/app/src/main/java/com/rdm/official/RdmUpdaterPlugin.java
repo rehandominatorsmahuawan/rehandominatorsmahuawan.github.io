@@ -275,6 +275,10 @@ public class RdmUpdaterPlugin extends Plugin {
         if (ctx == null) throw new Exception("Missing context");
         long nowMs = System.currentTimeMillis();
         long nowSec = nowMs / 1000L;
+        int dotIdx = finalName.lastIndexOf('.');
+        String baseName = dotIdx > 0 ? finalName.substring(0, dotIdx) : finalName;
+        String ext = dotIdx > 0 ? finalName.substring(dotIdx) : ".png";
+        String uniqueName = baseName + "-" + (nowSec % 100000L) + ext;
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             ContentResolver resolver = ctx.getContentResolver();
@@ -282,55 +286,68 @@ public class RdmUpdaterPlugin extends Plugin {
                 MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY),
                 MediaStore.Images.Media.EXTERNAL_CONTENT_URI
             };
+            String[] candidateNames = new String[] { finalName, uniqueName };
+            String[] candidateDirs = new String[] {
+                Environment.DIRECTORY_PICTURES + "/RDM Official",
+                Environment.DIRECTORY_PICTURES
+            };
             for (Uri collection : collections) {
-                try {
-                    ContentValues values = new ContentValues();
-                    values.put(MediaStore.MediaColumns.DISPLAY_NAME, finalName);
-                    values.put(MediaStore.MediaColumns.MIME_TYPE, mimeType);
-                    values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/RDM Official");
-                    values.put(MediaStore.MediaColumns.DATE_ADDED, nowSec);
-                    values.put(MediaStore.MediaColumns.DATE_MODIFIED, nowSec);
-                    values.put(MediaStore.Images.Media.DATE_TAKEN, nowMs);
-                    values.put(MediaStore.MediaColumns.IS_PENDING, 1);
-
-                    Uri itemUri = resolver.insert(collection, values);
-                    if (itemUri == null) continue;
-                    try (OutputStream out = resolver.openOutputStream(itemUri)) {
-                        if (out == null) throw new Exception("Unable to open gallery stream");
-                        out.write(bytes);
-                        out.flush();
-                    }
-                    ContentValues clearPending = new ContentValues();
-                    clearPending.put(MediaStore.MediaColumns.IS_PENDING, 0);
-                    resolver.update(itemUri, clearPending, null, null);
-                    resolver.notifyChange(itemUri, null);
-                    resolver.notifyChange(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, null);
-
-                    // Force media scanner on resolved path for Xiaomi/ColorOS/Vivo/Samsung Gallery caches
-                    try (android.database.Cursor cursor = resolver.query(itemUri, new String[]{MediaStore.MediaColumns.DATA}, null, null, null)) {
-                        if (cursor != null && cursor.moveToFirst()) {
-                            String filePath = cursor.getString(0);
-                            if (filePath != null && !filePath.isEmpty()) {
-                                MediaScannerConnection.scanFile(ctx, new String[]{filePath}, new String[]{mimeType}, null);
-                            }
+                for (int mode = 0; mode < 2; mode++) {
+                    String candidateName = candidateNames[mode];
+                    String candidateDir = candidateDirs[mode];
+                    try {
+                        ContentValues values = new ContentValues();
+                        values.put(MediaStore.MediaColumns.DISPLAY_NAME, candidateName);
+                        values.put(MediaStore.MediaColumns.MIME_TYPE, mimeType);
+                        values.put(MediaStore.MediaColumns.RELATIVE_PATH, candidateDir);
+                        if (mode == 0) {
+                            values.put(MediaStore.MediaColumns.DATE_ADDED, nowSec);
+                            values.put(MediaStore.MediaColumns.DATE_MODIFIED, nowSec);
+                            values.put(MediaStore.Images.Media.DATE_TAKEN, nowMs);
+                            values.put(MediaStore.MediaColumns.IS_PENDING, 1);
                         }
-                    } catch (Exception ignored) {}
 
-                    JSObject res = new JSObject();
-                    res.put("saved", true);
-                    res.put("gallery", true);
-                    res.put("shared", false);
-                    res.put("fileName", finalName);
-                    return res;
-                } catch (Exception ignored) {}
+                        Uri itemUri = resolver.insert(collection, values);
+                        if (itemUri == null) continue;
+                        try (OutputStream out = resolver.openOutputStream(itemUri)) {
+                            if (out == null) throw new Exception("Unable to open gallery stream");
+                            out.write(bytes);
+                            out.flush();
+                        }
+                        if (mode == 0) {
+                            ContentValues clearPending = new ContentValues();
+                            clearPending.put(MediaStore.MediaColumns.IS_PENDING, 0);
+                            resolver.update(itemUri, clearPending, null, null);
+                        }
+                        resolver.notifyChange(itemUri, null);
+                        resolver.notifyChange(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, null);
+
+                        // Force media scanner on resolved path for Xiaomi/ColorOS/Vivo/Samsung Gallery caches
+                        try (android.database.Cursor cursor = resolver.query(itemUri, new String[]{MediaStore.MediaColumns.DATA}, null, null, null)) {
+                            if (cursor != null && cursor.moveToFirst()) {
+                                String filePath = cursor.getString(0);
+                                if (filePath != null && !filePath.isEmpty()) {
+                                    MediaScannerConnection.scanFile(ctx, new String[]{filePath}, new String[]{mimeType}, null);
+                                }
+                            }
+                        } catch (Exception ignored) {}
+
+                        JSObject res = new JSObject();
+                        res.put("saved", true);
+                        res.put("gallery", true);
+                        res.put("shared", false);
+                        res.put("fileName", candidateName);
+                        return res;
+                    } catch (Exception ignored) {}
+                }
             }
 
             // Secondary MediaStore fallback into Downloads/RDM Official
             try {
                 ContentValues dlVals = new ContentValues();
-                dlVals.put(MediaStore.MediaColumns.DISPLAY_NAME, finalName);
+                dlVals.put(MediaStore.MediaColumns.DISPLAY_NAME, uniqueName);
                 dlVals.put(MediaStore.MediaColumns.MIME_TYPE, mimeType);
-                dlVals.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/RDM Official");
+                dlVals.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
                 dlVals.put(MediaStore.MediaColumns.DATE_ADDED, nowSec);
                 dlVals.put(MediaStore.MediaColumns.IS_PENDING, 1);
                 Uri dlUri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, dlVals);
@@ -349,7 +366,7 @@ public class RdmUpdaterPlugin extends Plugin {
                     res.put("saved", true);
                     res.put("gallery", true);
                     res.put("shared", false);
-                    res.put("fileName", finalName);
+                    res.put("fileName", uniqueName);
                     return res;
                 }
             } catch (Exception ignored) {}

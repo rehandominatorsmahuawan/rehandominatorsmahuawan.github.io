@@ -174,7 +174,6 @@
 
   window.rdmIsPlayerUnlocked = function (playerId) {
     if (!playerId) return false;
-    if (wantsAdmin && window.rdmIsAdminUnlocked() && session?.mode === 'admin') return true;
     try {
       return window.__rdmUnlockedPlayerId === playerId || sessionStorage.getItem('rdm_player_pw_' + playerId) === '1';
     } catch {
