@@ -21,7 +21,7 @@ import {
   fetchWebsiteMetadataVersion,
   isApkVersionOutdated
 } from './version-check.js';
-import { clearAllEditPinUnlocks } from './player-pin.js';
+import { clearAllEditPinUnlocks, hydrateCloudEditPin } from './player-pin.js';
 
 const APK_ADMIN_PW_HASH = '73442ec47da8d19de47638438c8563bb266e880cf4ce8cafa5579ed20d2b94be';
 const APK_ADMIN_SESSION_KEY = 'rdm_apk_admin_unlocked_v1';
@@ -163,6 +163,7 @@ function serverStamp() {
 }
 
 const BEST_MARKER_RE = /\s*\[\[RDM_BEST\]\]\s*/g;
+const STATS_SYNCED_MARKER_RE = /\s*\[\[RDM_STATS_SYNCED\]\]\s*/g;
 const ALLOWED_FIELDS = {
   TeamPlayers: ['id', 'name', 'role', 'detail', 'jersey', 'image', 'order', 'active', 'nick', 'bio', 'socials', 'pass', 'createdMs', 'updatedMs', 'updatedAt'],
   PlayerProfiles: ['playerId', 'name', 'role', 'detail', 'jersey', 'nick', 'bio', 'image', 'socials', 'updatedMs', 'updatedAt'],
@@ -208,7 +209,7 @@ const ALLOWED_FIELDS = {
 };
 
 function cleanBestMarker(note) {
-  return String(note ?? '').replace(BEST_MARKER_RE, ' ').replace(/[ \t]+\n/g, '\n').trim();
+  return String(note ?? '').replace(BEST_MARKER_RE, ' ').replace(STATS_SYNCED_MARKER_RE, ' ').replace(/[ \t]+\n/g, '\n').trim();
 }
 
 function sanitizePayload(obj) {
@@ -227,13 +228,17 @@ function sanitizeCollectionPayload(collection, obj, { includeTimestamp = true } 
   const base = sanitizePayload(obj);
   if (collection === 'Matches') {
     const wantsBest = base.isBestMatch === true || base.bestMatch === true || String(base.isBestMatch || '').toUpperCase() === 'YES';
-    const hasFlag = 'isBestMatch' in base || 'bestMatch' in base;
-    if (hasFlag || (typeof base.note === 'string' && /\[\[RDM_BEST\]\]/.test(base.note))) {
-      const cleaned = cleanBestMarker(base.note || '');
-      base.note = wantsBest ? `${cleaned}${cleaned ? ' ' : ''}[[RDM_BEST]]`.slice(0, 4000) : cleaned.slice(0, 4000);
+    const wantsStatsSynced = base.statsSynced === true || (typeof base.note === 'string' && /\[\[RDM_STATS_SYNCED\]\]/.test(base.note));
+    const hasFlag = 'isBestMatch' in base || 'bestMatch' in base || 'statsSynced' in base;
+    if (hasFlag || (typeof base.note === 'string' && (/\[\[RDM_BEST\]\]/.test(base.note) || /\[\[RDM_STATS_SYNCED\]\]/.test(base.note)))) {
+      let cleaned = cleanBestMarker(base.note || '');
+      if (wantsBest) cleaned = `${cleaned}${cleaned ? ' ' : ''}[[RDM_BEST]]`;
+      if (wantsStatsSynced) cleaned = `${cleaned}${cleaned ? ' ' : ''}[[RDM_STATS_SYNCED]]`;
+      base.note = cleaned.slice(0, 4000);
     }
     delete base.isBestMatch;
     delete base.bestMatch;
+    delete base.statsSynced;
     if (typeof base.opponent === 'string') base.opponent = base.opponent.slice(0, 160);
     if (typeof base.note === 'string') base.note = base.note.slice(0, 4000);
     if (typeof base.batting === 'string') base.batting = base.batting.slice(0, 8000);
@@ -289,9 +294,14 @@ function mapFirestoreWriteError(err) {
 const mapDoc = doc => {
   const raw = doc.data() || {};
   const out = { ...raw, _docId: doc.id };
-  if (typeof out.note === 'string' && /\[\[RDM_BEST\]\]/.test(out.note)) {
-    out.isBestMatch = true;
-    out.bestMatch = true;
+  if (typeof out.note === 'string' && (/\[\[RDM_BEST\]\]/.test(out.note) || /\[\[RDM_STATS_SYNCED\]\]/.test(out.note))) {
+    if (/\[\[RDM_BEST\]\]/.test(out.note)) {
+      out.isBestMatch = true;
+      out.bestMatch = true;
+    }
+    if (/\[\[RDM_STATS_SYNCED\]\]/.test(out.note)) {
+      out.statsSynced = true;
+    }
     out.note = cleanBestMarker(out.note);
   }
   return out;
@@ -395,6 +405,9 @@ function mergeSeedPlayers(remoteDocs, profileDocs, uid) {
   let list;
   if (remoteDocs.length > 0) {
     list = remoteDocs.map(d => {
+      if ('pass' in d) {
+        try { hydrateCloudEditPin(d.id, d.pass); } catch (_) {}
+      }
       const base = canonicalById.get(d.id);
       return {
         id: d.id,
@@ -1027,6 +1040,139 @@ export function canEditPlayerPortal(playerId) {
   );
 }
 
+const APK_PENDING_SYNC_KEY = 'rdm_apk_pending_sync_v1';
+let flushingApkQueue = false;
+
+function readPendingQueue() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(APK_PENDING_SYNC_KEY) || '[]');
+    return Array.isArray(raw) ? raw : [];
+  } catch {
+    return [];
+  }
+}
+
+function writePendingQueue(list) {
+  try {
+    if (!Array.isArray(list) || !list.length) localStorage.removeItem(APK_PENDING_SYNC_KEY);
+    else localStorage.setItem(APK_PENDING_SYNC_KEY, JSON.stringify(list.slice(-40)));
+  } catch {}
+  if (typeof window !== 'undefined') {
+    try { window.dispatchEvent(new CustomEvent('rdm-sync-queue-changed')); } catch (_) {}
+  }
+}
+
+export function getPendingSyncCount() {
+  return readPendingQueue().length;
+}
+
+function enqueuePendingSync(item) {
+  const list = readPendingQueue();
+  const key = `${item.type}:${item.collection || ''}:${item.docId || item.playerId || ''}`;
+  const filtered = key && !key.endsWith(':')
+    ? list.filter(x => `${x.type}:${x.collection || ''}:${x.docId || x.playerId || ''}` !== key)
+    : list;
+  filtered.push({ ...item, queuedAt: Date.now() });
+  writePendingQueue(filtered);
+}
+
+export async function flushPendingSyncQueue() {
+  if (flushingApkQueue) return { synced: 0, remaining: getPendingSyncCount() };
+  const db = getDB();
+  if (!db || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+    return { synced: 0, remaining: getPendingSyncCount() };
+  }
+  const queue = readPendingQueue();
+  if (!queue.length) return { synced: 0, remaining: 0 };
+
+  flushingApkQueue = true;
+  const remaining = [];
+  let synced = 0;
+  try {
+    for (const item of queue) {
+      try {
+        if (item.type === 'profile' && item.playerId) {
+          const player = state.players.find(p => p.id === item.playerId) || SEED_PLAYERS.find(p => p.id === item.playerId);
+          const docId = item.docId || player?._profileUid || `profile_${item.playerId}`;
+          await db.collection('PlayerProfiles').doc(docId).set(sanitizeCollectionPayload('PlayerProfiles', item.payload), { merge: true });
+          if (item.teamPatch) {
+            await db.collection('TeamPlayers').doc(item.playerId).set(sanitizeCollectionPayload('TeamPlayers', item.teamPatch), { merge: true }).catch(() => {});
+          }
+          synced++;
+        } else if (item.type === 'availability' && item.playerId) {
+          await db.collection('Availability').doc(item.playerId).set(sanitizeCollectionPayload('Availability', item.payload), { merge: true });
+          synced++;
+        } else if (item.type === 'cloudPin' && item.playerId) {
+          await db.collection('TeamPlayers').doc(item.playerId).set(sanitizeCollectionPayload('TeamPlayers', {
+            id: item.playerId,
+            pass: String(item.token || ''),
+            updatedMs: Date.now()
+          }), { merge: true });
+          synced++;
+        } else if (item.type === 'upsert' && item.collection) {
+          const data = sanitizeCollectionPayload(item.collection, item.payload);
+          const validId = item.docId && !String(item.docId).startsWith('loc_') ? String(item.docId) : '';
+          if (validId) await db.collection(item.collection).doc(validId).set(data, { merge: true });
+          else await db.collection(item.collection).add(sanitizeCollectionPayload(item.collection, { ...item.payload, createdMs: item.payload?.createdMs || Date.now() }));
+          synced++;
+        } else if (item.type === 'match') {
+          const data = sanitizeCollectionPayload('Matches', item.payload);
+          const validId = item.docId && !String(item.docId).startsWith('loc_') ? String(item.docId) : '';
+          if (validId) await db.collection('Matches').doc(validId).set(data, { merge: true });
+          else await db.collection('Matches').add(sanitizeCollectionPayload('Matches', { ...item.payload, createdMs: item.payload?.createdMs || Date.now() }));
+          synced++;
+        } else if (item.type === 'player' && item.playerId) {
+          await db.collection('TeamPlayers').doc(item.playerId).set(sanitizeCollectionPayload('TeamPlayers', item.playerPayload), { merge: true });
+          await db.collection('PlayerProfiles').doc(item.profileDocId || `profile_${item.playerId}`).set(sanitizeCollectionPayload('PlayerProfiles', item.profPayload), { merge: true });
+          synced++;
+        }
+      } catch (err) {
+        if (!isPermissionDeniedError(err)) {
+          remaining.push(item);
+        }
+      }
+    }
+    writePendingQueue(remaining);
+    if (synced > 0) {
+      await loadClubData().catch(() => {});
+    }
+  } finally {
+    flushingApkQueue = false;
+  }
+  return { synced, remaining: remaining.length };
+}
+
+if (typeof window !== 'undefined' && !window.__rdmApkQueueOnlineBound) {
+  window.__rdmApkQueueOnlineBound = true;
+  window.addEventListener('online', () => {
+    flushPendingSyncQueue().catch(() => {});
+  });
+}
+
+export async function savePlayerCloudPinHash(playerId, encodedToken) {
+  const targetId = String(playerId || '').trim().toUpperCase();
+  if (!targetId) return false;
+  const db = getDB();
+  if (!db || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+    enqueuePendingSync({ type: 'cloudPin', playerId: targetId, token: String(encodedToken || '') });
+    return { queued: true };
+  }
+  try {
+    await db.collection('TeamPlayers').doc(targetId).set(sanitizeCollectionPayload('TeamPlayers', {
+      id: targetId,
+      pass: String(encodedToken || ''),
+      updatedMs: Date.now()
+    }), { merge: true });
+    return true;
+  } catch (err) {
+    if (!isPermissionDeniedError(err)) {
+      enqueuePendingSync({ type: 'cloudPin', playerId: targetId, token: String(encodedToken || '') });
+      return { queued: true };
+    }
+    return false;
+  }
+}
+
 export async function savePlayerPortalProfile(targetPlayerId, updates) {
   const db = getDB();
   if (!db) throw new Error('FIREBASE_UNAVAILABLE');
@@ -1058,21 +1204,42 @@ export async function savePlayerPortalProfile(targetPlayerId, updates) {
     payload.image = String(updates.image || '');
   }
 
-  try {
-    await db.collection('PlayerProfiles').doc(docId).set(sanitizeCollectionPayload('PlayerProfiles', payload), { merge: true });
-    if ('jersey' in updates || 'image' in updates) {
-      const teamPatch = sanitizeCollectionPayload('TeamPlayers', {
+  const teamPatch = ('jersey' in updates || 'image' in updates)
+    ? {
         id: targetPlayerId,
         jersey: payload.jersey,
         updatedMs: payload.updatedMs,
-        ...( 'image' in updates ? { image: payload.image } : {} )
-      });
+        ...('image' in updates ? { image: payload.image } : {})
+      }
+    : null;
+
+  Object.assign(player, {
+    jersey: payload.jersey,
+    nick: payload.nick,
+    bio: payload.bio,
+    socials: cleanSocials,
+    ...('image' in updates ? { image: payload.image } : {})
+  });
+
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    enqueuePendingSync({ type: 'profile', playerId: targetPlayerId, docId, payload, teamPatch });
+    return { queued: true };
+  }
+
+  try {
+    await db.collection('PlayerProfiles').doc(docId).set(sanitizeCollectionPayload('PlayerProfiles', payload), { merge: true });
+    if (teamPatch) {
       try {
-        await db.collection('TeamPlayers').doc(targetPlayerId).set(teamPatch, { merge: true });
+        await db.collection('TeamPlayers').doc(targetPlayerId).set(sanitizeCollectionPayload('TeamPlayers', teamPatch), { merge: true });
       } catch (_) {}
     }
     await loadClubData();
+    return true;
   } catch (err) {
+    if (!isPermissionDeniedError(err)) {
+      enqueuePendingSync({ type: 'profile', playerId: targetPlayerId, docId, payload, teamPatch });
+      return { queued: true };
+    }
     throw mapFirestoreWriteError(err);
   }
 }
@@ -1093,6 +1260,15 @@ export async function savePlayerAvailability(playerId, status) {
     throw new Error('NOT_ALLOWED');
   }
 
+  const avIdx = state.availability.findIndex(a => a.playerId === playerId);
+  if (avIdx >= 0) state.availability[avIdx] = { ...state.availability[avIdx], status: cleanStatus };
+  else state.availability.push({ playerId, status: cleanStatus, _docId: playerId });
+
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    enqueuePendingSync({ type: 'availability', playerId, payload: { playerId, status: cleanStatus } });
+    return { queued: true };
+  }
+
   try {
     await db.collection('Availability').doc(playerId).set(sanitizeCollectionPayload('Availability', {
       playerId,
@@ -1100,7 +1276,12 @@ export async function savePlayerAvailability(playerId, status) {
     }), { merge: true });
 
     await loadClubData();
+    return true;
   } catch (err) {
+    if (!isPermissionDeniedError(err)) {
+      enqueuePendingSync({ type: 'availability', playerId, payload: { playerId, status: cleanStatus } });
+      return { queued: true };
+    }
     throw mapFirestoreWriteError(err);
   }
 }
@@ -1111,6 +1292,11 @@ export async function adminUpsertDoc(collection, docId, payload) {
 
   const data = sanitizeCollectionPayload(collection, payload);
   const validId = docId && !String(docId).startsWith('loc_') ? String(docId) : '';
+
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    enqueuePendingSync({ type: 'upsert', collection, docId: validId, payload });
+    return { queued: true };
+  }
 
   try {
     if (collection === 'Honours' || collection === 'Socials') {
@@ -1133,7 +1319,12 @@ export async function adminUpsertDoc(collection, docId, payload) {
       await db.collection(collection).add(sanitizeCollectionPayload(collection, { ...payload, createdMs: payload?.createdMs || Date.now() }));
     }
     await loadClubData();
+    return true;
   } catch (err) {
+    if (!isPermissionDeniedError(err)) {
+      enqueuePendingSync({ type: 'upsert', collection, docId: validId, payload });
+      return { queued: true };
+    }
     throw mapFirestoreWriteError(err);
   }
 }
@@ -1145,22 +1336,18 @@ export async function adminSaveLiveMatch(docId, payload) {
   const data = sanitizeCollectionPayload('Matches', payload);
   const validId = docId && !String(docId).startsWith('loc_') ? String(docId) : '';
 
-  try {
-    let savedId = validId;
-    if (validId) {
-      await db.collection('Matches').doc(validId).set(data, { merge: true });
-    } else {
-      const ref = await db.collection('Matches').add(sanitizeCollectionPayload('Matches', { ...payload, createdMs: payload?.createdMs || Date.now() }));
-      savedId = ref.id;
-    }
-
+  const applyLocalMatch = savedId => {
     const cleanLocal = { ...payload };
-    if (typeof cleanLocal.note === 'string' && /\[\[RDM_BEST\]\]/.test(cleanLocal.note)) {
-      cleanLocal.isBestMatch = true;
-      cleanLocal.bestMatch = true;
+    if (typeof cleanLocal.note === 'string' && (/\[\[RDM_BEST\]\]/.test(cleanLocal.note) || /\[\[RDM_STATS_SYNCED\]\]/.test(cleanLocal.note))) {
+      if (/\[\[RDM_BEST\]\]/.test(cleanLocal.note)) {
+        cleanLocal.isBestMatch = true;
+        cleanLocal.bestMatch = true;
+      }
+      if (/\[\[RDM_STATS_SYNCED\]\]/.test(cleanLocal.note)) {
+        cleanLocal.statsSynced = true;
+      }
       cleanLocal.note = cleanBestMarker(cleanLocal.note);
     }
-
     const idx = state.matches.findIndex(m => m._docId === savedId || (docId && m._docId === docId));
     if (idx >= 0) {
       state.matches[idx] = { ...state.matches[idx], ...cleanLocal, _docId: savedId };
@@ -1170,8 +1357,33 @@ export async function adminSaveLiveMatch(docId, payload) {
     if (typeof window !== 'undefined') {
       try { window.dispatchEvent(new CustomEvent('rdm-matches-updated')); } catch (_) {}
     }
+  };
+
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    const locId = docId || `loc_${Date.now()}`;
+    applyLocalMatch(locId);
+    enqueuePendingSync({ type: 'match', docId: validId, payload });
+    return locId;
+  }
+
+  try {
+    let savedId = validId;
+    if (validId) {
+      await db.collection('Matches').doc(validId).set(data, { merge: true });
+    } else {
+      const ref = await db.collection('Matches').add(sanitizeCollectionPayload('Matches', { ...payload, createdMs: payload?.createdMs || Date.now() }));
+      savedId = ref.id;
+    }
+
+    applyLocalMatch(savedId);
     return savedId;
   } catch (err) {
+    if (!isPermissionDeniedError(err)) {
+      const locId = docId || `loc_${Date.now()}`;
+      applyLocalMatch(locId);
+      enqueuePendingSync({ type: 'match', docId: validId, payload });
+      return locId;
+    }
     throw mapFirestoreWriteError(err);
   }
 }
@@ -1186,7 +1398,7 @@ export async function adminUpdatePlayer(playerId, fields) {
     ? fields.socials.slice(0, 3)
     : (Array.isArray(target?.socials) ? target.socials.slice(0, 3) : []);
 
-  const playerPayload = sanitizeCollectionPayload('TeamPlayers', {
+  const playerRaw = {
     id: playerId,
     name: String(fields.name || '').trim(),
     role: String(fields.role || '').trim(),
@@ -1195,10 +1407,11 @@ export async function adminUpdatePlayer(playerId, fields) {
     active: true,
     updatedMs: now,
     ...('image' in fields && fields.image !== undefined && fields.image !== null ? { image: String(fields.image) } : {})
-  });
+  };
+  const playerPayload = sanitizeCollectionPayload('TeamPlayers', playerRaw);
 
   const profileDocId = target?._profileUid || `profile_${playerId}`;
-  const profPayload = sanitizeCollectionPayload('PlayerProfiles', {
+  const profRaw = {
     playerId,
     name: playerPayload.name,
     role: playerPayload.role,
@@ -1209,13 +1422,37 @@ export async function adminUpdatePlayer(playerId, fields) {
     socials: cleanSocials,
     updatedMs: now,
     ...('image' in fields && fields.image !== undefined && fields.image !== null ? { image: String(fields.image) } : {})
-  });
+  };
+  const profPayload = sanitizeCollectionPayload('PlayerProfiles', profRaw);
+
+  if (target) {
+    Object.assign(target, {
+      name: playerRaw.name,
+      role: playerRaw.role,
+      detail: playerRaw.detail,
+      jersey: playerRaw.jersey,
+      nick: profRaw.nick,
+      bio: profRaw.bio,
+      socials: cleanSocials,
+      ...( 'image' in playerRaw ? { image: playerRaw.image } : {} )
+    });
+  }
+
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    enqueuePendingSync({ type: 'player', playerId, profileDocId, playerPayload: playerRaw, profPayload: profRaw });
+    return { queued: true };
+  }
 
   try {
     await db.collection('TeamPlayers').doc(playerId).set(playerPayload, { merge: true });
     await db.collection('PlayerProfiles').doc(profileDocId).set(profPayload, { merge: true });
     await loadClubData();
+    return true;
   } catch (err) {
+    if (!isPermissionDeniedError(err)) {
+      enqueuePendingSync({ type: 'player', playerId, profileDocId, playerPayload: playerRaw, profPayload: profRaw });
+      return { queued: true };
+    }
     throw mapFirestoreWriteError(err);
   }
 }

@@ -213,35 +213,161 @@
     return [...new Set((Array.isArray(v) ? v : String(v || '').split(',')).map(x => String(x).trim().toUpperCase()).filter(id => /^RDM\d{3}$/.test(id)))];
   }
 
-  window.addLineup = () => {
+  window.addLineup = existing => {
     if (!rdmAdmin?.()) return toast?.('Admin only');
-    return modal('Publish Playing XI', [
-      { name: 'title', label: 'Title', value: 'PLAYING XI' },
-      { name: 'match', label: 'Match / Opponent' },
-      { name: 'players', label: '11 Player IDs (comma separated)', type: 'textarea', value: 'RDM001,RDM002,RDM003,RDM004,RDM005,RDM006,RDM007,RDM008,RDM009,RDM010,RDM011' },
-      { name: 'subs', label: 'Substitute Player IDs', value: 'RDM012,RDM013,RDM014,RDM015' }
-    ], async d => {
-      const players = rdmLineupIds(d.players).slice(0, 11);
-      const subs = rdmLineupIds(d.subs).filter(id => !players.includes(id));
-      if (players.length !== 11) { toast?.('Exactly 11 unique RDM IDs required'); throw Error('PLAYING_XI_MUST_HAVE_11'); }
-      const payload = { title: String(d.title || 'PLAYING XI').trim(), match: String(d.match || '').trim(), players, subs, createdMs: Date.now() };
-      const rec = { ...payload, _docId: 'loc_' + Date.now() };
-      let synced = true;
-      try {
-        const clean = window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload('PlayingXI', payload) : { ...strip(payload), updatedAt: rdmStamp() };
-        const ref = await rdmDB.collection('PlayingXI').add(clean);
-        rec._docId = ref.id;
-        window.xClearOverride?.('lineups', true);
-      } catch (err) {
-        synced = false;
-        window.xSaveOverride?.('lineups', [rec, ...(XD.lineups || [])], true);
-        reportErr(err, 'Playing XI sync');
-      }
-      XD.lineups.unshift(rec);
-      xrender?.();
-      window.refreshAdminSectionManager?.();
-      if (synced) toast?.('Playing XI published & synced');
+    const isEdit = !!(existing && existing._docId);
+    const availMap = new Map(((typeof XD !== 'undefined' ? XD.availability : []) || []).map(a => [a.playerId, String(a.status || '').toUpperCase()]));
+    const availRank = pid => {
+      const st = availMap.get(pid) || '';
+      if (st === 'AVAILABLE') return 0;
+      if (st === 'UNAVAILABLE') return 2;
+      return 1;
+    };
+    const playersList = ([...(typeof D !== 'undefined' ? D.players : [])] || []).sort((a, b) => {
+      const diff = availRank(a.id) - availRank(b.id);
+      if (diff !== 0) return diff;
+      return Number(a.order || 999) - Number(b.order || 999);
     });
+    const xiSet = new Set(Array.isArray(existing?.players) ? rdmLineupIds(existing.players) : []);
+    const subSet = new Set(Array.isArray(existing?.subs) ? rdmLineupIds(existing.subs).filter(id => !xiSet.has(id)) : []);
+    if (!isEdit && !xiSet.size) {
+      playersList.filter(p => availMap.get(p.id) !== 'UNAVAILABLE').slice(0, 11).forEach(p => xiSet.add(p.id));
+      playersList.filter(p => !xiSet.has(p.id) && availMap.get(p.id) !== 'UNAVAILABLE').slice(0, 4).forEach(p => subSet.add(p.id));
+    }
+
+    document.getElementById('rdmUnifiedForm')?.remove();
+    const m = document.createElement('div');
+    m.id = 'rdmUnifiedForm';
+    m.className = 'modal show rdmUnifiedModal';
+
+    let titleVal = existing?.title || 'PLAYING XI';
+    let matchVal = existing?.match || '';
+
+    const drawModal = () => {
+      m.innerHTML = `<div class="dialog rdmUnifiedDialog proDialog">
+        <button class="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+        <div class="proTitle"><h2>${isEdit ? 'Edit Smart Playing XI' : 'Smart Playing XI Selector'}</h2><p>Sorted by Availability · Pick 11 XI &amp; up to 4 Subs</p></div>
+        <div class="proGrid" style="margin-bottom:12px;">
+          <label class="proField"><span>Title</span><input id="smartXiTitleInput" value="${E(titleVal)}" required></label>
+          <label class="proField"><span>Match / Opponent</span><input id="smartXiMatchInput" value="${E(matchVal)}" placeholder="e.g. RDM vs Opponent"></label>
+        </div>
+        <div class="rdmSmartXiToolbar">
+          <strong style="font-size:0.84rem;">XI: ${xiSet.size}/11 · Subs: ${subSet.size}/4</strong>
+          <button type="button" class="secondary tinyBtn" id="btnWebSmartXiAuto">Pick Top 11 Available</button>
+        </div>
+        <div class="rdmSmartXiGrid">
+          ${playersList.map(p => {
+            const av = availMap.get(p.id) || 'NOT SET';
+            const avLabel = av === 'AVAILABLE' ? 'Available' : av === 'UNAVAILABLE' ? 'Unavailable' : 'Not Set';
+            const isXi = xiSet.has(p.id);
+            const isSub = subSet.has(p.id);
+            return `<div class="rdmSmartXiRow">
+              <div class="rdmSmartXiRowMain">
+                <strong>${E(rdmMiniText(p.name))} (${E(p.id)})</strong>
+                <small>${E(rdmMiniText(p.role || 'Player'))} · ${E(avLabel)}</small>
+              </div>
+              <div class="rdmSmartXiChecks">
+                <button type="button" class="rdmSmartXiBtn${isXi ? ' is-xi' : ''}" data-web-xi="${E(p.id)}">XI</button>
+                <button type="button" class="rdmSmartXiBtn${isSub ? ' is-sub' : ''}" data-web-sub="${E(p.id)}">Sub</button>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="proBottom" style="margin-top:14px;">
+          <button type="button" class="secondary" data-smart-xi-cancel>Cancel</button>
+          <button type="button" class="primary" id="btnWebSmartXiSave">${isEdit ? 'Update Playing XI' : 'Publish Playing XI'}</button>
+        </div>
+      </div>`;
+
+      const close = () => m.remove();
+      m.querySelector('.close').onclick = close;
+      m.querySelector('[data-smart-xi-cancel]').onclick = close;
+
+      const refresh = () => {
+        titleVal = m.querySelector('#smartXiTitleInput')?.value ?? titleVal;
+        matchVal = m.querySelector('#smartXiMatchInput')?.value ?? matchVal;
+        drawModal();
+      };
+
+      m.querySelector('#btnWebSmartXiAuto')?.addEventListener('click', () => {
+        xiSet.clear();
+        subSet.clear();
+        playersList.filter(p => availMap.get(p.id) !== 'UNAVAILABLE').slice(0, 11).forEach(p => xiSet.add(p.id));
+        playersList.filter(p => !xiSet.has(p.id) && availMap.get(p.id) !== 'UNAVAILABLE').slice(0, 4).forEach(p => subSet.add(p.id));
+        refresh();
+      });
+
+      m.querySelectorAll('[data-web-xi]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.webXi;
+          if (xiSet.has(id)) xiSet.delete(id);
+          else {
+            if (xiSet.size >= 11) { toast?.('Playing XI already has 11 players'); return; }
+            subSet.delete(id);
+            xiSet.add(id);
+          }
+          refresh();
+        });
+      });
+
+      m.querySelectorAll('[data-web-sub]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.webSub;
+          if (subSet.has(id)) subSet.delete(id);
+          else {
+            if (subSet.size >= 4) { toast?.('Maximum 4 substitutes allowed'); return; }
+            xiSet.delete(id);
+            subSet.add(id);
+          }
+          refresh();
+        });
+      });
+
+      m.querySelector('#btnWebSmartXiSave')?.addEventListener('click', async e => {
+        const b = e.currentTarget;
+        const cleanTitle = String(m.querySelector('#smartXiTitleInput')?.value || 'PLAYING XI').trim() || 'PLAYING XI';
+        const cleanMatch = String(m.querySelector('#smartXiMatchInput')?.value || '').trim();
+        const players = playersList.map(p => p.id).filter(id => xiSet.has(id)).slice(0, 11);
+        const subs = playersList.map(p => p.id).filter(id => subSet.has(id) && !players.includes(id)).slice(0, 4);
+        if (players.length !== 11) {
+          toast?.(`Select 11 XI players (${players.length}/11 selected)`);
+          return;
+        }
+        b.disabled = true;
+        const payload = { title: cleanTitle, match: cleanMatch, players, subs, createdMs: existing?.createdMs || Date.now(), updatedMs: Date.now() };
+        const rec = { ...payload, _docId: isEdit ? existing._docId : 'loc_' + Date.now() };
+        let synced = true;
+        try {
+          const clean = window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload('PlayingXI', payload) : { ...strip(payload), updatedAt: rdmStamp() };
+          if (isEdit && !String(existing._docId).startsWith('loc_')) {
+            await rdmDB.collection('PlayingXI').doc(existing._docId).set(clean, { merge: true });
+          } else {
+            const ref = await rdmDB.collection('PlayingXI').add(clean);
+            rec._docId = ref.id;
+          }
+          window.xClearOverride?.('lineups', true);
+        } catch (err) {
+          synced = false;
+          const nextArr = isEdit ? (XD.lineups || []).map(x => x._docId === existing._docId ? rec : x) : [rec, ...(XD.lineups || [])];
+          window.xSaveOverride?.('lineups', nextArr, true);
+          reportErr(err, 'Playing XI sync');
+        }
+        if (isEdit) {
+          const idx = (XD.lineups || []).findIndex(x => x._docId === existing._docId);
+          if (idx >= 0) XD.lineups[idx] = rec;
+        } else {
+          XD.lineups.unshift(rec);
+        }
+        xrender?.();
+        window.refreshAdminSectionManager?.();
+        if (synced) toast?.(isEdit ? 'Playing XI updated & synced' : 'Playing XI published & synced');
+        close();
+      });
+    };
+
+    m.addEventListener('click', e => { if (e.target === m) m.remove(); });
+    document.body.appendChild(m);
+    drawModal();
   };
 
   window.rdmSwapLineupPlayer = docId => {

@@ -1291,6 +1291,9 @@ window.rdmEnhanceMatchCentre = function () {
       if (st === 'LIVE' || (strat && strat.hasLiveState) || (st === 'COMPLETED' && (m.batting || m.bowling || m.ourScore || m.oppScore))) {
         btns.push(`<button type="button" class="secondary tinyBtn" onclick="window.rdmOpenLiveScorecard?.('${admEsc(m._docId)}')">${st === 'LIVE' ? 'Live Scorecard &amp; Strategy' : 'Full Scorecard &amp; Strategy'}</button>`);
       }
+      if (st === 'COMPLETED' || (st !== 'LIVE' && (m.ourScore || m.oppScore))) {
+        btns.push(`<button type="button" class="secondary tinyBtn" onclick="window.rdmDownloadMatchPoster?.('${admEsc(m._docId)}')">Result Poster</button>`);
+      }
       if (isAdm && (st === 'LIVE' || st === 'UPCOMING')) {
         btns.push(`<button type="button" class="primary tinyBtn" onclick="window.rdmOpenLiveScorer?.('${admEsc(m._docId)}')">Live Scorer</button>`);
       }
@@ -2108,6 +2111,20 @@ function v6Records() {
           </div>
           <div class="mvpRankPts"><strong>${r.mvpPoints}</strong><small>Impact Pts</small></div>
         </article>`).join('')}</div>` : ''}
+      ${(() => {
+        if (typeof window.rdmComputeMatchBreakdowns !== 'function') return '';
+        const bd = window.rdmComputeMatchBreakdowns(D.matches || []);
+        const oppRows = bd.byOpponent || [];
+        const gndRows = bd.byGround || [];
+        if (!oppRows.length && !gndRows.length) return '';
+        const renderTable = (title, kicker, rows) => `
+          <div class="rdmBreakdownCard">
+            <span class="rdmBreakdownKicker">${esc(kicker)}</span>
+            <h3>${esc(title)}</h3>
+            ${rows.length ? `<div class="statsTableScroll"><table class="rdmBreakdownTable"><thead><tr><th>Name</th><th class="num">P</th><th class="num">W</th><th class="num">L</th><th class="num">Win%</th></tr></thead><tbody>${rows.map(r => `<tr><td><strong>${esc(mini(r.name))}</strong></td><td class="num">${r.played}</td><td class="num">${r.won}</td><td class="num">${r.lost}</td><td class="num"><strong>${r.winPct}%</strong></td></tr>`).join('')}</tbody></table></div>` : '<p class="rdmMutedHint">No completed matches yet.</p>'}
+          </div>`;
+        return `<div class="sectionHead subHead" style="margin-top:22px;"><div><span>Opposition &amp; Venue Analytics</span><h2>Opponent &amp; Ground Breakdown</h2></div></div><div class="rdmBreakdownGrid">${renderTable('Opponent Breakdown', 'Head-to-Head Summary', oppRows)}${renderTable('Ground Breakdown', 'Venue Form Summary', gndRows)}</div>`;
+      })()}
     `;
   }
 
@@ -2346,3 +2363,177 @@ window.v63AddPartnershipRecord = v63AddPartnershipRecord;
   else syncFromHash();
   window.addEventListener('hashchange', syncFromHash);
 })();
+
+window.rdmParseLast5Form = function (last5Str) {
+  return String(last5Str || '')
+    .split(/[\s,|/]+/)
+    .map(s => s.trim())
+    .filter(Boolean)
+    .slice(-5);
+};
+
+window.rdmComputePlayerMilestones = function ({ stat, potmCount = 0 } = {}) {
+  const n = v => Number(v || 0) || 0;
+  const st = stat || {};
+  const list = [];
+  const runs = n(st.runs);
+  const hs = n(st.highScore);
+  const balls = n(st.ballsFaced);
+  const fours = n(st.fours);
+  const sixes = n(st.sixes);
+  const fifties = n(st.fifties);
+  const hundreds = n(st.hundreds);
+  const wickets = n(st.wickets);
+  const econ = n(st.economy);
+  const sr = n(st.strikeRate) || (balls > 0 ? Math.round((runs / balls) * 1000) / 10 : 0);
+  const potm = n(potmCount);
+  if (hundreds > 0 || hs >= 100) list.push({ label: '100+ Club', tone: 'gold' });
+  else if (fifties > 0 || hs >= 50) list.push({ label: `${Math.max(fifties, 1)}× 50+ Knock`, tone: 'gold' });
+  if (wickets >= 5) list.push({ label: `${wickets} Wicket Haul`, tone: 'gold' });
+  else if (wickets >= 3) list.push({ label: `${wickets} Wickets`, tone: 'accent' });
+  if (potm > 0) list.push({ label: `${potm}× POTM Winner`, tone: 'gold' });
+  if (sr >= 150 && (runs >= 20 || balls >= 10)) list.push({ label: `SR ${sr} Blaster`, tone: 'accent' });
+  if (fours + sixes >= 8) list.push({ label: `Boundary Blitz (${fours}×4 / ${sixes}×6)`, tone: 'neutral' });
+  if (econ > 0 && econ <= 6.5 && wickets >= 1) list.push({ label: `Economical (${econ})`, tone: 'accent' });
+  if (n(st.runOuts) >= 2) list.push({ label: `${n(st.runOuts)} Run Outs`, tone: 'neutral' });
+  return list;
+};
+
+window.rdmComputeMatchBreakdowns = function (matches) {
+  const group = getKey => {
+    const map = new Map();
+    (Array.isArray(matches) ? matches : []).forEach(m => {
+      const label = String(getKey(m) || '').trim();
+      if (!label) return;
+      const key = label.toLowerCase();
+      const st = rdmClassifyMatchStatus(m);
+      if (st === 'CANCELLED') return;
+      const outcome = rdmClassifyMatchOutcome(m);
+      const cur = map.get(key) || { name: label, played: 0, won: 0, lost: 0, tied: 0, nr: 0, runsFor: 0, runsAgainst: 0 };
+      if (label.length > cur.name.length) cur.name = label;
+      if (st === 'COMPLETED' || outcome) {
+        cur.played++;
+        if (outcome === 'WIN') cur.won++;
+        else if (outcome === 'LOSS') cur.lost++;
+        else if (outcome === 'TIE') cur.tied++;
+        else if (outcome === 'NO_RESULT') cur.nr++;
+      }
+      const ourP = typeof rdmParseCricketScore === 'function' ? rdmParseCricketScore(m.ourScore) : null;
+      const oppP = typeof rdmParseCricketScore === 'function' ? rdmParseCricketScore(m.oppScore) : null;
+      if (ourP) cur.runsFor += ourP.runs;
+      if (oppP) cur.runsAgainst += oppP.runs;
+      map.set(key, cur);
+    });
+    return Array.from(map.values())
+      .filter(r => r.played > 0)
+      .map(r => {
+        const dec = r.won + r.lost + r.tied;
+        const winPct = dec > 0 ? Math.round((r.won / dec) * 1000) / 10 : 0;
+        return { ...r, winPct };
+      })
+      .sort((a, b) => (b.played - a.played) || (b.won - a.won) || a.name.localeCompare(b.name));
+  };
+  return {
+    opponents: group(m => m.opponent || ''),
+    grounds: group(m => m.venueName || m.venue || '')
+  };
+};
+
+window.rdmComputeAutoStatsPlan = function ({ match = {}, liveState = null, stats = [], players = [] } = {}) {
+  const n = v => Number(v || 0) || 0;
+  const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const findPlayer = rawName => {
+    const k = norm(rawName);
+    if (!k) return null;
+    return (players || []).find(p => norm(p.id) === k || norm(p.name) === k)
+      || (players || []).find(p => k.includes(norm(p.name)) || norm(p.name).includes(k))
+      || null;
+  };
+  const perPlayer = new Map();
+  const ensure = player => {
+    if (!player) return null;
+    if (!perPlayer.has(player.id)) {
+      const prev = (stats || []).find(s => s.playerId === player.id) || {};
+      perPlayer.set(player.id, { player, prev, matchRuns: 0, matchBalls: 0, matchFours: 0, matchSixes: 0, matchWkts: 0, matchBowlBalls: 0, matchBowlRuns: 0, batted: false, bowled: false });
+    }
+    return perPlayer.get(player.id);
+  };
+  (Array.isArray(liveState?.bt?.R) ? liveState.bt.R : []).forEach(row => {
+    const entry = ensure(findPlayer(row?.n));
+    if (!entry) return;
+    entry.batted = true;
+    entry.matchRuns += n(row.r);
+    entry.matchBalls += n(row.b);
+    entry.matchFours += n(row.f4);
+    entry.matchSixes += n(row.f6);
+  });
+  (Array.isArray(liveState?.bw?.R) ? liveState.bw.R : []).forEach(row => {
+    const entry = ensure(findPlayer(row?.n));
+    if (!entry) return;
+    entry.bowled = true;
+    entry.matchWkts += n(row.w);
+    entry.matchBowlBalls += n(row.b);
+    entry.matchBowlRuns += n(row.r);
+  });
+  const parseBestBowl = str => {
+    const m = String(str || '').match(/(\d+)\s*[\/\-]\s*(\d+)/);
+    return m ? { w: Number(m[1]) || 0, r: Number(m[2]) || 0 } : null;
+  };
+  const updates = [];
+  perPlayer.forEach(entry => {
+    if (!entry.batted && !entry.bowled) return;
+    const prev = entry.prev || {};
+    const nextMatches = n(prev.matches) + 1;
+    const nextRuns = n(prev.runs) + entry.matchRuns;
+    const nextBalls = n(prev.ballsFaced) + entry.matchBalls;
+    const nextFours = n(prev.fours) + entry.matchFours;
+    const nextSixes = n(prev.sixes) + entry.matchSixes;
+    const nextWkts = n(prev.wickets) + entry.matchWkts;
+    const nextFifties = n(prev.fifties) + (entry.matchRuns >= 50 && entry.matchRuns < 100 ? 1 : 0);
+    const nextHundreds = n(prev.hundreds) + (entry.matchRuns >= 100 ? 1 : 0);
+    const nextHighScore = Math.max(n(prev.highScore), entry.matchRuns);
+    const nextSr = nextBalls > 0 ? Math.round((nextRuns / nextBalls) * 1000) / 10 : n(prev.strikeRate);
+    let bestBowling = String(prev.bestBowling || '').trim();
+    if (entry.bowled) {
+      const curBest = parseBestBowl(bestBowling);
+      if (!curBest || entry.matchWkts > curBest.w || (entry.matchWkts === curBest.w && entry.matchBowlRuns < curBest.r)) {
+        bestBowling = `${entry.matchWkts}/${entry.matchBowlRuns}`;
+      }
+    }
+    let nextEcon = n(prev.economy);
+    if (entry.bowled && entry.matchBowlBalls > 0) {
+      const mEcon = Math.round((entry.matchBowlRuns / (entry.matchBowlBalls / 6)) * 100) / 100;
+      nextEcon = nextEcon > 0 ? Math.round(((nextEcon + mEcon) / 2) * 100) / 100 : mEcon;
+    }
+    const prevForm = window.rdmParseLast5Form(prev.last5);
+    const latestToken = entry.batted
+      ? (entry.matchWkts > 0 ? `${entry.matchRuns}r/${entry.matchWkts}w` : String(entry.matchRuns))
+      : `${entry.matchWkts}/${entry.matchBowlRuns}`;
+    const nextForm = [...prevForm, latestToken].slice(-5).join(', ');
+    updates.push({
+      playerId: entry.player.id,
+      playerName: entry.player.name,
+      summary: `${entry.batted ? `${entry.matchRuns}(${entry.matchBalls})` : ''}${entry.batted && entry.bowled ? ' · ' : ''}${entry.bowled ? `${entry.matchWkts}/${entry.matchBowlRuns}` : ''}`,
+      payload: {
+        playerId: entry.player.id,
+        matches: nextMatches,
+        runs: nextRuns,
+        ballsFaced: nextBalls,
+        highScore: nextHighScore,
+        fours: nextFours,
+        sixes: nextSixes,
+        fifties: nextFifties,
+        hundreds: nextHundreds,
+        wickets: nextWkts,
+        runOuts: n(prev.runOuts),
+        strikeRate: nextSr,
+        economy: nextEcon,
+        bestBowling,
+        last5: nextForm,
+        season: String(prev.season || match.season || new Date().getFullYear()),
+        updatedMs: Date.now()
+      }
+    });
+  });
+  return updates;
+};

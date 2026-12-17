@@ -471,3 +471,24 @@ export async function syncNativeNotificationBaseline() {
   }
 }
 
+export async function canUseBiometricUnlock() {
+  if (!isNativeAndroid() || !RdmUpdater) return false;
+  try {
+    const res = await RdmUpdater.getBiometricStatus();
+    return Boolean(res?.available);
+  } catch (_) {
+    return false;
+  }
+}
+
+export async function promptBiometricUnlock({
+  title = 'Unlock RDM Profile Editing',
+  subtitle = 'Verify with fingerprint, face, or device lock'
+} = {}) {
+  if (!isNativeAndroid() || !RdmUpdater) {
+    throw new Error('Biometric unlock requires the native Android APK.');
+  }
+  const res = await RdmUpdater.authenticateBiometric({ title, subtitle });
+  return Boolean(res?.verified);
+}
+

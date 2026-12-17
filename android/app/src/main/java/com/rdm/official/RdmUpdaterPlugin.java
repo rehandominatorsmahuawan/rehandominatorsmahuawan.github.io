@@ -2,17 +2,22 @@ package com.rdm.official;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.KeyguardManager;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
+import android.hardware.biometrics.BiometricManager;
+import android.hardware.biometrics.BiometricPrompt;
 import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Build;
+import android.os.CancellationSignal;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.provider.Settings;
@@ -222,6 +227,100 @@ public class RdmUpdaterPlugin extends Plugin {
         JSObject res = new JSObject();
         res.put("scheduled", true);
         call.resolve(res);
+    }
+
+    private boolean isBiometricUnlockSupported(Context ctx) {
+        if (ctx == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+            return false;
+        }
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                BiometricManager bm = ctx.getSystemService(BiometricManager.class);
+                if (bm != null) {
+                    int canAuth = bm.canAuthenticate(
+                        BiometricManager.Authenticators.BIOMETRIC_STRONG
+                        | BiometricManager.Authenticators.BIOMETRIC_WEAK
+                        | BiometricManager.Authenticators.DEVICE_CREDENTIAL
+                    );
+                    if (canAuth == BiometricManager.BIOMETRIC_SUCCESS) return true;
+                }
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                BiometricManager bm = ctx.getSystemService(BiometricManager.class);
+                if (bm != null && bm.canAuthenticate() == BiometricManager.BIOMETRIC_SUCCESS) {
+                    return true;
+                }
+            }
+            KeyguardManager km = (KeyguardManager) ctx.getSystemService(Context.KEYGUARD_SERVICE);
+            return km != null && km.isDeviceSecure();
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    @PluginMethod
+    public void getBiometricStatus(PluginCall call) {
+        Context ctx = getContext();
+        boolean available = isBiometricUnlockSupported(ctx);
+        JSObject res = new JSObject();
+        res.put("available", available);
+        call.resolve(res);
+    }
+
+    @PluginMethod
+    public void authenticateBiometric(PluginCall call) {
+        Context ctx = getContext();
+        Activity act = getActivity();
+        if (act == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.P || !isBiometricUnlockSupported(ctx)) {
+            call.reject("Biometric or device lock is not set up on this phone.");
+            return;
+        }
+
+        final String title = call.getString("title", "Unlock RDM Profile Editing");
+        final String subtitle = call.getString("subtitle", "Verify with fingerprint, face, or screen lock");
+
+        act.runOnUiThread(() -> {
+            try {
+                BiometricPrompt.Builder builder = new BiometricPrompt.Builder(act)
+                    .setTitle(title)
+                    .setSubtitle(subtitle);
+
+                boolean attachedCredential = false;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    builder.setAllowedAuthenticators(
+                        BiometricManager.Authenticators.BIOMETRIC_STRONG
+                        | BiometricManager.Authenticators.BIOMETRIC_WEAK
+                        | BiometricManager.Authenticators.DEVICE_CREDENTIAL
+                    );
+                    attachedCredential = true;
+                } else if (Build.VERSION.SDK_INT == Build.VERSION_CODES.Q) {
+                    builder.setDeviceCredentialAllowed(true);
+                    attachedCredential = true;
+                }
+
+                if (!attachedCredential) {
+                    builder.setNegativeButton("Cancel", ContextCompat.getMainExecutor(ctx),
+                        (DialogInterface dialog, int which) -> call.reject("Authentication cancelled"));
+                }
+
+                CancellationSignal signal = new CancellationSignal();
+                BiometricPrompt prompt = builder.build();
+                prompt.authenticate(signal, ContextCompat.getMainExecutor(ctx), new BiometricPrompt.AuthenticationCallback() {
+                    @Override
+                    public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                        JSObject res = new JSObject();
+                        res.put("verified", true);
+                        call.resolve(res);
+                    }
+
+                    @Override
+                    public void onAuthenticationError(int errorCode, CharSequence errString) {
+                        call.reject(errString != null ? errString.toString() : "Biometric verification cancelled");
+                    }
+                });
+            } catch (Exception e) {
+                call.reject("Biometric prompt failed: " + e.getMessage());
+            }
+        });
     }
 
     @PluginMethod

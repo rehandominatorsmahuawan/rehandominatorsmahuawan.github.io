@@ -4795,29 +4795,75 @@ main {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  width: 100%;
+}
+
+.playerLockField > span {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.playerLockForm input[type="password"],
+.playerLockForm input[type="text"] {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.94rem;
+  box-sizing: border-box;
+}
+
+.playerLockForm input[type="password"]:focus,
+.playerLockForm input[type="text"]:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft, rgba(200, 30, 37, 0.14));
+  outline: none;
 }
 
 .playerPwInputRow {
   display: flex;
   gap: 8px;
-  align-items: center;
+  align-items: stretch;
+  width: 100%;
 }
 
 .playerPwInputRow input {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .playerLockError {
   margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  border: 1px solid var(--danger);
   color: var(--danger);
   font-size: 0.82rem;
   font-weight: 700;
 }
 
 .playerLockActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  padding-top: 4px;
+}
+
+.playerLockActions > button,
+.playerLockActions > a {
+  width: 100%;
+  min-width: 0;
+}
+
+.playerLockActions > :only-child,
+.playerLockActions:has(> :nth-child(3):last-child) > :first-child {
+  grid-column: 1 / -1;
 }
 
 .profileCard,
@@ -5023,10 +5069,12 @@ main {
 .pinStatusBadge {
   display: inline-flex;
   align-items: center;
-  padding: 4px 10px;
-  border-radius: 999px;
+  padding: 5px 10px;
+  border-radius: 6px;
   font-size: 0.72rem;
   font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -5049,9 +5097,109 @@ main {
 }
 
 .playerPinActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.playerPinActions > button,
+.playerPinActions > a {
+  width: 100%;
+  min-width: 0;
+}
+
+.playerPinActions > :only-child,
+.playerPinActions:has(> :nth-child(3):last-child) > :first-child {
+  grid-column: 1 / -1;
+}
+
+.secondary.danger,
+.primary.danger {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.secondary.danger:hover:not(:disabled) {
+  background: var(--danger);
+  color: #FFFFFF;
+}
+
+.pinSecurityShieldRow {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  font-size: 0.78rem;
+  color: var(--ink-2);
+}
+
+.pinSecurityShieldRow svg {
+  flex-shrink: 0;
+  color: var(--accent-text);
+}
+
+.pinSlotsWrap {
+  position: relative;
+  width: 100%;
+}
+
+.pinDotsTrack {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  pointer-events: none;
+}
+
+.pinDigitBox {
+  height: 52px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface-alt);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--ink);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+}
+
+.pinDigitBox.is-filled {
+  background: var(--surface);
+  border-color: var(--accent);
+}
+
+.pinSlotsWrap.is-focused .pinDigitBox.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft, rgba(200, 30, 37, 0.14));
+}
+
+.pinSlotsOverlayInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: text;
+  font-size: 16px;
+}
+
+.pinForgotLinkBtn {
+  width: 100%;
+  min-height: 40px;
+  background: transparent;
+  border: 0;
+  color: var(--accent-text);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 8px;
 }
 
 .pinCodeInput {
@@ -5109,16 +5257,277 @@ main {
 }
 
 .playerAvailSegmented {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 260px;
+  flex: 1 1 260px;
+  max-width: 340px;
+}
+
+.playerAvailSegmented > button {
+  width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 639px) {
+  .playerAvailSegmented {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    flex: 1 1 100%;
+  }
+}
+
+.rdmMilestonesStrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.rdmMilestoneTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.rdmMilestoneTag.is-gold {
+  border-color: rgba(217, 119, 6, 0.35);
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.12);
+}
+
+[data-rdm-scheme="dark"] .rdmMilestoneTag.is-gold {
+  color: #fbbf24;
+}
+
+.rdmFormRow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  margin-top: 10px;
 }
 
-.playerAvailSegmented .tinyBtn.active {
+.rdmFormBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.rdmFormBadge.is-peak {
+  border-color: rgba(22, 163, 74, 0.35);
+  color: #16a34a;
+  background: rgba(22, 163, 74, 0.1);
+}
+
+.rdmQrProfileBox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  margin-top: 10px;
+}
+
+.rdmQrSvgHolder {
+  width: 78px;
+  height: 78px;
+  flex-shrink: 0;
+  background: #ffffff;
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+
+.rdmQrSvgHolder svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.rdmOfflineQueueBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  margin: 0 auto 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(217, 119, 6, 0.35);
+  background: rgba(245, 158, 11, 0.1);
+  color: var(--ink);
+  font-size: 0.84rem;
+}
+
+.rdmBreakdownGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+
+@media (max-width: 760px) {
+  .rdmBreakdownGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rdmBreakdownCard {
+  padding: 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.rdmBreakdownCard h3 {
+  font-size: 1rem;
+  margin-bottom: 10px;
+}
+
+.rdmBreakdownKicker {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent-text);
+  margin-bottom: 2px;
+}
+
+.rdmMutedHint {
+  margin: 4px 0 0;
+  font-size: 0.80rem;
+  color: var(--muted);
+}
+
+.rdmBreakdownTableWrap {
+  overflow-x: auto;
+}
+
+.rdmBreakdownTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rdmBreakdownTable th,
+.rdmBreakdownTable td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.rdmBreakdownTable th {
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.rdmBreakdownTable td.num,
+.rdmBreakdownTable th.num {
+  text-align: right;
+  font-family: var(--font-mono);
+}
+
+.rdmSmartXiToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.rdmSmartXiGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 290px;
+  overflow-y: auto;
+  padding: 4px 2px;
+}
+
+.rdmSmartXiRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+}
+
+.rdmSmartXiRowMain {
+  min-width: 0;
+  flex: 1;
+}
+
+.rdmSmartXiRowMain strong {
+  display: block;
+  font-size: 0.84rem;
+}
+
+.rdmSmartXiRowMain small {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.rdmSmartXiChecks {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.rdmSmartXiBtn {
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rdmSmartXiBtn.is-xi {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-ink);
+}
+
+.rdmSmartXiBtn.is-sub {
+  background: rgba(217, 119, 6, 0.16);
+  border-color: rgba(217, 119, 6, 0.45);
+  color: #b45309;
+}
+
+[data-rdm-scheme="dark"] .rdmSmartXiBtn.is-sub {
+  color: #fbbf24;
 }
 
 .profileSocialsBlock,
@@ -6428,11 +6837,22 @@ body:has(#profile.active) .footerLinks {
 }
 
 .proBottom {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+  width: 100%;
   margin-top: 16px;
+}
+
+.proBottom > button,
+.proBottom > a {
+  width: 100%;
+  min-width: 0;
+}
+
+.proBottom > :only-child,
+.proBottom:has(> :nth-child(3):last-child) > :first-child {
+  grid-column: 1 / -1;
 }
 
 .rdmUnifiedFields,
@@ -7462,6 +7882,23 @@ body:has(#profile.active) .footerLinks {
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 10px;
+}
+
+.rdmScorerPanelBox .rdmLiveFooterActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.rdmScorerPanelBox .rdmLiveFooterActions > button {
+  width: 100%;
+  min-width: 0;
+}
+
+.rdmScorerPanelBox .rdmLiveFooterActions > :only-child,
+.rdmScorerPanelBox .rdmLiveFooterActions:has(> :nth-child(3):last-child) > :first-child {
+  grid-column: 1 / -1;
 }
 
 .rdmLiveFooterActions.is-between {

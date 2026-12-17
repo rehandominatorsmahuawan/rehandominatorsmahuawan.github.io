@@ -198,7 +198,67 @@ export function getEditPinLockoutSeconds(playerId) {
   return rem > 0 ? Math.ceil(rem / 1000) : 0;
 }
 
-export async function setPlayerEditPin(playerId, newPin) {
+export function encodeCloudEditPinToken(salt, hash) {
+  const s = String(salt || '').trim();
+  const h = String(hash || '').trim();
+  if (!s || h.length !== 64) return '';
+  return `epin1:${s}:${h}`;
+}
+
+export function parseCloudEditPinToken(rawToken) {
+  const txt = String(rawToken || '').trim();
+  if (!txt.startsWith('epin1:')) return null;
+  const parts = txt.split(':');
+  if (parts.length !== 3) return null;
+  const salt = parts[1];
+  const hash = parts[2];
+  if (!salt || !/^[a-f0-9]{64}$/i.test(hash)) return null;
+  return { v: 1, salt, hash: hash.toLowerCase(), cloudSync: true };
+}
+
+export function isCloudSyncPinEnabled(playerId) {
+  const rec = readPinRecord(playerId);
+  if (!rec) return true;
+  return rec.cloudSync !== false;
+}
+
+export function hydrateCloudEditPin(playerId, rawCloudPass) {
+  const id = normalizePlayerId(playerId);
+  if (!id || rawCloudPass === undefined || rawCloudPass === null) return;
+  const str = String(rawCloudPass).trim();
+  if (str.startsWith('epin1:')) {
+    const parsed = parseCloudEditPinToken(str);
+    if (!parsed) return;
+    const cur = readPinRecord(id);
+    if (!cur || cur.hash !== parsed.hash || cur.salt !== parsed.salt) {
+      try {
+        localStorage.setItem(PIN_STORAGE_PREFIX + id, JSON.stringify({
+          v: 1,
+          salt: parsed.salt,
+          hash: parsed.hash,
+          cloudSync: true,
+          updatedMs: Date.now()
+        }));
+        writeAttemptState(id, 0, 0);
+      } catch (_) {}
+    }
+  } else if (str === '') {
+    const cur = readPinRecord(id);
+    if (cur && cur.cloudSync === true) {
+      removePlayerEditPin(id);
+    }
+  }
+}
+
+export function unlockEditPinWithBiometrics(playerId) {
+  const id = normalizePlayerId(playerId);
+  if (!id) return false;
+  writeAttemptState(id, 0, 0);
+  unlockedEditSessions.set(id, { expiresAt: Date.now() + EDIT_UNLOCK_TTL_MS });
+  return true;
+}
+
+export async function setPlayerEditPin(playerId, newPin, { cloudSync = true } = {}) {
   const id = normalizePlayerId(playerId);
   const clean = String(newPin ?? '').trim();
   if (!id) throw new Error('PLAYER_ID_REQUIRED');
@@ -210,11 +270,12 @@ export async function setPlayerEditPin(playerId, newPin) {
     v: 1,
     salt,
     hash,
+    cloudSync: Boolean(cloudSync),
     updatedMs: Date.now()
   }));
   writeAttemptState(id, 0, 0);
   unlockedEditSessions.set(id, { expiresAt: Date.now() + EDIT_UNLOCK_TTL_MS });
-  return true;
+  return cloudSync ? encodeCloudEditPinToken(salt, hash) : '';
 }
 
 export function removePlayerEditPin(playerId) {

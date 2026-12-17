@@ -8,6 +8,7 @@ import {
 import { THEMES } from '../data/themes.js';
 import { openExternalUrl, saveImageToDeviceGallery } from '../services/native-bridge.js';
 import { enhanceSelects } from './premium-select.js';
+import { drawQrOnCanvas } from '../utils/qr.js';
 import {
   getEditPinLockoutSeconds,
   isValidFourDigitPin,
@@ -474,7 +475,7 @@ export async function downloadPlayerProfileCard({
     : 120;
   const socialsRows = socials.length ? Math.ceil(socials.length / 2) : 0;
   const socialsSectionH = socialsRows ? (88 + socialsRows * 80) : 0;
-  const footerH = 110;
+  const footerH = 148;
 
   const cardInnerStart = 68;
   const gap = 24;
@@ -874,7 +875,7 @@ export async function downloadPlayerProfileCard({
       curY += socialsSectionH + gap;
     }
 
-    // 6. Apple Collector Footer
+    // 6. Apple Collector Footer + Scannable QR Profile Link
     ctx.strokeStyle = '#E4E4EA';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
@@ -882,13 +883,25 @@ export async function downloadPlayerProfileCard({
     ctx.lineTo(heroX + heroW, curY + 4);
     ctx.stroke();
 
-    ctx.textAlign = 'center';
+    const qrUrl = `${CLUB_INFO.websiteUrl}#player=${encodeURIComponent(player.id || '')}`;
+    const qrBoxSize = 104;
+    const qrBoxX = heroX + heroW - qrBoxSize - 10;
+    const qrBoxY = curY + 18;
+    try {
+      drawBox(qrBoxX - 6, qrBoxY - 6, qrBoxSize + 12, qrBoxSize + 12, 14, '#FFFFFF', '#D4D4DD', 1.5);
+      drawQrOnCanvas(ctx, qrUrl, qrBoxX, qrBoxY, qrBoxSize, { fg: '#0F172A', bg: '#FFFFFF', quietModules: 2 });
+    } catch (_) {}
+
+    ctx.textAlign = 'left';
     ctx.fillStyle = '#B45309';
-    ctx.font = '700 18px "Outfit", "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('ONE TEAM · ONE DREAM · ONE DOMINATION', W / 2, curY + 44);
+    ctx.font = '700 19px "Outfit", "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('ONE TEAM · ONE DREAM · ONE DOMINATION', heroX + 8, curY + 44);
+    ctx.fillStyle = '#0F172A';
+    ctx.font = '700 15px "JetBrains Mono", monospace';
+    ctx.fillText('REHAN DOMINATORS MAHUWAN · EST. 2024', heroX + 8, curY + 74);
     ctx.fillStyle = '#64748B';
-    ctx.font = '600 14px "JetBrains Mono", monospace';
-    ctx.fillText('REHAN DOMINATORS MAHUWAN · OFFICIAL PLAYER IDENTITY CARD · EST. 2024', W / 2, curY + 74);
+    ctx.font = '600 14px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Scan QR on right for Live Stats & Official Squad Profile', heroX + 8, curY + 102);
 
     const fileName = `${player.id}-${String(player.name || 'PLAYER').replace(/\s+/g, '-')}-RDM-CARD.png`;
     let blob = null;
@@ -938,6 +951,289 @@ export async function downloadPlayerProfileCard({
         try { URL.revokeObjectURL(u); } catch (_) {}
       });
     }, 4000);
+  }
+}
+
+export async function downloadMatchPosterCard({ match, liveState = null, brandLogo = '' }) {
+  if (!match) {
+    showToast('Match record unavailable');
+    return;
+  }
+  try {
+    if (document.fonts?.ready) {
+      await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 450))]);
+    }
+  } catch (_) {}
+
+  const W = 1080;
+  const H = 1350;
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const ctx = c.getContext('2d');
+
+  const roundRectPath = (x, y, w, h, r) => {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  };
+
+  const drawBox = (x, y, w, h, r, fill, stroke, lw = 1.5) => {
+    roundRectPath(x, y, w, h, r);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+  };
+
+  const loadImg = src => new Promise((res, rej) => {
+    if (!src) return rej(new Error('empty'));
+    const im = new Image();
+    if (!src.startsWith('data:') && !src.startsWith('blob:')) im.crossOrigin = 'anonymous';
+    const tm = setTimeout(() => rej(new Error('timeout')), 5000);
+    im.onload = () => { clearTimeout(tm); res(im); };
+    im.onerror = () => { clearTimeout(tm); rej(new Error('failed')); };
+    im.src = src;
+  });
+
+  // Outer canvas background
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#0F1117');
+  bg.addColorStop(0.5, '#190B11');
+  bg.addColorStop(1, '#0F1117');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  drawBox(38, 38, W - 76, H - 76, 36, '#FFFFFF', '#E2E4EB', 2);
+
+  // Dark stadium header
+  const heroX = 64;
+  const heroY = 64;
+  const heroW = W - 128;
+  const heroH = 420;
+  ctx.save();
+  roundRectPath(heroX, heroY, heroW, heroH, 28);
+  ctx.clip();
+  const hGrad = ctx.createLinearGradient(heroX, heroY, heroX + heroW, heroY + heroH);
+  hGrad.addColorStop(0, '#101218');
+  hGrad.addColorStop(0.6, '#230A13');
+  hGrad.addColorStop(1, '#3D0F1C');
+  ctx.fillStyle = hGrad;
+  ctx.fillRect(heroX, heroY, heroW, heroH);
+
+  let logo = null;
+  try { logo = await loadImg(brandLogo || CLUB_INFO.logoPath); } catch (_) {
+    try { logo = await loadImg(CLUB_INFO.logoPath); } catch (_) {}
+  }
+  if (logo) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(heroX + 58, heroY + 54, 26, 0, Math.PI * 2);
+    ctx.fillStyle = '#9E9E9E';
+    ctx.fill();
+    ctx.clip();
+    ctx.drawImage(logo, heroX + 32, heroY + 28, 52, 52);
+    ctx.restore();
+  }
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 22px "Outfit", "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('REHAN DOMINATORS MAHUAWAN', heroX + 98, heroY + 50);
+  ctx.fillStyle = 'rgba(255,255,255,0.72)';
+  ctx.font = '600 14px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('OFFICIAL MATCH RESULT POSTER · GOPALGANJ, BIHAR', heroX + 98, heroY + 72);
+
+  const badgeTxt = formatTextCase(match.tournament || match.matchType || 'OFFICIAL MATCH').slice(0, 30);
+  ctx.font = '700 14px "JetBrains Mono", monospace';
+  const bw = Math.min(340, Math.max(150, ctx.measureText(badgeTxt).width + 32));
+  drawBox(heroX + heroW - bw - 26, heroY + 34, bw, 36, 18, 'rgba(255,255,255,0.12)', 'rgba(255,255,255,0.25)', 1.2);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#F8FAFC';
+  ctx.fillText(badgeTxt, heroX + heroW - bw / 2 - 26, heroY + 57);
+
+  // Venue & Date line
+  const dateVenue = [formatTextCase(match.date || match.matchDate || ''), formatTextCase(match.venueName || match.venue || 'Mahuawan Ground')].filter(Boolean).join(' · ');
+  ctx.fillStyle = '#FCA5A5';
+  ctx.font = '700 16px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(dateVenue.slice(0, 68), W / 2, heroY + 128);
+
+  // RDM vs Opponent
+  const oppName = formatTextCase(match.opponent || 'Opponent XI').slice(0, 24);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '800 34px "Outfit", "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(`RDM  vs  ${oppName}`, W / 2, heroY + 178);
+
+  // Split Score Cards
+  const scW = (heroW - 76) / 2;
+  const scY = heroY + 206;
+  drawBox(heroX + 26, scY, scW, 128, 20, 'rgba(255,255,255,0.08)', 'rgba(255,255,255,0.18)', 1.2);
+  drawBox(heroX + 50 + scW, scY, scW, 128, 20, 'rgba(255,255,255,0.08)', 'rgba(255,255,255,0.18)', 1.2);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  ctx.font = '700 15px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('REHAN DOMINATORS', heroX + 26 + scW / 2, scY + 34);
+  ctx.fillText(oppName.toUpperCase(), heroX + 50 + scW + scW / 2, scY + 34);
+
+  const ourScoreStr = String(match.ourScore || (liveState ? `${liveState.s?.R?.r ?? 0}/${liveState.s?.R?.w ?? 0}` : '—'));
+  const oppScoreStr = String(match.oppScore || (liveState ? `${liveState.s?.O?.r ?? 0}/${liveState.s?.O?.w ?? 0}` : '—'));
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '800 44px "JetBrains Mono", monospace';
+  ctx.fillText(ourScoreStr, heroX + 26 + scW / 2, scY + 86);
+  ctx.fillText(oppScoreStr, heroX + 50 + scW + scW / 2, scY + 86);
+
+  const ourOv = match.ourOvers ? `${match.ourOvers} Ov` : (match.overs ? `${match.overs} Ov` : '');
+  const oppOv = match.oppOvers ? `${match.oppOvers} Ov` : (match.overs ? `${match.overs} Ov` : '');
+  ctx.fillStyle = 'rgba(255,255,255,0.68)';
+  ctx.font = '600 15px "JetBrains Mono", monospace';
+  if (ourOv) ctx.fillText(ourOv, heroX + 26 + scW / 2, scY + 112);
+  if (oppOv) ctx.fillText(oppOv, heroX + 50 + scW + scW / 2, scY + 112);
+
+  // Result Margin Banner
+  const resText = formatTextCase([match.result, match.margin].filter(Boolean).join(' · ') || match.matchStatus || 'Match Result');
+  const won = /won|win|victory|champion/i.test(String(match.result || ''));
+  drawBox(heroX + 26, heroY + 352, heroW - 52, 48, 14, won ? 'rgba(16, 185, 129, 0.24)' : 'rgba(225, 29, 72, 0.28)', won ? 'rgba(52, 211, 153, 0.55)' : 'rgba(251, 113, 133, 0.5)', 1.5);
+  ctx.fillStyle = won ? '#A7F3D0' : '#FECDD3';
+  ctx.font = '700 20px "Outfit", "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(resText.slice(0, 56), W / 2, heroY + 383);
+  ctx.restore();
+
+  // Top Performers Cards
+  let curY = heroY + heroH + 28;
+  const colW = (heroW - 22) / 2;
+  const perfH = 440;
+  drawBox(heroX, curY, colW, perfH, 24, '#F6F7FA', '#E4E6EE', 1.5);
+  drawBox(heroX + colW + 22, curY, colW, perfH, 24, '#F6F7FA', '#E4E6EE', 1.5);
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#C81E25';
+  ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('RDM TOP BATTERS', heroX + 24, curY + 38);
+  ctx.fillText('RDM TOP BOWLERS', heroX + colW + 46, curY + 38);
+
+  ctx.fillStyle = '#0F172A';
+  ctx.font = '700 22px "Outfit", sans-serif';
+  ctx.fillText('Batting Leaders', heroX + 24, curY + 68);
+  ctx.fillText('Bowling Leaders', heroX + colW + 46, curY + 68);
+
+  const batList = [...(liveState?.bt?.R || [])]
+    .filter(x => x && x.n)
+    .sort((a, b) => (Number(b.r || 0) - Number(a.r || 0)) || (Number(a.b || 0) - Number(b.b || 0)))
+    .slice(0, 3);
+  const bowlList = [...(liveState?.bw?.R || [])]
+    .filter(x => x && x.n)
+    .sort((a, b) => (Number(b.w || 0) - Number(a.w || 0)) || (Number(a.r || 0) - Number(b.r || 0)))
+    .slice(0, 3);
+
+  for (let i = 0; i < 3; i++) {
+    const ry = curY + 94 + i * 106;
+    const bat = batList[i];
+    drawBox(heroX + 20, ry, colW - 40, 92, 16, '#FFFFFF', '#E4E6EE', 1.2);
+    if (bat) {
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#0F172A';
+      ctx.font = '700 19px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(formatTextCase(bat.n).slice(0, 20), heroX + 36, ry + 36);
+      ctx.fillStyle = '#64748B';
+      ctx.font = '600 14px "JetBrains Mono", monospace';
+      ctx.fillText(`${Number(bat.f4 || 0)}×4 · ${Number(bat.f6 || 0)}×6`, heroX + 36, ry + 66);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#C81E25';
+      ctx.font = '800 24px "JetBrains Mono", monospace';
+      ctx.fillText(`${Number(bat.r || 0)}(${Number(bat.b || 0)})`, heroX + colW - 36, ry + 54);
+    } else if (i === 0) {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#64748B';
+      ctx.font = '600 16px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(match.batting ? String(match.batting).slice(0, 28) : 'Scorecard summary recorded', heroX + colW / 2, ry + 52);
+    }
+
+    const bwl = bowlList[i];
+    const bx = heroX + colW + 42;
+    drawBox(bx, ry, colW - 40, 92, 16, '#FFFFFF', '#E4E6EE', 1.2);
+    if (bwl) {
+      const ov = `${Math.floor(Number(bwl.b || 0) / 6)}.${Number(bwl.b || 0) % 6}`;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#0F172A';
+      ctx.font = '700 19px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(formatTextCase(bwl.n).slice(0, 20), bx + 16, ry + 36);
+      ctx.fillStyle = '#64748B';
+      ctx.font = '600 14px "JetBrains Mono", monospace';
+      ctx.fillText(`${ov} Overs · ${Number(bwl.m || 0)}M`, bx + 16, ry + 66);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#0F172A';
+      ctx.font = '800 24px "JetBrains Mono", monospace';
+      ctx.fillText(`${Number(bwl.w || 0)}/${Number(bwl.r || 0)}`, bx + colW - 56, ry + 54);
+    } else if (i === 0) {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#64748B';
+      ctx.font = '600 16px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(match.bowling ? String(match.bowling).slice(0, 28) : 'Bowling summary recorded', bx + (colW - 40) / 2, ry + 52);
+    }
+  }
+
+  curY += perfH + 26;
+  // POTM Spotlight Strip
+  drawBox(heroX, curY, heroW, 110, 22, '#FFFBEB', '#FCD34D', 1.5);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#B45309';
+  ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('PLAYER OF THE MATCH', heroX + 26, curY + 38);
+  ctx.fillStyle = '#0F172A';
+  ctx.font = '800 30px "Outfit", "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(match.potm ? `★ ${formatTextCase(match.potm)}` : 'Team Effort · Rehan Dominators Mahuawan', heroX + 26, curY + 80);
+
+  // Footer with QR
+  curY += 132;
+  ctx.strokeStyle = '#E4E6EE';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(heroX, curY);
+  ctx.lineTo(heroX + heroW, curY);
+  ctx.stroke();
+
+  const qrSize = 114;
+  const qrX = heroX + heroW - qrSize - 6;
+  const qrY = curY + 18;
+  try {
+    drawBox(qrX - 6, qrY - 6, qrSize + 12, qrSize + 12, 12, '#FFFFFF', '#D4D4DD', 1.5);
+    drawQrOnCanvas(ctx, `${CLUB_INFO.websiteUrl}#matches`, qrX, qrY, qrSize, { fg: '#0F172A', bg: '#FFFFFF', quietModules: 2 });
+  } catch (_) {}
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#C81E25';
+  ctx.font = '700 20px "Outfit", "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('ONE TEAM · ONE DREAM · ONE DOMINATION', heroX + 8, curY + 48);
+  ctx.fillStyle = '#0F172A';
+  ctx.font = '700 15px "JetBrains Mono", monospace';
+  ctx.fillText('REHAN DOMINATORS MAHUWAN · MATCH POSTER', heroX + 8, curY + 80);
+  ctx.fillStyle = '#64748B';
+  ctx.font = '600 14px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('Scan QR for complete ball-by-ball scorecard & league tables', heroX + 8, curY + 108);
+
+  const fileName = `RDM-vs-${String(match.opponent || 'Match').replace(/[^a-zA-Z0-9]+/g, '-')}-Poster.png`;
+  let blob = null;
+  try {
+    blob = await new Promise(res => { try { c.toBlob(res, 'image/png'); } catch { res(null); } });
+  } catch (_) {}
+  let dataUrl = '';
+  try { dataUrl = c.toDataURL('image/png'); } catch (_) {}
+
+  const saveRes = await saveImageToDeviceGallery({ dataUrl, blob, fileName, playerId: '' });
+  if (saveRes?.method === 'gallery') showToast('Match poster saved to Gallery');
+  else if (saveRes?.method === 'share') showToast('Choose Photos / Gallery to save poster');
+  else if (saveRes?.method === 'downloads') showToast('Match poster downloaded');
+  else if (saveRes?.method === 'preview') {
+    openPlayerCardPreviewSheet({
+      dataUrl: saveRes.dataUrl || dataUrl,
+      blob: saveRes.blob || blob,
+      fileName: saveRes.fileName || fileName,
+      playerName: `vs ${oppName}`,
+      playerId: ''
+    });
   }
 }
 
@@ -1360,7 +1656,74 @@ export function openCustomSheet({ title, subtitle = '', bodyHtml = '', wide = fa
   return close;
 }
 
-export function openPlayerPinPromptSheet({ player, onUnlocked, onOpenPasswordReset }) {
+function buildFourDigitPinControl(id, { label = '4-Digit Edit PIN', allowReveal = true } = {}) {
+  return `
+    <label class="fieldBlock">
+      <span>${escHtml(label)}</span>
+      <div class="pinInputRow">
+        <div class="pinSlotsWrap" data-pin-wrap="${escHtml(id)}">
+          <div class="pinDotsTrack" aria-hidden="true">
+            <div class="pinDigitBox is-active" data-pin-slot="0"></div>
+            <div class="pinDigitBox" data-pin-slot="1"></div>
+            <div class="pinDigitBox" data-pin-slot="2"></div>
+            <div class="pinDigitBox" data-pin-slot="3"></div>
+          </div>
+          <input id="${escHtml(id)}" class="pinSlotsOverlayInput" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" aria-label="${escHtml(label)}" required>
+        </div>
+        ${allowReveal ? `<button type="button" class="btnSecondary btnSm" data-pin-reveal="${escHtml(id)}" style="min-width:68px;flex-shrink:0;">Show</button>` : ''}
+      </div>
+    </label>
+  `;
+}
+
+function wireFourDigitPinControl(rootEl, id, onValueChange) {
+  const input = rootEl.querySelector(`#${id}`);
+  const wrap = rootEl.querySelector(`[data-pin-wrap="${id}"]`);
+  const revealBtn = rootEl.querySelector(`[data-pin-reveal="${id}"]`);
+  const boxes = Array.from(wrap?.querySelectorAll('[data-pin-slot]') || []);
+  let revealed = false;
+
+  const syncVisual = () => {
+    const val = normalizeFourDigitPinInput(input?.value || '');
+    if (input && input.value !== val) input.value = val;
+    boxes.forEach((box, idx) => {
+      const ch = val[idx] || '';
+      box.textContent = ch ? (revealed ? ch : '•') : '';
+      box.classList.toggle('is-filled', Boolean(ch));
+      box.classList.toggle('is-active', idx === Math.min(val.length, 3));
+    });
+  };
+
+  input?.addEventListener('input', () => {
+    syncVisual();
+    if (typeof onValueChange === 'function') onValueChange(input.value);
+  });
+  input?.addEventListener('focus', () => {
+    wrap?.classList.add('is-focused');
+    syncVisual();
+  });
+  input?.addEventListener('blur', () => {
+    wrap?.classList.remove('is-focused');
+  });
+  revealBtn?.addEventListener('click', () => {
+    revealed = !revealed;
+    if (input) input.type = revealed ? 'text' : 'password';
+    revealBtn.textContent = revealed ? 'Hide' : 'Show';
+    syncVisual();
+    input?.focus();
+  });
+
+  syncVisual();
+  return { input, syncVisual };
+}
+
+export function openPlayerPinPromptSheet({
+  player,
+  biometricAvailable = false,
+  onBiometricUnlock,
+  onUnlocked,
+  onOpenPasswordReset
+}) {
   const overlay = document.createElement('div');
   overlay.className = 'sheetOverlay show';
   const playerName = formatTextCase(player?.name || 'Player');
@@ -1369,25 +1732,25 @@ export function openPlayerPinPromptSheet({ player, onUnlocked, onOpenPasswordRes
       <div class="sheetHandle"></div>
       <div class="sheetHeader">
         <div>
-          <h3>Edit Security PIN</h3>
-          <p class="sheetSub">${escHtml(playerName)} · Enter 4-digit PIN to edit profile</p>
+          <span class="sectionKicker">Edit Security Lock</span>
+          <h3>Enter 4-Digit Edit PIN</h3>
+          <p class="sheetSub">${escHtml(playerName)} · Verify PIN before editing profile</p>
         </div>
         <button type="button" class="iconCloseBtn" data-close-sheet aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       </div>
-      <form id="rdmApkPinVerifyForm" class="sheetFormBody">
-        <div class="fieldGroup">
-          <label class="fieldLabel" for="rdmApkPinInput">4-Digit Profile Edit PIN</label>
-          <div class="pinInputRow">
-            <input id="rdmApkPinInput" class="fieldInput pinCodeInput" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="••••" required>
-            <button type="button" class="btnSecondary btnSm" id="rdmApkPinToggle">Show</button>
-          </div>
+      <form id="rdmApkPinVerifyForm" class="formStack">
+        <div class="pinSecurityShieldRow">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Editing unlocks for 15 minutes during this session and locks automatically on sign-out.</span>
         </div>
+        ${buildFourDigitPinControl('rdmApkPinInput', { label: '4-Digit Profile Edit PIN', allowReveal: true })}
         <div class="pinErrorBanner" id="rdmApkPinErr" hidden></div>
-        <div class="sheetActions">
-          <button type="button" class="btnSecondary" data-cancel-pin>Cancel</button>
+        <div class="equalBtnGrid" style="padding-top:6px;">
           <button type="submit" class="btnPrimary" id="rdmApkPinSubmit">Unlock Editing</button>
+          ${biometricAvailable ? `<button type="button" class="btnSecondary" id="rdmApkPinBiometric">Use Fingerprint / Face</button>` : ''}
+          <button type="button" class="btnSecondary" data-cancel-pin>Cancel</button>
         </div>
-        <button type="button" class="linkInlineBtn" id="rdmApkPinForgot">Forgot PIN? Reset with Password</button>
+        <button type="button" class="linkInlineBtn" id="rdmApkPinForgot">Forgot PIN? Reset with Player Password</button>
       </form>
     </div>
   `;
@@ -1400,10 +1763,13 @@ export function openPlayerPinPromptSheet({ player, onUnlocked, onOpenPasswordRes
   };
 
   const form = overlay.querySelector('#rdmApkPinVerifyForm');
-  const pinInput = overlay.querySelector('#rdmApkPinInput');
-  const toggleBtn = overlay.querySelector('#rdmApkPinToggle');
   const errEl = overlay.querySelector('#rdmApkPinErr');
   const submitBtn = overlay.querySelector('#rdmApkPinSubmit');
+  const bioBtn = overlay.querySelector('#rdmApkPinBiometric');
+
+  const { input: pinInput, syncVisual } = wireFourDigitPinControl(overlay, 'rdmApkPinInput', () => {
+    if (getEditPinLockoutSeconds(player?.id) <= 0) errEl.hidden = true;
+  });
 
   const syncLockoutBanner = () => {
     const sec = getEditPinLockoutSeconds(player?.id);
@@ -1433,30 +1799,38 @@ export function openPlayerPinPromptSheet({ player, onUnlocked, onOpenPasswordRes
   overlay.querySelector('[data-cancel-pin]').onclick = close;
   overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
 
-  pinInput?.addEventListener('input', () => {
-    pinInput.value = normalizeFourDigitPinInput(pinInput.value);
-    if (getEditPinLockoutSeconds(player?.id) <= 0) errEl.hidden = true;
-  });
-
-  toggleBtn?.addEventListener('click', () => {
-    const show = pinInput.type === 'password';
-    pinInput.type = show ? 'text' : 'password';
-    toggleBtn.textContent = show ? 'Hide' : 'Show';
-  });
-
   overlay.querySelector('#rdmApkPinForgot')?.addEventListener('click', () => {
     close();
     if (typeof onOpenPasswordReset === 'function') onOpenPasswordReset();
   });
 
+  bioBtn?.addEventListener('click', async () => {
+    if (typeof onBiometricUnlock !== 'function') return;
+    bioBtn.disabled = true;
+    try {
+      const ok = await onBiometricUnlock();
+      if (ok) {
+        close();
+        showToast('Unlocked via biometrics');
+        if (typeof onUnlocked === 'function') onUnlocked();
+        return;
+      }
+    } catch (err) {
+      errEl.textContent = err?.message || 'Biometric verification cancelled.';
+      errEl.hidden = false;
+    }
+    bioBtn.disabled = false;
+  });
+
   form?.addEventListener('submit', async e => {
     e.preventDefault();
     const cleaned = normalizeFourDigitPinInput(pinInput?.value || '');
-    pinInput.value = cleaned;
+    if (pinInput) pinInput.value = cleaned;
+    syncVisual();
     if (!isValidFourDigitPin(cleaned)) {
       errEl.textContent = 'Enter your exact 4-digit numeric PIN.';
       errEl.hidden = false;
-      pinInput.focus();
+      pinInput?.focus();
       return;
     }
     submitBtn.disabled = true;
@@ -1484,8 +1858,9 @@ export function openPlayerPinPromptSheet({ player, onUnlocked, onOpenPasswordRes
         errEl.textContent = `Incorrect PIN. ${res.attemptsLeft} attempt${res.attemptsLeft === 1 ? '' : 's'} remaining.`;
         errEl.hidden = false;
         submitBtn.disabled = false;
-        pinInput.value = '';
-        pinInput.focus();
+        if (pinInput) pinInput.value = '';
+        syncVisual();
+        pinInput?.focus();
       }
     } catch (err) {
       errEl.textContent = err?.message || 'Unable to verify PIN right now.';
@@ -1498,7 +1873,14 @@ export function openPlayerPinPromptSheet({ player, onUnlocked, onOpenPasswordRes
   return close;
 }
 
-export function openManagePlayerPinSheet({ player, mode = 'setup', verifyPassword, onChanged }) {
+export function openManagePlayerPinSheet({
+  player,
+  mode = 'setup',
+  cloudSyncDefault = true,
+  verifyPassword,
+  onSavePinCloud,
+  onChanged
+}) {
   const overlay = document.createElement('div');
   overlay.className = 'sheetOverlay show';
   const playerName = formatTextCase(player?.name || 'Player');
@@ -1521,30 +1903,36 @@ export function openManagePlayerPinSheet({ player, mode = 'setup', verifyPasswor
       <div class="sheetHandle"></div>
       <div class="sheetHeader">
         <div>
+          <span class="sectionKicker">Security Settings</span>
           <h3>${escHtml(titleMap[mode] || 'Edit PIN Security')}</h3>
           <p class="sheetSub">${escHtml(playerName)} · ${escHtml(subMap[mode] || '')}</p>
         </div>
         <button type="button" class="iconCloseBtn" data-close-sheet aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       </div>
-      <form id="rdmApkPinManageForm" class="sheetFormBody">
-        <div class="fieldGroup">
-          <label class="fieldLabel" for="rdmApkPinPw">Player Password (Required)</label>
-          <input id="rdmApkPinPw" class="fieldInput" type="password" autocomplete="current-password" placeholder="Enter your player password" required>
+      <form id="rdmApkPinManageForm" class="formStack">
+        <div class="pinSecurityShieldRow">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>Only salted SHA-256 PIN hashes are stored — your plain PIN is never saved or transmitted.</span>
         </div>
+        <label class="fieldBlock">
+          <span>Player Password (Required)</span>
+          <div class="passwordWrap">
+            <input id="rdmApkPinPw" type="password" autocomplete="current-password" placeholder="Enter your player password" required>
+            <button type="button" class="togglePwBtn" id="rdmApkPinPwToggle">Show</button>
+          </div>
+        </label>
         ${isRemove ? '' : `
-          <div class="fieldGroup">
-            <label class="fieldLabel" for="rdmApkPinNew">${mode === 'setup' ? 'New 4-Digit Edit PIN' : 'New 4-Digit PIN'}</label>
-            <input id="rdmApkPinNew" class="fieldInput pinCodeInput" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="••••" required>
-          </div>
-          <div class="fieldGroup">
-            <label class="fieldLabel" for="rdmApkPinConfirm">Confirm 4-Digit PIN</label>
-            <input id="rdmApkPinConfirm" class="fieldInput pinCodeInput" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="••••" required>
-          </div>
+          ${buildFourDigitPinControl('rdmApkPinNew', { label: mode === 'setup' ? 'New 4-Digit Edit PIN' : 'New 4-Digit PIN', allowReveal: true })}
+          ${buildFourDigitPinControl('rdmApkPinConfirm', { label: 'Confirm 4-Digit PIN', allowReveal: false })}
+          <label class="checkboxRow">
+            <input type="checkbox" id="rdmApkPinCloudSync" ${cloudSyncDefault ? 'checked' : ''}>
+            <span>Sync encrypted PIN hash across my devices (Cloud Sync)</span>
+          </label>
         `}
         <div class="pinErrorBanner" id="rdmApkPinManageErr" hidden></div>
-        <div class="sheetActions">
-          <button type="button" class="btnSecondary" data-cancel-pin>Cancel</button>
+        <div class="equalBtnGrid" style="padding-top:6px;">
           <button type="submit" class="btnPrimary ${isRemove ? 'btnDanger' : ''}" id="rdmApkPinManageSubmit">${isRemove ? 'Remove PIN' : 'Save 4-Digit PIN'}</button>
+          <button type="button" class="btnSecondary" data-cancel-pin>Cancel</button>
         </div>
       </form>
     </div>
@@ -1557,17 +1945,22 @@ export function openManagePlayerPinSheet({ player, mode = 'setup', verifyPasswor
 
   const form = overlay.querySelector('#rdmApkPinManageForm');
   const pwEl = overlay.querySelector('#rdmApkPinPw');
-  const pinNewEl = overlay.querySelector('#rdmApkPinNew');
-  const pinConfEl = overlay.querySelector('#rdmApkPinConfirm');
+  const pwToggle = overlay.querySelector('#rdmApkPinPwToggle');
   const errEl = overlay.querySelector('#rdmApkPinManageErr');
   const submitBtn = overlay.querySelector('#rdmApkPinManageSubmit');
+  const cloudSyncCheck = overlay.querySelector('#rdmApkPinCloudSync');
 
-  [pinNewEl, pinConfEl].forEach(el => {
-    el?.addEventListener('input', () => {
-      el.value = normalizeFourDigitPinInput(el.value);
-      errEl.hidden = true;
-    });
+  pwToggle?.addEventListener('click', () => {
+    if (!pwEl) return;
+    const show = pwEl.type === 'password';
+    pwEl.type = show ? 'text' : 'password';
+    pwToggle.textContent = show ? 'Hide' : 'Show';
   });
+
+  const pinNewCtrl = !isRemove ? wireFourDigitPinControl(overlay, 'rdmApkPinNew', () => { errEl.hidden = true; }) : null;
+  const pinConfCtrl = !isRemove ? wireFourDigitPinControl(overlay, 'rdmApkPinConfirm', () => { errEl.hidden = true; }) : null;
+  const pinNewEl = pinNewCtrl?.input;
+  const pinConfEl = pinConfCtrl?.input;
 
   form?.addEventListener('submit', async e => {
     e.preventDefault();
@@ -1611,10 +2004,18 @@ export function openManagePlayerPinSheet({ player, mode = 'setup', verifyPasswor
 
       if (isRemove) {
         removePlayerEditPin(player?.id);
+        if (typeof onSavePinCloud === 'function') {
+          await onSavePinCloud(player?.id, '').catch(() => {});
+        }
         close();
         showToast('Edit PIN lock removed');
       } else {
-        await setPlayerEditPin(player?.id, nextPin);
+        const record = await setPlayerEditPin(player?.id, nextPin, {
+          cloudSync: Boolean(cloudSyncCheck?.checked)
+        });
+        if (cloudSyncCheck?.checked && typeof onSavePinCloud === 'function' && record) {
+          await onSavePinCloud(player?.id, record).catch(() => {});
+        }
         close();
         showToast(mode === 'setup' ? '4-digit Edit PIN enabled' : '4-digit Edit PIN updated');
       }
@@ -1629,3 +2030,4 @@ export function openManagePlayerPinSheet({ player, mode = 'setup', verifyPasswor
   setTimeout(() => pwEl?.focus(), 60);
   return close;
 }
+

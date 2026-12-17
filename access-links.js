@@ -306,16 +306,61 @@
     return rem > 0 ? Math.ceil(rem / 1000) : 0;
   };
 
-  window.rdmSetPlayerEditPin = async function (playerId, pin) {
+  function parseWebCloudToken(rawToken) {
+    const txt = String(rawToken || '').trim();
+    if (!txt.startsWith('epin1:')) return null;
+    const parts = txt.split(':');
+    if (parts.length !== 3) return null;
+    const salt = parts[1];
+    const hash = parts[2];
+    if (!salt || !/^[a-f0-9]{64}$/i.test(hash)) return null;
+    return { salt, hash: hash.toLowerCase() };
+  }
+
+  window.rdmHydrateCloudEditPin = function (playerId, rawCloudPass) {
+    const id = normPinId(playerId);
+    if (!id || rawCloudPass === undefined || rawCloudPass === null) return;
+    const str = String(rawCloudPass).trim();
+    if (str.startsWith('epin1:')) {
+      const parsed = parseWebCloudToken(str);
+      if (!parsed) return;
+      const cur = readWebPinRec(id);
+      if (!cur || cur.salt !== parsed.salt || cur.hash !== parsed.hash) {
+        try {
+          localStorage.setItem(WEB_PIN_PREFIX + id, JSON.stringify({
+            v: 1,
+            salt: parsed.salt,
+            hash: parsed.hash,
+            cloudSync: true,
+            updatedMs: Date.now()
+          }));
+          writeWebPinAttempts(id, 0, 0);
+        } catch (_) {}
+      }
+    } else if (str === '') {
+      const cur = readWebPinRec(id);
+      if (cur && cur.cloudSync === true) {
+        window.rdmRemovePlayerEditPin(id);
+      }
+    }
+  };
+
+  window.rdmSetPlayerEditPin = async function (playerId, pin, { cloudSync = true } = {}) {
     const id = normPinId(playerId);
     const clean = window.rdmNormalizePinInput(pin);
     if (!id || !/^\d{4}$/.test(clean)) throw new Error('Enter a valid 4-digit numeric PIN');
     const salt = generateSaltHex(16);
     const hash = await computeWebPinDigest(id, salt, clean);
-    localStorage.setItem(WEB_PIN_PREFIX + id, JSON.stringify({ v: 1, salt, hash, updatedMs: Date.now() }));
+    localStorage.setItem(WEB_PIN_PREFIX + id, JSON.stringify({
+      v: 1,
+      salt,
+      hash,
+      cloudSync: Boolean(cloudSync),
+      updatedMs: Date.now()
+    }));
     writeWebPinAttempts(id, 0, 0);
     webUnlockedEditPins.set(id, { expiresAt: Date.now() + WEB_PIN_TTL_MS });
-    return true;
+    return cloudSync ? `epin1:${salt}:${hash}` : '';
   };
 
   window.rdmRemovePlayerEditPin = function (playerId) {

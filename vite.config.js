@@ -20,6 +20,7 @@ function copyStaticFilesPlugin() {
     'rdm-v6900.js',
     'rdm-v6901.js',
     'rdm-v6902.js',
+    'qr-lite.js',
     'live-score.js',
     'updates.js',
     'v6.js',

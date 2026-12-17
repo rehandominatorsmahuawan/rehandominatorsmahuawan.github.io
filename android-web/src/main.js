@@ -31,6 +31,8 @@ import {
   compressImageFile,
   connectAdminCloudSync,
   evaluateAvailableUpdate,
+  flushPendingSyncQueue,
+  getPendingSyncCount,
   getVerifiedPlayer,
   getVerifiedPlayerId,
   isFirebaseCloudAdmin,
@@ -47,6 +49,7 @@ import {
   logoutPlayerAccount,
   runAutomaticAppUpdates,
   savePlayerAvailability,
+  savePlayerCloudPinHash,
   savePlayerPortalProfile,
   sendResetPasswordEmail,
   state,
@@ -56,13 +59,16 @@ import {
 } from './services/firebase-service.js';
 import {
   hasPlayerEditPin,
+  isCloudSyncPinEnabled,
   isPlayerEditPinUnlocked,
   lockPlayerEditPin,
-  needsPlayerEditPin
+  needsPlayerEditPin,
+  unlockEditPinWithBiometrics
 } from './services/player-pin.js';
 import {
   canInstallNativeApk,
   canInstallWebPwa,
+  canUseBiometricUnlock,
   downloadAndInstallNativeApk,
   downloadApkFile,
   exitNativeApp,
@@ -75,6 +81,7 @@ import {
   openApkInstallPermissionSettings,
   openAppNotificationSettings,
   openExternalUrl,
+  promptBiometricUnlock,
   requestAllAppPermissions,
   subscribeAppResume,
   syncNativeNotificationBaseline,
@@ -93,6 +100,7 @@ import {
 import { promptApkUpdateIfOutdated } from './services/version-check.js';
 import {
   closeTopOverlay,
+  downloadMatchPosterCard,
   downloadPlayerProfileCard,
   hasOpenOverlay,
   openAppUpdateSheet,
@@ -114,15 +122,21 @@ import {
 } from './ui/premium-select.js';
 import {
   classifyMatchStatus,
+  computeAutoStatsSyncPlan,
   computeBestMatch,
+  computeGroundBreakdown,
   computeMatchSummaryStats,
+  computeOpponentBreakdown,
   computePlayerAnalytics,
+  computePlayerMilestones,
+  parseLast5Form,
   portraitPhotoInfo,
   potmCornerBadgeHtml,
   potmInlineTagHtml,
   renderMatchTrendD3,
   resolvePotmPlayer
 } from './utils/analytics.js';
+import { renderQrSvg } from './utils/qr.js';
 import {
   ballsToOvers,
   buildMatchLivePatch,
@@ -163,6 +177,7 @@ const ui = {
   loginBusy: false,
   playerLoginError: '',
   playerLoginBusy: false,
+  biometricAvailable: false,
   lastBackPressAt: 0
 };
 
@@ -903,6 +918,7 @@ function renderMatchSummaryBlock(m) {
     : null;
   const showScorecardBtn = Boolean(m._docId && (isLive || strat?.hasLiveState || m.ourScore || m.oppScore || m.batting || m.bowling));
   const showScorerBtn = Boolean(isVerifiedAdmin() && m._docId && (isLive || st === 'UPCOMING'));
+  const showPosterBtn = Boolean(m._docId && (st === 'COMPLETED' || (!isLive && (m.ourScore || m.oppScore))));
 
   const liveDetailsHtml = (strat && (isLive || strat.hasLiveState)) ? `
     <div class="liveStrategyBanner ${strat.tone === 'win' ? 'is-win' : strat.tone === 'loss' ? 'is-loss' : ''}">
@@ -965,9 +981,10 @@ function renderMatchSummaryBlock(m) {
           </div>
         </div>
       ` : `<p style="margin:8px 0 0;font-size:0.8rem;font-weight:700;color:var(--brand-text);">Player of the Match: ${escHtml(potmName)}</p>`) : ''}
-      ${(showScorecardBtn || showScorerBtn) ? `
+      ${(showScorecardBtn || showScorerBtn || showPosterBtn) ? `
         <div class="liveActionBar">
           ${showScorecardBtn ? `<button type="button" class="${isLive ? 'btnPrimary' : 'btnSecondary'} btnSm" data-open-live-scorecard="${escHtml(m._docId)}">${isLive ? 'Live Scorecard &amp; Strategy' : 'Full Scorecard'}</button>` : ''}
+          ${showPosterBtn ? `<button type="button" class="btnSecondary btnSm" data-match-poster="${escHtml(m._docId)}">Result Poster</button>` : ''}
           ${showScorerBtn ? `<button type="button" class="btnSecondary btnSm" data-open-live-scorer="${escHtml(m._docId)}">Live Scorer</button>` : ''}
         </div>
       ` : ''}
@@ -1472,6 +1489,14 @@ function renderPlayerDetailPage() {
     Number(stat.wickets) > 0 ||
     Number(stat.highScore) > 0
   );
+  const pNameUp = String(player.name || '').trim().toUpperCase();
+  const potmCount = state.matches.filter(m => {
+    const pm = String(m?.potm || '').trim().toUpperCase();
+    return pm && (pm === player.id.toUpperCase() || (pNameUp && pm === pNameUp));
+  }).length;
+  const milestones = computePlayerMilestones({ stat, potmCount });
+  const last5 = parseLast5Form(stat?.last5);
+  const qrUrl = `${CLUB_INFO.websiteUrl}#player=${encodeURIComponent(player.id || '')}`;
 
   return `
     ${renderTopBar({ title: formatTextCase(player.name), showBack: true, showPublicNav: true })}
@@ -1520,6 +1545,28 @@ function renderPlayerDetailPage() {
             <span>Best: ${escHtml(stat.bestBowling || '—')}</span>
           </div>
         ` : '<p class="sectionSub">No verified career statistics recorded for this player yet.</p>'}
+        ${milestones.length ? `
+          <div class="rdmMilestonesStrip">
+            ${milestones.map(m => `<span class="rdmMilestoneTag${m.tone === 'gold' ? ' is-gold' : m.tone === 'accent' ? ' is-brand' : ''}">${escHtml(m.label)}</span>`).join('')}
+          </div>
+        ` : ''}
+        ${last5.length ? `
+          <div class="rdmFormRow num">
+            <span class="rdmFormLabel" style="font-size:0.75rem;color:var(--ink-muted);font-weight:700;">Recent Form</span>
+            ${last5.map(v => `<span class="rdmFormBadge">${escHtml(v)}</span>`).join('')}
+          </div>
+        ` : ''}
+      </section>
+
+      <section class="surfaceCard">
+        <div class="rdmQrProfileBox">
+          <div class="rdmQrSvgHolder" aria-hidden="true">${renderQrSvg(qrUrl, 76)}</div>
+          <div style="min-width:0;display:flex;flex-direction:column;gap:3px;">
+            <span class="sectionKicker">Official Player QR</span>
+            <strong style="font-size:0.9rem;">${escHtml(formatTextCase(player.name))}</strong>
+            <span style="font-size:0.75rem;color:var(--ink-muted);">Scan to open verified RDM profile card (${escHtml(code)} · ${escHtml(player.id)})</span>
+          </div>
+        </div>
       </section>
 
       ${socials.length ? `
@@ -1583,6 +1630,24 @@ function renderTeamSubpage() {
   } else if (ui.morePage === 'records') {
     const analytics = computePlayerAnalytics(state.players, state.stats, state.matches, state.achievements);
     const mvp = analytics.bestPlayer;
+    const oppRows = computeOpponentBreakdown(state.matches);
+    const groundRows = computeGroundBreakdown(state.matches);
+    const renderBreakdownCard = (title, kicker, rows) => `
+      <div class="surfaceCard">
+        <span class="sectionKicker">${escHtml(kicker)}</span>
+        <h3 class="sectionTitle is-sub" style="margin-bottom:8px;">${escHtml(title)}</h3>
+        ${rows.length ? `
+          <div class="rdmBreakdownTableWrap">
+            <table class="rdmBreakdownTable num">
+              <thead><tr><th>Name</th><th class="num">P</th><th class="num">W</th><th class="num">L</th><th class="num">Win%</th></tr></thead>
+              <tbody>
+                ${rows.map(r => `<tr><td><strong>${escHtml(formatTextCase(r.name))}</strong></td><td class="num">${r.played}</td><td class="num">${r.won}</td><td class="num">${r.lost}</td><td class="num"><strong>${r.winPct}%</strong></td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : '<p class="sectionSub" style="margin:0;">No completed matches recorded yet.</p>'}
+      </div>
+    `;
     const compareBanner = `
       <div class="surfaceCard" style="margin-bottom:12px;">
         <div class="sectionHeader" style="margin-bottom:6px;">
@@ -1595,6 +1660,12 @@ function renderTeamSubpage() {
         ${mvp ? `<p class="sectionSub" style="margin:0;">Current All-Time Leader: <strong>${escHtml(formatTextCase(mvp.p.name))}</strong> · ${mvp.mvpPoints} MVP Pts (${mvp.s.runs} Runs, ${mvp.s.wickets} Wkts, ${mvp.potmCount} POTM)</p>` : '<p class="sectionSub" style="margin:0;">Compare any two squad members side-by-side.</p>'}
       </div>
     `;
+    const breakdownsHtml = (oppRows.length || groundRows.length) ? `
+      <div class="rdmBreakdownGrid" style="margin-top:12px;">
+        ${renderBreakdownCard('Opponent Breakdown', 'Head-to-Head Summary', oppRows)}
+        ${renderBreakdownCard('Ground Breakdown', 'Venue Form Summary', groundRows)}
+      </div>
+    ` : '';
     body = compareBanner + (state.records.length
       ? `<div class="stackList">${state.records.map(r => `
           <article class="surfaceCard">
@@ -1603,7 +1674,7 @@ function renderTeamSubpage() {
             <p style="margin:0;font-weight:700;color:var(--brand-text);" class="num">${escHtml(formatTextCase(r.value || ''))}${r.player ? ' · ' + escHtml(formatTextCase(r.player)) : ''}</p>
           </article>
         `).join('')}</div>`
-      : '<div class="emptyState">No team records recorded yet.</div>');
+      : '<div class="emptyState">No team records recorded yet.</div>') + breakdownsHtml;
   } else if (ui.morePage === 'tournaments') {
     body = renderRecordsAndTournamentsList();
   } else if (ui.morePage === 'honours') {
@@ -1838,6 +1909,14 @@ function renderPlayerPortalScreen() {
     Number(stat.wickets) > 0 ||
     Number(stat.highScore) > 0
   );
+  const pNameUp = String(player.name || '').trim().toUpperCase();
+  const potmCount = state.matches.filter(m => {
+    const pm = String(m?.potm || '').trim().toUpperCase();
+    return pm && (pm === player.id.toUpperCase() || (pNameUp && pm === pNameUp));
+  }).length;
+  const milestones = computePlayerMilestones({ stat, potmCount });
+  const last5 = parseLast5Form(stat?.last5);
+  const portalQrUrl = `${CLUB_INFO.websiteUrl}#player=${encodeURIComponent(player.id || '')}`;
 
   return `
     ${renderTopBar({
@@ -1874,7 +1953,7 @@ function renderPlayerPortalScreen() {
           </div>
           <span class="pinBadge ${pinConfigured ? (pinUnlocked ? 'is-unlocked' : 'is-locked') : 'is-off'}">${pinConfigured ? (pinUnlocked ? 'PIN Unlocked' : 'PIN Locked') : 'PIN Off'}</span>
         </div>
-        <div class="pinSecurityActions">
+        <div class="equalBtnGrid pinSecurityActions">
           ${pinConfigured ? `
             <button type="button" class="btnPrimary btnSm" id="btnPortalTogglePinLock">${pinUnlocked ? 'Lock Editing' : 'Unlock Editing'}</button>
             <button type="button" class="btnSecondary btnSm" id="btnPortalChangePin">Change PIN</button>
@@ -1952,6 +2031,28 @@ function renderPlayerPortalScreen() {
             <span>Best: ${escHtml(stat.bestBowling || '—')}</span>
           </div>
         ` : '<p class="sectionSub">Career statistics are updated by team management after official matches.</p>'}
+        ${milestones.length ? `
+          <div class="rdmMilestonesStrip">
+            ${milestones.map(m => `<span class="rdmMilestoneTag${m.tone === 'gold' ? ' is-gold' : m.tone === 'accent' ? ' is-brand' : ''}">${escHtml(m.label)}</span>`).join('')}
+          </div>
+        ` : ''}
+        ${last5.length ? `
+          <div class="rdmFormRow num">
+            <span class="rdmFormLabel" style="font-size:0.75rem;color:var(--ink-muted);font-weight:700;">Recent Form</span>
+            ${last5.map(v => `<span class="rdmFormBadge">${escHtml(v)}</span>`).join('')}
+          </div>
+        ` : ''}
+      </section>
+
+      <section class="surfaceCard">
+        <div class="rdmQrProfileBox">
+          <div class="rdmQrSvgHolder" aria-hidden="true">${renderQrSvg(portalQrUrl, 76)}</div>
+          <div style="min-width:0;display:flex;flex-direction:column;gap:3px;">
+            <span class="sectionKicker">Official Player QR</span>
+            <strong style="font-size:0.9rem;">${escHtml(formatTextCase(player.name))}</strong>
+            <span style="font-size:0.75rem;color:var(--ink-muted);">Scan to open your public RDM profile card (${escHtml(code)} · ${escHtml(player.id)})</span>
+          </div>
+        </div>
       </section>
     </div>
     ${renderPortalSingleFooter('player')}
@@ -2245,6 +2346,32 @@ function renderPublicScreen() {
 
 /* ==================== RENDER & EVENT BINDINGS ==================== */
 
+function buildOfflineSyncBannerElement() {
+  const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+  const pending = getPendingSyncCount();
+  if (!offline && pending <= 0) return null;
+
+  const bar = document.createElement('div');
+  bar.className = `offlineSyncBar${offline ? ' is-offline' : ''}`;
+  const label = offline
+    ? (pending > 0 ? `Offline Mode · ${pending} pending change${pending === 1 ? '' : 's'} queued` : 'Offline Mode · Using cached team records')
+    : `Pending Cloud Sync (${pending})`;
+  bar.innerHTML = `<span>${escHtml(label)}</span>${!offline && pending > 0 ? `<button type="button" class="btnSecondary btnSm" id="btnApkOfflineSyncNow">Sync Now</button>` : ''}`;
+  const syncBtn = bar.querySelector('#btnApkOfflineSyncNow');
+  syncBtn?.addEventListener('click', async () => {
+    syncBtn.disabled = true;
+    syncBtn.textContent = 'Syncing…';
+    const res = await flushPendingSyncQueue();
+    if (res.remaining === 0) {
+      showToast(res.synced > 0 ? `Synced ${res.synced} queued update${res.synced === 1 ? '' : 's'}` : 'All data up to date');
+    } else {
+      showToast(`${res.remaining} update${res.remaining === 1 ? '' : 's'} still waiting`);
+    }
+    renderApp();
+  });
+  return bar;
+}
+
 function renderApp() {
   const root = document.getElementById('appViewport');
   if (!root) return;
@@ -2259,6 +2386,11 @@ function renderApp() {
   else html = renderPublicScreen();
 
   root.innerHTML = html + renderSideDrawer();
+  const contentHost = root.querySelector('.tabContent');
+  if (contentHost) {
+    const syncBanner = buildOfflineSyncBannerElement();
+    if (syncBanner) contentHost.prepend(syncBanner);
+  }
   bindScreenEvents();
   enhanceSelects(root);
   if (ui.screen === 'public' && ui.publicTab === 'matches' && ui.matchesSubTab === 'fixtures') {
@@ -2695,6 +2827,22 @@ function bindScreenEvents() {
     });
   });
 
+  document.querySelectorAll('[data-match-poster]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const m = state.matches.find(x => x._docId === btn.dataset.matchPoster);
+      if (!m) return;
+      try {
+        await downloadMatchPosterCard({
+          match: m,
+          liveState: parseLiveMatchState(m),
+          brandLogo: currentLogo()
+        });
+      } catch (_) {
+        showToast('Unable to export match poster');
+      }
+    });
+  });
+
   q('btnDownloadDetailCard')?.addEventListener('click', async () => {
     const p = state.players.find(x => x.id === ui.detailPlayerId);
     if (!p) return;
@@ -2814,7 +2962,9 @@ function bindPlayerPortalEvents() {
     openManagePlayerPinSheet({
       player,
       mode,
+      cloudSyncDefault: isCloudSyncPinEnabled(player.id),
       verifyPassword: verifyPlayerCurrentPassword,
+      onSavePinCloud: savePlayerCloudPinHash,
       onChanged: () => renderApp()
     });
   };
@@ -2822,6 +2972,16 @@ function bindPlayerPortalEvents() {
     if (!needsPlayerEditPin(player.id)) return actionFn();
     openPlayerPinPromptSheet({
       player,
+      biometricAvailable: ui.biometricAvailable,
+      onBiometricUnlock: async () => {
+        await promptBiometricUnlock({
+          title: 'Unlock Profile Editing',
+          subtitle: `${formatTextCase(player.name)} · Verify Biometrics`
+        });
+        unlockEditPinWithBiometrics(player.id);
+        renderApp();
+        return true;
+      },
       onUnlocked: () => {
         renderApp();
         actionFn();
@@ -3135,25 +3295,7 @@ function bindAdminDashboardEvents() {
   document.querySelectorAll('[data-admin-edit-lineup]').forEach(btn => {
     btn.addEventListener('click', () => {
       const l = state.lineups.find(x => x._docId === btn.dataset.adminEditLineup);
-      if (!l) return;
-      openAdminFormSheet({
-        title: 'Edit Playing XI',
-        fields: [
-          { name: 'title', label: 'Title', value: l.title || 'Playing XI', required: true },
-          { name: 'match', label: 'Match / Opponent', value: l.match || '' },
-          { name: 'players', label: '11 Player IDs (comma separated)', type: 'textarea', value: (l.players || []).join(','), rows: 3 },
-          { name: 'subs', label: 'Substitutes (comma separated)', value: (l.subs || []).join(',') }
-        ],
-        onSubmit: async d => {
-          const cleanIds = str => [...new Set(String(str || '').split(',').map(x => x.trim().toUpperCase()).filter(id => /^RDM\d{3}$/.test(id)))];
-          const players = cleanIds(d.players).slice(0, 11);
-          const subs = cleanIds(d.subs).filter(id => !players.includes(id));
-          if (players.length !== 11) throw new Error('Playing XI requires 11 valid Player IDs');
-          await adminUpsertDoc('PlayingXI', l._docId, { title: d.title, match: d.match, players, subs, createdMs: l.createdMs || Date.now() });
-          renderApp();
-          showToast('Playing XI updated');
-        }
-      });
+      if (l) openSmartLineupSheet(l);
     });
   });
 
@@ -3436,6 +3578,168 @@ function openAdminFormSheet(opts) {
   });
 }
 
+function openSmartLineupSheet(existing = null) {
+  const availMap = new Map((state.availability || []).map(a => [a.playerId, String(a.status || '').toUpperCase()]));
+  const availRank = pid => {
+    const st = availMap.get(pid) || '';
+    if (st === 'AVAILABLE') return 0;
+    if (st === 'UNAVAILABLE') return 2;
+    return 1;
+  };
+  const sortedPlayers = [...state.players].sort((a, b) => {
+    const diff = availRank(a.id) - availRank(b.id);
+    if (diff !== 0) return diff;
+    return Number(a.order || 999) - Number(b.order || 999);
+  });
+  const xiSet = new Set(Array.isArray(existing?.players) ? existing.players : []);
+  const subSet = new Set(Array.isArray(existing?.subs) ? existing.subs.filter(id => !xiSet.has(id)) : []);
+  if (!existing && !xiSet.size) {
+    sortedPlayers.filter(p => availMap.get(p.id) !== 'UNAVAILABLE').slice(0, 11).forEach(p => xiSet.add(p.id));
+    sortedPlayers.filter(p => !xiSet.has(p.id) && availMap.get(p.id) !== 'UNAVAILABLE').slice(0, 4).forEach(p => subSet.add(p.id));
+  }
+
+  let titleVal = existing?.title || 'Playing XI';
+  let matchVal = existing?.match || '';
+  let busySave = false;
+
+  const renderBody = () => `
+    <div class="formStack">
+      <label class="fieldBlock"><span>Lineup Title</span><input id="smartXiTitle" value="${escHtml(titleVal)}" required></label>
+      <label class="fieldBlock"><span>Match / Opponent</span><input id="smartXiMatch" value="${escHtml(matchVal)}" placeholder="e.g. RDM vs Mahuawan Strikers"></label>
+      <div class="rdmSmartXiToolbar">
+        <strong class="num" style="font-size:0.82rem;">XI: ${xiSet.size}/11 · Subs: ${subSet.size}/4</strong>
+        <button type="button" class="btnSecondary btnSm" id="btnSmartXiAutoFill">Pick Top 11 Available</button>
+      </div>
+      <div class="rdmSmartXiGrid">
+        ${sortedPlayers.map(p => {
+          const av = availMap.get(p.id) || 'NOT SET';
+          const isXi = xiSet.has(p.id);
+          const isSub = subSet.has(p.id);
+          const avTag = av === 'AVAILABLE' ? 'Available' : av === 'UNAVAILABLE' ? 'Unavailable' : 'Not Set';
+          return `
+            <div class="rdmSmartXiRow${isXi ? ' is-xi' : isSub ? ' is-sub' : ''}">
+              <div class="rdmSmartXiInfo">
+                <strong>${escHtml(formatTextCase(p.name))} <span style="font-weight:500;color:var(--ink-muted);">(${escHtml(p.id)})</span></strong>
+                <small>${escHtml(formatTextCase(p.role))} · ${escHtml(avTag)}</small>
+              </div>
+              <div class="rdmSmartXiPicks">
+                <button type="button" class="rdmXiToggleBtn${isXi ? ' is-active' : ''}" data-smart-xi="${escHtml(p.id)}">XI</button>
+                <button type="button" class="rdmXiToggleBtn${isSub ? ' is-sub-active' : ''}" data-smart-sub="${escHtml(p.id)}">Sub</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+      <div class="equalBtnGrid" style="margin-top:8px;">
+        <button type="button" class="btnPrimary btnSm" id="btnSmartXiSave">${existing ? 'Update Playing XI' : 'Publish Playing XI'}</button>
+        <button type="button" class="btnSecondary btnSm" id="btnSmartXiCancel">Cancel</button>
+      </div>
+    </div>
+  `;
+
+  openCustomSheet({
+    title: existing ? 'Smart Playing XI · Edit' : 'Smart Playing XI Selector',
+    subtitle: 'Players sorted by Match Availability — pick 11 XI + up to 4 Subs',
+    wide: true,
+    bodyHtml: renderBody(),
+    onReady: (overlay, close) => {
+      const bodyEl = overlay.querySelector('.customSheetBody');
+      const refresh = () => {
+        titleVal = bodyEl.querySelector('#smartXiTitle')?.value ?? titleVal;
+        matchVal = bodyEl.querySelector('#smartXiMatch')?.value ?? matchVal;
+        bodyEl.innerHTML = renderBody();
+        bind();
+      };
+      const bind = () => {
+        bodyEl.querySelector('#btnSmartXiAutoFill')?.addEventListener('click', () => {
+          xiSet.clear();
+          subSet.clear();
+          sortedPlayers.filter(p => availMap.get(p.id) !== 'UNAVAILABLE').slice(0, 11).forEach(p => xiSet.add(p.id));
+          sortedPlayers.filter(p => !xiSet.has(p.id) && availMap.get(p.id) !== 'UNAVAILABLE').slice(0, 4).forEach(p => subSet.add(p.id));
+          refresh();
+        });
+        bodyEl.querySelectorAll('[data-smart-xi]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.smartXi;
+            if (xiSet.has(id)) {
+              xiSet.delete(id);
+            } else {
+              if (xiSet.size >= 11) {
+                showToast('Playing XI already has 11 players');
+                return;
+              }
+              subSet.delete(id);
+              xiSet.add(id);
+            }
+            refresh();
+          });
+        });
+        bodyEl.querySelectorAll('[data-smart-sub]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.smartSub;
+            if (subSet.has(id)) {
+              subSet.delete(id);
+            } else {
+              if (subSet.size >= 4) {
+                showToast('Maximum 4 substitutes allowed');
+                return;
+              }
+              xiSet.delete(id);
+              subSet.add(id);
+            }
+            refresh();
+          });
+        });
+        bodyEl.querySelector('#btnSmartXiCancel')?.addEventListener('click', close);
+        bodyEl.querySelector('#btnSmartXiSave')?.addEventListener('click', async () => {
+          if (busySave) return;
+          const cleanTitle = String(bodyEl.querySelector('#smartXiTitle')?.value || 'Playing XI').trim() || 'Playing XI';
+          const cleanMatch = String(bodyEl.querySelector('#smartXiMatch')?.value || '').trim();
+          const players = sortedPlayers.map(p => p.id).filter(id => xiSet.has(id)).slice(0, 11);
+          const subs = sortedPlayers.map(p => p.id).filter(id => subSet.has(id) && !players.includes(id)).slice(0, 4);
+          if (players.length !== 11) {
+            showToast(`Select 11 players for Playing XI (${players.length}/11 selected)`);
+            return;
+          }
+          busySave = true;
+          try {
+            await adminUpsertDoc('PlayingXI', existing?._docId || null, {
+              title: cleanTitle,
+              match: cleanMatch,
+              players,
+              subs,
+              createdMs: existing?.createdMs || Date.now()
+            });
+            close();
+            renderApp();
+            showToast(existing ? 'Playing XI updated' : 'Playing XI published');
+          } catch (err) {
+            if (isPermissionDeniedError(err)) {
+              openConnectCloudSyncSheet(async () => {
+                await adminUpsertDoc('PlayingXI', existing?._docId || null, {
+                  title: cleanTitle,
+                  match: cleanMatch,
+                  players,
+                  subs,
+                  createdMs: existing?.createdMs || Date.now()
+                });
+                close();
+                renderApp();
+                showToast(existing ? 'Playing XI updated' : 'Playing XI published');
+              });
+            } else {
+              showToast(err?.message || 'Unable to save Playing XI');
+            }
+          } finally {
+            busySave = false;
+          }
+        });
+      };
+      bind();
+    }
+  });
+}
+
 function handleAdminMatchModal(existing = null) {
   openAdminFormSheet({
     title: existing ? 'Edit Match' : 'Add Match / Result',
@@ -3563,24 +3867,7 @@ function handleAdminCreateAction(action) {
   }
 
   if (action === 'addLineup') {
-    return openAdminFormSheet({
-      title: 'Publish Playing XI',
-      fields: [
-        { name: 'title', label: 'Title', value: 'Playing XI', required: true },
-        { name: 'match', label: 'Match / Opponent' },
-        { name: 'players', label: '11 Player IDs (comma separated)', type: 'textarea', value: 'RDM001,RDM002,RDM003,RDM004,RDM005,RDM006,RDM007,RDM008,RDM009,RDM010,RDM011', rows: 3 },
-        { name: 'subs', label: 'Substitutes (comma separated)', value: 'RDM012,RDM013,RDM014,RDM015' }
-      ],
-      onSubmit: async d => {
-        const cleanIds = str => [...new Set(String(str || '').split(',').map(x => x.trim().toUpperCase()).filter(id => /^RDM\d{3}$/.test(id)))];
-        const players = cleanIds(d.players).slice(0, 11);
-        const subs = cleanIds(d.subs).filter(id => !players.includes(id));
-        if (players.length !== 11) throw new Error('Playing XI requires 11 valid Player IDs');
-        await adminUpsertDoc('PlayingXI', null, { title: d.title, match: d.match, players, subs, createdMs: Date.now() });
-        renderApp();
-        showToast('Playing XI published');
-      }
-    });
+    return openSmartLineupSheet(null);
   }
 
   if (action === 'addHonour') {
@@ -4098,8 +4385,9 @@ function openLiveScorecardSheet(docId) {
         <button type="button" class="segTab ${activeTab === 'balls' ? 'active' : ''}" data-live-sc-tab="balls">Balls</button>
       </div>
       ${tabHtml}
-      <div class="liveActionBar" style="margin-top:12px;justify-content:space-between;">
+      <div class="liveActionBar" style="margin-top:12px;">
         <button type="button" class="btnSecondary btnSm" data-sheet-share-scorecard>Share Scorecard</button>
+        ${(classifyMatchStatus(m) === 'COMPLETED' || m.ourScore || m.oppScore) ? `<button type="button" class="btnSecondary btnSm" data-sheet-match-poster>Result Poster</button>` : ''}
         ${isVerifiedAdmin() ? `<button type="button" class="btnPrimary btnSm" data-sheet-open-scorer>Open Live Scorer</button>` : ''}
       </div>
     `;
@@ -4136,6 +4424,15 @@ function openLiveScorecardSheet(docId) {
         bodyEl.querySelector('[data-sheet-share-scorecard]')?.addEventListener('click', () => {
           const cur = getMatch();
           if (cur) shareMatchSummaryCard(cur, computeLiveMatchStrategy(cur));
+        });
+        bodyEl.querySelector('[data-sheet-match-poster]')?.addEventListener('click', async () => {
+          const cur = getMatch();
+          if (!cur) return;
+          try {
+            await downloadMatchPosterCard({ match: cur, liveState: parseLiveMatchState(cur), brandLogo: currentLogo() });
+          } catch (_) {
+            showToast('Unable to export match poster');
+          }
         });
         bodyEl.querySelector('[data-sheet-open-scorer]')?.addEventListener('click', () => {
           close();
@@ -4502,8 +4799,15 @@ function openLiveScorerSheet(initialDocId = '') {
             </label>
             <label class="fieldBlock"><span>Player of the Match</span><input id="scrFinishPotm" list="rdmScorerPlayers" value="${escHtml(m.potm || '')}" placeholder="e.g. Rehan Akhtar"></label>
           </div>
+          ${!(m.statsSynced || (() => { try { return localStorage.getItem(`rdm_apk_stats_synced_${activeDocId}`) === '1'; } catch { return false; } })()) ? `
+            <label class="checkboxField" style="margin:10px 0 8px;">
+              <input type="checkbox" id="scrFinishAutoSync" checked>
+              <span>Auto-Sync Batting &amp; Bowling Stats to PlayerStats</span>
+            </label>
+          ` : `<p class="sectionSub" style="margin:8px 0;color:var(--success-text);font-weight:700;">Career stats already synced for this match.</p>`}
           <div class="liveActionBar">
             <button type="button" class="btnPrimary btnSm" id="btnScrConfirmFinish">Save &amp; Finish Match</button>
+            <button type="button" class="btnSecondary btnSm" id="btnScrFinishPoster">Result Poster</button>
             <button type="button" class="btnSecondary btnSm" data-close-subpanel>Cancel</button>
           </div>
         </div>
@@ -4823,13 +5127,47 @@ function openLiveScorerSheet(initialDocId = '') {
           subPanel = subPanel === 'FINISH' ? '' : 'FINISH';
           refreshView();
         });
+        bodyEl.querySelector('#btnScrFinishPoster')?.addEventListener('click', async () => {
+          try {
+            await downloadMatchPosterCard({ match: cur, liveState: ensureLiveObj(cur), brandLogo: currentLogo() });
+          } catch (_) {
+            showToast('Unable to export match poster');
+          }
+        });
         bodyEl.querySelector('#btnScrConfirmFinish')?.addEventListener('click', async () => {
           const live = ensureLiveObj(cur);
           const resVal = bodyEl.querySelector('#scrFinishResult')?.value || '';
           const potmVal = bodyEl.querySelector('#scrFinishPotm')?.value?.trim() || '';
+          const autoSyncChecked = Boolean(bodyEl.querySelector('#scrFinishAutoSync')?.checked);
+          let alreadySynced = Boolean(cur.statsSynced);
+          try {
+            if (!alreadySynced && localStorage.getItem(`rdm_apk_stats_synced_${activeDocId}`) === '1') alreadySynced = true;
+          } catch (_) {}
           subPanel = '';
-          await commitLive(live, { complete: true, result: resVal, potm: potmVal });
-          close();
+          const patch = buildMatchLivePatch(cur, live, { complete: true, result: resVal, potm: potmVal });
+          if (autoSyncChecked && !alreadySynced) {
+            patch.statsSynced = true;
+            patch.note = cur.note || '';
+          }
+          try {
+            await adminSaveLiveMatch(activeDocId, patch);
+            if (autoSyncChecked && !alreadySynced) {
+              const plan = computeAutoStatsSyncPlan({ match: cur, liveState: live, players: state.players, stats: state.stats });
+              for (const u of plan) {
+                await adminUpsertDoc('PlayerStats', u.playerId, u.payload);
+              }
+              try { localStorage.setItem(`rdm_apk_stats_synced_${activeDocId}`, '1'); } catch (_) {}
+              if (plan.length) showToast(`Match finished · ${plan.length} player stats synced!`);
+              else showToast('Match completed & synced live!');
+            } else {
+              showToast('Match completed & synced live!');
+            }
+            renderApp();
+            close();
+          } catch (err) {
+            if (isPermissionDeniedError(err)) openConnectCloudSyncSheet(() => refreshView());
+            else showToast(err?.message || 'Unable to finish match');
+          }
         });
 
         bodyEl.querySelector('#btnScrShare')?.addEventListener('click', () => {
@@ -4975,6 +5313,9 @@ async function bootstrap() {
   });
 
   await initNativeShell(handleHardwareBack);
+  canUseBiometricUnlock().then(avail => {
+    ui.biometricAvailable = Boolean(avail);
+  }).catch(() => {});
 
   window.addEventListener('rdm-pwa-ready', () => {
     if ((ui.screen === 'public' && ui.publicTab === 'more') || (ui.screen === 'subpage' && ui.morePage === 'download')) {
@@ -5074,11 +5415,20 @@ async function bootstrap() {
   });
 
   window.addEventListener('online', () => {
+    flushPendingSyncQueue().catch(() => {});
     loadClubData().then(() => {
       syncRealtimeNotifications(state).catch(() => {});
       if (!hasOpenOverlay()) renderApp();
       else pendingRealtimeRender = true;
     }).catch(() => {});
+  });
+
+  window.addEventListener('offline', () => {
+    if (!hasOpenOverlay()) renderApp();
+  });
+
+  window.addEventListener('rdm-sync-queue-changed', () => {
+    if (!hasOpenOverlay()) renderApp();
   });
 
   window.addEventListener('rdm-overlay-closed', () => {

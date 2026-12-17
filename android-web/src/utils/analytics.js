@@ -656,3 +656,204 @@ export function renderMatchTrendD3(chartWrap, stats) {
     hideTip();
   });
 }
+
+export function parseLast5Form(last5Str) {
+  return String(last5Str || '')
+    .split(/[\s,|/]+/)
+    .map(s => s.trim())
+    .filter(Boolean)
+    .slice(-5);
+}
+
+export function computePlayerMilestones({ stat, potmCount = 0 } = {}) {
+  const st = stat || {};
+  const list = [];
+  const runs = xnum(st.runs);
+  const hs = xnum(st.highScore);
+  const balls = xnum(st.ballsFaced);
+  const fours = xnum(st.fours);
+  const sixes = xnum(st.sixes);
+  const fifties = xnum(st.fifties);
+  const hundreds = xnum(st.hundreds);
+  const wickets = xnum(st.wickets);
+  const econ = xnum(st.economy);
+  const sr = xnum(st.strikeRate) || (balls > 0 ? Math.round((runs / balls) * 1000) / 10 : 0);
+  const potm = xnum(potmCount);
+
+  if (hundreds > 0 || hs >= 100) list.push({ label: '100+ Club', tone: 'gold' });
+  else if (fifties > 0 || hs >= 50) list.push({ label: `${Math.max(fifties, 1)}× 50+ Knock`, tone: 'gold' });
+  if (wickets >= 5) list.push({ label: `${wickets} Wicket Haul`, tone: 'gold' });
+  else if (wickets >= 3) list.push({ label: `${wickets} Wickets`, tone: 'accent' });
+  if (potm > 0) list.push({ label: `${potm}× POTM Winner`, tone: 'gold' });
+  if (sr >= 150 && (runs >= 20 || balls >= 10)) list.push({ label: `SR ${sr} Blaster`, tone: 'accent' });
+  if (fours + sixes >= 8) list.push({ label: `Boundary Blitz (${fours}×4 / ${sixes}×6)`, tone: 'neutral' });
+  if (econ > 0 && econ <= 6.5 && wickets >= 1) list.push({ label: `Economical (${econ})`, tone: 'accent' });
+  if (xnum(st.runOuts) >= 2) list.push({ label: `${xnum(st.runOuts)} Run Outs`, tone: 'neutral' });
+  return list;
+}
+
+function buildGroupedMatchBreakdown(matches, getKey) {
+  const map = new Map();
+  (Array.isArray(matches) ? matches : []).forEach(m => {
+    const label = String(getKey(m) || '').trim();
+    if (!label) return;
+    const key = label.toLowerCase();
+    const st = classifyMatchStatus(m);
+    if (st === 'CANCELLED') return;
+    const outcome = classifyMatchOutcome(m);
+    const cur = map.get(key) || { name: label, played: 0, won: 0, lost: 0, tied: 0, nr: 0, runsFor: 0, runsAgainst: 0 };
+    if (label.length > cur.name.length) cur.name = label;
+    if (st === 'COMPLETED' || outcome) {
+      cur.played++;
+      if (outcome === 'WIN') cur.won++;
+      else if (outcome === 'LOSS') cur.lost++;
+      else if (outcome === 'TIE') cur.tied++;
+      else if (outcome === 'NO_RESULT') cur.nr++;
+    }
+    const ourP = parseCricketScore(m.ourScore);
+    const oppP = parseCricketScore(m.oppScore);
+    if (ourP) cur.runsFor += ourP.runs;
+    if (oppP) cur.runsAgainst += oppP.runs;
+    map.set(key, cur);
+  });
+  return Array.from(map.values())
+    .filter(r => r.played > 0)
+    .map(r => {
+      const dec = r.won + r.lost + r.tied;
+      const winPct = dec > 0 ? Math.round((r.won / dec) * 1000) / 10 : 0;
+      return { ...r, winPct };
+    })
+    .sort((a, b) => (b.played - a.played) || (b.won - a.won) || a.name.localeCompare(b.name));
+}
+
+export function computeOpponentBreakdown(matches) {
+  return buildGroupedMatchBreakdown(matches, m => m.opponent || '');
+}
+
+export function computeGroundBreakdown(matches) {
+  return buildGroupedMatchBreakdown(matches, m => m.venueName || m.venue || '');
+}
+
+export function computeAutoStatsSyncPlan({ match = {}, liveState = null, stats = [], players = [] } = {}) {
+  const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const findPlayer = rawName => {
+    const k = norm(rawName);
+    if (!k) return null;
+    return (players || []).find(p => norm(p.id) === k || norm(p.name) === k)
+      || (players || []).find(p => k.includes(norm(p.name)) || norm(p.name).includes(k))
+      || null;
+  };
+  const findStat = playerId => (stats || []).find(s => s.playerId === playerId) || {};
+  const perPlayer = new Map();
+  const ensure = player => {
+    if (!player) return null;
+    if (!perPlayer.has(player.id)) {
+      const prev = findStat(player.id);
+      perPlayer.set(player.id, {
+        player,
+        prev,
+        matchRuns: 0,
+        matchBalls: 0,
+        matchFours: 0,
+        matchSixes: 0,
+        matchWkts: 0,
+        matchBowlBalls: 0,
+        matchBowlRuns: 0,
+        batted: false,
+        bowled: false
+      });
+    }
+    return perPlayer.get(player.id);
+  };
+
+  const btRows = Array.isArray(liveState?.bt?.R) ? liveState.bt.R : [];
+  btRows.forEach(row => {
+    const p = findPlayer(row?.n);
+    const entry = ensure(p);
+    if (!entry) return;
+    entry.batted = true;
+    entry.matchRuns += xnum(row.r);
+    entry.matchBalls += xnum(row.b);
+    entry.matchFours += xnum(row.f4);
+    entry.matchSixes += xnum(row.f6);
+  });
+
+  const bwRows = Array.isArray(liveState?.bw?.R) ? liveState.bw.R : [];
+  bwRows.forEach(row => {
+    const p = findPlayer(row?.n);
+    const entry = ensure(p);
+    if (!entry) return;
+    entry.bowled = true;
+    entry.matchWkts += xnum(row.w);
+    entry.matchBowlBalls += xnum(row.b);
+    entry.matchBowlRuns += xnum(row.r);
+  });
+
+  const parseBestBowl = str => {
+    const m = String(str || '').match(/(\d+)\s*[\/\-]\s*(\d+)/);
+    return m ? { w: Number(m[1]) || 0, r: Number(m[2]) || 0 } : null;
+  };
+
+  const updates = [];
+  perPlayer.forEach(entry => {
+    if (!entry.batted && !entry.bowled) return;
+    const prev = entry.prev || {};
+    const nextMatches = xnum(prev.matches) + 1;
+    const nextRuns = xnum(prev.runs) + entry.matchRuns;
+    const nextBalls = xnum(prev.ballsFaced) + entry.matchBalls;
+    const nextFours = xnum(prev.fours) + entry.matchFours;
+    const nextSixes = xnum(prev.sixes) + entry.matchSixes;
+    const nextWkts = xnum(prev.wickets) + entry.matchWkts;
+    const nextFifties = xnum(prev.fifties) + (entry.matchRuns >= 50 && entry.matchRuns < 100 ? 1 : 0);
+    const nextHundreds = xnum(prev.hundreds) + (entry.matchRuns >= 100 ? 1 : 0);
+    const nextHighScore = Math.max(xnum(prev.highScore), entry.matchRuns);
+    const nextSr = nextBalls > 0 ? Math.round((nextRuns / nextBalls) * 1000) / 10 : xnum(prev.strikeRate);
+
+    let bestBowling = String(prev.bestBowling || '').trim();
+    if (entry.bowled) {
+      const curBest = parseBestBowl(bestBowling);
+      if (!curBest || entry.matchWkts > curBest.w || (entry.matchWkts === curBest.w && entry.matchBowlRuns < curBest.r)) {
+        bestBowling = `${entry.matchWkts}/${entry.matchBowlRuns}`;
+      }
+    }
+
+    let nextEcon = xnum(prev.economy);
+    if (entry.bowled && entry.matchBowlBalls > 0) {
+      const mEcon = Math.round((entry.matchBowlRuns / (entry.matchBowlBalls / 6)) * 100) / 100;
+      nextEcon = nextEcon > 0 ? Math.round(((nextEcon + mEcon) / 2) * 100) / 100 : mEcon;
+    }
+
+    const prevForm = parseLast5Form(prev.last5);
+    const latestToken = entry.batted
+      ? (entry.matchWkts > 0 ? `${entry.matchRuns}r/${entry.matchWkts}w` : String(entry.matchRuns))
+      : `${entry.matchWkts}/${entry.matchBowlRuns}`;
+    const nextForm = [...prevForm, latestToken].slice(-5).join(', ');
+
+    updates.push({
+      playerId: entry.player.id,
+      playerName: entry.player.name,
+      summary: `${entry.batted ? `${entry.matchRuns}(${entry.matchBalls})` : ''}${entry.batted && entry.bowled ? ' · ' : ''}${entry.bowled ? `${entry.matchWkts}/${entry.matchBowlRuns}` : ''}`,
+      payload: {
+        playerId: entry.player.id,
+        matches: nextMatches,
+        runs: nextRuns,
+        ballsFaced: nextBalls,
+        highScore: nextHighScore,
+        fours: nextFours,
+        sixes: nextSixes,
+        fifties: nextFifties,
+        hundreds: nextHundreds,
+        wickets: nextWkts,
+        runOuts: xnum(prev.runOuts),
+        strikeRate: nextSr,
+        economy: nextEcon,
+        bestBowling,
+        last5: nextForm,
+        season: String(prev.season || match.season || new Date().getFullYear()),
+        updatedMs: Date.now()
+      }
+    });
+  });
+
+  return updates;
+}

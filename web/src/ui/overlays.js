@@ -5,6 +5,7 @@ import {
   formatTextCase,
   resolvePlayerImage
 } from '../data/club.js';
+import { drawQrOnCanvas } from '../utils/qr.js';
 
 let activeModalStack = [];
 let deferredInstallPrompt = null;
@@ -127,6 +128,27 @@ export function openConfirmSheet({ title, message, confirmLabel = 'Confirm', dan
       showToast(err?.message || 'Action failed');
     }
   };
+}
+
+export function openCustomSheet({ title, subtitle = '', bodyHtml = '', onReady }) {
+  const overlay = document.createElement('div');
+  overlay.className = 'modalOverlay';
+  overlay.innerHTML = `
+    <div class="modalCard" role="dialog" aria-modal="true">
+      <div class="modalHeader" style="margin-bottom:12px;">
+        <div>
+          <h3>${escHtml(title)}</h3>
+          ${subtitle ? `<p class="modalSub">${escHtml(subtitle)}</p>` : ''}
+        </div>
+      </div>
+      <div class="customSheetBody">${bodyHtml}</div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  const close = registerModal(overlay);
+  overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
+  onReady?.(overlay, close);
+  return close;
 }
 
 export function openFormSheet({ title, subtitle = '', fields, submitLabel = 'Save', onSubmit }) {
@@ -449,12 +471,19 @@ export async function downloadPlayerProfileCard({ player, brandLogo }) {
   ctx.font = '600 20px "Plus Jakarta Sans", sans-serif';
   ctx.fillText(formatTextCase(player.detail || '').slice(0, 66), W / 2, 872);
 
+  try {
+    const qrUrl = `${CLUB_INFO.websiteUrl}#player=${encodeURIComponent(player.id || '')}`;
+    roundRect(838, 1094, 134, 134, 16, '#FFFFFF', '#E2E6ED');
+    drawQrOnCanvas(ctx, qrUrl, 846, 1102, 118, { fg: '#0F172A', bg: '#FFFFFF', quietModules: 2 });
+  } catch (_) {}
+
+  ctx.textAlign = 'left';
   ctx.fillStyle = '#C81E2B';
   ctx.font = '700 18px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('ONE TEAM · ONE DREAM · ONE DOMINATION', W / 2, 1234);
+  ctx.fillText('ONE TEAM · ONE DREAM · ONE DOMINATION', 120, 1168);
   ctx.fillStyle = '#64748B';
   ctx.font = '600 15px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('RDM OFFICIAL · PLAYER IDENTITY CARD', W / 2, 1266);
+  ctx.fillText('RDM OFFICIAL · SCAN QR FOR LIVE PROFILE', 120, 1202);
 
   const fileName = `${player.id}-${String(player.name || 'PLAYER').replace(/\s+/g, '-')}-RDM-CARD.png`;
   const dataUrl = c.toDataURL('image/png');
@@ -465,4 +494,138 @@ export async function downloadPlayerProfileCard({ player, brandLogo }) {
   a.click();
   a.remove();
   showToast('Player card downloaded');
+}
+
+export async function downloadMatchPosterCard({ match, liveState = null, brandLogo = '' }) {
+  if (!match) return;
+  const W = 1080;
+  const H = 1350;
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const ctx = c.getContext('2d');
+
+  const roundRect = (x, y, w, h, r, fill, stroke) => {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
+  };
+
+  ctx.fillStyle = '#11131A';
+  ctx.fillRect(0, 0, W, H);
+  roundRect(38, 38, W - 76, H - 76, 36, '#FFFFFF', '#E2E6ED');
+
+  const heroX = 64, heroY = 64, heroW = W - 128, heroH = 400;
+  roundRect(heroX, heroY, heroW, heroH, 28, '#1E0D15', null);
+
+  let logo = null;
+  try {
+    logo = await new Promise((res, rej) => {
+      const im = new Image();
+      im.crossOrigin = 'anonymous';
+      im.onload = () => res(im);
+      im.onerror = rej;
+      im.src = brandLogo || CLUB_INFO.logoPath;
+    });
+  } catch (_) {}
+  if (logo) ctx.drawImage(logo, heroX + 32, heroY + 28, 52, 52);
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 22px "Outfit", "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('REHAN DOMINATORS MAHUAWAN', heroX + 98, heroY + 52);
+  ctx.fillStyle = 'rgba(255,255,255,0.72)';
+  ctx.font = '600 14px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('OFFICIAL MATCH RESULT POSTER', heroX + 98, heroY + 76);
+
+  const oppName = formatTextCase(match.opponent || 'Opponent XI').slice(0, 24);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '800 34px "Outfit", "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(`RDM vs ${oppName}`, W / 2, heroY + 158);
+
+  const scW = (heroW - 76) / 2;
+  roundRect(heroX + 26, heroY + 190, scW, 118, 20, 'rgba(255,255,255,0.08)', 'rgba(255,255,255,0.2)');
+  roundRect(heroX + 50 + scW, heroY + 190, scW, 118, 20, 'rgba(255,255,255,0.08)', 'rgba(255,255,255,0.2)');
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '800 42px "JetBrains Mono", monospace';
+  ctx.fillText(String(match.ourScore || '—'), heroX + 26 + scW / 2, heroY + 262);
+  ctx.fillText(String(match.oppScore || '—'), heroX + 50 + scW + scW / 2, heroY + 262);
+
+  const resText = formatTextCase([match.result, match.margin].filter(Boolean).join(' · ') || match.matchStatus || 'Completed');
+  roundRect(heroX + 26, heroY + 328, heroW - 52, 48, 14, 'rgba(225,29,72,0.24)', 'rgba(251,113,133,0.45)');
+  ctx.fillStyle = '#FECDD3';
+  ctx.font = '700 20px "Outfit", sans-serif';
+  ctx.fillText(resText.slice(0, 56), W / 2, heroY + 359);
+
+  let curY = heroY + heroH + 28;
+  const colW = (heroW - 22) / 2;
+  roundRect(heroX, curY, colW, 440, 24, '#F6F7FA', '#E4E6EE');
+  roundRect(heroX + colW + 22, curY, colW, 440, 24, '#F6F7FA', '#E4E6EE');
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#0F172A';
+  ctx.font = '700 22px "Outfit", sans-serif';
+  ctx.fillText('RDM Top Batters', heroX + 24, curY + 46);
+  ctx.fillText('RDM Top Bowlers', heroX + colW + 46, curY + 46);
+
+  const batList = [...(liveState?.bt?.R || [])].filter(x => x && x.n).sort((a, b) => Number(b.r || 0) - Number(a.r || 0)).slice(0, 3);
+  const bowlList = [...(liveState?.bw?.R || [])].filter(x => x && x.n).sort((a, b) => Number(b.w || 0) - Number(a.w || 0)).slice(0, 3);
+  for (let i = 0; i < 3; i++) {
+    const ry = curY + 76 + i * 108;
+    roundRect(heroX + 20, ry, colW - 40, 92, 16, '#FFFFFF', '#E4E6EE');
+    if (batList[i]) {
+      ctx.fillStyle = '#0F172A';
+      ctx.font = '700 18px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(formatTextCase(batList[i].n).slice(0, 20), heroX + 34, ry + 38);
+      ctx.fillStyle = '#C81E2B';
+      ctx.font = '700 22px "JetBrains Mono", monospace';
+      ctx.fillText(`${Number(batList[i].r || 0)}(${Number(batList[i].b || 0)})`, heroX + 34, ry + 70);
+    }
+    const bx = heroX + colW + 42;
+    roundRect(bx, ry, colW - 40, 92, 16, '#FFFFFF', '#E4E6EE');
+    if (bowlList[i]) {
+      ctx.fillStyle = '#0F172A';
+      ctx.font = '700 18px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(formatTextCase(bowlList[i].n).slice(0, 20), bx + 14, ry + 38);
+      ctx.fillStyle = '#0F172A';
+      ctx.font = '700 22px "JetBrains Mono", monospace';
+      ctx.fillText(`${Number(bowlList[i].w || 0)}/${Number(bowlList[i].r || 0)}`, bx + 14, ry + 70);
+    }
+  }
+
+  curY += 468;
+  roundRect(heroX, curY, heroW, 100, 20, '#FFFBEB', '#FCD34D');
+  ctx.fillStyle = '#B45309';
+  ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('PLAYER OF THE MATCH', heroX + 24, curY + 34);
+  ctx.fillStyle = '#0F172A';
+  ctx.font = '700 26px "Outfit", sans-serif';
+  ctx.fillText(match.potm ? `★ ${formatTextCase(match.potm)}` : 'Rehan Dominators Mahuawan', heroX + 24, curY + 72);
+
+  try {
+    roundRect(heroX + heroW - 134, curY + 130, 124, 124, 14, '#FFFFFF', '#D4D4DD');
+    drawQrOnCanvas(ctx, `${CLUB_INFO.websiteUrl}#matches`, heroX + heroW - 126, curY + 138, 108, { fg: '#0F172A', bg: '#FFFFFF', quietModules: 2 });
+  } catch (_) {}
+
+  ctx.fillStyle = '#C81E2B';
+  ctx.font = '700 18px "Outfit", sans-serif';
+  ctx.fillText('ONE TEAM · ONE DREAM · ONE DOMINATION', heroX + 12, curY + 184);
+  ctx.fillStyle = '#64748B';
+  ctx.font = '600 14px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('Scan QR for live match scoreboard & tournament standings', heroX + 12, curY + 216);
+
+  const fileName = `RDM-vs-${String(match.opponent || 'Match').replace(/[^a-zA-Z0-9]+/g, '-')}-Poster.png`;
+  const a = document.createElement('a');
+  a.href = c.toDataURL('image/png');
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  showToast('Match poster downloaded');
 }

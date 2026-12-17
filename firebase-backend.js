@@ -22,6 +22,7 @@ let rdmRealtimeActive = false;
 let rdmRealtimeTimer = null;
 
 const RDM_BEST_MARKER_RE = /\s*\[\[RDM_BEST\]\]\s*/g;
+const RDM_STATS_SYNCED_MARKER_RE = /\s*\[\[RDM_STATS_SYNCED\]\]\s*/g;
 const RDM_ALLOWED_FIELDS = {
   TeamPlayers: ['id', 'name', 'role', 'detail', 'jersey', 'image', 'order', 'active', 'nick', 'bio', 'socials', 'pass', 'createdMs', 'updatedMs', 'updatedAt'],
   PlayerProfiles: ['playerId', 'name', 'role', 'detail', 'jersey', 'nick', 'bio', 'image', 'socials', 'updatedMs', 'updatedAt'],
@@ -67,14 +68,19 @@ const RDM_ALLOWED_FIELDS = {
 };
 
 function rdmCleanBestMarker(note) {
-  return String(note ?? '').replace(RDM_BEST_MARKER_RE, ' ').replace(/[ \t]+\n/g, '\n').trim();
+  return String(note ?? '').replace(RDM_BEST_MARKER_RE, ' ').replace(RDM_STATS_SYNCED_MARKER_RE, ' ').replace(/[ \t]+\n/g, '\n').trim();
 }
 function rdmDocData(d) {
   const raw = d.data() || {};
   const out = { ...raw, _docId: d.id };
-  if (typeof out.note === 'string' && /\[\[RDM_BEST\]\]/.test(out.note)) {
-    out.isBestMatch = true;
-    out.bestMatch = true;
+  if (typeof out.note === 'string' && (/\[\[RDM_BEST\]\]/.test(out.note) || /\[\[RDM_STATS_SYNCED\]\]/.test(out.note))) {
+    if (/\[\[RDM_BEST\]\]/.test(out.note)) {
+      out.isBestMatch = true;
+      out.bestMatch = true;
+    }
+    if (/\[\[RDM_STATS_SYNCED\]\]/.test(out.note)) {
+      out.statsSynced = true;
+    }
     out.note = rdmCleanBestMarker(out.note);
   }
   return out;
@@ -111,13 +117,17 @@ function rdmPrepareFirestorePayload(collection, rawObj, { includeTimestamp = tru
   const base = rdmStripDocMeta(rawObj);
   if (collection === 'Matches') {
     const wantsBest = base.isBestMatch === true || base.bestMatch === true || String(base.isBestMatch || '').toUpperCase() === 'YES';
-    const hasFlag = 'isBestMatch' in base || 'bestMatch' in base;
-    if (hasFlag || (typeof base.note === 'string' && /\[\[RDM_BEST\]\]/.test(base.note))) {
-      const cleaned = rdmCleanBestMarker(base.note || '');
-      base.note = wantsBest ? `${cleaned}${cleaned ? ' ' : ''}[[RDM_BEST]]`.slice(0, 4000) : cleaned.slice(0, 4000);
+    const wantsStatsSynced = base.statsSynced === true || (typeof base.note === 'string' && /\[\[RDM_STATS_SYNCED\]\]/.test(base.note));
+    const hasFlag = 'isBestMatch' in base || 'bestMatch' in base || 'statsSynced' in base;
+    if (hasFlag || (typeof base.note === 'string' && (/\[\[RDM_BEST\]\]/.test(base.note) || /\[\[RDM_STATS_SYNCED\]\]/.test(base.note)))) {
+      let cleaned = rdmCleanBestMarker(base.note || '');
+      if (wantsBest) cleaned = `${cleaned}${cleaned ? ' ' : ''}[[RDM_BEST]]`;
+      if (wantsStatsSynced) cleaned = `${cleaned}${cleaned ? ' ' : ''}[[RDM_STATS_SYNCED]]`;
+      base.note = cleaned.slice(0, 4000);
     }
     delete base.isBestMatch;
     delete base.bestMatch;
+    delete base.statsSynced;
     if (typeof base.opponent === 'string') base.opponent = base.opponent.slice(0, 160);
     if (typeof base.note === 'string') base.note = base.note.slice(0, 4000);
     if (typeof base.batting === 'string') base.batting = base.batting.slice(0, 8000);
@@ -178,6 +188,7 @@ function rdmRefresh() {
   render();
   if (session?.mode === 'player') renderProfile();
   window.renderAdmin?.();
+  window.rdmRenderOfflineQueueBar?.();
 }
 
 function rdmScheduleRefresh() {
@@ -331,21 +342,27 @@ function rdmMergePlayersAndProfiles(teamDocs, profileDocs) {
     const mapped = teamDocs
       .filter(p => p.active !== false && !removedSet.has(p.id || p._docId))
       .sort((a, b) => (a.order || 999) - (b.order || 999))
-      .map(p => ({
-        id: p.id || p._docId,
-        name: p.name || '',
-        role: p.role || '',
-        detail: p.detail || '',
-        image: rdmStaticPlayerImage(p.image) ? '' : (p.image || ''),
-        jersey: p.jersey || '',
-        nick: p.nick || '',
-        bio: p.bio || '',
-        socials: Array.isArray(p.socials) ? p.socials : [],
-        order: p.order || 999,
-        active: p.active !== false,
-        updatedMs: Number(p.updatedMs || 0),
-        _docId: p._docId
-      }));
+      .map(p => {
+        const pid = p.id || p._docId;
+        if ('pass' in p) {
+          try { window.rdmHydrateCloudEditPin?.(pid, p.pass); } catch (_) {}
+        }
+        return {
+          id: pid,
+          name: p.name || '',
+          role: p.role || '',
+          detail: p.detail || '',
+          image: rdmStaticPlayerImage(p.image) ? '' : (p.image || ''),
+          jersey: p.jersey || '',
+          nick: p.nick || '',
+          bio: p.bio || '',
+          socials: Array.isArray(p.socials) ? p.socials : [],
+          order: p.order || 999,
+          active: p.active !== false,
+          updatedMs: Number(p.updatedMs || 0),
+          _docId: p._docId
+        };
+      });
     D.players = mapped;
   }
   if (Array.isArray(o.extraPlayers)) {
@@ -559,9 +576,86 @@ async function rdmFlushPendingOverrides() {
     });
   } finally {
     rdmFlushingOverrides = false;
+    window.rdmRenderOfflineQueueBar?.();
   }
 }
 window.rdmFlushPendingOverrides = rdmFlushPendingOverrides;
+
+window.rdmSavePlayerCloudPinHash = async function (playerId, encodedToken) {
+  const pid = String(playerId || '').trim().toUpperCase();
+  if (!pid) return false;
+  const payload = { id: pid, pass: String(encodedToken || ''), updatedMs: Date.now() };
+  try {
+    await rdmDB.collection(RCOL.players).doc(pid).set(rdmPrepareFirestorePayload(RCOL.players, payload), { merge: true });
+    rdmSetOverrides(o => {
+      if (o.cloudPins && pid in o.cloudPins) delete o.cloudPins[pid];
+    });
+    window.rdmRenderOfflineQueueBar?.();
+    return true;
+  } catch (err) {
+    rdmSetOverrides(o => {
+      o.cloudPins = o.cloudPins || {};
+      o.cloudPins[pid] = { token: String(encodedToken || ''), updatedMs: Date.now() };
+    });
+    window.rdmRenderOfflineQueueBar?.();
+    return false;
+  }
+};
+
+window.rdmGetPendingSyncCount = function () {
+  const o = rdmGetOverrides();
+  let count = 0;
+  Object.values(o.collectionsPending || {}).forEach(v => { if (v) count++; });
+  Object.values(o.xdPending || {}).forEach(v => { if (v) count++; });
+  Object.values(o.v6Pending || {}).forEach(v => { if (v) count++; });
+  if (o.updatesPending) count++;
+  Object.values(o.playerProfiles || {}).forEach(p => { if (p && p._pending) count++; });
+  count += Object.keys(o.cloudPins || {}).length;
+  return count;
+};
+
+window.rdmSyncNow = async function () {
+  const o = rdmGetOverrides();
+  if (o.cloudPins && typeof rdmDB !== 'undefined') {
+    for (const [pid, rec] of Object.entries(o.cloudPins)) {
+      try {
+        await rdmDB.collection(RCOL.players).doc(pid).set(rdmPrepareFirestorePayload(RCOL.players, {
+          id: pid, pass: String(rec?.token || ''), updatedMs: Date.now()
+        }), { merge: true });
+        rdmSetOverrides(x => { if (x.cloudPins) delete x.cloudPins[pid]; });
+      } catch (_) {}
+    }
+  }
+  await rdmFlushPendingOverrides();
+  await rdmLoadAll();
+  window.xload?.();
+  window.v6load?.();
+  window.loadUpdates?.();
+  window.rdmRenderOfflineQueueBar?.();
+  toast?.('Sync check complete');
+};
+
+window.rdmRenderOfflineQueueBar = function () {
+  const pending = window.rdmGetPendingSyncCount?.() || 0;
+  const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+  let bar = document.getElementById('rdmOfflineQueueBar');
+  if (!offline && pending <= 0) {
+    if (bar) bar.remove();
+    return;
+  }
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'rdmOfflineQueueBar';
+    bar.className = 'rdmOfflineQueueBar';
+    const host = document.querySelector('#page, main, body');
+    if (host) host.prepend(bar);
+  }
+  bar.classList.toggle('is-offline', offline);
+  const label = offline
+    ? (pending > 0 ? `Offline Mode · ${pending} pending change${pending === 1 ? '' : 's'} saved locally` : 'Offline Mode · Showing cached club records')
+    : `Pending Cloud Sync (${pending})`;
+  bar.innerHTML = `<span>${esc(label)}</span>${!offline && pending > 0 ? `<button type="button" class="secondary" onclick="window.rdmSyncNow?.()">Sync Now</button>` : ''}`;
+};
 
 async function rdmLoadAll() {
   if (rdmLoading || typeof rdmDB === 'undefined') return;
@@ -705,12 +799,13 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 window.addEventListener('online', () => {
-  rdmFlushPendingOverrides().then(() => {
-    rdmLoadAll();
-    window.xload?.();
-    window.v6load?.();
-    window.loadUpdates?.();
-  }).catch(() => {});
+  window.rdmSyncNow?.().catch(() => {});
+});
+window.addEventListener('offline', () => {
+  window.rdmRenderOfflineQueueBar?.();
+});
+document.addEventListener('DOMContentLoaded', () => {
+  window.rdmRenderOfflineQueueBar?.();
 });
 
 async function rdmProfileUid(playerId) {
@@ -815,6 +910,17 @@ function profileHtml(p, editable = false) {
       }).join('')}</div>`
     : '<p class="mutedMini">No social links added yet</p>';
 
+  const qrUrl = `https://rehandominatorsmahuawan.github.io/#player=${encodeURIComponent(p.id)}`;
+  const qrSvg = typeof window.rdmQr?.renderQrSvg === 'function' ? window.rdmQr.renderQrSvg(qrUrl, 78) : '';
+  const formArr = typeof window.rdmParseLast5Form === 'function' ? window.rdmParseLast5Form(st.last5 || '') : [];
+  const milestones = typeof window.rdmComputePlayerMilestones === 'function' ? window.rdmComputePlayerMilestones({ ...st, potmCount }) : [];
+  const milestonesHtml = milestones.length
+    ? `<div class="rdmMilestonesStrip">${milestones.map(m => `<span class="rdmMilestoneTag${m.tier === 'gold' ? ' is-gold' : ''}">${esc(m.label)}</span>`).join('')}</div>`
+    : '';
+  const formHtml = formArr.length
+    ? `<div class="rdmFormRow"><span class="mutedMini" style="margin-right:4px;">Form:</span>${formArr.map(f => `<span class="rdmFormBadge${Number(f) >= 30 ? ' is-peak' : ''}">${esc(f)}</span>`).join('')}</div>`
+    : '';
+
   return `<article class="profileCard publicProfileCard">
     <div class="profileHeroBanner">
       <div class="profileAvatarFrame">
@@ -828,6 +934,7 @@ function profileHtml(p, editable = false) {
         <h2>${esc(mini(p.name))}</h2>
         ${p.nick ? `<p class="profileNick">"${esc(mini(p.nick))}"</p>` : ''}
         <div class="profileOfficial"><b>${esc(mini(p.role))}</b>${p.detail ? `<span>${esc(mini(p.detail))}</span>` : ''}</div>
+        ${milestonesHtml}
       </div>
     </div>
     <div class="profileBioBlock">
@@ -844,7 +951,15 @@ function profileHtml(p, editable = false) {
         <b>${nStat(st.strikeRate)}<small>Strike Rate</small></b>
         <b>${nStat(st.wickets)}<small>Wickets</small></b>
         <b>${nStat(st.economy)}<small>Economy</small></b>
-      </div>` : '<p class="mutedMini">No match statistics recorded yet</p>'}
+      </div>${formHtml}` : '<p class="mutedMini">No match statistics recorded yet</p>'}
+    </div>` : ''}
+    ${qrSvg ? `<div class="rdmQrProfileBox">
+      <div>
+        <span style="display:block;font-size:0.74rem;font-weight:700;color:var(--accent-text);margin-bottom:4px;">QR PROFILE IDENTITY</span>
+        <strong style="display:block;font-size:0.9rem;color:var(--ink);">Scan to view live stats</strong>
+        <small class="mutedMini">Direct link · ${esc(miniId(p.id))} · ${esc(code)}</small>
+      </div>
+      <div class="rdmQrSvgHolder">${qrSvg}</div>
     </div>` : ''}
     <div class="profileSocialsBlock">
       <div class="profileBlockHead">
@@ -1119,11 +1234,11 @@ renderProfile = function () {
       </div>
       <div class="playerPinActions">
         ${pinSet ? `
-          <button type="button" class="tinyBtn" onclick="window.rdmTogglePlayerEditPinLock?.('${esc(p.id)}')">${pinOpen ? 'Lock Editing' : 'Unlock Editing'}</button>
-          <button type="button" class="tinyBtn" onclick="window.rdmOpenPlayerPinManageModal?.('${esc(p.id)}','change')">Change PIN</button>
-          <button type="button" class="tinyBtn danger" onclick="window.rdmOpenPlayerPinManageModal?.('${esc(p.id)}','remove')">Remove PIN</button>
+          <button type="button" class="primary" onclick="window.rdmTogglePlayerEditPinLock?.('${esc(p.id)}')">${pinOpen ? 'Lock Editing' : 'Unlock Editing'}</button>
+          <button type="button" class="secondary" onclick="window.rdmOpenPlayerPinManageModal?.('${esc(p.id)}','change')">Change PIN</button>
+          <button type="button" class="secondary danger" onclick="window.rdmOpenPlayerPinManageModal?.('${esc(p.id)}','remove')">Remove PIN</button>
         ` : `
-          <button type="button" class="tinyBtn" onclick="window.rdmOpenPlayerPinManageModal?.('${esc(p.id)}','setup')">Set 4-Digit Edit PIN</button>
+          <button type="button" class="primary" onclick="window.rdmOpenPlayerPinManageModal?.('${esc(p.id)}','setup')">Set 4-Digit Edit PIN</button>
         `}
       </div>
     </section>
@@ -1135,8 +1250,8 @@ renderProfile = function () {
           <b class="availBadge ${status === 'AVAILABLE' ? 'available' : status === 'UNAVAILABLE' ? 'unavailable' : ''}">${esc(mini(status))}</b>
         </div>
         <div class="playerAvailSegmented" role="group" aria-label="Set matchday availability">
-          <button type="button" class="tinyBtn ${status === 'AVAILABLE' ? 'active' : ''}" onclick="rdmSetPlayerAvailability('${esc(p.id)}','AVAILABLE')">Available</button>
-          <button type="button" class="tinyBtn ${status === 'UNAVAILABLE' ? 'active' : ''}" onclick="rdmSetPlayerAvailability('${esc(p.id)}','UNAVAILABLE')">Unavailable</button>
+          <button type="button" class="${status === 'AVAILABLE' ? 'primary active' : 'secondary'}" onclick="rdmSetPlayerAvailability('${esc(p.id)}','AVAILABLE')">Available</button>
+          <button type="button" class="${status === 'UNAVAILABLE' ? 'primary active' : 'secondary'}" onclick="rdmSetPlayerAvailability('${esc(p.id)}','UNAVAILABLE')">Unavailable</button>
         </div>
       </div>
     </section>
@@ -1165,11 +1280,66 @@ renderProfile = function () {
   body.innerHTML = `<div class="playerSyncStatusBanner">
     <span>${hasPending ? 'Saved Locally · Waiting for Cloud Sync Permissions' : 'Cloud Sync Connected · Changes update Website & Android APK'}</span>
     <div class="playerSyncStatusBtns">
-      <button type="button" class="tinyBtn" onclick="rdmLockPlayer('${esc(p.id)}')">Lock Profile</button>
+      <button type="button" class="secondary" onclick="rdmLockPlayer('${esc(p.id)}')">Lock Profile</button>
     </div>
   </div>` + profileHtml(p, true) + extras;
   window.rdmSyncInstallButtons?.();
 };
+
+function rdmBuildFourDigitPinControl(id, { label = '4-Digit Edit PIN', allowReveal = true } = {}) {
+  return `
+    <label class="playerLockField">
+      <span>${esc(label)}</span>
+      <div class="playerPwInputRow">
+        <div class="pinSlotsWrap" data-pin-wrap="${esc(id)}">
+          <div class="pinDotsTrack" aria-hidden="true">
+            <div class="pinDigitBox is-active" data-pin-slot="0"></div>
+            <div class="pinDigitBox" data-pin-slot="1"></div>
+            <div class="pinDigitBox" data-pin-slot="2"></div>
+            <div class="pinDigitBox" data-pin-slot="3"></div>
+          </div>
+          <input id="${esc(id)}" class="pinSlotsOverlayInput" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" aria-label="${esc(label)}" required>
+        </div>
+        ${allowReveal ? `<button type="button" class="secondary" data-pin-reveal="${esc(id)}" style="min-width:74px;">Show</button>` : ''}
+      </div>
+    </label>
+  `;
+}
+
+function rdmWireFourDigitPinControl(rootEl, id, onValueChange) {
+  const input = rootEl.querySelector(`#${id}`);
+  const wrap = rootEl.querySelector(`[data-pin-wrap="${id}"]`);
+  const revealBtn = rootEl.querySelector(`[data-pin-reveal="${id}"]`);
+  const boxes = Array.from(wrap?.querySelectorAll('[data-pin-slot]') || []);
+  let revealed = false;
+
+  const syncVisual = () => {
+    const val = window.rdmNormalizePinInput?.(input?.value || '') || String(input?.value || '').replace(/\D+/g, '').slice(0, 4);
+    if (input && input.value !== val) input.value = val;
+    boxes.forEach((box, idx) => {
+      const ch = val[idx] || '';
+      box.textContent = ch ? (revealed ? ch : '•') : '';
+      box.classList.toggle('is-filled', Boolean(ch));
+      box.classList.toggle('is-active', idx === Math.min(val.length, 3));
+    });
+  };
+
+  input?.addEventListener('input', () => {
+    syncVisual();
+    if (typeof onValueChange === 'function') onValueChange(input.value);
+  });
+  input?.addEventListener('focus', () => { wrap?.classList.add('is-focused'); syncVisual(); });
+  input?.addEventListener('blur', () => { wrap?.classList.remove('is-focused'); });
+  revealBtn?.addEventListener('click', () => {
+    revealed = !revealed;
+    if (input) input.type = revealed ? 'text' : 'password';
+    revealBtn.textContent = revealed ? 'Hide' : 'Show';
+    syncVisual();
+    input?.focus();
+  });
+  syncVisual();
+  return { input, syncVisual };
+}
 
 window.rdmOpenPlayerPinVerifyModal = function (playerId, onUnlocked) {
   const p = D.players.find(x => x.id === playerId) || rdmPlayer();
@@ -1182,32 +1352,35 @@ window.rdmOpenPlayerPinVerifyModal = function (playerId, onUnlocked) {
     <button class="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     <span class="sectionKicker">Edit Security PIN</span>
     <h2>${esc(mini(p.name))}</h2>
-    <p class="playerLockDesc">Enter your 4-digit Edit PIN to unlock profile modifications.</p>
+    <p class="playerLockDesc">Enter your 4-digit Edit PIN to unlock profile modifications for this session.</p>
+    <div class="pinSecurityShieldRow">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span>Editing stays unlocked for 15 minutes and locks automatically on sign-out.</span>
+    </div>
     <form id="rdmWebPinVerifyForm" class="playerLockForm">
-      <label class="playerLockField">
-        <span>4-Digit Edit PIN</span>
-        <div class="playerPwInputRow">
-          <input id="rdmWebPinVerifyInput" class="pinCodeInput" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="••••" required>
-          <button type="button" class="secondary" id="rdmWebPinVerifyToggle">Show</button>
-        </div>
-      </label>
+      ${rdmBuildFourDigitPinControl('rdmWebPinVerifyInput', { label: '4-Digit Profile Edit PIN', allowReveal: true })}
       <p id="rdmWebPinVerifyErr" class="playerLockError" hidden></p>
       <div class="playerLockActions">
         <button type="submit" class="primary" id="rdmWebPinVerifySubmit">Unlock Editing</button>
-        <button type="button" class="secondary" id="rdmWebPinForgotBtn">Forgot PIN? Reset</button>
+        <button type="button" class="secondary" data-cancel-pin-verify>Cancel</button>
       </div>
+      <button type="button" class="pinForgotLinkBtn" id="rdmWebPinForgotBtn">Forgot PIN? Reset with Player Password</button>
     </form>
   </div>`;
   document.body.appendChild(m);
   let timer = null;
   const close = () => { clearInterval(timer); m.remove(); };
   m.querySelector('.close').onclick = close;
+  m.querySelector('[data-cancel-pin-verify]').onclick = close;
   m.addEventListener('click', e => { if (e.target === m) close(); });
 
   const form = document.getElementById('rdmWebPinVerifyForm');
-  const inp = document.getElementById('rdmWebPinVerifyInput');
   const errEl = document.getElementById('rdmWebPinVerifyErr');
   const submitBtn = document.getElementById('rdmWebPinVerifySubmit');
+  const { input: inp, syncVisual } = rdmWireFourDigitPinControl(m, 'rdmWebPinVerifyInput', () => {
+    if ((window.rdmGetEditPinLockoutSeconds?.(p.id) || 0) <= 0) errEl.hidden = true;
+  });
+
   const syncLock = () => {
     const sec = window.rdmGetEditPinLockoutSeconds?.(p.id) || 0;
     if (sec > 0) {
@@ -1225,15 +1398,6 @@ window.rdmOpenPlayerPinVerifyModal = function (playerId, onUnlocked) {
       if (syncLock() <= 0) { clearInterval(timer); timer = null; errEl.hidden = true; submitBtn.disabled = false; }
     }, 1000);
   }
-  inp?.addEventListener('input', () => {
-    inp.value = window.rdmNormalizePinInput?.(inp.value) || inp.value;
-    if ((window.rdmGetEditPinLockoutSeconds?.(p.id) || 0) <= 0) errEl.hidden = true;
-  });
-  document.getElementById('rdmWebPinVerifyToggle')?.addEventListener('click', e => {
-    const show = inp.type === 'password';
-    inp.type = show ? 'text' : 'password';
-    e.currentTarget.textContent = show ? 'Hide' : 'Show';
-  });
   document.getElementById('rdmWebPinForgotBtn')?.addEventListener('click', () => {
     close();
     window.rdmOpenPlayerPinManageModal(p.id, 'reset');
@@ -1241,7 +1405,8 @@ window.rdmOpenPlayerPinVerifyModal = function (playerId, onUnlocked) {
   form?.addEventListener('submit', async e => {
     e.preventDefault();
     const cleaned = window.rdmNormalizePinInput?.(inp?.value || '') || '';
-    inp.value = cleaned;
+    if (inp) inp.value = cleaned;
+    syncVisual();
     if (!/^\d{4}$/.test(cleaned)) {
       errEl.textContent = 'Enter your 4-digit numeric PIN.';
       errEl.hidden = false;
@@ -1268,7 +1433,8 @@ window.rdmOpenPlayerPinVerifyModal = function (playerId, onUnlocked) {
       errEl.textContent = `Incorrect PIN. ${res?.attemptsLeft ?? 0} attempt${res?.attemptsLeft === 1 ? '' : 's'} remaining.`;
       errEl.hidden = false;
       submitBtn.disabled = false;
-      inp.value = '';
+      if (inp) inp.value = '';
+      syncVisual();
       inp?.focus();
     }
   });
@@ -1288,25 +1454,30 @@ window.rdmOpenPlayerPinManageModal = function (playerId, mode = 'setup') {
     <button class="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     <span class="sectionKicker">Security Settings</span>
     <h2>${esc(titles[mode] || '4-Digit Edit PIN')}</h2>
-    <p class="playerLockDesc">${isRemove ? 'Verify your Player Password to turn off the 4-digit Edit PIN lock.' : 'Verify your Player Password to save a 4-digit numeric PIN for profile edits.'}</p>
+    <p class="playerLockDesc">${isRemove ? 'Verify your Player Password to turn off the 4-digit Edit PIN lock.' : `${esc(mini(p.name))} · Verify your Player Password to save a 4-digit numeric PIN for profile edits.`}</p>
+    <div class="pinSecurityShieldRow">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <span>Only salted SHA-256 PIN hashes are stored — your plain PIN is never saved or transmitted.</span>
+    </div>
     <form id="rdmWebPinManageForm" class="playerLockForm">
       <label class="playerLockField">
         <span>Player Password (Required)</span>
-        <input id="rdmWebPinManagePw" type="password" autocomplete="current-password" placeholder="Enter your player password" required>
+        <div class="playerPwInputRow">
+          <input id="rdmWebPinManagePw" type="password" autocomplete="current-password" placeholder="Enter your player password" required>
+          <button type="button" class="secondary" id="rdmWebPinManagePwToggle" style="min-width:74px;">Show</button>
+        </div>
       </label>
       ${isRemove ? '' : `
-        <label class="playerLockField">
-          <span>New 4-Digit Edit PIN</span>
-          <input id="rdmWebPinNew" class="pinCodeInput" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="••••" required>
-        </label>
-        <label class="playerLockField">
-          <span>Confirm 4-Digit PIN</span>
-          <input id="rdmWebPinConf" class="pinCodeInput" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="••••" required>
+        ${rdmBuildFourDigitPinControl('rdmWebPinNew', { label: mode === 'setup' ? 'New 4-Digit Edit PIN' : 'New 4-Digit PIN', allowReveal: true })}
+        ${rdmBuildFourDigitPinControl('rdmWebPinConf', { label: 'Confirm 4-Digit PIN', allowReveal: false })}
+        <label class="remember">
+          <input type="checkbox" id="rdmWebPinCloudSync" checked>
+          <span>Sync encrypted PIN hash across my devices (Cloud Sync)</span>
         </label>
       `}
       <p id="rdmWebPinManageErr" class="playerLockError" hidden></p>
       <div class="playerLockActions">
-        <button type="submit" class="primary" id="rdmWebPinManageSubmit">${isRemove ? 'Remove PIN' : 'Save 4-Digit PIN'}</button>
+        <button type="submit" class="primary ${isRemove ? 'danger' : ''}" id="rdmWebPinManageSubmit">${isRemove ? 'Remove PIN' : 'Save 4-Digit PIN'}</button>
         <button type="button" class="secondary" data-cancel-pin-manage>Cancel</button>
       </div>
     </form>
@@ -1318,16 +1489,22 @@ window.rdmOpenPlayerPinManageModal = function (playerId, mode = 'setup') {
   m.addEventListener('click', e => { if (e.target === m) close(); });
 
   const pwEl = document.getElementById('rdmWebPinManagePw');
-  const newEl = document.getElementById('rdmWebPinNew');
-  const confEl = document.getElementById('rdmWebPinConf');
+  const pwToggle = document.getElementById('rdmWebPinManagePwToggle');
   const errEl = document.getElementById('rdmWebPinManageErr');
   const submitBtn = document.getElementById('rdmWebPinManageSubmit');
-  [newEl, confEl].forEach(el => {
-    el?.addEventListener('input', () => {
-      el.value = window.rdmNormalizePinInput?.(el.value) || el.value;
-      errEl.hidden = true;
-    });
+  const cloudSyncCheck = document.getElementById('rdmWebPinCloudSync');
+
+  pwToggle?.addEventListener('click', () => {
+    if (!pwEl) return;
+    const show = pwEl.type === 'password';
+    pwEl.type = show ? 'text' : 'password';
+    pwToggle.textContent = show ? 'Hide' : 'Show';
   });
+
+  const pinNewCtrl = !isRemove ? rdmWireFourDigitPinControl(m, 'rdmWebPinNew', () => { errEl.hidden = true; }) : null;
+  const pinConfCtrl = !isRemove ? rdmWireFourDigitPinControl(m, 'rdmWebPinConf', () => { errEl.hidden = true; }) : null;
+  const newEl = pinNewCtrl?.input;
+  const confEl = pinConfCtrl?.input;
 
   document.getElementById('rdmWebPinManageForm')?.addEventListener('submit', async e => {
     e.preventDefault();
@@ -1361,11 +1538,19 @@ window.rdmOpenPlayerPinManageModal = function (playerId, mode = 'setup') {
     }
     if (isRemove) {
       window.rdmRemovePlayerEditPin?.(p.id);
+      if (typeof window.rdmSavePlayerCloudPinHash === 'function') {
+        await window.rdmSavePlayerCloudPinHash(p.id, '').catch(() => {});
+      }
       close();
       renderProfile();
       toast?.('Edit PIN lock removed');
     } else {
-      await window.rdmSetPlayerEditPin?.(p.id, cleanPin);
+      const savedToken = await window.rdmSetPlayerEditPin?.(p.id, cleanPin, {
+        cloudSync: Boolean(cloudSyncCheck?.checked)
+      });
+      if (cloudSyncCheck?.checked && typeof savedToken === 'string' && typeof window.rdmSavePlayerCloudPinHash === 'function') {
+        await window.rdmSavePlayerCloudPinHash(p.id, savedToken).catch(() => {});
+      }
       close();
       renderProfile();
       toast?.(mode === 'setup' ? '4-digit Edit PIN enabled' : '4-digit Edit PIN updated');
@@ -2043,7 +2228,7 @@ window.rdmDownloadPlayerCardById = async function (playerId, format = 'png') {
   const bioCardH = bioLines.length ? (96 + bioLines.length * 32) : 120;
   const socialsRows = socials.length ? Math.ceil(socials.length / 2) : 0;
   const socialsSectionH = socialsRows ? (88 + socialsRows * 80) : 0;
-  const footerH = 110;
+  const footerH = 148;
   const gap = 24;
 
   let totalCardH = 24 + heroH + gap + metaStripH + gap + statsSectionH + gap + bioCardH;
@@ -2362,13 +2547,25 @@ window.rdmDownloadPlayerCardById = async function (playerId, format = 'png') {
     ctx.lineTo(heroX + heroW, curY + 4);
     ctx.stroke();
 
-    ctx.textAlign = 'center';
+    const qrUrl = `https://rehandominatorsmahuawan.github.io/#player=${encodeURIComponent(p.id || '')}`;
+    const qrBoxSize = 104;
+    const qrBoxX = heroX + heroW - qrBoxSize - 10;
+    const qrBoxY = curY + 18;
+    try {
+      rdmCanvasRoundRect(ctx, qrBoxX - 6, qrBoxY - 6, qrBoxSize + 12, qrBoxSize + 12, 14, '#FFFFFF', '#D4D4DD', 1.5);
+      window.rdmQr?.drawQrOnCanvas?.(ctx, qrUrl, qrBoxX, qrBoxY, qrBoxSize, { fg: '#0F172A', bg: '#FFFFFF', quietModules: 2 });
+    } catch (_) {}
+
+    ctx.textAlign = 'left';
     ctx.fillStyle = '#B45309';
-    ctx.font = '700 18px "Outfit", "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('ONE TEAM · ONE DREAM · ONE DOMINATION', W / 2, curY + 44);
+    ctx.font = '700 19px "Outfit", "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('ONE TEAM · ONE DREAM · ONE DOMINATION', heroX + 8, curY + 44);
+    ctx.fillStyle = '#0F172A';
+    ctx.font = '700 15px "JetBrains Mono", monospace';
+    ctx.fillText('REHAN DOMINATORS MAHUWAN · EST. 2024', heroX + 8, curY + 74);
     ctx.fillStyle = '#64748B';
-    ctx.font = '600 14px "JetBrains Mono", monospace';
-    ctx.fillText('REHAN DOMINATORS MAHUWAN · OFFICIAL PLAYER IDENTITY CARD · EST. 2024', W / 2, curY + 74);
+    ctx.font = '600 14px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Scan QR on right for Live Stats & Official Squad Profile', heroX + 8, curY + 102);
 
     const mime = format === 'jpg' ? 'image/jpeg' : 'image/png';
     const ext = format === 'jpg' ? 'jpg' : 'png';
@@ -2415,6 +2612,245 @@ window.rdmDownloadPlayerCardById = async function (playerId, format = 'png') {
     setTimeout(() => {
       tempObjectUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch {} });
     }, 10000);
+  }
+};
+
+window.rdmDownloadMatchPoster = async function (matchDocId) {
+  const m = (typeof D !== 'undefined' && Array.isArray(D.matches))
+    ? D.matches.find((x, idx) => String(x._docId || idx) === String(matchDocId))
+    : null;
+  if (!m) return toast?.('Match record not found');
+  const liveState = window.RdmLiveScore?.parseLiveMatchState?.(m) || null;
+  const W = 1080, H = 1350;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  const tempObjectUrls = [];
+
+  try {
+    try {
+      if (document.fonts?.ready) {
+        await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 400))]);
+      }
+    } catch {}
+
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0F1117');
+    bg.addColorStop(0.5, '#190B11');
+    bg.addColorStop(1, '#0F1117');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+    rdmCanvasRoundRect(ctx, 38, 38, W - 76, H - 76, 36, '#FFFFFF', '#E2E4EB', 2);
+
+    const heroX = 64, heroY = 64, heroW = W - 128, heroH = 420;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(heroX + 28, heroY);
+    ctx.arcTo(heroX + heroW, heroY, heroX + heroW, heroY + heroH, 28);
+    ctx.arcTo(heroX + heroW, heroY + heroH, heroX, heroY + heroH, 28);
+    ctx.arcTo(heroX, heroY + heroH, heroX, heroY, 28);
+    ctx.arcTo(heroX, heroY, heroX + heroW, heroY, 28);
+    ctx.closePath();
+    ctx.clip();
+    const hGrad = ctx.createLinearGradient(heroX, heroY, heroX + heroW, heroY + heroH);
+    hGrad.addColorStop(0, '#101218');
+    hGrad.addColorStop(0.6, '#230A13');
+    hGrad.addColorStop(1, '#3D0F1C');
+    ctx.fillStyle = hGrad;
+    ctx.fillRect(heroX, heroY, heroW, heroH);
+
+    let logo = null;
+    try { logo = await rdmLoadImage(RDM_FALLBACK_LOGO, tempObjectUrls); } catch {}
+    if (logo) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(heroX + 58, heroY + 54, 26, 0, Math.PI * 2);
+      ctx.fillStyle = '#9E9E9E';
+      ctx.fill();
+      ctx.clip();
+      ctx.drawImage(logo, heroX + 32, heroY + 28, 52, 52);
+      ctx.restore();
+    }
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '700 22px "Outfit", "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('REHAN DOMINATORS MAHUAWAN', heroX + 98, heroY + 50);
+    ctx.fillStyle = 'rgba(255,255,255,0.72)';
+    ctx.font = '600 14px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('OFFICIAL MATCH RESULT POSTER · GOPALGANJ, BIHAR', heroX + 98, heroY + 72);
+
+    const badgeTxt = rdmExportMini(m.tournament || m.matchType || 'OFFICIAL MATCH').slice(0, 30);
+    ctx.font = '700 14px "JetBrains Mono", monospace';
+    const bw = Math.min(340, Math.max(150, ctx.measureText(badgeTxt).width + 32));
+    rdmCanvasRoundRect(ctx, heroX + heroW - bw - 26, heroY + 34, bw, 36, 18, 'rgba(255,255,255,0.12)', 'rgba(255,255,255,0.25)', 1.2);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#F8FAFC';
+    ctx.fillText(badgeTxt, heroX + heroW - bw / 2 - 26, heroY + 57);
+
+    const dateVenue = [rdmExportMini(m.date || m.matchDate || ''), rdmExportMini(m.venueName || m.venue || 'Mahuawan Ground')].filter(Boolean).join(' · ');
+    ctx.fillStyle = '#FCA5A5';
+    ctx.font = '700 16px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(dateVenue.slice(0, 68), W / 2, heroY + 128);
+
+    const oppName = rdmExportMini(m.opponent || 'Opponent XI').slice(0, 24);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '800 34px "Outfit", "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(`RDM  vs  ${oppName}`, W / 2, heroY + 178);
+
+    const scW = (heroW - 76) / 2;
+    const scY = heroY + 206;
+    rdmCanvasRoundRect(ctx, heroX + 26, scY, scW, 128, 20, 'rgba(255,255,255,0.08)', 'rgba(255,255,255,0.18)', 1.2);
+    rdmCanvasRoundRect(ctx, heroX + 50 + scW, scY, scW, 128, 20, 'rgba(255,255,255,0.08)', 'rgba(255,255,255,0.18)', 1.2);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ctx.font = '700 15px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('REHAN DOMINATORS', heroX + 26 + scW / 2, scY + 34);
+    ctx.fillText(oppName.toUpperCase(), heroX + 50 + scW + scW / 2, scY + 34);
+
+    const ourScoreStr = String(m.ourScore || (liveState ? `${liveState.s?.R?.r ?? 0}/${liveState.s?.R?.w ?? 0}` : '—'));
+    const oppScoreStr = String(m.oppScore || (liveState ? `${liveState.s?.O?.r ?? 0}/${liveState.s?.O?.w ?? 0}` : '—'));
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '800 44px "JetBrains Mono", monospace';
+    ctx.fillText(ourScoreStr, heroX + 26 + scW / 2, scY + 86);
+    ctx.fillText(oppScoreStr, heroX + 50 + scW + scW / 2, scY + 86);
+
+    const ourOv = m.ourOvers ? `${m.ourOvers} Ov` : (m.overs ? `${m.overs} Ov` : '');
+    const oppOv = m.oppOvers ? `${m.oppOvers} Ov` : (m.overs ? `${m.overs} Ov` : '');
+    ctx.fillStyle = 'rgba(255,255,255,0.68)';
+    ctx.font = '600 15px "JetBrains Mono", monospace';
+    if (ourOv) ctx.fillText(ourOv, heroX + 26 + scW / 2, scY + 112);
+    if (oppOv) ctx.fillText(oppOv, heroX + 50 + scW + scW / 2, scY + 112);
+
+    const resText = rdmExportMini([m.result, m.margin].filter(Boolean).join(' · ') || m.matchStatus || 'Match Result');
+    const won = /won|win|victory|champion/i.test(String(m.result || ''));
+    rdmCanvasRoundRect(ctx, heroX + 26, heroY + 352, heroW - 52, 48, 14, won ? 'rgba(16, 185, 129, 0.24)' : 'rgba(225, 29, 72, 0.28)', won ? 'rgba(52, 211, 153, 0.55)' : 'rgba(251, 113, 133, 0.5)', 1.5);
+    ctx.fillStyle = won ? '#A7F3D0' : '#FECDD3';
+    ctx.font = '700 20px "Outfit", "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(resText.slice(0, 56), W / 2, heroY + 383);
+    ctx.restore();
+
+    let curY = heroY + heroH + 28;
+    const colW = (heroW - 22) / 2;
+    const perfH = 440;
+    rdmCanvasRoundRect(ctx, heroX, curY, colW, perfH, 24, '#F6F7FA', '#E4E6EE', 1.5);
+    rdmCanvasRoundRect(ctx, heroX + colW + 22, curY, colW, perfH, 24, '#F6F7FA', '#E4E6EE', 1.5);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#C81E25';
+    ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('RDM TOP BATTERS', heroX + 24, curY + 38);
+    ctx.fillText('RDM TOP BOWLERS', heroX + colW + 46, curY + 38);
+    ctx.fillStyle = '#0F172A';
+    ctx.font = '700 22px "Outfit", sans-serif';
+    ctx.fillText('Batting Leaders', heroX + 24, curY + 68);
+    ctx.fillText('Bowling Leaders', heroX + colW + 46, curY + 68);
+
+    const batList = [...(liveState?.bt?.R || [])]
+      .filter(x => x && x.n)
+      .sort((a, b) => (Number(b.r || 0) - Number(a.r || 0)) || (Number(a.b || 0) - Number(b.b || 0)))
+      .slice(0, 3);
+    const bowlList = [...(liveState?.bw?.R || [])]
+      .filter(x => x && x.n)
+      .sort((a, b) => (Number(b.w || 0) - Number(a.w || 0)) || (Number(a.r || 0) - Number(b.r || 0)))
+      .slice(0, 3);
+
+    for (let i = 0; i < 3; i++) {
+      const ry = curY + 94 + i * 106;
+      const bat = batList[i];
+      rdmCanvasRoundRect(ctx, heroX + 20, ry, colW - 40, 92, 16, '#FFFFFF', '#E4E6EE', 1.2);
+      if (bat) {
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '700 19px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(rdmExportMini(bat.n).slice(0, 20), heroX + 36, ry + 36);
+        ctx.fillStyle = '#64748B';
+        ctx.font = '600 14px "JetBrains Mono", monospace';
+        ctx.fillText(`${Number(bat.f4 || 0)}×4 · ${Number(bat.f6 || 0)}×6`, heroX + 36, ry + 66);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#C81E25';
+        ctx.font = '800 24px "JetBrains Mono", monospace';
+        ctx.fillText(`${Number(bat.r || 0)}(${Number(bat.b || 0)})`, heroX + colW - 36, ry + 54);
+      } else if (i === 0) {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#64748B';
+        ctx.font = '600 16px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(m.batting ? String(m.batting).slice(0, 28) : 'Scorecard summary recorded', heroX + colW / 2, ry + 52);
+      }
+
+      const bwl = bowlList[i];
+      const bx = heroX + colW + 42;
+      rdmCanvasRoundRect(ctx, bx, ry, colW - 40, 92, 16, '#FFFFFF', '#E4E6EE', 1.2);
+      if (bwl) {
+        const ov = `${Math.floor(Number(bwl.b || 0) / 6)}.${Number(bwl.b || 0) % 6}`;
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '700 19px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(rdmExportMini(bwl.n).slice(0, 20), bx + 16, ry + 36);
+        ctx.fillStyle = '#64748B';
+        ctx.font = '600 14px "JetBrains Mono", monospace';
+        ctx.fillText(`${ov} Overs · ${Number(bwl.m || 0)}M`, bx + 16, ry + 66);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '800 24px "JetBrains Mono", monospace';
+        ctx.fillText(`${Number(bwl.w || 0)}/${Number(bwl.r || 0)}`, bx + colW - 56, ry + 54);
+      } else if (i === 0) {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#64748B';
+        ctx.font = '600 16px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(m.bowling ? String(m.bowling).slice(0, 28) : 'Bowling summary recorded', bx + (colW - 40) / 2, ry + 52);
+      }
+    }
+
+    curY += perfH + 26;
+    rdmCanvasRoundRect(ctx, heroX, curY, heroW, 110, 22, '#FFFBEB', '#FCD34D', 1.5);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#B45309';
+    ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('PLAYER OF THE MATCH', heroX + 26, curY + 38);
+    ctx.fillStyle = '#0F172A';
+    ctx.font = '800 30px "Outfit", "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(m.potm ? `★ ${rdmExportMini(m.potm)}` : 'Team Effort · Rehan Dominators Mahuawan', heroX + 26, curY + 80);
+
+    curY += 132;
+    ctx.strokeStyle = '#E4E6EE';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(heroX, curY);
+    ctx.lineTo(heroX + heroW, curY);
+    ctx.stroke();
+
+    const qrSize = 114, qrX = heroX + heroW - qrSize - 6, qrY = curY + 18;
+    try {
+      rdmCanvasRoundRect(ctx, qrX - 6, qrY - 6, qrSize + 12, qrSize + 12, 12, '#FFFFFF', '#D4D4DD', 1.5);
+      window.rdmQr?.drawQrOnCanvas?.(ctx, 'https://rehandominatorsmahuawan.github.io/#matches', qrX, qrY, qrSize, { fg: '#0F172A', bg: '#FFFFFF', quietModules: 2 });
+    } catch {}
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#C81E25';
+    ctx.font = '700 20px "Outfit", "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('ONE TEAM · ONE DREAM · ONE DOMINATION', heroX + 8, curY + 48);
+    ctx.fillStyle = '#0F172A';
+    ctx.font = '700 15px "JetBrains Mono", monospace';
+    ctx.fillText('REHAN DOMINATORS MAHUWAN · MATCH POSTER', heroX + 8, curY + 80);
+    ctx.fillStyle = '#64748B';
+    ctx.font = '600 14px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Scan QR for complete ball-by-ball scorecard & league tables', heroX + 8, curY + 108);
+
+    const fileName = `RDM-vs-${String(m.opponent || 'Match').replace(/[^a-zA-Z0-9]+/g, '-')}-Poster.png`;
+    const blob = await new Promise(res => { try { c.toBlob(res, 'image/png'); } catch { res(null); } });
+    const outUrl = blob ? URL.createObjectURL(blob) : c.toDataURL('image/png');
+    if (blob) tempObjectUrls.push(outUrl);
+    const a = document.createElement('a');
+    a.href = outUrl;
+    a.download = fileName;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast?.('Match result poster downloaded');
+  } finally {
+    setTimeout(() => tempObjectUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch {} }), 10000);
   }
 };
 

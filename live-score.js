@@ -1504,7 +1504,10 @@
       </div>
       <div class="rdmLiveTabBody">${tabHtml}</div>
       <div class="rdmLiveFooterActions is-between">
-        <button type="button" class="secondary" data-modal-share-scorecard>Share Scorecard</button>
+        <div class="rdmLiveFooterBtnsLeft">
+          <button type="button" class="secondary" data-modal-share-scorecard>Share Scorecard</button>
+          ${(classifyMatch(m) === 'COMPLETED' || m.ourScore || m.oppScore) ? `<button type="button" class="secondary" data-modal-match-poster>Result Poster</button>` : ''}
+        </div>
         ${isAdminSession() ? `<button type="button" class="primary" data-modal-open-scorer>Open Live Scorer</button>` : ''}
       </div>
     `;
@@ -1551,6 +1554,9 @@
       });
       bodyEl.querySelector('[data-modal-share-scorecard]')?.addEventListener('click', () => {
         shareMatchSummaryCard(m, computeLiveMatchStrategy(m));
+      });
+      bodyEl.querySelector('[data-modal-match-poster]')?.addEventListener('click', () => {
+        window.rdmDownloadMatchPoster?.(docId);
       });
       bodyEl.querySelector('[data-modal-open-scorer]')?.addEventListener('click', () => {
         closeModal();
@@ -1980,8 +1986,15 @@
               </label>
               <label class="proField"><span>Player of the Match</span><input id="webScrFinishPotm" list="rdmWebScorerPlayers" value="${escHtml(m.potm || '')}" placeholder="e.g. Rehan Akhtar"></label>
             </div>
+            ${!(m.statsSynced || (() => { try { return localStorage.getItem(`rdm_stats_synced_${activeDocId}`) === '1'; } catch { return false; } })()) ? `
+              <label class="proField" style="flex-direction:row;align-items:center;gap:8px;margin:10px 0 8px;">
+                <input type="checkbox" id="webScrFinishAutoSync" checked style="width:18px;height:18px;">
+                <span>Auto-Sync Batting &amp; Bowling Stats to PlayerStats</span>
+              </label>
+            ` : `<p style="margin:8px 0;font-size:0.82rem;color:#047857;font-weight:700;">Career stats already synced for this match.</p>`}
             <div class="rdmLiveFooterActions">
               <button type="button" class="primary" id="webBtnScrConfirmFinish">Save &amp; Finish Match</button>
+              <button type="button" class="secondary" id="webBtnScrFinishPoster">Result Poster</button>
               <button type="button" class="secondary" data-web-close-sub>Cancel</button>
             </div>
           </div>
@@ -2291,12 +2304,50 @@
         subPanel = subPanel === 'FINISH' ? '' : 'FINISH';
         refreshView();
       });
+      bodyEl.querySelector('#webBtnScrFinishPoster')?.addEventListener('click', () => {
+        window.rdmDownloadMatchPoster?.(activeDocId);
+      });
       bodyEl.querySelector('#webBtnScrConfirmFinish')?.addEventListener('click', async () => {
         const live = ensureLiveObj(cur);
         const resVal = bodyEl.querySelector('#webScrFinishResult')?.value || '';
         const potmVal = bodyEl.querySelector('#webScrFinishPotm')?.value?.trim() || '';
+        const autoSyncChecked = Boolean(bodyEl.querySelector('#webScrFinishAutoSync')?.checked);
+        let alreadySynced = Boolean(cur.statsSynced);
+        try {
+          if (!alreadySynced && localStorage.getItem(`rdm_stats_synced_${activeDocId}`) === '1') alreadySynced = true;
+        } catch {}
         subPanel = '';
-        await commitLive(live, { complete: true, result: resVal, potm: potmVal });
+        const patch = buildMatchLivePatch(cur, live, { complete: true, result: resVal, potm: potmVal });
+        if (autoSyncChecked && !alreadySynced) {
+          patch.statsSynced = true;
+          patch.note = cur.note || '';
+        }
+        await saveLiveMatchToCloud(activeDocId, patch);
+        if (autoSyncChecked && !alreadySynced && typeof window.rdmComputeAutoStatsPlan === 'function') {
+          const playersList = typeof D !== 'undefined' && Array.isArray(D.players) ? D.players : [];
+          const statsList = typeof XD !== 'undefined' && Array.isArray(XD.stats) ? XD.stats : [];
+          const plan = window.rdmComputeAutoStatsPlan({ match: cur, liveState: live, players: playersList, stats: statsList });
+          for (const u of plan) {
+            try {
+              const cleanStat = window.rdmPrepareFirestorePayload
+                ? window.rdmPrepareFirestorePayload('PlayerStats', u.payload)
+                : { ...u.payload, updatedAt: window.rdmStamp?.() || Date.now() };
+              if (typeof rdmDB !== 'undefined') {
+                await rdmDB.collection('PlayerStats').doc(u.playerId).set(cleanStat, { merge: true });
+              }
+              const idx = statsList.findIndex(s => s.playerId === u.playerId);
+              if (idx >= 0) Object.assign(statsList[idx], u.payload);
+              else statsList.push({ ...u.payload, _docId: u.playerId });
+            } catch (err) {
+              window.rdmReportWriteError?.(err, 'Auto stats sync');
+            }
+          }
+          try { localStorage.setItem(`rdm_stats_synced_${activeDocId}`, '1'); } catch {}
+          window.xrender?.();
+          window.toast?.(plan.length ? `Match finished · ${plan.length} player stats synced!` : 'Match completed & synced live!');
+        } else {
+          window.toast?.('Match completed & synced live!');
+        }
         closeModal();
       });
 

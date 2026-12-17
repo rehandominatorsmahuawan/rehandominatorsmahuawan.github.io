@@ -47,10 +47,12 @@ import {
   canInstallWebPwa,
   closeTopOverlay,
   downloadApkFile,
+  downloadMatchPosterCard,
   downloadPlayerProfileCard,
   hasOpenOverlay,
   openAvatarCropper,
   openConfirmSheet,
+  openCustomSheet,
   openExternalUrl,
   openFormSheet,
   openLightbox,
@@ -62,6 +64,14 @@ import {
   initPremiumSelectSystem,
   setPremiumSelectAvatarResolver
 } from './ui/premium-select.js';
+import { renderQrSvg } from './utils/qr.js';
+import {
+  computeGroundBreakdown,
+  computeOpponentBreakdown,
+  computePlayerMilestones,
+  parseLast5Form,
+  parseLiveMatchState
+} from './utils/analytics.js';
 
 const ui = {
   screen: 'public', // 'public' | 'playerDetail' | 'admin' | 'portalAuth' | 'playerPortal'
@@ -286,6 +296,7 @@ function renderSiteFooter() {
 function renderMatchSummaryCard(m) {
   const status = formatTextCase(m.matchStatus || m.status || 'Match');
   const meta = [m.date, m.time, m.venueName || m.venue].filter(Boolean).map(formatTextCase).join(' · ');
+  const isDone = Boolean(m.ourScore || m.oppScore || m.result || /RESULT|COMPLETED|FINISHED|WON|LOST|DRAW/i.test(`${m.matchStatus || ''} ${m.status || ''} ${m.note || ''}`));
   return `
     <div>
       <div class="matchTitleRow">
@@ -301,6 +312,11 @@ function renderMatchSummaryCard(m) {
       ` : ''}
       ${(m.result || m.note) ? `<p class="richText" style="margin:6px 0 0;font-size:0.875rem;color:var(--ink-secondary);">${escHtml(formatTextCase(m.result ? `${m.result}${m.margin ? ' · ' + m.margin : ''}` : m.note))}</p>` : ''}
       ${m.potm ? `<p style="margin:6px 0 0;font-size:0.82rem;font-weight:700;color:var(--accent);">Player of the Match: ${escHtml(formatTextCase(m.potm))}</p>` : ''}
+      ${isDone && m._docId ? `
+        <div style="margin-top:10px;">
+          <button type="button" class="btnSecondary btnSm" data-match-poster="${escHtml(m._docId)}">Result Poster</button>
+        </div>
+      ` : ''}
     </div>
   `;
 }
@@ -555,6 +571,35 @@ function renderPlayingXiSection() {
   `).join('')}</div>`;
 }
 
+function renderBreakdownTableCard(title, kicker, rows) {
+  return `
+    <article class="surfacePanel">
+      <span class="kickerLabel">${escHtml(kicker)}</span>
+      <h3 style="margin:0 0 10px;font-size:1.1rem;">${escHtml(title)}</h3>
+      ${rows.length ? `
+        <div class="rdmBreakdownTableWrap">
+          <table class="rdmBreakdownTable">
+            <thead>
+              <tr><th>Name</th><th class="num">P</th><th class="num">W</th><th class="num">L</th><th class="num">Win%</th></tr>
+            </thead>
+            <tbody>
+              ${rows.map(r => `
+                <tr>
+                  <td><strong>${escHtml(formatTextCase(r.name))}</strong></td>
+                  <td class="num">${r.played}</td>
+                  <td class="num">${r.won}</td>
+                  <td class="num">${r.lost}</td>
+                  <td class="num"><strong>${r.winPct}%</strong></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      ` : '<p class="sectionMutedDesc">No completed matches recorded yet.</p>'}
+    </article>
+  `;
+}
+
 function renderTournamentsAndRecordsSection(mode = 'all') {
   const blocks = [];
   if (mode === 'all' || mode === 'tournaments') {
@@ -583,8 +628,13 @@ function renderTournamentsAndRecordsSection(mode = 'all') {
       </article>
     `));
   }
-  if (!blocks.length) return '<div class="emptyPanel">No records or tournament entries added yet.</div>';
-  return `<div class="cardStack">${blocks.join('')}</div>`;
+  const oppBreakdown = computeOpponentBreakdown(state.matches);
+  const gndBreakdown = computeGroundBreakdown(state.matches);
+  const breakdownHtml = (mode === 'all' || mode === 'records') && (oppBreakdown.length || gndBreakdown.length)
+    ? `<div class="rdmBreakdownGrid" style="margin-top:16px;">${renderBreakdownTableCard('Opponent Breakdown', 'Head-to-Head Record', oppBreakdown)}${renderBreakdownTableCard('Ground Breakdown', 'Venue Win Rate', gndBreakdown)}</div>`
+    : '';
+  if (!blocks.length && !breakdownHtml) return '<div class="emptyPanel">No records or tournament entries added yet.</div>';
+  return `${blocks.length ? `<div class="cardStack">${blocks.join('')}</div>` : ''}${breakdownHtml}`;
 }
 
 function renderMatchesPage() {
@@ -827,6 +877,17 @@ function renderPlayerDetailPage() {
   const code = PLAYER_CODES[player.id] || player.id;
   const socials = (Array.isArray(player.socials) ? player.socials : []).filter(s => safeExternalUrl(s?.url || s));
   const hasStats = stat && (Number(stat.matches) > 0 || Number(stat.runs) > 0 || Number(stat.ballsFaced) > 0 || Number(stat.wickets) > 0 || Number(stat.highScore) > 0);
+  const normKey = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const pNorm = normKey(player.name);
+  const iNorm = normKey(player.id);
+  const potmCount = (state.matches || []).filter(m => {
+    const k = normKey(m.potm);
+    return k && ((pNorm && k.includes(pNorm)) || (iNorm && k.includes(iNorm)));
+  }).length;
+  const milestones = computePlayerMilestones({ stat, potmCount });
+  const formTokens = parseLast5Form(stat?.last5);
+  const profileShareUrl = `${CLUB_INFO.websiteUrl}#player=${encodeURIComponent(player.id)}`;
+  const qrSvg = renderQrSvg(profileShareUrl);
 
   return `
     ${renderSiteHeader()}
@@ -841,7 +902,12 @@ function renderPlayerDetailPage() {
         ${player.detail ? `<p class="richText" style="margin:2px 0 0;color:var(--ink-secondary);max-width:52ch;">${escHtml(formatTextCase(player.detail))}</p>` : ''}
         ${player.nick ? `<p class="sectionMutedDesc" style="margin:0;">Nickname: ${escHtml(formatTextCase(player.nick))}</p>` : ''}
         ${avail?.status ? `<p class="sectionMutedDesc" style="margin:0;color:var(--accent);font-weight:700;">Match Status: ${escHtml(formatTextCase(avail.status))}</p>` : ''}
-        <div style="margin-top:6px;">
+        ${milestones.length ? `
+          <div class="rdmMilestonesStrip">
+            ${milestones.map(m => `<span class="rdmMilestoneTag${m.tone === 'gold' ? ' is-gold' : m.tone === 'accent' ? ' is-brand' : ''}">${escHtml(m.label)}</span>`).join('')}
+          </div>
+        ` : ''}
+        <div class="equalBtnGrid" style="max-width:340px;margin-top:8px;">
           <button type="button" class="btnPrimary btnSm" id="btnDownloadDetailCard">Download Player Card</button>
         </div>
       </section>
@@ -872,7 +938,24 @@ function renderPlayerDetailPage() {
             <span>Econ: ${Number(stat.economy || 0)}</span>
             <span>Best: ${escHtml(stat.bestBowling || '—')}</span>
           </div>
+          ${formTokens.length ? `
+            <div class="rdmFormRow">
+              <span style="font-size:0.78rem;color:var(--ink-muted);font-weight:700;">Last ${formTokens.length} Matches:</span>
+              ${formTokens.map(t => `<span class="rdmFormBadge${(Number(t) >= 30 || /\b[3-9]w\b/i.test(t)) ? ' is-peak' : ''}">${escHtml(t)}</span>`).join('')}
+            </div>
+          ` : ''}
         ` : '<p class="sectionMutedDesc">No verified career statistics recorded for this player yet.</p>'}
+      </section>
+
+      <section class="surfacePanel">
+        <div class="rdmQrProfileBox">
+          <div class="rdmQrSvgHolder">${qrSvg}</div>
+          <div style="min-width:0;">
+            <span class="kickerLabel" style="margin-bottom:2px;">Scannable Profile Pass</span>
+            <h2 class="sectionHeading" style="font-size:1.08rem;margin:0 0 4px;">${escHtml(formatTextCase(player.name))} · ${escHtml(player.id)}</h2>
+            <p class="sectionMutedDesc" style="margin:0;">Scan QR with any phone camera to open this official career card &amp; live stats.</p>
+          </div>
+        </div>
       </section>
 
       ${socials.length ? `
@@ -1032,6 +1115,10 @@ function renderPlayerPortalPage() {
   if (!player) return renderPublicPage();
   const cloudVerified = canEditPlayerPortal(player.id);
   const avail = state.availability.find(a => a.playerId === player.id)?.status || 'NOT SET';
+  const stat = state.stats.find(s => s.playerId === player.id);
+  const milestones = computePlayerMilestones({ stat, potmCount: 0 });
+  const formTokens = parseLast5Form(stat?.last5);
+  const qrSvg = renderQrSvg(`${CLUB_INFO.websiteUrl}#player=${encodeURIComponent(player.id)}`);
 
   return `
     ${renderSiteHeader()}
@@ -1051,7 +1138,12 @@ function renderPlayerPortalPage() {
         <img class="profileHeroAvatar" src="${escHtml(resolvePlayerImage(player.image, currentLogo()))}" alt="${escHtml(player.name)}" referrerPolicy="no-referrer">
         <h1 class="profileHeroName">${escHtml(formatTextCase(player.name))}</h1>
         <div class="rosterRole">${escHtml(formatTextCase(player.role))}</div>
-        <div class="rowActions" style="margin-top:8px;">
+        ${milestones.length ? `
+          <div class="rdmMilestonesStrip">
+            ${milestones.map(m => `<span class="rdmMilestoneTag${m.tone === 'gold' ? ' is-gold' : m.tone === 'accent' ? ' is-brand' : ''}">${escHtml(m.label)}</span>`).join('')}
+          </div>
+        ` : ''}
+        <div class="equalBtnGrid" style="max-width:440px;margin-top:10px;">
           <button type="button" class="btnPrimary btnSm" id="btnPortalPhoto">Change Photo</button>
           <button type="button" class="btnSecondary btnSm" id="btnPortalEditProfile">Edit Info</button>
           <button type="button" class="btnSecondary btnSm" id="btnDownloadPortalCard">Download Card</button>
@@ -1063,9 +1155,25 @@ function renderPlayerPortalPage() {
             <span class="kickerLabel">Availability</span>
             <h2 class="sectionHeading" style="font-size:1.2rem;">Current Status: ${escHtml(formatTextCase(avail))}</h2>
           </div>
-          <div class="rowActions">
+          <div class="equalBtnGrid" style="max-width:300px;">
             <button type="button" class="btnPrimary btnSm" id="btnPortalAvailYes">Available</button>
             <button type="button" class="btnSecondary btnSm" id="btnPortalAvailNo">Unavailable</button>
+          </div>
+        </div>
+        ${formTokens.length ? `
+          <div class="rdmFormRow">
+            <span style="font-size:0.78rem;color:var(--ink-muted);font-weight:700;">Last ${formTokens.length} Matches:</span>
+            ${formTokens.map(t => `<span class="rdmFormBadge${(Number(t) >= 30 || /\b[3-9]w\b/i.test(t)) ? ' is-peak' : ''}">${escHtml(t)}</span>`).join('')}
+          </div>
+        ` : ''}
+      </section>
+      <section class="surfacePanel">
+        <div class="rdmQrProfileBox">
+          <div class="rdmQrSvgHolder">${qrSvg}</div>
+          <div style="min-width:0;">
+            <span class="kickerLabel" style="margin-bottom:2px;">Official Profile QR</span>
+            <h3 style="margin:0 0 4px;font-size:1.05rem;">Share ${escHtml(formatTextCase(player.name))}</h3>
+            <p class="sectionMutedDesc" style="margin:0;">Scannable offline QR embedded on both portal and downloaded player card PNG.</p>
           </div>
         </div>
       </section>
@@ -1140,6 +1248,13 @@ function bindSiteEvents() {
   q('btnDownloadDetailCard')?.addEventListener('click', () => {
     const p = state.players.find(x => x.id === ui.detailPlayerId);
     if (p) downloadPlayerProfileCard({ player: p, brandLogo: currentLogo() }).catch(() => showToast('Export failed'));
+  });
+
+  document.querySelectorAll('[data-match-poster]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const m = (state.matches || []).find(x => x._docId === btn.dataset.matchPoster);
+      if (m) downloadMatchPosterCard({ match: m, liveState: parseLiveMatchState(m), brandLogo: currentLogo() }).catch(() => showToast('Poster failed'));
+    });
   });
 
   const searchInp = q('squadSearchInput');
@@ -1418,10 +1533,109 @@ function handleAdminCreate(action) {
     });
   }
   if (action === 'addLineup') {
-    return openFormSheet({
-      title: 'Publish Playing XI',
-      fields: [{ name: 'title', label: 'Title', value: 'Playing XI', required: true }, { name: 'match', label: 'Match' }, { name: 'players', label: '11 Player IDs (comma separated)', type: 'textarea', value: 'RDM001,RDM002,RDM003,RDM004,RDM005,RDM006,RDM007,RDM008,RDM009,RDM010,RDM011', rows: 3 }],
-      onSubmit: async d => { const players = String(d.players || '').split(',').map(x => x.trim().toUpperCase()).filter(Boolean).slice(0, 11); await adminUpsertDoc('PlayingXI', null, { title: d.title, match: d.match, players, subs: [], createdMs: Date.now() }); renderSite(); showToast('Playing XI published'); }
+    const availMap = new Map((state.availability || []).map(a => [a.playerId, String(a.status || '').toUpperCase()]));
+    const availRank = pid => availMap.get(pid) === 'AVAILABLE' ? 0 : availMap.get(pid) === 'UNAVAILABLE' ? 2 : 1;
+    const sorted = [...state.players].sort((a, b) => (availRank(a.id) - availRank(b.id)) || (Number(a.order || 999) - Number(b.order || 999)));
+    const xiSet = new Set();
+    const subSet = new Set();
+    sorted.filter(p => availMap.get(p.id) !== 'UNAVAILABLE').slice(0, 11).forEach(p => xiSet.add(p.id));
+    sorted.filter(p => !xiSet.has(p.id) && availMap.get(p.id) !== 'UNAVAILABLE').slice(0, 4).forEach(p => subSet.add(p.id));
+    let titleVal = 'Playing XI';
+    let matchVal = '';
+    const renderBody = () => `
+      <div class="formStack">
+        <label class="fieldBlock"><span>Title</span><input id="webSpaXiTitle" value="${escHtml(titleVal)}" required></label>
+        <label class="fieldBlock"><span>Match / Opponent</span><input id="webSpaXiMatch" value="${escHtml(matchVal)}" placeholder="e.g. RDM vs Opponent"></label>
+        <div class="rdmSmartXiToolbar">
+          <strong class="num" style="font-size:0.84rem;">XI: ${xiSet.size}/11 · Subs: ${subSet.size}/4</strong>
+          <button type="button" class="btnSecondary btnSm" id="btnWebSpaXiAuto">Pick Top 11 Available</button>
+        </div>
+        <div class="rdmSmartXiGrid">
+          ${sorted.map(p => {
+            const av = availMap.get(p.id) || 'NOT SET';
+            const avLabel = av === 'AVAILABLE' ? 'Available' : av === 'UNAVAILABLE' ? 'Unavailable' : 'Not Set';
+            const isXi = xiSet.has(p.id);
+            const isSub = subSet.has(p.id);
+            return `
+              <div class="rdmSmartXiRow${isXi ? ' is-xi' : isSub ? ' is-sub' : ''}">
+                <div class="rdmSmartXiInfo">
+                  <strong>${escHtml(formatTextCase(p.name))} (${escHtml(p.id)})</strong>
+                  <small>${escHtml(formatTextCase(p.role))} · ${escHtml(avLabel)}</small>
+                </div>
+                <div class="rdmSmartXiPicks">
+                  <button type="button" class="rdmXiToggleBtn${isXi ? ' is-active' : ''}" data-spa-xi="${escHtml(p.id)}">XI</button>
+                  <button type="button" class="rdmXiToggleBtn${isSub ? ' is-sub-active' : ''}" data-spa-sub="${escHtml(p.id)}">Sub</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <div class="equalBtnGrid" style="margin-top:8px;">
+          <button type="button" class="btnPrimary btnSm" id="btnWebSpaXiSave">Publish Playing XI</button>
+          <button type="button" class="btnSecondary btnSm" id="btnWebSpaXiCancel">Cancel</button>
+        </div>
+      </div>
+    `;
+    return openCustomSheet({
+      title: 'Smart Playing XI Selector',
+      subtitle: 'Sorted by Availability · Pick 11 XI + up to 4 Subs',
+      bodyHtml: renderBody(),
+      onReady: (overlay, close) => {
+        const bodyEl = overlay.querySelector('.customSheetBody');
+        const refresh = () => {
+          titleVal = bodyEl.querySelector('#webSpaXiTitle')?.value ?? titleVal;
+          matchVal = bodyEl.querySelector('#webSpaXiMatch')?.value ?? matchVal;
+          bodyEl.innerHTML = renderBody();
+          bind();
+        };
+        const bind = () => {
+          bodyEl.querySelector('#btnWebSpaXiAuto')?.addEventListener('click', () => {
+            xiSet.clear();
+            subSet.clear();
+            sorted.filter(p => availMap.get(p.id) !== 'UNAVAILABLE').slice(0, 11).forEach(p => xiSet.add(p.id));
+            sorted.filter(p => !xiSet.has(p.id) && availMap.get(p.id) !== 'UNAVAILABLE').slice(0, 4).forEach(p => subSet.add(p.id));
+            refresh();
+          });
+          bodyEl.querySelectorAll('[data-spa-xi]').forEach(b => b.addEventListener('click', () => {
+            const id = b.dataset.spaXi;
+            if (xiSet.has(id)) xiSet.delete(id);
+            else {
+              if (xiSet.size >= 11) { showToast('Already selected 11 XI players'); return; }
+              subSet.delete(id);
+              xiSet.add(id);
+            }
+            refresh();
+          }));
+          bodyEl.querySelectorAll('[data-spa-sub]').forEach(b => b.addEventListener('click', () => {
+            const id = b.dataset.spaSub;
+            if (subSet.has(id)) subSet.delete(id);
+            else {
+              if (subSet.size >= 4) { showToast('Maximum 4 substitutes'); return; }
+              xiSet.delete(id);
+              subSet.add(id);
+            }
+            refresh();
+          }));
+          bodyEl.querySelector('#btnWebSpaXiCancel')?.addEventListener('click', close);
+          bodyEl.querySelector('#btnWebSpaXiSave')?.addEventListener('click', async e => {
+            const players = sorted.map(p => p.id).filter(id => xiSet.has(id)).slice(0, 11);
+            const subs = sorted.map(p => p.id).filter(id => subSet.has(id) && !players.includes(id)).slice(0, 4);
+            if (players.length !== 11) { showToast(`Select 11 XI (${players.length}/11)`); return; }
+            e.currentTarget.disabled = true;
+            await adminUpsertDoc('PlayingXI', null, {
+              title: String(bodyEl.querySelector('#webSpaXiTitle')?.value || 'Playing XI').trim(),
+              match: String(bodyEl.querySelector('#webSpaXiMatch')?.value || '').trim(),
+              players,
+              subs,
+              createdMs: Date.now()
+            });
+            close();
+            renderSite();
+            showToast('Playing XI published');
+          });
+        };
+        bind();
+      }
     });
   }
   if (action === 'addHonour') {
