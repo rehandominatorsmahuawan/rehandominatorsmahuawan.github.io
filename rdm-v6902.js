@@ -19,10 +19,10 @@
   const esc = s => String(s || '').replace(/[&<>"']/g, c => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
-  const DEFAULT_LOGO = 'assets/rdm-logo.png?v=24000';
-  const DEFAULT_FAVICON = 'favicon-32x32.png?v=24000';
-  const DEFAULT_FAVICON_192 = 'pwa-192x192.png?v=24000';
-  const DEFAULT_APPLE = 'apple-touch-icon.png?v=24000';
+  const DEFAULT_LOGO = 'assets/rdm-logo.png?v=38000';
+  const DEFAULT_FAVICON = 'favicon-32x32.png?v=38000';
+  const DEFAULT_FAVICON_192 = 'pwa-192x192.png?v=38000';
+  const DEFAULT_APPLE = 'apple-touch-icon.png?v=38000';
 
   function isMissingPlayerPhoto(src) {
     const s = String(src || '').trim();

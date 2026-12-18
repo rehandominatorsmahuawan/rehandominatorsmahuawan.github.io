@@ -52,7 +52,7 @@ export const CLUB_INFO = {
   apkDownloadUrl: 'https://github.com/RehanDominatorsMahuawan/RehanDominatorsMahuawan.github.io/releases/latest/download/RDM-Official.apk',
   apkReleasesUrl: 'https://github.com/RehanDominatorsMahuawan/RehanDominatorsMahuawan.github.io/releases/latest',
   websiteUrl: 'https://rehandominatorsmahuawan.github.io/',
-  logoPath: 'assets/rdm-logo.png',
+  logoPath: 'assets/rdm-logo.png?v=38000',
   heroImagePath: 'src/assets/images/hero_cricket_stadium_1794890926411.jpg',
   heritageImagePath: 'src/assets/images/club_heritage_banner_1794890926814.jpg'
 };

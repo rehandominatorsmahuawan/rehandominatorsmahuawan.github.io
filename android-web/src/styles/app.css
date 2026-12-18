@@ -800,7 +800,10 @@ img {
   object-fit: contain;
   object-position: center;
   padding: 0;
-  background: #9E9E9E;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 /* ==================== APP OPENING WELCOME ANIMATION ==================== */
@@ -842,15 +845,15 @@ img {
 
 .welcomeCrestFrame {
   position: relative;
-  width: 118px;
-  height: 118px;
+  width: 128px;
+  height: 128px;
   aspect-ratio: 1 / 1;
-  border-radius: 50%;
-  background: #9E9E9E;
-  border: 2px solid var(--border-strong);
-  box-shadow: 0 20px 44px -14px rgba(15, 23, 42, 0.24);
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
   padding: 0;
-  overflow: hidden;
+  overflow: visible;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -860,7 +863,7 @@ img {
 .welcomeCrestFrame img {
   width: 100%;
   height: 100%;
-  border-radius: 50%;
+  border-radius: 0;
   object-fit: contain;
   position: relative;
   z-index: 1;
@@ -956,7 +959,7 @@ img {
   display: flex;
   flex-direction: column;
   background: var(--bg-canvas);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .appViewport {
@@ -965,6 +968,10 @@ img {
   flex-direction: column;
   min-height: 100dvh;
   width: 100%;
+}
+
+.appViewport:has(> .topBar) {
+  padding-top: calc(54px + var(--safe-top));
 }
 
 /* ==================== UNIFIED BUTTON SYSTEM ==================== */
@@ -1062,9 +1069,12 @@ button:disabled {
 /* ==================== TOP APP BAR & SIDE SLIDE DRAWER ==================== */
 
 .topBar {
-  position: sticky;
+  position: fixed;
   top: 0;
-  z-index: 30;
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: 40;
   padding-top: var(--safe-top);
   background: var(--bg-nav);
   backdrop-filter: saturate(180%) blur(20px);
@@ -1164,15 +1174,15 @@ button:disabled {
 }
 
 .topBrand img {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   aspect-ratio: 1 / 1;
-  border-radius: 50%;
+  border-radius: 0;
   object-fit: contain;
-  background: #9E9E9E;
-  border: 1px solid var(--border-strong);
+  background: transparent;
+  border: 0;
   padding: 0;
-  overflow: hidden;
+  overflow: visible;
   flex-shrink: 0;
 }
 
@@ -1374,15 +1384,15 @@ button:disabled {
 }
 
 .drawerBrandLockup img {
-  width: 48px;
-  height: 48px;
+  width: 50px;
+  height: 50px;
   aspect-ratio: 1 / 1;
-  border-radius: 50%;
-  background: #9E9E9E;
-  border: 2px solid rgba(255, 255, 255, 0.36);
+  border-radius: 0;
+  background: transparent;
+  border: 0;
   padding: 0;
   object-fit: contain;
-  overflow: hidden;
+  overflow: visible;
   flex-shrink: 0;
 }
 
@@ -1653,14 +1663,14 @@ button:disabled {
 }
 
 .heroCrestBadge {
-  width: 58px;
-  height: 58px;
+  width: 64px;
+  height: 64px;
   aspect-ratio: 1 / 1;
-  border-radius: 50%;
-  background: #9E9E9E;
-  border: 2px solid rgba(255, 255, 255, 0.85);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.36);
-  overflow: hidden;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
   flex-shrink: 0;
 }
 
@@ -2695,13 +2705,13 @@ button:disabled {
   width: 152px;
   height: 152px;
   aspect-ratio: 1 / 1;
-  border-radius: 50%;
-  background: #9E9E9E;
-  border: 1.5px solid var(--border-strong);
+  border-radius: 0;
+  background: transparent;
+  border: 0;
   padding: 0;
   object-fit: contain;
-  overflow: hidden;
-  box-shadow: var(--shadow-soft);
+  overflow: visible;
+  box-shadow: none;
 }
 
 .honourCardBody {
@@ -2767,15 +2777,15 @@ button:disabled {
 }
 
 .webFooterBrand img {
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   aspect-ratio: 1 / 1;
-  border-radius: 50%;
-  background: #9E9E9E;
-  border: 1.5px solid var(--border-strong);
+  border-radius: 0;
+  background: transparent;
+  border: 0;
   padding: 0;
   object-fit: contain;
-  overflow: hidden;
+  overflow: visible;
   flex-shrink: 0;
 }
 
@@ -2842,15 +2852,15 @@ button:disabled {
 }
 
 .portalSingleFooterBrand img {
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   aspect-ratio: 1 / 1;
-  border-radius: 50%;
-  background: #9E9E9E;
-  border: 1.5px solid var(--border-strong);
+  border-radius: 0;
+  background: transparent;
+  border: 0;
   padding: 0;
   object-fit: contain;
-  overflow: hidden;
+  overflow: visible;
   flex-shrink: 0;
 }
 
@@ -2930,6 +2940,10 @@ body.keyboard-open .bottomNav {
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.16s var(--ease-out), color 0.16s var(--ease-out), transform 0.12s var(--ease-out);
+}
+
+.navTabBtn span:last-child {
+  white-space: nowrap;
 }
 
 .navIconPill {
@@ -3049,26 +3063,33 @@ body.keyboard-open .bottomNav {
 }
 
 .loginLogoBox {
-  width: 88px;
-  height: 88px;
+  width: 92px;
+  height: 92px;
   aspect-ratio: 1 / 1;
   margin: 0 auto 14px;
-  border-radius: 50%;
-  background: #9E9E9E;
-  border: 2px solid var(--border-strong);
+  border-radius: 0;
+  background: transparent;
+  border: 0;
   padding: 0;
-  overflow: hidden;
+  overflow: visible;
   flex-shrink: 0;
+}
+
+.loginLogoBox:has(> img.is-photo) {
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  overflow: hidden;
 }
 
 .loginLogoBox img {
   width: 100%;
   height: 100%;
-  border-radius: 50%;
+  border-radius: 0;
   object-fit: contain;
 }
 
 .loginLogoBox img.is-photo {
+  border-radius: 50%;
   object-fit: cover;
   object-position: center top;
 }

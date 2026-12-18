@@ -47,7 +47,7 @@
   }
 
   function fallbackLogo() {
-    return (typeof window.rdmDefaultPlayerLogo === 'function' ? window.rdmDefaultPlayerLogo() : 'assets/rdm-logo.png?v=24000');
+    return (typeof window.rdmDefaultPlayerLogo === 'function' ? window.rdmDefaultPlayerLogo() : 'assets/rdm-logo.png?v=38000');
   }
 
   function playerByName(name) {
@@ -237,8 +237,8 @@
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
     const opts = {
       body: String(body || ''),
-      icon: 'pwa-192x192.png?v=24000',
-      badge: 'favicon-32x32.png?v=24000',
+      icon: 'pwa-192x192.png?v=38000',
+      badge: 'favicon-32x32.png?v=38000',
       tag: 'rdm-live-' + Date.now()
     };
     try {

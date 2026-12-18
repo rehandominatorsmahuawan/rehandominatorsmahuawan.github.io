@@ -48,9 +48,11 @@
 .adminPlayerGrid button img[src*="rdm-logo"] {
   object-fit: contain;
   object-position: center;
-  background: #9E9E9E;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
   padding: 0;
-  border-radius: 50%;
+  border-radius: 0;
 }
 
 .rdmUpdatePreview,

@@ -68,13 +68,17 @@ html, body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .siteViewport {
   flex: 1;
   display: flex;
   flex-direction: column;
+}
+
+.siteViewport:has(> .siteHeader) {
+  padding-top: 58px;
 }
 
 h1, h2, h3, .siteBrandWordmark, .heroClubLine, .sectionHeading, .profileHeroName {
@@ -103,8 +107,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 /* ==================== TOP NAVIGATION BAR ==================== */
 
 .siteHeader {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
   z-index: 40;
   background: var(--bg-header);
   backdrop-filter: blur(12px);
@@ -475,13 +482,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .heroCrestRing {
-  width: 92px;
-  height: 92px;
-  border-radius: 50%;
-  object-fit: cover;
-  background: #FFFFFF;
-  border: 2px solid rgba(255, 255, 255, 0.38);
-  box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.08);
+  width: 104px;
+  height: 104px;
+  border-radius: 0;
+  object-fit: contain;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
   margin-bottom: 20px;
 }
 

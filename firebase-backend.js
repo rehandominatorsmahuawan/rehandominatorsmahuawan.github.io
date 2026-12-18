@@ -881,7 +881,7 @@ async function rdmProfileWrite(p, extra = {}) {
 function socialObj(x, i) {
   return typeof x === 'string' ? { name: 'Social ' + (i + 1), url: x } : (x || {});
 }
-const RDM_FALLBACK_LOGO = 'assets/rdm-logo.png?v=23000';
+const RDM_FALLBACK_LOGO = 'assets/rdm-logo.png?v=38000';
 function playerPhotoUrl(img) {
   const s = String(img || '').trim();
   if (!s || /^data:image\/svg\+xml/i.test(s) || /(?:logo\.jpg|CRICKET_YOUR_TAGLINE_HERE|rdm_crest_emblem|^assets\/(?:rehan\.png|players\/))/i.test(s)) {
@@ -2291,12 +2291,7 @@ window.rdmDownloadPlayerCardById = async function (playerId, format = 'png') {
     try { logo = await rdmLoadImage(RDM_FALLBACK_LOGO, tempObjectUrls); } catch {}
     if (logo) {
       ctx.save();
-      ctx.beginPath();
-      ctx.arc(heroX + 60, heroY + 56, 28, 0, Math.PI * 2);
-      ctx.fillStyle = '#9E9E9E';
-      ctx.fill();
-      ctx.clip();
-      ctx.drawImage(logo, heroX + 32, heroY + 28, 56, 56);
+      ctx.drawImage(logo, heroX + 30, heroY + 26, 60, 60);
       ctx.restore();
     } else {
       ctx.save();
@@ -2663,12 +2658,7 @@ window.rdmDownloadMatchPoster = async function (matchDocId) {
     try { logo = await rdmLoadImage(RDM_FALLBACK_LOGO, tempObjectUrls); } catch {}
     if (logo) {
       ctx.save();
-      ctx.beginPath();
-      ctx.arc(heroX + 58, heroY + 54, 26, 0, Math.PI * 2);
-      ctx.fillStyle = '#9E9E9E';
-      ctx.fill();
-      ctx.clip();
-      ctx.drawImage(logo, heroX + 32, heroY + 28, 52, 52);
+      ctx.drawImage(logo, heroX + 30, heroY + 26, 56, 56);
       ctx.restore();
     }
     ctx.textAlign = 'left';

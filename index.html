@@ -13,14 +13,14 @@
   <meta name="theme-color" content="#4F46E5">
 
   <link rel="canonical" href="https://rehandominatorsmahuawan.github.io/">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=24000">
-  <link rel="icon" type="image/png" sizes="192x192" href="pwa-192x192.png?v=24000">
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=24000">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=38000">
+  <link rel="icon" type="image/png" sizes="192x192" href="pwa-192x192.png?v=38000">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=38000">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="RDM" id="rdmAppleTitle">
-  <link rel="manifest" href="site.webmanifest?v=24000" id="rdmManifestLink">
+  <link rel="manifest" href="site.webmanifest?v=38000" id="rdmManifestLink">
   <script>(function(){try{
     var ADMIN='0AqlZ35wF8lcXYiAkgz04KjzGeiSfnHs';
     var PLAYERS={
@@ -57,7 +57,7 @@
     var link=document.getElementById('rdmManifestLink');
     if(link){
       if(navigator.serviceWorker&&navigator.serviceWorker.controller){
-        link.href=new URL('rdm-portal.webmanifest?key='+encodeURIComponent(key)+'&v=24000',location.href).href;
+        link.href=new URL('rdm-portal.webmanifest?key='+encodeURIComponent(key)+'&v=38000',location.href).href;
       }else{
         var startUrl=location.origin+location.pathname+'?key='+encodeURIComponent(key);
         var scopeUrl=new URL('./',location.href).href;
@@ -90,21 +90,21 @@
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 
-  <link rel="stylesheet" href="style.css?v=37.5.0">
-  <link rel="stylesheet" href="rdm-v6890-fix.css?v=37.5.0">
+  <link rel="stylesheet" href="style.css?v=38.0.0">
+  <link rel="stylesheet" href="rdm-v6890-fix.css?v=38.0.0">
   <script>(function(){try{if(window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true)document.documentElement.classList.add('rdm-standalone');}catch(e){}})();</script>
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="Rehan Dominators Mahuawan | Official Cricket Team">
   <meta property="og:description" content="Official team portal of Rehan Dominators Mahuawan · Mahuawan · Gopalganj · Bihar">
   <meta property="og:url" content="https://rehandominatorsmahuawan.github.io/">
-  <meta property="og:image" content="assets/rdm-logo.png?v=24000">
+  <meta property="og:image" content="assets/rdm-logo.png?v=38000">
   <meta property="og:site_name" content="Rehan Dominators Mahuawan">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Rehan Dominators Mahuawan | Official Cricket Team">
   <meta name="twitter:description" content="Official Cricket Team · Mahuawan · Gopalganj · Bihar">
-  <meta name="twitter:image" content="assets/rdm-logo.png?v=24000">
+  <meta name="twitter:image" content="assets/rdm-logo.png?v=38000">
 
   <script type="application/ld+json">
   {
@@ -124,7 +124,7 @@
     "description": "Official cricket team from Mahuawan, Gopalganj, Bihar.",
     "location": {"@type":"Place","name":"Mahuawan, Gopalganj, Bihar, India"},
     "url": "https://rehandominatorsmahuawan.github.io/",
-    "logo": "assets/rdm-logo.png?v=24000"
+    "logo": "assets/rdm-logo.png?v=38000"
   }
   </script>
   <script>(function(){try{var m=localStorage.getItem('rdm-theme')||'dark';var DARK=/^(dark|floodlight|obsidian|midnight|turf-night|amethyst|ember|arctic-dark|graphite)$/;var OK=/^(auto|light|dark|floodlight|crimson|royal|emerald|saffron|gold|violet|teal|rose|indigo|jade|amber|cyan|obsidian|midnight|turf-night|amethyst|ember|arctic-dark|graphite)$/;if(!OK.test(m))m='dark';var d=m==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):m;document.documentElement.dataset.rdmThemeMode=m;document.documentElement.dataset.rdmTheme=d;document.documentElement.dataset.rdmScheme=DARK.test(d)?'dark':'light';}catch(e){document.documentElement.dataset.rdmThemeMode='dark';document.documentElement.dataset.rdmTheme='dark';document.documentElement.dataset.rdmScheme='dark';}})();</script>
@@ -132,7 +132,7 @@
 <body>
   <header class="top">
     <a class="brand" href="#home" onclick="if(typeof go==='function'){go(window.__rdmUrlKeyRole==='admin'?'admin':(window.__rdmUrlKeyRole==='player'?'profile':'home'));return false}">
-      <img src="assets/rdm-logo.png?v=24000" alt="Rehan Dominators Mahuawan Crest" width="44" height="44" decoding="async" referrerPolicy="no-referrer">
+      <img src="assets/rdm-logo.png?v=38000" alt="Rehan Dominators Mahuawan Crest" width="44" height="44" decoding="async" referrerPolicy="no-referrer">
       <span class="brandTitle">Rehan Dominators Mahuawan</span>
     </a>
 
@@ -411,7 +411,7 @@
           <div class="leadGrid">
             <article class="leadCard captain" id="homeCaptainCard">
               <div class="leadPortrait">
-                <img id="homeCaptainImage" src="assets/rdm-logo.png?v=25000" hidden alt="Captain Rehan Akhtar" loading="lazy" decoding="async" referrerPolicy="no-referrer">
+                <img id="homeCaptainImage" src="assets/rdm-logo.png?v=38000" hidden alt="Captain Rehan Akhtar" loading="lazy" decoding="async" referrerPolicy="no-referrer">
               </div>
               <div class="leadMeta">
                 <span class="leadRole">Captain · RDM001</span>
@@ -421,7 +421,7 @@
             </article>
             <article class="leadCard vice" id="homeViceCard">
               <div class="leadPortrait">
-                <img id="homeViceImage" src="assets/rdm-logo.png?v=25000" alt="Vice-Captain Saif Ali" hidden loading="lazy" decoding="async" referrerPolicy="no-referrer">
+                <img id="homeViceImage" src="assets/rdm-logo.png?v=38000" alt="Vice-Captain Saif Ali" hidden loading="lazy" decoding="async" referrerPolicy="no-referrer">
               </div>
               <div class="leadMeta">
                 <span class="leadRole">Vice-Captain · RDM003</span>
@@ -691,7 +691,7 @@
         </div>
       </div>
       <div class="downloadAppCard">
-        <img src="assets/rdm-logo.png?v=24000" alt="Rehan Dominators Mahuawan Application Logo" width="112" height="112" loading="lazy" decoding="async" referrerPolicy="no-referrer">
+        <img src="assets/rdm-logo.png?v=38000" alt="Rehan Dominators Mahuawan Application Logo" width="112" height="112" loading="lazy" decoding="async" referrerPolicy="no-referrer">
         <div class="downloadAppCopy">
           <span class="downloadBadge">Android APK v1.3.1 · Seamless In-App Auto-Update</span>
           <h2>Rehan Dominators Mahuawan App</h2>
@@ -731,7 +731,7 @@
   <footer>
     <div class="footerMain">
       <div class="footerBrand">
-        <img src="assets/rdm-logo.png?v=24000" alt="Rehan Dominators Mahuawan Logo" width="44" height="44" loading="lazy" decoding="async" referrerPolicy="no-referrer">
+        <img src="assets/rdm-logo.png?v=38000" alt="Rehan Dominators Mahuawan Logo" width="44" height="44" loading="lazy" decoding="async" referrerPolicy="no-referrer">
         <div>
           <b>Rehan Dominators Mahuawan</b>
           <span>One Team · One Dream · One Domination · Mahuawan, Gopalganj, Bihar</span>
@@ -804,21 +804,21 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-  <script defer src="firebase-config.js?v=37.5.0"></script>
-  <script defer src="app.js?v=37.5.0"></script>
-  <script defer src="firebase-login.js?v=37.5.0"></script>
-  <script defer src="access-links.js?v=37.5.0"></script>
-  <script defer src="qr-lite.js?v=37.5.0"></script>
-  <script defer src="firebase-backend.js?v=37.5.0"></script>
-  <script defer src="enhancements.js?v=37.5.0"></script>
-  <script defer src="admin-player-manager.js?v=37.5.0"></script>
-  <script defer src="admin-auth-email.js?v=37.5.0"></script>
-  <script defer src="assets/d3.min.js?v=37.5.0"></script>
-  <script defer src="live-score.js?v=37.5.0"></script>
-  <script defer src="v6.js?v=37.5.0"></script>
-  <script defer src="gallery-v686.js?v=37.5.0"></script>
-  <script defer src="updates.js?v=37.5.0"></script>
-  <script defer src="forms-v6821.js?v=37.5.0"></script>
+  <script defer src="firebase-config.js?v=38.0.0"></script>
+  <script defer src="app.js?v=38.0.0"></script>
+  <script defer src="firebase-login.js?v=38.0.0"></script>
+  <script defer src="access-links.js?v=38.0.0"></script>
+  <script defer src="qr-lite.js?v=38.0.0"></script>
+  <script defer src="firebase-backend.js?v=38.0.0"></script>
+  <script defer src="enhancements.js?v=38.0.0"></script>
+  <script defer src="admin-player-manager.js?v=38.0.0"></script>
+  <script defer src="admin-auth-email.js?v=38.0.0"></script>
+  <script defer src="assets/d3.min.js?v=38.0.0"></script>
+  <script defer src="live-score.js?v=38.0.0"></script>
+  <script defer src="v6.js?v=38.0.0"></script>
+  <script defer src="gallery-v686.js?v=38.0.0"></script>
+  <script defer src="updates.js?v=38.0.0"></script>
+  <script defer src="forms-v6821.js?v=38.0.0"></script>
 
   <script>(function(){
     var control=document.getElementById('themeControl'),toggle=document.getElementById('themeToggle'),toggleLabel=document.getElementById('themeToggleLabel'),menu=document.getElementById('themeMenu');
@@ -945,11 +945,11 @@
     }
   })();</script>
 
-  <script defer src="rdm-v6900.js?v=37.5.0"></script>
-  <script defer src="rdm-v6901.js?v=37.5.0"></script>
-  <script defer src="rdm-v6902.js?v=37.5.0"></script>
-  <script defer src="rdm-global-mini.js?v=37.5.0"></script>
-  <script defer src="premium-select.js?v=37.5.0"></script>
-  <script defer src="rdm-pwa.js?v=37.5.0"></script>
+  <script defer src="rdm-v6900.js?v=38.0.0"></script>
+  <script defer src="rdm-v6901.js?v=38.0.0"></script>
+  <script defer src="rdm-v6902.js?v=38.0.0"></script>
+  <script defer src="rdm-global-mini.js?v=38.0.0"></script>
+  <script defer src="premium-select.js?v=38.0.0"></script>
+  <script defer src="rdm-pwa.js?v=38.0.0"></script>
 </body>
 </html>

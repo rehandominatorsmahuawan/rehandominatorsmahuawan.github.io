@@ -602,12 +602,7 @@ export async function downloadPlayerProfileCard({
     }
     if (logo) {
       ctx.save();
-      ctx.beginPath();
-      ctx.arc(heroX + 60, heroY + 56, 28, 0, Math.PI * 2);
-      ctx.fillStyle = '#9E9E9E';
-      ctx.fill();
-      ctx.clip();
-      ctx.drawImage(logo, heroX + 32, heroY + 28, 56, 56);
+      ctx.drawImage(logo, heroX + 30, heroY + 26, 60, 60);
       ctx.restore();
     } else {
       ctx.save();
@@ -1030,12 +1025,7 @@ export async function downloadMatchPosterCard({ match, liveState = null, brandLo
   }
   if (logo) {
     ctx.save();
-    ctx.beginPath();
-    ctx.arc(heroX + 58, heroY + 54, 26, 0, Math.PI * 2);
-    ctx.fillStyle = '#9E9E9E';
-    ctx.fill();
-    ctx.clip();
-    ctx.drawImage(logo, heroX + 32, heroY + 28, 52, 52);
+    ctx.drawImage(logo, heroX + 30, heroY + 26, 56, 56);
     ctx.restore();
   }
   ctx.textAlign = 'left';

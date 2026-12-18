@@ -753,7 +753,7 @@ function renderAboutPage() {
       </div>
       <div class="heritageCopyPanel">
         <div style="display:flex;align-items:center;gap:14px;">
-          <img src="${escHtml(currentLogo())}" alt="RDM Official Crest" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:1.5px solid var(--border-strong);background:#fff;">
+          <img src="${escHtml(currentLogo())}" alt="RDM Official Crest" style="width:72px;height:72px;border-radius:0;object-fit:contain;border:0;background:transparent;">
           <div>
             <span class="kickerLabel" style="margin-bottom:2px;">Official Cricket Club</span>
             <h2 style="margin:0;font-size:1.3rem;">${escHtml(CLUB_INFO.orgName)}</h2>
@@ -985,7 +985,7 @@ function renderAdminAuthPage() {
     <div class="authCardWrap">
       <div class="surfacePanel">
         <div style="text-align:center;margin-bottom:14px;">
-          <img src="${escHtml(currentLogo())}" alt="RDM Crest" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:1.5px solid var(--border-strong);background:#fff;">
+          <img src="${escHtml(currentLogo())}" alt="RDM Crest" style="width:76px;height:76px;border-radius:0;object-fit:contain;border:0;background:transparent;">
         </div>
         <h1 class="sectionHeading" style="text-align:center;font-size:1.45rem;">Admin Panel Sign In</h1>
         <p class="sectionMutedDesc" style="text-align:center;margin-bottom:16px;">Sign in with <code>rdm.admin</code> or your verified Admin email to manage club updates.</p>

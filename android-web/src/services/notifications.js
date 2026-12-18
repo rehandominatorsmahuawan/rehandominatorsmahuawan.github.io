@@ -123,7 +123,7 @@ function buildSnapshotMap(state) {
       title: `Playing XI · ${l.title || 'Lineup Announced'}`,
       body: l.match ? `Match: ${l.match}` : 'Official matchday squad announced.',
       tag: 'xi',
-      target: { screen: 'subpage', morePage: 'xi' }
+      target: { screen: 'public', publicTab: 'xi' }
     };
   });
 

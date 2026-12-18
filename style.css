@@ -804,6 +804,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+  scroll-padding-top: 84px;
   background: var(--bg);
   overflow-x: clip;
   width: 100%;
@@ -824,6 +825,10 @@ body {
   overflow-x: clip;
   max-width: 100%;
   transition: background-color 0.18s var(--ease), color 0.18s var(--ease);
+}
+
+body:has(> header.top) {
+  padding-top: 72px;
 }
 
 html[data-rdm-scaled="1"] body {
@@ -1071,8 +1076,11 @@ textarea:focus {
 /* ==================== STRICT 3-ZONE ARCHITECTURAL TOP BAR ==================== */
 
 header.top {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
   z-index: 90;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -1103,12 +1111,12 @@ header.top {
   width: 44px;
   height: 44px;
   aspect-ratio: 1 / 1;
-  border-radius: 50%;
+  border-radius: 0;
   object-fit: contain;
-  background: #9E9E9E;
-  border: 1.5px solid var(--line-strong);
+  background: transparent;
+  border: 0;
   padding: 0;
-  overflow: hidden;
+  overflow: visible;
   flex-shrink: 0;
 }
 
@@ -1412,15 +1420,15 @@ main {
 }
 
 .clubHeroCrest {
-  width: 60px;
-  height: 60px;
+  width: 64px;
+  height: 64px;
   aspect-ratio: 1 / 1;
-  border-radius: 50%;
+  border-radius: 0;
   object-fit: contain;
-  background: #9E9E9E;
-  border: 2px solid rgba(255, 255, 255, 0.25);
+  background: transparent;
+  border: 0;
   padding: 0;
-  overflow: hidden;
+  overflow: visible;
   flex-shrink: 0;
 }
 
@@ -2412,7 +2420,9 @@ main {
 .mvpAvatar[src*="rdm-logo"] {
   object-fit: contain;
   object-position: center;
-  background: #9E9E9E;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
   padding: 0;
 }
 
@@ -2552,7 +2562,9 @@ main {
 .mvpRankAvatar[src*="rdm-logo"] {
   object-fit: contain;
   object-position: center;
-  background: #9E9E9E;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
   padding: 0;
 }
 
@@ -2670,7 +2682,9 @@ main {
 .comparePlayerSide img[src*="rdm-logo"] {
   object-fit: contain;
   object-position: center;
-  background: #9E9E9E;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
   padding: 0;
 }
 
@@ -3035,7 +3049,9 @@ main {
 .photo img[src*="rdm-logo"] {
   object-fit: contain;
   object-position: center;
-  background: #9E9E9E;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
   padding: 0;
 }
 
@@ -4153,9 +4169,9 @@ main {
   width: 140px;
   height: 140px;
   aspect-ratio: 1 / 1;
-  border-radius: 50%;
-  background: #9E9E9E;
-  border: 1.5px solid var(--line-strong);
+  border-radius: 0;
+  background: transparent;
+  border: 0;
   padding: 0;
   object-fit: contain;
 }
@@ -4460,12 +4476,12 @@ main {
   width: 116px;
   height: 116px;
   aspect-ratio: 1 / 1;
-  border-radius: 50%;
-  background: #9E9E9E;
-  border: 1.5px solid var(--line-strong);
+  border-radius: 0;
+  background: transparent;
+  border: 0;
   padding: 0;
   object-fit: contain;
-  overflow: hidden;
+  overflow: visible;
   flex-shrink: 0;
 }
 
@@ -4675,7 +4691,9 @@ main {
 .portalPlayerTop img[src*="rdm-logo"] {
   object-fit: contain;
   object-position: center;
-  background: #9E9E9E;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
   padding: 0;
 }
 
@@ -4774,7 +4792,9 @@ main {
 .playerLockAvatar[src*="rdm-logo"] {
   object-fit: contain;
   object-position: center;
-  background: #9E9E9E;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
   padding: 0;
 }
 
@@ -5938,7 +5958,9 @@ main {
 .adminPlayerGrid button img[src*="rdm-logo"] {
   object-fit: contain;
   object-position: center;
-  background: #9E9E9E;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
   padding: 0;
 }
 
@@ -6312,12 +6334,12 @@ main {
   width: 72px;
   height: 72px;
   aspect-ratio: 1 / 1;
-  border-radius: 50%;
+  border-radius: 0;
   object-fit: contain;
-  background: #9E9E9E;
-  border: 1.5px solid var(--line-strong);
+  background: transparent;
+  border: 0;
   padding: 0;
-  overflow: hidden;
+  overflow: visible;
   flex-shrink: 0;
 }
 
@@ -6366,12 +6388,12 @@ footer {
   width: 48px;
   height: 48px;
   aspect-ratio: 1 / 1;
-  border-radius: 50%;
+  border-radius: 0;
   object-fit: contain;
-  background: #9E9E9E;
-  border: 1.5px solid var(--line-strong);
+  background: transparent;
+  border: 0;
   padding: 0;
-  overflow: hidden;
+  overflow: visible;
   flex-shrink: 0;
 }
 
@@ -6948,12 +6970,12 @@ body:has(#profile.active) .footerLinks {
   width: 56px;
   height: 56px;
   aspect-ratio: 1 / 1;
-  border-radius: 50%;
+  border-radius: 0;
   object-fit: contain;
-  background: #9E9E9E;
-  border: 1.5px solid var(--line-strong);
+  background: transparent;
+  border: 0;
   padding: 0;
-  overflow: hidden;
+  overflow: visible;
   flex-shrink: 0;
 }
 

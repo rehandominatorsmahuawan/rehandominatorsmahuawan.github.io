@@ -160,14 +160,14 @@ const ui = {
   screen: 'public', // 'public' | 'playerDetail' | 'subpage' | 'admin' | 'playerPortal' | 'portalAuth' | 'playerAuth'
   portalMode: 'public', // 'public' | 'admin' | 'player'
   portalPlayerId: null,
-  publicTab: 'home', // 'home' | 'squad' | 'matches' | 'gallery' | 'more'
+  publicTab: 'home', // 'home' | 'squad' | 'matches' | 'gallery' | 'xi'
   matchesSubTab: 'fixtures', // 'fixtures' | 'xi' | 'tournaments'
   matchesStatusFilter: 'ALL', // 'ALL' | 'UPCOMING' | 'LIVE' | 'COMPLETED'
   galleryAlbum: 'ALL',
   squadQuery: '',
   squadFilter: 'ALL',
   detailPlayerId: null,
-  morePage: 'news', // 'news' | 'updates' | 'records' | 'tournaments' | 'xi' | 'honours' | 'socials' | 'about' | 'download'
+  morePage: 'news', // 'news' | 'updates' | 'records' | 'tournaments' | 'honours' | 'socials' | 'about' | 'download'
   adminTab: 'overview', // 'overview' | 'squad' | 'matches' | 'content'
   playerAuthTab: 'password', // 'password' | 'firebase'
   playerAuthSelectedId: 'RDM001',
@@ -218,11 +218,21 @@ function buildRouteHash(r) {
 }
 
 function applyRouteSnapshot(r) {
-  ui.screen = r.screen;
-  ui.publicTab = r.publicTab || 'home';
+  let nextScreen = r.screen;
+  let nextPublicTab = r.publicTab || 'home';
+  let nextMorePage = r.morePage || 'news';
+  if (nextScreen === 'public' && nextPublicTab === 'more') {
+    nextPublicTab = 'xi';
+  }
+  if (nextScreen === 'subpage' && nextMorePage === 'xi') {
+    nextScreen = 'public';
+    nextPublicTab = 'xi';
+  }
+  ui.screen = nextScreen;
+  ui.publicTab = nextPublicTab;
   ui.matchesSubTab = r.matchesSubTab || 'fixtures';
   ui.detailPlayerId = r.detailPlayerId || null;
-  ui.morePage = r.morePage || 'news';
+  ui.morePage = nextMorePage;
   ui.adminTab = r.adminTab || 'overview';
   if (r.playerAuthSelectedId) ui.playerAuthSelectedId = r.playerAuthSelectedId;
   ui.drawerOpen = false;
@@ -231,6 +241,12 @@ function applyRouteSnapshot(r) {
 }
 
 function navigateTo(patch, { push = true, replace = false } = {}) {
+  if (patch.publicTab === 'more') {
+    patch = { ...patch, publicTab: 'xi' };
+  }
+  if (patch.screen === 'subpage' && patch.morePage === 'xi') {
+    patch = { screen: 'public', publicTab: 'xi' };
+  }
   if (patch.screen === 'admin') {
     if (!ADMIN_CONSOLE_ENABLED) {
       patch = { screen: 'public', publicTab: 'home' };
@@ -366,7 +382,7 @@ function tabIcon(name) {
     squad: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
     matches: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
     gallery: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>',
-    more: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>'
+    xi: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>'
   };
   return icons[name] || '';
 }
@@ -377,8 +393,7 @@ function drawerIcon(name) {
     squad: tabIcon('squad'),
     matches: tabIcon('matches'),
     gallery: tabIcon('gallery'),
-    more: tabIcon('more'),
-    xi: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+    xi: tabIcon('xi'),
     records: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>',
     tournaments: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 8.5 15.5 15.5"/><path d="M15.5 8.5 8.5 15.5"/></svg>',
     honours: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
@@ -400,7 +415,7 @@ function renderTopBar({ title = 'RDM Official', showBack = false, showPublicNav 
     ['squad', 'Squad'],
     ['matches', 'Matches'],
     ['gallery', 'Gallery'],
-    ['more', 'More']
+    ['xi', 'Playing XI']
   ];
 
   const leftControl = showBack
@@ -441,7 +456,6 @@ function renderTopBar({ title = 'RDM Official', showBack = false, showPublicNav 
 
 function renderSideDrawer() {
   const teamPages = [
-    ['xi', 'Playing XI'],
     ['records', 'Team Records'],
     ['tournaments', 'Tournaments & H2H'],
     ['honours', 'Team Honours'],
@@ -514,6 +528,7 @@ function renderWebFooter() {
           <button type="button" class="webFooterLink" data-public-tab="squad">Squad</button>
           <button type="button" class="webFooterLink" data-public-tab="matches">Matches</button>
           <button type="button" class="webFooterLink" data-public-tab="gallery">Gallery</button>
+          <button type="button" class="webFooterLink" data-public-tab="xi">Playing XI</button>
           <button type="button" class="webFooterLink" data-open-subpage="records">Records</button>
           <button type="button" class="webFooterLink" data-open-subpage="honours">Honours</button>
           <button type="button" class="webFooterLink" data-open-subpage="download">Android App</button>
@@ -555,7 +570,7 @@ function renderPublicBottomNav() {
     ['squad', 'Squad'],
     ['matches', 'Matches'],
     ['gallery', 'Gallery'],
-    ['more', 'More']
+    ['xi', 'Playing']
   ];
   return `
     <nav class="bottomNav" aria-label="Mobile navigation">
@@ -1394,71 +1409,17 @@ function renderOfficialChannelsHtml() {
   `;
 }
 
-function renderMoreTab() {
-  const showWebInstall = canInstallWebPwa();
-
-  const teamSections = [
-    ['xi', 'Playing XI'],
-    ['records', 'Team Records'],
-    ['tournaments', 'Tournaments & H2H'],
-    ['honours', 'Team Honours'],
-    ['news', 'Team News'],
-    ['updates', 'Official Updates'],
-    ['socials', 'Channels & Contact'],
-    ['alerts', 'Alerts & Permissions'],
-    ['about', 'About RDM']
-  ];
-
+function renderPlayingXiTab() {
   return `
     <div class="sectionHeader">
       <div>
-        <span class="sectionKicker">Team Hub &amp; Preferences</span>
-        <h2 class="sectionTitle">Settings &amp; More</h2>
-        <p class="sectionSub">Team sections, official channels &amp; app updates.</p>
+        <span class="sectionKicker">Matchday Selection</span>
+        <h2 class="sectionTitle">Playing XI</h2>
+        <p class="sectionSub">Official matchday squad &amp; starting eleven lineups.</p>
       </div>
+      <button type="button" class="btnGhost btnSm" data-public-tab="matches">Matches ›</button>
     </div>
-
-    <section>
-      <div class="sectionHeader" style="margin-bottom:10px;">
-        <div>
-          <span class="sectionKicker">Quick Access</span>
-          <h3 class="sectionTitle is-sub">Team Sections</h3>
-        </div>
-      </div>
-      <div class="moreQuickGrid">
-        ${teamSections.map(([id, label]) => `
-          <button type="button" class="moreQuickTile" data-open-subpage="${id}">
-            <span class="moreQuickIcon" aria-hidden="true">${drawerIcon(id)}</span>
-            <strong>${escHtml(label)}</strong>
-          </button>
-        `).join('')}
-      </div>
-    </section>
-
-    <section>
-      <div class="sectionHeader" style="margin-bottom:10px;">
-        <div>
-          <span class="sectionKicker">Connect</span>
-          <h3 class="sectionTitle is-sub">Official Channels &amp; Contact</h3>
-        </div>
-        <button type="button" class="btnGhost btnSm" data-open-subpage="socials">View All ›</button>
-      </div>
-      ${renderOfficialChannelsHtml()}
-    </section>
-
-    <section class="surfaceCard">
-      <div class="sectionHeader">
-        <div>
-          <span class="sectionKicker">Official App · v${escHtml(currentAppVersion())}${state.otaBuild ? ` · OTA #${state.otaBuild}` : ''}</span>
-          <h3 class="sectionTitle is-sub">Official Android App</h3>
-          <p class="sectionSub">${isNativePlatform() ? `Installed Build v${escHtml(state.nativeVersionName || APP_BUILD_INFO.versionName)} · Auto-Update Active` : 'Open the Android App & Updates centre'}</p>
-        </div>
-        <div class="rowActions">
-          <button type="button" class="btnPrimary btnSm" data-open-subpage="download">App &amp; Updates</button>
-          ${showWebInstall ? `<button type="button" class="btnSecondary btnSm" id="btnInstallWebApp">Install Web App</button>` : ''}
-        </div>
-      </div>
-    </section>
+    ${renderPlayingXiList()}
   `;
 }
 
@@ -1685,7 +1646,7 @@ function renderTeamSubpage() {
     body = `
       <div class="surfaceCard">
         <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;">
-          <img src="${escHtml(currentLogo())}" alt="RDM Logo" referrerPolicy="no-referrer" style="width:72px;height:72px;aspect-ratio:1/1;border-radius:50%;background:#9E9E9E;border:1.5px solid var(--border-strong);object-fit:contain;padding:0;overflow:hidden;flex-shrink:0;">
+          <img src="${escHtml(currentLogo())}" alt="RDM Logo" referrerPolicy="no-referrer" style="width:76px;height:76px;aspect-ratio:1/1;border-radius:0;background:transparent;border:0;object-fit:contain;padding:0;overflow:visible;flex-shrink:0;">
           <div>
             <span class="sectionKicker">Est. ${escHtml(CLUB_INFO.founded)} · ${escHtml(CLUB_INFO.locationLabel)}</span>
             <h3 class="sectionTitle is-sub">${escHtml(formatTextCase(CLUB_INFO.orgName))}</h3>
@@ -2237,7 +2198,7 @@ function renderAdminDashboard() {
           return `
           <div class="listRowItem">
             <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-              <img src="${escHtml(imgSrc)}" alt="${escHtml(h.title || 'Honour')}" referrerPolicy="no-referrer" onerror="this.onerror=null;this.src='${CLUB_INFO.logoPath}'" style="width:44px;height:44px;aspect-ratio:1/1;border-radius:50%;object-fit:${isCrestImg ? 'contain' : 'cover'};background:${isCrestImg ? '#9E9E9E' : 'var(--bg-subtle)'};border:1.5px solid var(--border-strong);padding:0;overflow:hidden;flex-shrink:0;">
+              <img src="${escHtml(imgSrc)}" alt="${escHtml(h.title || 'Honour')}" referrerPolicy="no-referrer" onerror="this.onerror=null;this.src='${CLUB_INFO.logoPath}'" style="width:44px;height:44px;aspect-ratio:1/1;border-radius:${isCrestImg ? '0' : '50%'};object-fit:${isCrestImg ? 'contain' : 'cover'};background:${isCrestImg ? 'transparent' : 'var(--bg-subtle)'};border:${isCrestImg ? '0' : '1.5px solid var(--border-strong)'};padding:0;overflow:${isCrestImg ? 'visible' : 'hidden'};flex-shrink:0;">
               <div style="min-width:0;">
                 <strong style="display:block;font-size:0.9rem;">${escHtml(h.year || '')} · ${escHtml(formatTextCase(h.title || 'Honour'))}</strong>
                 <span style="font-size:0.75rem;color:var(--ink-muted);">${escHtml(formatTextCase(h.sub || ''))}</span>
@@ -2334,7 +2295,7 @@ function renderPublicScreen() {
   else if (ui.publicTab === 'squad') content = renderSquadTab();
   else if (ui.publicTab === 'matches') content = renderMatchesTab();
   else if (ui.publicTab === 'gallery') content = renderGalleryTab();
-  else content = renderMoreTab();
+  else content = renderPlayingXiTab();
 
   return `
     ${renderTopBar({ title: 'RDM Official', showBack: false, showPublicNav: true })}
@@ -2599,7 +2560,6 @@ function bindScreenEvents() {
     });
   };
   q('btnPlayerLogout')?.addEventListener('click', handlePlayerLogoutConfirm);
-  q('btnMorePlayerLogout')?.addEventListener('click', handlePlayerLogoutConfirm);
 
   q('btnLogout')?.addEventListener('click', () => {
     openConfirmSheet({
@@ -5318,7 +5278,7 @@ async function bootstrap() {
   }).catch(() => {});
 
   window.addEventListener('rdm-pwa-ready', () => {
-    if ((ui.screen === 'public' && ui.publicTab === 'more') || (ui.screen === 'subpage' && ui.morePage === 'download')) {
+    if (ui.screen === 'subpage' && ui.morePage === 'download') {
       renderApp();
     }
   });
