@@ -2064,6 +2064,47 @@ function renderAdminDashboard() {
           </div>
         </div>
       </div>
+
+      ${(() => {
+        const items = [];
+        const add = (tag, title, detail, ms) => {
+          if (!title) return;
+          items.push({ tag, title: String(title), detail: String(detail || ''), ts: Number(ms || 0) });
+        };
+        (state.matches || []).forEach(x => add('Match', `vs ${x.opponent || 'Opponent'}`, x.result || x.date || x.status || '', x.updatedMs || x.createdMs || 0));
+        (state.news || []).forEach(x => add('News', x.title || 'Team News', x.date || '', x.updatedMs || x.createdMs || 0));
+        (state.updates || []).forEach(x => add('Update', x.title || String(x.text || '').slice(0, 48) || 'Official Update', x.date || '', x.updatedMs || x.createdMs || 0));
+        (state.gallery || []).forEach(x => add('Gallery', x.title || x.caption || 'Gallery Photo', x.date || '', x.updatedMs || x.createdMs || 0));
+        (state.players || []).forEach(x => { if (x.updatedMs) add('Squad', x.name || 'Player', x.role || '', x.updatedMs); });
+        items.sort((a, b) => b.ts - a.ts);
+        const top = items.slice(0, 6);
+        const when = ts => {
+          if (!ts) return 'Recent';
+          const mins = Math.floor((Date.now() - ts) / 60000);
+          if (mins < 1) return 'Just now';
+          if (mins < 60) return `${mins}m ago`;
+          const hrs = Math.floor(mins / 60);
+          if (hrs < 24) return `${hrs}h ago`;
+          const days = Math.floor(hrs / 24);
+          if (days < 30) return `${days}d ago`;
+          try { return new Date(ts).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }); } catch (_) { return 'Recent'; }
+        };
+        return `
+          <div class="surfaceCard">
+            <span class="sectionKicker">Audit Trail</span>
+            <h3 class="sectionTitle is-sub" style="margin-bottom:8px;">Recent Team Activity</h3>
+            ${top.length ? top.map(it => `
+              <div class="listRowItem">
+                <div style="min-width:0;">
+                  <strong style="display:block;font-size:0.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(it.title)}</strong>
+                  <span style="font-size:0.75rem;color:var(--muted);">${escHtml(it.detail ? it.detail + ' · ' : '')}${escHtml(when(it.ts))}</span>
+                </div>
+                <span class="tagChip">${escHtml(it.tag)}</span>
+              </div>
+            `).join('') : '<p class="sectionSub">No recent activity yet.</p>'}
+          </div>
+        `;
+      })()}
     `;
   } else if (ui.adminTab === 'squad') {
     tabBody = `
@@ -2317,7 +2358,22 @@ function buildOfflineSyncBannerElement() {
   const label = offline
     ? (pending > 0 ? `Offline Mode · ${pending} pending change${pending === 1 ? '' : 's'} queued` : 'Offline Mode · Using cached team records')
     : `Pending Cloud Sync (${pending})`;
-  bar.innerHTML = `<span>${escHtml(label)}</span>${!offline && pending > 0 ? `<button type="button" class="btnSecondary btnSm" id="btnApkOfflineSyncNow">Sync Now</button>` : ''}`;
+  const actionBtn = offline
+    ? `<button type="button" class="btnSecondary btnSm" id="btnApkOfflineRetry">Retry</button>`
+    : (pending > 0 ? `<button type="button" class="btnSecondary btnSm" id="btnApkOfflineSyncNow">Sync Now</button>` : '');
+  bar.innerHTML = `<span>${escHtml(label)}</span>${actionBtn}`;
+  const retryBtn = bar.querySelector('#btnApkOfflineRetry');
+  retryBtn?.addEventListener('click', async () => {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      showToast('Still offline — check internet and retry');
+      return;
+    }
+    retryBtn.disabled = true;
+    retryBtn.textContent = 'Checking…';
+    const res = await flushPendingSyncQueue();
+    showToast(res.remaining === 0 ? 'Back online — data synced' : `${res.remaining} update${res.remaining === 1 ? '' : 's'} still queued`);
+    renderApp();
+  });
   const syncBtn = bar.querySelector('#btnApkOfflineSyncNow');
   syncBtn?.addEventListener('click', async () => {
     syncBtn.disabled = true;

@@ -652,9 +652,20 @@ window.rdmRenderOfflineQueueBar = function () {
   }
   bar.classList.toggle('is-offline', offline);
   const label = offline
-    ? (pending > 0 ? `Offline Mode · ${pending} pending change${pending === 1 ? '' : 's'} saved locally` : 'Offline Mode · Showing cached club records')
+    ? (pending > 0 ? `Offline Mode · ${pending} pending change${pending === 1 ? '' : 's'} saved locally` : 'Offline Mode · Showing cached team records')
     : `Pending Cloud Sync (${pending})`;
-  bar.innerHTML = `<span>${esc(label)}</span>${!offline && pending > 0 ? `<button type="button" class="secondary" onclick="window.rdmSyncNow?.()">Sync Now</button>` : ''}`;
+  const actionBtn = offline
+    ? `<button type="button" class="secondary" onclick="window.rdmRetryConnection?.()">Retry</button>`
+    : (pending > 0 ? `<button type="button" class="secondary" onclick="window.rdmSyncNow?.()">Sync Now</button>` : '');
+  bar.innerHTML = `<span>${esc(label)}</span>${actionBtn}`;
+};
+
+window.rdmRetryConnection = async function () {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    toast?.('Still offline — check mobile data or Wi-Fi and try again');
+    return;
+  }
+  await window.rdmSyncNow?.();
 };
 
 async function rdmLoadAll() {
@@ -2829,6 +2840,22 @@ window.rdmDownloadMatchPoster = async function (matchDocId) {
 
     const fileName = `RDM-vs-${String(m.opponent || 'Match').replace(/[^a-zA-Z0-9]+/g, '-')}-Poster.png`;
     const blob = await new Promise(res => { try { c.toBlob(res, 'image/png'); } catch { res(null); } });
+    if (blob && typeof File === 'function' && typeof navigator !== 'undefined' && typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
+      try {
+        const shareFile = new File([blob], fileName, { type: 'image/png' });
+        if (navigator.canShare({ files: [shareFile] })) {
+          await navigator.share({
+            files: [shareFile],
+            title: `RDM vs ${String(m.opponent || 'Match')}`,
+            text: `Rehan Dominators Mahuawan — Official Match Result Poster`
+          });
+          toast?.('Match result poster ready to share');
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
     const outUrl = blob ? URL.createObjectURL(blob) : c.toDataURL('image/png');
     if (blob) tempObjectUrls.push(outUrl);
     const a = document.createElement('a');

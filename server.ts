@@ -721,7 +721,6 @@ async function startServer(): Promise<void> {
             '**/android-web/**',
             '**/dist/**',
             '**/dist-android/**',
-            '**/.rdm-backup/**',
             '**/ota/**'
           ]
         }

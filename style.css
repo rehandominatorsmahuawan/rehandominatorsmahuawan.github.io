@@ -8363,3 +8363,129 @@ body:has(#profile.active) .footerLinks {
     scroll-behavior: auto !important;
   }
 }
+
+/* ==================== MERGED GUARDRAILS (from rdm-v6890-fix.css) ==================== */
+#players .player,
+.portalPlayerCard,
+.proDataCard {
+  min-width: 0;
+}
+
+#players .pbody {
+  min-width: 0;
+}
+
+#players .pbody h3,
+#players .pbody b,
+#players .pbody p {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  white-space: normal;
+}
+
+#players .pbody b {
+  display: block;
+}
+
+.rdmInstall {
+  display: none !important;
+}
+
+#players .photo,
+#players .photo img,
+.leadPortrait,
+.leadPortrait img,
+.portalPlayerTop img {
+  border-radius: 50%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: center top;
+}
+
+#players .photo img[src*="rdm-logo"],
+.leadPortrait img[src*="rdm-logo"],
+.portalPlayerTop img[src*="rdm-logo"],
+.spotlightPotmAvatar[src*="rdm-logo"],
+.mvpAvatar[src*="rdm-logo"],
+.mvpRankAvatar[src*="rdm-logo"],
+.comparePlayerSide img[src*="rdm-logo"],
+.playerLockAvatar[src*="rdm-logo"],
+.adminPlayerGrid button img[src*="rdm-logo"] {
+  object-fit: contain;
+  object-position: center;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  border-radius: 0;
+}
+
+.rdmUpdatePreview,
+.updateCard p,
+.card p {
+  overflow-wrap: anywhere;
+}
+
+/* ==================== RECENT TEAM ACTIVITY & OFFLINE RETRY ==================== */
+.rdmActivityCard {
+  margin-top: 16px;
+}
+
+.rdmActivityList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.rdmActivityItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2, rgba(255, 255, 255, 0.04));
+}
+
+.rdmActivityMeta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rdmActivityMeta strong {
+  font-size: 0.9rem;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rdmActivityMeta span {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.rdmActivityTag {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--accent-soft, rgba(185, 28, 28, 0.14));
+  color: var(--accent, #E11D2E);
+}
+
+.rdmOfflineQueueBar .secondary {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  border-radius: 999px;
+}
+

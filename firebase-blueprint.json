@@ -46,7 +46,7 @@
     },
     "Match": {
       "title": "Match",
-      "description": "Upcoming, live, or completed club match fixture and scorecard.",
+      "description": "Upcoming, live, or completed team match fixture and scorecard.",
       "type": "object",
       "properties": {
         "opponent": { "type": "string", "maxLength": 160 },
@@ -85,7 +85,7 @@
     },
     "Update": {
       "title": "Update",
-      "description": "Official club, website, and platform dispatch update.",
+      "description": "Official team, website, and platform dispatch update.",
       "type": "object",
       "properties": {
         "category": { "type": "string", "maxLength": 64 },
@@ -99,7 +99,7 @@
     },
     "Honour": {
       "title": "Honour",
-      "description": "Club trophy and championship honour.",
+      "description": "Team trophy and championship honour.",
       "type": "object",
       "properties": {
         "year": { "type": "string", "maxLength": 24 },
@@ -111,7 +111,7 @@
     },
     "GalleryItem": {
       "title": "GalleryItem",
-      "description": "Club gallery photo entry.",
+      "description": "Team gallery photo entry.",
       "type": "object",
       "properties": {
         "image": { "type": "string", "maxLength": 960000 },
@@ -122,7 +122,7 @@
     },
     "SocialChannel": {
       "title": "SocialChannel",
-      "description": "Official club social link.",
+      "description": "Official team social link.",
       "type": "object",
       "properties": {
         "name": { "type": "string", "maxLength": 64 },
@@ -158,7 +158,7 @@
     },
     "Achievement": {
       "title": "Achievement",
-      "description": "Club or player milestone award.",
+      "description": "Team or player milestone award.",
       "type": "object",
       "properties": {
         "title": { "type": "string", "maxLength": 200 },
@@ -256,14 +256,14 @@
   },
   "firestore": {
     "/Accounts/{uid}": { "schema": { "$ref": "#/entities/Account" }, "description": "Admin and mapped user account records" },
-    "/TeamPlayers/{id}": { "schema": { "$ref": "#/entities/TeamPlayer" }, "description": "Club squad players" },
+    "/TeamPlayers/{id}": { "schema": { "$ref": "#/entities/TeamPlayer" }, "description": "Team squad players" },
     "/PlayerProfiles/{uid}": { "schema": { "$ref": "#/entities/PlayerProfile" }, "description": "Player personal profiles" },
     "/Matches/{id}": { "schema": { "$ref": "#/entities/Match" }, "description": "Matches and scorecards" },
     "/News/{id}": { "schema": { "$ref": "#/entities/News" }, "description": "Official team news" },
     "/Updates/{id}": { "schema": { "$ref": "#/entities/Update" }, "description": "Official website and platform updates" },
     "/Honours/{id}": { "schema": { "$ref": "#/entities/Honour" }, "description": "Team honours and trophies" },
-    "/Gallery/{id}": { "schema": { "$ref": "#/entities/GalleryItem" }, "description": "Club photo gallery" },
-    "/Socials/{id}": { "schema": { "$ref": "#/entities/SocialChannel" }, "description": "Official club social channels" },
+    "/Gallery/{id}": { "schema": { "$ref": "#/entities/GalleryItem" }, "description": "Team photo gallery" },
+    "/Socials/{id}": { "schema": { "$ref": "#/entities/SocialChannel" }, "description": "Official team social channels" },
     "/PlayerStats/{id}": { "schema": { "$ref": "#/entities/PlayerStat" }, "description": "Per-player career stats" },
     "/Achievements/{id}": { "schema": { "$ref": "#/entities/Achievement" }, "description": "Awards and achievements" },
     "/Availability/{id}": { "schema": { "$ref": "#/entities/Availability" }, "description": "Player matchday availability" },

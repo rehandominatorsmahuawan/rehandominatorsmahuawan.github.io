@@ -17,7 +17,6 @@ function copyStaticFilesPlugin() {
     'gallery-v686.js',
     'rdm-global-mini.js',
     'rdm-pwa.js',
-    'rdm-v6900.js',
     'rdm-v6901.js',
     'rdm-v6902.js',
     'qr-lite.js',
@@ -26,7 +25,6 @@ function copyStaticFilesPlugin() {
     'updates.js',
     'v6.js',
     'style.css',
-    'rdm-v6890-fix.css',
     'site.webmanifest',
     'sw.js',
     'favicon-32x32.png',
@@ -82,7 +80,7 @@ function copyStaticFilesPlugin() {
         if (!html.includes('style.css')) {
           html = html.replace(
             '</head>',
-            '  <link rel="stylesheet" href="style.css?v=38.0.0">\n  <link rel="stylesheet" href="rdm-v6890-fix.css?v=38.0.0">\n</head>'
+            '  <link rel="stylesheet" href="style.css?v=38.0.0">\n</head>'
           );
         }
         fs.writeFileSync(distIndex, html, 'utf8');

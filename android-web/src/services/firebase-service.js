@@ -667,7 +667,7 @@ export async function loadClubData() {
     state.ready = true;
     return true;
   } catch (err) {
-    console.error('Club data load failed', err);
+    console.error('Team data load failed', err);
     state.loadError = 'Unable to sync live team data from Firebase. Showing bundled squad roster.';
     state.ready = true;
     return false;

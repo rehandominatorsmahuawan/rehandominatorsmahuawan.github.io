@@ -184,10 +184,48 @@
     }
   };
 
+  function buildActivityCard() {
+    const Dref = window.D || {};
+    const items = [];
+    const pushItem = (tag, title, detail, ms) => {
+      const ts = Number(ms || 0);
+      if (!title) return;
+      items.push({ tag, title: String(title), detail: String(detail || ''), ts });
+    };
+    (Dref.matches || []).forEach(x => pushItem('Match', `vs ${x.opponent || 'Opponent'}`, x.result || x.date || x.status || '', x.updatedMs || x.createdMs || Date.parse(x.date || '') || 0));
+    (Dref.news || []).forEach(x => pushItem('News', x.title || 'Team News', x.date || x.body?.slice(0, 60) || '', x.updatedMs || x.createdMs || 0));
+    (Dref.updates || []).forEach(x => pushItem('Update', x.title || x.text?.slice(0, 50) || 'Official Update', x.date || '', x.updatedMs || x.createdMs || 0));
+    (Dref.gallery || []).forEach(x => pushItem('Gallery', x.title || x.caption || 'Gallery Photo', x.date || '', x.updatedMs || x.createdMs || 0));
+    (Dref.players || []).forEach(x => { if (x.updatedMs) pushItem('Squad', x.name || 'Player', x.role || '', x.updatedMs); });
+    items.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    const top = items.slice(0, 6);
+    const fmtWhen = ts => {
+      if (!ts) return 'Recent';
+      const diffMin = Math.floor((Date.now() - ts) / 60000);
+      if (diffMin < 1) return 'Just now';
+      if (diffMin < 60) return `${diffMin}m ago`;
+      const diffH = Math.floor(diffMin / 60);
+      if (diffH < 24) return `${diffH}h ago`;
+      const diffD = Math.floor(diffH / 24);
+      if (diffD < 30) return `${diffD}d ago`;
+      try { return new Date(ts).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }); } catch { return 'Recent'; }
+    };
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const rows = top.length
+      ? top.map(it => `<div class="rdmActivityItem"><div class="rdmActivityMeta"><strong>${esc(it.title)}</strong><span>${esc(it.detail ? it.detail + ' · ' : '')}${esc(fmtWhen(it.ts))}</span></div><span class="rdmActivityTag">${esc(it.tag)}</span></div>`).join('')
+      : '<div class="rdmActivityItem"><div class="rdmActivityMeta"><strong>No recent changes recorded yet</strong><span>Updates to matches, news, squad, or gallery appear here.</span></div></div>';
+    return `<section class="card rdmActivityCard"><span class="sectionKicker" style="font-size:0.72rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);">Audit Trail</span><h3 style="margin:4px 0 2px;">Recent Team Activity</h3><p class="muted" style="margin:0;">Latest updates synced across Website, PWA &amp; Android APK.</p><div class="rdmActivityList">${rows}</div></section>`;
+  }
+
   function injectAdmin() {
     const b = document.getElementById('adminWorkspaceMain') || document.getElementById('adminBody');
-    if (!b || b.querySelector('.brandAdminBox') || !window.rdmAdmin?.()) return;
-    b.insertAdjacentHTML('beforeend', brandingBox());
+    if (!b || !window.rdmAdmin?.()) return;
+    if (!b.querySelector('.brandAdminBox')) {
+      b.insertAdjacentHTML('beforeend', brandingBox());
+    }
+    const existingAct = b.querySelector('.rdmActivityCard');
+    if (existingAct) existingAct.outerHTML = buildActivityCard();
+    else b.insertAdjacentHTML('beforeend', buildActivityCard());
   }
   window.rdmInjectBrandAdmin = injectAdmin;
 

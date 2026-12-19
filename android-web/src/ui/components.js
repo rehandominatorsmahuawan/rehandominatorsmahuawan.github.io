@@ -595,7 +595,7 @@ export async function downloadPlayerProfileCard({
     ctx.fillStyle = portraitGlow;
     ctx.fillRect(heroX, heroY, heroW, heroH);
 
-    // Hero Top Bar (Crest + Club Title + Code Pill)
+    // Hero Top Bar (Crest + Team Title + Code Pill)
     let logo = null;
     try { logo = await loadImg(brandLogo || CLUB_INFO.logoPath); } catch (_) {
       try { logo = await loadImg(CLUB_INFO.logoPath); } catch (_) {}

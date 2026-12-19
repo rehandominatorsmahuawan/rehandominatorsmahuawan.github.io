@@ -97,7 +97,7 @@ function buildSnapshotMap(state) {
     map[`update:${id}`] = {
       sig: `${u.category || ''}|${u.title || ''}|${u.text || ''}|${u.date || ''}|${u.updatedMs || u.createdMs || ''}`,
       title: `${u.category || 'Official Update'} · ${u.title || 'RDM Notice'}`,
-      body: u.text || 'Official club notice posted.',
+      body: u.text || 'Official team notice posted.',
       tag: 'updates',
       target: { screen: 'subpage', morePage: 'updates' }
     };
