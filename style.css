@@ -897,12 +897,12 @@ h4 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  min-height: 36px;
-  padding: 0 16px;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 14px;
   border-radius: 999px;
   font-family: var(--font-ui);
-  font-size: 0.82rem;
+  font-size: 0.79rem;
   font-weight: 600;
   line-height: 1;
   text-decoration: none;
@@ -939,9 +939,9 @@ h4 {
 }
 
 .tinyBtn {
-  min-height: 30px;
-  padding: 0 12px;
-  font-size: 0.76rem;
+  min-height: 28px;
+  padding: 0 11px;
+  font-size: 0.74rem;
   font-weight: 600;
   border-radius: 999px;
   background: var(--surface);
@@ -1305,12 +1305,27 @@ html[data-rdm-portal="player"] #mobileMenuBtn {
 
 html[data-rdm-portal="admin"] header.top,
 html[data-rdm-portal="player"] header.top {
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 
 html[data-rdm-portal="admin"] .nav,
 html[data-rdm-portal="player"] .nav {
   justify-content: flex-end;
+  width: auto !important;
+  flex: 0 0 auto;
+}
+
+html[data-rdm-portal="admin"] .nav > button#adminNav,
+html[data-rdm-portal="player"] .nav > button#profileNav {
+  width: auto !important;
+  flex: 0 0 auto !important;
+  min-height: 30px;
+  height: 30px;
+  padding: 0 14px !important;
+  border-radius: 999px !important;
+  font-size: 0.78rem;
+  text-align: center;
+  justify-content: center;
 }
 
 body:has(#admin.active) .mobileMenuBtn,
@@ -1893,16 +1908,19 @@ main {
 
 .miniMatchLink {
   margin-top: auto;
-  align-self: flex-start;
+  align-self: stretch;
+  width: 100%;
   display: inline-flex;
   align-items: center;
-  min-height: 38px;
-  padding: 0 16px;
-  border-radius: var(--radius-sm);
+  justify-content: center;
+  text-align: center;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
   border: 1px solid var(--line-strong);
   background: var(--surface);
   color: var(--ink);
-  font-size: 0.82rem;
+  font-size: 0.80rem;
   font-weight: 700;
   cursor: pointer;
   transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease), color 0.15s var(--ease);
@@ -2919,9 +2937,9 @@ main {
 .seasonFilterBtn,
 .albumTab,
 .tinyBtn.albumTab {
-  min-height: 36px;
+  min-height: 30px;
   padding: 0 13px;
-  border-radius: var(--radius-xs);
+  border-radius: 999px;
   border: 0;
   background: transparent;
   color: var(--muted);
@@ -3143,21 +3161,26 @@ main {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  width: 100%;
 }
 
 .squadSocials a,
 .ownSocials a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
-  min-height: 34px;
-  padding: 0 11px;
-  border-radius: var(--radius-xs);
+  flex: 1 1 115px;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface-alt);
   color: var(--ink-2);
   font-size: 0.76rem;
   font-weight: 700;
+  text-align: center;
   text-decoration: none;
 }
 
@@ -4351,15 +4374,15 @@ main {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-width: 112px;
-  min-height: 42px;
-  height: 42px;
-  padding: 0 18px;
-  border-radius: var(--radius-xs);
+  min-width: 0;
+  min-height: 34px;
+  height: auto;
+  padding: 6px 16px;
+  border-radius: 999px;
   border: 1px solid var(--line-strong);
   background: var(--surface);
   color: var(--ink);
-  font-size: 0.84rem;
+  font-size: 0.80rem;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
@@ -4717,9 +4740,10 @@ main {
 
 .portalUrlRow input {
   width: 100%;
-  min-height: 44px;
-  height: 44px;
-  padding: 0 12px;
+  min-height: 36px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
   font-family: var(--font-mono);
   font-size: 0.74rem;
   background: var(--surface-alt);
@@ -5648,8 +5672,9 @@ main {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
-  gap: 10px;
-  min-width: 320px;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
 }
 
 #adminSessionAuthSlot {
@@ -5661,14 +5686,15 @@ main {
 .adminSessionActions a,
 .adminSessionAuthChip {
   width: 100%;
-  min-height: 44px;
-  height: 44px;
-  padding: 0 14px;
+  min-height: 32px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
@@ -5678,7 +5704,7 @@ main {
 .adminSessionActions button:not(.adminSessionAuthChip),
 .adminSessionActions a {
   font-family: var(--font-ui);
-  font-size: 0.84rem;
+  font-size: 0.78rem;
 }
 
 .adminSessionAuthChip.is-signed-in {
@@ -5739,21 +5765,21 @@ main {
 .adminSideNav {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
   max-width: 100%;
 }
 
 .adminSideNav button {
   width: 100%;
-  min-height: 44px;
-  height: 44px;
-  padding: 0 14px;
-  border-radius: var(--radius-sm);
+  min-height: 32px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface-alt);
   color: var(--ink-2);
-  font-size: 0.84rem;
+  font-size: 0.78rem;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -5779,7 +5805,7 @@ main {
 .adminSideFooter {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
   padding-top: 12px;
   border-top: 1px solid var(--line);
   font-size: 0.78rem;
@@ -5790,10 +5816,11 @@ main {
 .adminSideFooter > a,
 .adminSideFooter > button {
   width: 100%;
-  min-height: 44px;
-  height: 44px;
-  padding: 0 14px;
-  font-size: 0.84rem;
+  min-height: 32px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
   justify-content: center;
   white-space: nowrap;
   overflow: hidden;
@@ -6060,10 +6087,11 @@ main {
 .accessLinkBtns > button,
 .accessLinkBtns > a {
   width: 100%;
-  min-height: 44px;
-  height: 44px;
-  padding: 0 14px;
-  font-size: 0.84rem;
+  min-height: 34px;
+  height: auto;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.80rem;
   justify-content: center;
   white-space: nowrap;
   overflow: hidden;
@@ -6076,10 +6104,11 @@ main {
   width: 220px;
   max-width: 100%;
   flex-shrink: 0;
-  min-height: 44px;
-  height: 44px;
-  padding: 0 14px;
-  font-size: 0.84rem;
+  min-height: 34px;
+  height: auto;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.80rem;
   justify-content: center;
   white-space: nowrap;
   overflow: hidden;
@@ -7150,14 +7179,14 @@ body:has(#profile.active) .footerLinks {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: var(--radius-sm);
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
   border: 1px solid var(--line-strong);
   background: var(--surface-alt);
   color: var(--ink);
   font-weight: 700;
-  font-size: 0.84rem;
+  font-size: 0.80rem;
   text-decoration: none;
   cursor: pointer;
 }
@@ -7231,18 +7260,20 @@ body:has(#profile.active) .footerLinks {
 
 .backToTop {
   position: fixed;
-  right: 18px;
-  bottom: 22px;
+  right: 16px;
+  bottom: 20px;
   z-index: 80;
   display: none;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-sm);
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
   border: 1px solid var(--line-strong);
   background: var(--surface);
   color: var(--ink);
+  font-size: 0.95rem;
   font-weight: 700;
   box-shadow: var(--shadow-md);
   cursor: pointer;
@@ -8527,26 +8558,37 @@ body:has(#profile.active) .footerLinks {
 
 .rdmSuiteTabs {
   display: flex;
-  gap: 8px;
+  flex-wrap: nowrap;
+  gap: 6px;
+  width: 100%;
   overflow-x: auto;
-  padding-bottom: 4px;
+  padding: 4px;
   margin-bottom: 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
   scrollbar-width: none;
 }
 
 .rdmSuiteTabs::-webkit-scrollbar { display: none; }
 
 .rdmSuiteTab {
-  flex: 0 0 auto;
-  padding: 8px 14px;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 32px;
+  padding: 5px 10px;
   border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--surface-alt);
-  color: var(--ink);
-  font-size: 0.82rem;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.78rem;
   font-weight: 700;
+  text-align: center;
+  justify-content: center;
   cursor: pointer;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
 }
 
@@ -8868,6 +8910,9 @@ body:has(#profile.active) .footerLinks {
 /* ==================== UNIFIED SLIM PILL FULL-WIDTH BUTTONS ==================== */
 .spotlightActions,
 .squadCardActions,
+.squadSocials,
+.ownSocials,
+.honourAdminActions,
 .proCardActions,
 .v62Actions,
 .contentActions,
@@ -8876,6 +8921,8 @@ body:has(#profile.active) .footerLinks {
 .socialActions,
 .galleryAdminActions,
 .profileActions,
+.profileEditorActionGroup,
+.playerSyncStatusBtns,
 .proLocationActions,
 .rdmConfirmActions,
 .rdmHomeLiveActions,
@@ -8883,10 +8930,15 @@ body:has(#profile.active) .footerLinks {
 .rdmLiveFooterActions,
 .rdmPosterActions,
 .adminManagerBtns,
+.adminManagerTopBtns,
+.adminEmailActions,
 .adminModuleActions,
+.adminPlayerActions,
 .adminSessionActions,
+.accessLinkBtns,
 .playerLockActions,
 .publicProfileFooterActions,
+.rdmScorerCreaseBtns,
 .downloadBtnRow,
 .actions.homeActions,
 .heroBtns,
@@ -8906,6 +8958,12 @@ body:has(#profile.active) .footerLinks {
 .spotlightActions > a,
 .squadCardActions > button,
 .squadCardActions > a,
+.squadSocials > button,
+.squadSocials > a,
+.ownSocials > button,
+.ownSocials > a,
+.honourAdminActions > button,
+.honourAdminActions > a,
 .proCardActions > button,
 .proCardActions > a,
 .v62Actions > button,
@@ -8922,6 +8980,10 @@ body:has(#profile.active) .footerLinks {
 .galleryAdminActions > a,
 .profileActions > button,
 .profileActions > a,
+.profileEditorActionGroup > button,
+.profileEditorActionGroup > a,
+.playerSyncStatusBtns > button,
+.playerSyncStatusBtns > a,
 .proLocationActions > button,
 .proLocationActions > a,
 .rdmConfirmActions > button,
@@ -8936,14 +8998,24 @@ body:has(#profile.active) .footerLinks {
 .rdmPosterActions > a,
 .adminManagerBtns > button,
 .adminManagerBtns > a,
+.adminManagerTopBtns > button,
+.adminManagerTopBtns > a,
+.adminEmailActions > button,
+.adminEmailActions > a,
 .adminModuleActions > button,
 .adminModuleActions > a,
+.adminPlayerActions > button,
+.adminPlayerActions > a,
 .adminSessionActions > button,
 .adminSessionActions > a,
+.accessLinkBtns > button,
+.accessLinkBtns > a,
 .playerLockActions > button,
 .playerLockActions > a,
 .publicProfileFooterActions > button,
 .publicProfileFooterActions > a,
+.rdmScorerCreaseBtns > button,
+.rdmScorerCreaseBtns > a,
 .downloadBtnRow > button,
 .downloadBtnRow > a,
 .actions.homeActions > button,
@@ -8960,13 +9032,69 @@ body:has(#profile.active) .footerLinks {
 .teamContactBarActions > a,
 .portalActions > button,
 .portalActions > a {
-  flex: 1 1 115px;
+  flex: 1 1 105px;
   min-width: 0;
-  min-height: 34px;
-  padding: 0 14px;
+  min-height: 30px;
+  height: 30px;
+  padding: 0 12px;
   border-radius: 999px !important;
-  font-size: 0.80rem;
+  font-size: 0.76rem;
   width: auto;
+  justify-content: center;
+  text-align: center;
+}
+
+.adminModuleActions,
+.adminPlayerActions,
+.adminManagerBtns,
+.adminManagerTopBtns,
+.adminEmailActions,
+.accessLinkBtns,
+.adminSessionActions,
+.adminSideFooter,
+.adminSideNav {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+}
+
+.adminModuleActions > :last-child:nth-child(odd),
+.adminPlayerActions > :last-child:nth-child(odd),
+.adminManagerBtns > :last-child:nth-child(odd),
+.adminManagerTopBtns > :last-child:nth-child(odd),
+.adminEmailActions > :last-child:nth-child(odd),
+.accessLinkBtns > :last-child:nth-child(odd),
+.adminSessionActions > :only-child,
+.adminSideFooter > :only-child {
+  grid-column: 1 / -1;
+}
+
+.adminModuleActions > button,
+.adminModuleActions > a,
+.adminPlayerActions > button,
+.adminPlayerActions > a,
+.adminManagerBtns > button,
+.adminManagerBtns > a,
+.adminManagerTopBtns > button,
+.adminManagerTopBtns > a,
+.adminEmailActions > button,
+.adminEmailActions > a,
+.accessLinkBtns > button,
+.accessLinkBtns > a,
+.adminSessionActions > button,
+.adminSessionActions > a,
+.adminSideFooter > button,
+.adminSideFooter > a,
+.adminSideNav > button {
+  width: 100% !important;
+  min-height: 30px !important;
+  height: 30px !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  font-size: 0.76rem !important;
+  line-height: 1 !important;
   justify-content: center;
   text-align: center;
 }
@@ -8982,7 +9110,8 @@ body:has(#profile.active) .footerLinks {
 .rdmLiveFooterBtnsLeft > a {
   flex: 1 1 110px;
   min-width: 0;
-  min-height: 34px;
+  min-height: 32px;
+  height: auto;
   border-radius: 999px !important;
   justify-content: center;
   text-align: center;
@@ -8990,11 +9119,73 @@ body:has(#profile.active) .footerLinks {
 
 .sectionHead > button,
 .sectionHead > a,
+.homeDeskHeader > button,
+.homeDeskHeader > a,
+.homeUpdateHub > button,
+.homeUpdateHub > a,
 .clubAppStrip > button,
-.clubAppStrip > a {
+.clubAppStrip > a,
+.rdmSuiteHead > button,
+.rdmSuiteHead > a,
+.empty > button,
+.empty > a,
+.proMapBelowBtn,
+.matchVenueMapRow,
+.shareProfileBtn,
+.squadShareBtn,
+.squadStatsToggleBtn,
+.squadRoleBtn,
+.matchFilterBtn,
+.recordTypeBtn,
+.seasonFilterBtn,
+.albumTab,
+.albumFilters button,
+.comparePlayerSide .tinyBtn,
+.rdmScorerBtn,
+.rdmLiveTabBtn,
+.rdmLiveTabRow button,
+.rdmLiveTabRow3 button,
+.rdmLiveTabRow4 button,
+.playerPinActions > button,
+.playerPinActions > a,
+.adminSideFooter > button,
+.adminSideFooter > a,
+.shareChannelGrid > button,
+.shareChannelGrid > a,
+.shareNativeBtn,
+.socialAction,
+.rdmSmartXiBtn,
+.themeToggle,
+.rdmCalNav button {
   border-radius: 999px !important;
-  min-height: 34px;
-  padding: 0 15px;
+  min-height: 32px;
+  height: auto;
+  padding: 5px 14px;
+}
+
+.proMapBelowBtn,
+.matchVenueMapRow,
+.empty > button,
+.empty > a,
+.miniMatchLink,
+.playerPinActions > button,
+.playerPinActions > a,
+.adminSideFooter > button,
+.adminSideFooter > a,
+.shareChannelGrid > button,
+.shareChannelGrid > a,
+.shareNativeBtn,
+.comparePlayerSide .tinyBtn,
+.rdmHomeLiveActions > .miniMatchLink {
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+  align-self: stretch;
+}
+
+.rdmHomeLiveActions > .miniMatchLink {
+  flex: 1 1 120px;
+  width: auto;
 }
 
 /* ==================== TRUE RESPONSIVE WIDE-DENSITY LAYOUT ==================== */
@@ -9053,11 +9244,27 @@ body:has(#profile.active) .footerLinks {
   html:not([data-rdm-portal="admin"]):not([data-rdm-portal="player"]) .mobileMenuBtn {
     display: inline-flex !important;
     align-items: center;
-    gap: 5px;
+    justify-content: center;
+    gap: 0;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
     min-height: 32px;
-    padding: 0 10px;
-    border-radius: 999px;
-    font-size: 0.78rem;
+    padding: 0;
+    line-height: 0;
+    aspect-ratio: 1 / 1;
+    flex-shrink: 0;
+    border-radius: 50% !important;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .mobileMenuBtn span {
+    display: none;
+  }
+
+  .mobileMenuBtn svg {
+    display: block;
+    flex-shrink: 0;
   }
 
   body.rdm-drawer-open {
@@ -9263,6 +9470,18 @@ body:has(#profile.active) .footerLinks {
     pointer-events: auto;
   }
 
+  html[data-rdm-portal="admin"] .nav > button#adminNav,
+  html[data-rdm-portal="player"] .nav > button#profileNav {
+    width: auto !important;
+    flex: 0 0 auto !important;
+    min-height: 28px !important;
+    height: 28px !important;
+    padding: 0 12px !important;
+    border-radius: 999px !important;
+    font-size: 0.75rem !important;
+    white-space: nowrap;
+  }
+
   html[data-rdm-portal="admin"] .rdmDrawerHead,
   html[data-rdm-portal="player"] .rdmDrawerHead,
   html[data-rdm-portal="admin"] .rdmDrawerSectionLabel,
@@ -9294,6 +9513,14 @@ body:has(#profile.active) .footerLinks {
     line-height: 1.08;
     white-space: normal;
     margin-bottom: 6px;
+  }
+
+  .clubHeroMedia figcaption {
+    display: none;
+  }
+
+  .clubHeroCrestRow {
+    margin-bottom: 8px;
   }
 
   .heroMotto {
@@ -9353,8 +9580,110 @@ body:has(#profile.active) .footerLinks {
   .adminGrid,
   .brandAdminGrid,
   .proGrid,
-  .proBottom {
+  .proBottom,
+  .teamContactBar,
+  .portalCardTop {
     grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .teamContactBarInfo,
+  .portalCardHead,
+  .portalPlayerTop {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .teamContactBarActions,
+  .portalActions,
+  .adminSessionActions,
+  .playerSyncStatusBtns {
+    width: 100% !important;
+    min-width: 0 !important;
+    justify-content: stretch !important;
+  }
+
+  .adminSessionBar,
+  .playerSyncStatusBanner {
+    flex-direction: column;
+    align-items: stretch !important;
+    gap: 10px;
+  }
+
+  .adminSessionBar > div:first-child {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .socialCard:has(.socialActions > :nth-child(2)) {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 10px 12px;
+  }
+
+  .socialCard:has(.socialActions > :nth-child(2)) .socialActions {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .socialCard .socialAction {
+    min-height: 32px;
+    padding: 5px 16px;
+  }
+
+  .recordsControls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .recordTypeFilters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    width: 100%;
+    padding: 5px;
+    border-radius: 18px;
+  }
+
+  .recordTypeFilters button,
+  .recordTypeFilters .recordTypeBtn,
+  .recordTypeFilters .tinyBtn.recordTypeBtn {
+    width: 100%;
+    min-width: 0;
+    min-height: 32px;
+    padding: 5px 6px;
+    font-size: 0.74rem;
+    line-height: 1.15;
+    white-space: normal;
+    text-align: center;
+    justify-content: center;
+    border-radius: 999px !important;
+  }
+
+  .seasonFilters,
+  .albumFilters,
+  .matchFilterBar {
+    display: flex;
+    flex-wrap: nowrap;
+    width: 100%;
+    padding: 4px;
+    gap: 4px;
+    border-radius: 999px;
+  }
+
+  .seasonFilters button,
+  .albumFilters button,
+  .matchFilterBar button {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 32px;
+    padding: 5px 8px;
+    font-size: 0.75rem;
+    text-align: center;
+    justify-content: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border-radius: 999px !important;
   }
 }
 
@@ -9401,9 +9730,12 @@ body:has(#profile.active) .footerLinks {
   }
 
   html:not([data-rdm-portal="admin"]):not([data-rdm-portal="player"]) .mobileMenuBtn {
-    min-height: 28px;
-    padding: 0 9px;
-    font-size: 0.78rem;
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    min-height: 30px;
+    padding: 0;
+    border-radius: 50% !important;
   }
 
   header.top .nav {
@@ -9519,10 +9851,14 @@ body:has(#profile.active) .footerLinks {
   .playerPortalStatsGrid,
   .profileStatsSummaryGrid,
   .squadStatsGrid,
-  .squadStatsGrid.squadStatsGridBowling,
   .rdmLiveMetricsGrid,
   .rdmKdmUtilityRow {
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 8px;
+  }
+
+  .squadStatsGrid.squadStatsGridBowling {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     gap: 8px;
   }
 
@@ -9610,19 +9946,123 @@ body:has(#profile.active) .footerLinks {
     text-align: center;
   }
 
-  .squadRoleFilters,
-  .albumFilters {
+  .homeDeskHeader,
+  .sectionHead,
+  .homeUpdateHub,
+  .clubAppStrip,
+  .rdmSuiteHead {
+    flex-direction: column;
+    align-items: stretch !important;
+  }
+
+  .homeDeskHeader > button,
+  .homeDeskHeader > a,
+  .sectionHead > button,
+  .sectionHead > a,
+  .homeUpdateHub > button,
+  .homeUpdateHub > a,
+  .clubAppStrip > button,
+  .clubAppStrip > a,
+  .rdmSuiteHead > button,
+  .rdmSuiteHead > a,
+  .miniMatchLink,
+  .empty > button,
+  .empty > a,
+  .proMapBelowBtn,
+  .matchVenueMapRow,
+  .playerPinActions > button,
+  .playerPinActions > a,
+  .adminSideFooter > button,
+  .adminSideFooter > a {
+    width: 100%;
+    min-height: 32px;
+    border-radius: 999px !important;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .squadRoleFilters {
+    display: flex;
     flex-wrap: nowrap;
     overflow-x: auto;
-    padding-bottom: 4px;
+    padding: 4px;
+    gap: 4px;
     width: 100%;
+    border-radius: 999px;
     scrollbar-width: none;
   }
 
-  .squadRoleFilters button,
-  .albumFilters button {
-    flex: 0 0 auto;
+  .squadRoleFilters button {
+    flex: 1 0 auto;
+    min-height: 30px;
+    padding: 4px 11px;
     white-space: nowrap;
+    border-radius: 999px !important;
+  }
+
+  .albumFilters {
+    display: flex;
+    flex-wrap: nowrap;
+    width: 100%;
+    padding: 4px;
+    gap: 4px;
+    border-radius: 999px;
+    overflow-x: hidden;
+  }
+
+  .albumFilters button {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 30px;
+    padding: 4px 8px;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    justify-content: center;
+    text-align: center;
+    border-radius: 999px !important;
+  }
+
+  .rdmSuiteTabs {
+    padding: 4px;
+    gap: 4px;
+    border-radius: 999px;
+  }
+
+  .rdmSuiteTab {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 30px;
+    padding: 4px 8px;
+    font-size: 0.73rem;
+  }
+
+  .rdmLeaderGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px;
+  }
+
+  .rdmLeaderCard {
+    padding: 10px 11px;
+    border-radius: 12px;
+  }
+
+  .rdmLeaderCard h4 {
+    font-size: 0.72rem;
+    margin-bottom: 6px;
+  }
+
+  .teamContactBar {
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .portalCard {
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .portalCard h3 {
+    font-size: 1.2rem;
   }
 
   .rdmSuiteSection {
