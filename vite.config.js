@@ -22,6 +22,7 @@ function copyStaticFilesPlugin() {
     'rdm-v6902.js',
     'qr-lite.js',
     'live-score.js',
+    'premium-select.js',
     'updates.js',
     'v6.js',
     'style.css',
@@ -103,7 +104,6 @@ export default defineConfig({
         '**/android-web/**',
         '**/dist/**',
         '**/dist-android/**',
-        '**/.rdm-backup/**',
         '**/ota/**'
       ]
     }
