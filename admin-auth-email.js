@@ -1,5 +1,5 @@
 /* RDM Admin-Only Firebase Auth User Email Updater (UID Locked)
-   Runs strictly inside the private Admin Portal (?key=<ADMIN_LINK>).
+   Runs strictly inside the private Admin Portal (?portal=admin).
    Zero service account keys or privileged Admin SDK credentials exist in frontend code.
    All updates go through server-side POST /api/admin/update-user-email authenticated with a real Firebase Admin ID Token. */
 (() => {

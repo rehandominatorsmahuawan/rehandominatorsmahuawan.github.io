@@ -6310,4 +6310,212 @@ body.keyboard-open .bottomNav {
   color: #FFFFFF;
 }
 
+/* ==================== UNIFIED MATCHDAY & ANALYTICS SUITE ==================== */
+.suiteCard {
+  margin-top: 12px;
+}
+
+.suiteSubHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.suiteSubHead strong {
+  display: block;
+  font-size: 0.92rem;
+}
+
+.suiteSubHead span {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.suiteBalls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.suiteBallPill {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 7px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.74rem;
+  font-weight: 800;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
+}
+
+.suiteBallPill.is-four { background: #1D4ED8; color: #FFFFFF; border-color: #1D4ED8; }
+.suiteBallPill.is-six { background: #B45309; color: #FFFFFF; border-color: #B45309; }
+.suiteBallPill.is-wicket { background: #DC2626; color: #FFFFFF; border-color: #DC2626; }
+.suiteBallPill.is-extra { opacity: 0.85; }
+
+.suiteCommList {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.suiteCommRow {
+  display: grid;
+  grid-template-columns: 44px 30px 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+}
+
+.suiteCommOver {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.suiteCommCopy strong {
+  display: block;
+  font-size: 0.82rem;
+}
+
+.suiteCommCopy span {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.suitePollGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.suitePollBox {
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  text-align: center;
+}
+
+.suitePollBox strong {
+  display: block;
+  font-size: 1.25rem;
+}
+
+.suitePollBox span {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+.suitePollBox.in strong { color: #059669; }
+.suitePollBox.out strong { color: #DC2626; }
+.suitePollBox.pending strong { color: #D97706; }
+
+.suiteProgress {
+  height: 9px;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+  background: var(--border-strong);
+  margin-bottom: 10px;
+}
+
+.suiteChipWrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.suiteChip {
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-subtle);
+}
+
+.suiteChip.in { color: #059669; border-color: rgba(5, 150, 105, 0.35); }
+.suiteChip.pending { color: #D97706; border-color: rgba(217, 119, 6, 0.35); }
+
+.suiteCalNav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.suiteCalGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.suiteCalHead {
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.suiteCalCell {
+  min-height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border-hairline);
+  background: transparent;
+  color: var(--ink-primary);
+  font-size: 0.76rem;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.suiteCalCell.empty { border-color: transparent; }
+.suiteCalCell.has-match { background: var(--brand-soft); border-color: var(--brand-blue); }
+.suiteCalCell.selected { background: var(--brand-blue); color: #FFFFFF; }
+.suiteCalDot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+.suiteBoardCard {
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--bg-subtle);
+}
+
+.suiteBoardCard h4 {
+  margin: 0 0 8px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--brand-text);
+}
+
+.suiteLeaderRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  font-size: 0.84rem;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.suiteLeaderRow:last-child { border-bottom: 0; }
+
+
 

@@ -24,6 +24,7 @@ const CORE = [
   'rdm-global-mini.js?v=38.0.0',
   'premium-select.js?v=38.0.0',
   'rdm-pwa.js?v=38.0.0',
+  'rdm-matchday-suite.js?v=38.0.0',
   'site.webmanifest?v=38000',
   'assets/rdm-logo.png?v=38000',
   'assets/trophy-2024.png',
@@ -52,35 +53,22 @@ const CORE = [
   'pwa-maskable-512x512.png?v=38000',
   'apple-touch-icon.png?v=38000'
 ];
-const ADMIN_KEY = '0AqlZ35wF8lcXYiAkgz04KjzGeiSfnHs';
-const PLAYER_KEYS = {
-  'yJjA_yyMuR6OyPJgfvspRUmD': 'Rehan Akhtar',
-  '6tYIAzsx4WM534_Ovd1mDaE1': 'Asif Ali',
-  'iGo217fTX-irxYyJoPfrlXBf': 'Saif Ali',
-  'pArgda-19Jz59OJc6D-WszY4': 'Akib Ansari',
-  '2GJogYcYn4dG23ug5zkC9c-D': 'Sahil Ali',
-  'RLnuOF9niHZMV0yemW4-Mm5O': 'Soaib Akhtar',
-  'ubl_kIeHJdMlhTrMeV39LTjq': 'Wasim',
-  'HthzwXsiP1scviZJJUWIymep': 'Jubed',
-  '88DTqmDck9JVXCybKZXajzzG': 'SK. Hanif',
-  'kSHlVvpggLEs9wpLrlUfTMxs': 'Gulam',
-  'GgSPtAUgj_zIrTTY2WMeLeXW': 'Sahil Ansari',
-  'mxXlPl2zOIzz-Lig_jsx6MEm': 'Lucky',
-  'uwN3JA0MPpUewH_BFcRVoiJX': 'Abushad',
-  'wKTMjxcXSV3sweGJWQ4AKZoX': 'Sabre Alam',
-  'FYnhheOTlpei4tJD6C43Qc66': 'Zishan',
-  'UpcsKFrMOK6GEnBLjTCZcdBk': 'Kaif Lefty',
-  'YvKJ8KIvznZlq_7OQc9AYyvG': 'Javed'
+const PLAYER_NAMES = {
+  'RDM001': 'Rehan Akhtar', 'RDM002': 'Asif Ali', 'RDM003': 'Saif Ali', 'RDM004': 'Akib Ansari',
+  'RDM005': 'Sahil Ali', 'RDM006': 'Soaib Akhtar', 'RDM007': 'Wasim', 'RDM008': 'Jubed',
+  'RDM009': 'SK. Hanif', 'RDM010': 'Gulam', 'RDM011': 'Sahil Ansari', 'RDM012': 'Lucky',
+  'RDM013': 'Abushad', 'RDM014': 'Sabre Alam', 'RDM015': 'Zishan', 'RDM016': 'Kaif Lefty', 'RDM017': 'Javed'
 };
 
 function buildPortalManifestResponse(reqUrl) {
-  const key = (reqUrl.searchParams.get('key') || '').trim();
-  const isAdmin = key === ADMIN_KEY;
-  const pName = PLAYER_KEYS[key] || '';
+  const portal = (reqUrl.searchParams.get('portal') || '').trim().toLowerCase();
+  const id = (reqUrl.searchParams.get('id') || '').trim().toUpperCase();
+  const isAdmin = portal === 'admin';
+  const pName = portal === 'player' ? (PLAYER_NAMES[id] || '') : '';
   const baseUrl = new URL('./', self.registration.scope);
-  const startUrl = (isAdmin || pName)
-    ? new URL('?key=' + encodeURIComponent(key), baseUrl).href
-    : baseUrl.href;
+  const startUrl = isAdmin
+    ? new URL('?portal=admin', baseUrl).href
+    : (pName ? new URL('?portal=player&id=' + encodeURIComponent(id), baseUrl).href : baseUrl.href);
   const first = (pName.split(' ')[0] || 'Player').slice(0, 7);
   const manifest = {
     id: startUrl,
@@ -94,7 +82,7 @@ function buildPortalManifestResponse(reqUrl) {
     display: 'standalone',
     orientation: 'any',
     background_color: '#0C0C0E',
-    theme_color: '#991B1B',
+    theme_color: '#D11924',
     prefer_related_applications: false,
     categories: ['sports'],
     icons: [

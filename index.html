@@ -2,15 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=1024, viewport-fit=cover">
-  <script>(function(){var TARGET=1024,doc=document.documentElement;function applyDesktopScale(){var w=window.innerWidth||doc.clientWidth||0,h=window.innerHeight||doc.clientHeight||0;if(w>0&&w<TARGET){var z=w/TARGET;doc.dataset.rdmScaled='1';doc.style.setProperty('--rdm-scale',z.toFixed(6));if(h>0)doc.style.setProperty('--rdm-desktop-min-h',Math.ceil(h/z)+'px');}else{delete doc.dataset.rdmScaled;doc.style.removeProperty('--rdm-scale');doc.style.removeProperty('--rdm-desktop-min-h');}}applyDesktopScale();window.addEventListener('resize',applyDesktopScale,{passive:true});window.addEventListener('orientationchange',function(){setTimeout(applyDesktopScale,60);},{passive:true});})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Rehan Dominators Mahuawan | Official Cricket Team, Gopalganj Bihar</title>
   <meta name="description" content="Official team portal of Rehan Dominators Mahuawan (RDM) from Mahuawan, Gopalganj, Bihar. Explore the 17-player squad, match centre, career records, tournaments, honours, gallery, and live team updates.">
   <meta name="keywords" content="Rehan Dominators Mahuawan, RDM Mahuawan, RDM Cricket Team, Mahuawan Cricket Team, Gopalganj Cricket Team, Bihar Cricket Team, Rehan Akhtar, RDM Official">
   <meta name="author" content="Rehan Dominators Mahuawan">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta name="googlebot" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#4F46E5">
+  <meta name="theme-color" content="#D11924">
 
   <link rel="canonical" href="https://rehandominatorsmahuawan.github.io/">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=38000">
@@ -22,29 +21,17 @@
   <meta name="apple-mobile-web-app-title" content="RDM" id="rdmAppleTitle">
   <link rel="manifest" href="site.webmanifest?v=38000" id="rdmManifestLink">
   <script>(function(){try{
-    var ADMIN='0AqlZ35wF8lcXYiAkgz04KjzGeiSfnHs';
     var PLAYERS={
-      'yJjA_yyMuR6OyPJgfvspRUmD':'Rehan Akhtar',
-      '6tYIAzsx4WM534_Ovd1mDaE1':'Asif Ali',
-      'iGo217fTX-irxYyJoPfrlXBf':'Saif Ali',
-      'pArgda-19Jz59OJc6D-WszY4':'Akib Ansari',
-      '2GJogYcYn4dG23ug5zkC9c-D':'Sahil Ali',
-      'RLnuOF9niHZMV0yemW4-Mm5O':'Soaib Akhtar',
-      'ubl_kIeHJdMlhTrMeV39LTjq':'Wasim',
-      'HthzwXsiP1scviZJJUWIymep':'Jubed',
-      '88DTqmDck9JVXCybKZXajzzG':'SK. Hanif',
-      'kSHlVvpggLEs9wpLrlUfTMxs':'Gulam',
-      'GgSPtAUgj_zIrTTY2WMeLeXW':'Sahil Ansari',
-      'mxXlPl2zOIzz-Lig_jsx6MEm':'Lucky',
-      'uwN3JA0MPpUewH_BFcRVoiJX':'Abushad',
-      'wKTMjxcXSV3sweGJWQ4AKZoX':'Sabre Alam',
-      'FYnhheOTlpei4tJD6C43Qc66':'Zishan',
-      'UpcsKFrMOK6GEnBLjTCZcdBk':'Kaif Lefty',
-      'YvKJ8KIvznZlq_7OQc9AYyvG':'Javed'
+      'RDM001':'Rehan Akhtar','RDM002':'Asif Ali','RDM003':'Saif Ali','RDM004':'Akib Ansari',
+      'RDM005':'Sahil Ali','RDM006':'Soaib Akhtar','RDM007':'Wasim','RDM008':'Jubed',
+      'RDM009':'SK. Hanif','RDM010':'Gulam','RDM011':'Sahil Ansari','RDM012':'Lucky',
+      'RDM013':'Abushad','RDM014':'Sabre Alam','RDM015':'Zishan','RDM016':'Kaif Lefty','RDM017':'Javed'
     };
-    var key=(new URLSearchParams(location.search).get('key')||'').trim();
-    var isAdmin=key===ADMIN;
-    var pName=PLAYERS[key]||'';
+    var sp=new URLSearchParams(location.search);
+    var portal=(sp.get('portal')||'').trim().toLowerCase();
+    var pid=(sp.get('id')||'').trim().toUpperCase();
+    var isAdmin=portal==='admin';
+    var pName=portal==='player'?(PLAYERS[pid]||''):'';
     if(!isAdmin&&!pName)return;
     var role=isAdmin?'admin':'player';
     document.documentElement.dataset.rdmPortal=role;
@@ -56,10 +43,11 @@
     if(apple)apple.content=shortName;
     var link=document.getElementById('rdmManifestLink');
     if(link){
+      var qs=isAdmin?'portal=admin':('portal=player&id='+encodeURIComponent(pid));
       if(navigator.serviceWorker&&navigator.serviceWorker.controller){
-        link.href=new URL('rdm-portal.webmanifest?key='+encodeURIComponent(key)+'&v=38000',location.href).href;
+        link.href=new URL('rdm-portal.webmanifest?'+qs+'&v=38000',location.href).href;
       }else{
-        var startUrl=location.origin+location.pathname+'?key='+encodeURIComponent(key);
+        var startUrl=location.origin+location.pathname+'?'+qs;
         var scopeUrl=new URL('./',location.href).href;
         var manifest={
           id:startUrl,
@@ -71,7 +59,7 @@
           display:'standalone',
           orientation:'any',
           background_color:'#0B0F19',
-          theme_color:'#4F46E5',
+          theme_color:'#D11924',
           prefer_related_applications:false,
           categories:['sports'],
           icons:[
@@ -967,5 +955,6 @@
   <script defer src="rdm-global-mini.js?v=38.0.0"></script>
   <script defer src="premium-select.js?v=38.0.0"></script>
   <script defer src="rdm-pwa.js?v=38.0.0"></script>
+  <script defer src="rdm-matchday-suite.js?v=38.0.0"></script>
 </body>
 </html>

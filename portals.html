@@ -2,12 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=1024, viewport-fit=cover">
-  <script>(function(){var TARGET=1024,doc=document.documentElement;function applyDesktopScale(){var w=window.innerWidth||doc.clientWidth||0,h=window.innerHeight||doc.clientHeight||0;if(w>0&&w<TARGET){var z=w/TARGET;doc.dataset.rdmScaled='1';doc.style.setProperty('--rdm-scale',z.toFixed(6));if(h>0)doc.style.setProperty('--rdm-desktop-min-h',Math.ceil(h/z)+'px');}else{delete doc.dataset.rdmScaled;doc.style.removeProperty('--rdm-scale');doc.style.removeProperty('--rdm-desktop-min-h');}}applyDesktopScale();window.addEventListener('resize',applyDesktopScale,{passive:true});window.addEventListener('orientationchange',function(){setTimeout(applyDesktopScale,60);},{passive:true});})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Rehan Dominators Mahuawan | Portals Hub, Admin &amp; Player Profiles</title>
   <meta name="description" content="Central access hub for Rehan Dominators Mahuawan (RDM) — open the Public Website, Admin Workspace, or any of the 17 password-protected Player Profile portals.">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#4F46E5">
+  <meta name="theme-color" content="#D11924">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=38000">
   <link rel="icon" type="image/png" sizes="192x192" href="pwa-192x192.png?v=38000">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=38000">
@@ -131,7 +130,7 @@
               <p class="portalLockPill">Password protected on entry · Synced to Web &amp; APK</p>
             </div>
             <div class="portalActions">
-              <a class="primary" id="adminPortalOpen" href="./?key=0AqlZ35wF8lcXYiAkgz04KjzGeiSfnHs&amp;portal=hub">Open Admin Panel</a>
+              <a class="primary" id="adminPortalOpen" href="./?portal=admin&amp;from=hub">Open Admin Panel</a>
               <button type="button" class="secondary" data-copy-target="adminPortalUrl">Copy Link</button>
             </div>
           </div>
@@ -197,7 +196,7 @@
     </div>
     <nav class="footerLinks" aria-label="Portals footer links">
       <a href="./">Public Website</a>
-      <a href="./?key=0AqlZ35wF8lcXYiAkgz04KjzGeiSfnHs&amp;portal=hub">Admin Panel</a>
+      <a href="./?portal=admin&amp;from=hub">Admin Panel</a>
       <a href="#playerPortalsGrid">Player Portals</a>
     </nav>
   </footer>
@@ -207,25 +206,24 @@
   <script>
     (function(){
       'use strict';
-      const ADMIN_KEY = '0AqlZ35wF8lcXYiAkgz04KjzGeiSfnHs';
       const PLAYERS = [
-        { id: 'RDM001', code: 'RA08', name: 'Rehan Akhtar', role: 'Captain · All-Rounder', tags: ['LEADERSHIP','ALL-ROUNDER'], key: 'yJjA_yyMuR6OyPJgfvspRUmD' },
-        { id: 'RDM003', code: 'SA-V', name: 'Saif Ali', role: 'Vice-Captain · All-Rounder', tags: ['LEADERSHIP','ALL-ROUNDER'], key: 'iGo217fTX-irxYyJoPfrlXBf' },
-        { id: 'RDM006', code: 'SO-WK', name: 'Soaib Akhtar', role: 'Wicket-Keeper · Batsman', tags: ['LEADERSHIP','WICKET-KEEPER','BATSMAN'], key: 'RLnuOF9niHZMV0yemW4-Mm5O' },
-        { id: 'RDM004', code: 'AKA', name: 'Akib Ansari', role: 'All-Rounder', tags: ['ALL-ROUNDER'], key: 'pArgda-19Jz59OJc6D-WszY4' },
-        { id: 'RDM002', code: 'ASI', name: 'Asif Ali', role: 'Batsman', tags: ['BATSMAN'], key: '6tYIAzsx4WM534_Ovd1mDaE1' },
-        { id: 'RDM007', code: 'WSM', name: 'Wasim', role: 'All-Rounder', tags: ['ALL-ROUNDER'], key: 'ubl_kIeHJdMlhTrMeV39LTjq' },
-        { id: 'RDM008', code: 'JBD', name: 'Jubed', role: 'Batsman', tags: ['BATSMAN'], key: 'HthzwXsiP1scviZJJUWIymep' },
-        { id: 'RDM010', code: 'GLM', name: 'Gulam', role: 'All-Rounder', tags: ['ALL-ROUNDER'], key: 'kSHlVvpggLEs9wpLrlUfTMxs' },
-        { id: 'RDM011', code: 'SHA57', name: 'Sahil Ansari', role: 'Batsman', tags: ['BATSMAN'], key: 'GgSPtAUgj_zIrTTY2WMeLeXW' },
-        { id: 'RDM005', code: 'SAL02', name: 'Sahil Ali', role: 'Batsman', tags: ['BATSMAN'], key: '2GJogYcYn4dG23ug5zkC9c-D' },
-        { id: 'RDM012', code: 'LKY', name: 'Lucky', role: 'All-Rounder', tags: ['ALL-ROUNDER'], key: 'mxXlPl2zOIzz-Lig_jsx6MEm' },
-        { id: 'RDM016', code: 'KLF', name: 'Kaif Lefty', role: 'Batsman', tags: ['BATSMAN'], key: 'UpcsKFrMOK6GEnBLjTCZcdBk' },
-        { id: 'RDM009', code: 'SKH', name: 'SK. Hanif', role: 'Batsman', tags: ['BATSMAN'], key: '88DTqmDck9JVXCybKZXajzzG' },
-        { id: 'RDM013', code: 'ABS', name: 'Abushad', role: 'All-Rounder', tags: ['ALL-ROUNDER'], key: 'uwN3JA0MPpUewH_BFcRVoiJX' },
-        { id: 'RDM014', code: 'SBA', name: 'Sabre Alam', role: 'Batsman', tags: ['BATSMAN'], key: 'wKTMjxcXSV3sweGJWQ4AKZoX' },
-        { id: 'RDM015', code: 'ZSN', name: 'Zishan', role: 'Batsman', tags: ['BATSMAN'], key: 'FYnhheOTlpei4tJD6C43Qc66' },
-        { id: 'RDM017', code: 'JVD', name: 'Javed', role: 'Batsman', tags: ['BATSMAN'], key: 'YvKJ8KIvznZlq_7OQc9AYyvG' }
+        { id: 'RDM001', code: 'RA08', name: 'Rehan Akhtar', role: 'Captain · All-Rounder', tags: ['LEADERSHIP','ALL-ROUNDER'] },
+        { id: 'RDM003', code: 'SA-V', name: 'Saif Ali', role: 'Vice-Captain · All-Rounder', tags: ['LEADERSHIP','ALL-ROUNDER'] },
+        { id: 'RDM006', code: 'SO-WK', name: 'Soaib Akhtar', role: 'Wicket-Keeper · Batsman', tags: ['LEADERSHIP','WICKET-KEEPER','BATSMAN'] },
+        { id: 'RDM004', code: 'AKA', name: 'Akib Ansari', role: 'All-Rounder', tags: ['ALL-ROUNDER'] },
+        { id: 'RDM002', code: 'ASI', name: 'Asif Ali', role: 'Batsman', tags: ['BATSMAN'] },
+        { id: 'RDM007', code: 'WSM', name: 'Wasim', role: 'All-Rounder', tags: ['ALL-ROUNDER'] },
+        { id: 'RDM008', code: 'JBD', name: 'Jubed', role: 'Batsman', tags: ['BATSMAN'] },
+        { id: 'RDM010', code: 'GLM', name: 'Gulam', role: 'All-Rounder', tags: ['ALL-ROUNDER'] },
+        { id: 'RDM011', code: 'SHA57', name: 'Sahil Ansari', role: 'Batsman', tags: ['BATSMAN'] },
+        { id: 'RDM005', code: 'SAL02', name: 'Sahil Ali', role: 'Batsman', tags: ['BATSMAN'] },
+        { id: 'RDM012', code: 'LKY', name: 'Lucky', role: 'All-Rounder', tags: ['ALL-ROUNDER'] },
+        { id: 'RDM016', code: 'KLF', name: 'Kaif Lefty', role: 'Batsman', tags: ['BATSMAN'] },
+        { id: 'RDM009', code: 'SKH', name: 'SK. Hanif', role: 'Batsman', tags: ['BATSMAN'] },
+        { id: 'RDM013', code: 'ABS', name: 'Abushad', role: 'All-Rounder', tags: ['ALL-ROUNDER'] },
+        { id: 'RDM014', code: 'SBA', name: 'Sabre Alam', role: 'Batsman', tags: ['BATSMAN'] },
+        { id: 'RDM015', code: 'ZSN', name: 'Zishan', role: 'Batsman', tags: ['BATSMAN'] },
+        { id: 'RDM017', code: 'JVD', name: 'Javed', role: 'Batsman', tags: ['BATSMAN'] }
       ];
 
       function portalBaseUrl() {
@@ -234,7 +232,7 @@
 
       const base = portalBaseUrl();
       const publicUrl = base;
-      const adminUrl = base + '?key=' + encodeURIComponent(ADMIN_KEY) + '&portal=hub';
+      const adminUrl = base + '?portal=admin&from=hub';
 
       const pubInput = document.getElementById('publicPortalUrl');
       const admInput = document.getElementById('adminPortalUrl');
@@ -305,7 +303,7 @@
         if (!grid) return;
 
         grid.innerHTML = filtered.map(p => {
-          const url = base + '?key=' + encodeURIComponent(p.key);
+          const url = base + '?portal=player&id=' + encodeURIComponent(p.id);
           const inputId = 'url-' + p.id;
           return `<article class="portalCard portalPlayerCard">
             <div class="portalCardTop">

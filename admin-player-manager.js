@@ -131,11 +131,9 @@
     }
     const base = baseOriginUrl();
     const portalsUrl = portalsDirectoryUrl();
-    const adminUrl = `${base}?key=${encodeURIComponent(window.RDM_ADMIN_LINK || '')}`;
-    const playerMap = window.RDM_PLAYER_LINKS || {};
+    const adminUrl = `${base}?portal=admin`;
     const rows = players.map(p => {
-      const token = playerMap[p.id];
-      const url = token ? `${base}?key=${encodeURIComponent(token)}` : base;
+      const url = `${base}?portal=player&id=${encodeURIComponent(p.id)}`;
       const code = typeof playerCode === 'function' ? playerCode(p.id) : p.id;
       return `<div class="accessLinkRow">
         <div class="accessLinkTop">

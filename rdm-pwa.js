@@ -4,9 +4,12 @@
   function portalManifestHref(){
     const role = window.__rdmUrlKeyRole || document.documentElement.dataset.rdmPortal || 'public';
     if (role !== 'admin' && role !== 'player') return null;
-    const key = (new URLSearchParams(location.search).get('key') || '').trim();
-    if (!key) return null;
-    return new URL('rdm-portal.webmanifest?key=' + encodeURIComponent(key) + '&v=38000', location.href).href;
+    if (role === 'admin') {
+      return new URL('rdm-portal.webmanifest?portal=admin&v=38000', location.href).href;
+    }
+    const id = (new URLSearchParams(location.search).get('id') || window.__rdmUrlPlayerId || '').trim().toUpperCase();
+    if (!id) return null;
+    return new URL('rdm-portal.webmanifest?portal=player&id=' + encodeURIComponent(id) + '&v=38000', location.href).href;
   }
 
   function upgradePortalManifestUrl(){

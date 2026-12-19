@@ -22,6 +22,7 @@ function copyStaticFilesPlugin() {
     'qr-lite.js',
     'live-score.js',
     'premium-select.js',
+    'rdm-matchday-suite.js',
     'updates.js',
     'v6.js',
     'style.css',

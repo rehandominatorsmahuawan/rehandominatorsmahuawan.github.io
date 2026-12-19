@@ -1,35 +1,15 @@
-/* RDM V9.0.0 direct private-link router + SHA-256 Admin & Player Portal password verification.
-   - Public URL (no ?key=): strictly public view-only.
-   - Player private link (?key=<PLAYER_TOKEN>): opens Player Portal and requires that player's personal password.
-   - Admin private link (?key=<ADMIN_TOKEN>): opens Admin Portal and requires Admin password verification. */
+/* RDM V10.0.0 — Clean password-only portal router + SHA-256 Admin & Player Portal password verification.
+   - Public URL: view-only.
+   - Admin Portal (?portal=admin): opens Admin Panel and requires Admin password verification.
+   - Player Portal (?portal=player&id=<RDM_ID>): opens that Player Profile and requires their personal password. */
 (() => {
-  const PLAYER_LINKS = {
-    "RDM001": "yJjA_yyMuR6OyPJgfvspRUmD",
-    "RDM003": "iGo217fTX-irxYyJoPfrlXBf",
-    "RDM006": "RLnuOF9niHZMV0yemW4-Mm5O",
-    "RDM004": "pArgda-19Jz59OJc6D-WszY4",
-    "RDM002": "6tYIAzsx4WM534_Ovd1mDaE1",
-    "RDM007": "ubl_kIeHJdMlhTrMeV39LTjq",
-    "RDM008": "HthzwXsiP1scviZJJUWIymep",
-    "RDM010": "kSHlVvpggLEs9wpLrlUfTMxs",
-    "RDM011": "GgSPtAUgj_zIrTTY2WMeLeXW",
-    "RDM005": "2GJogYcYn4dG23ug5zkC9c-D",
-    "RDM012": "mxXlPl2zOIzz-Lig_jsx6MEm",
-    "RDM016": "UpcsKFrMOK6GEnBLjTCZcdBk",
-    "RDM009": "88DTqmDck9JVXCybKZXajzzG",
-    "RDM013": "uwN3JA0MPpUewH_BFcRVoiJX",
-    "RDM014": "wKTMjxcXSV3sweGJWQ4AKZoX",
-    "RDM015": "FYnhheOTlpei4tJD6C43Qc66",
-    "RDM017": "YvKJ8KIvznZlq_7OQc9AYyvG"
-  };
-
   const PLAYER_PW_HASHES = {
     "RDM001": "6fb67b0874290083bb94886486ada2535de541c56fca8eb91b7134bb5014019a",
     "RDM002": "0df79a87814b5ff72554d539b8d94d6592ae84e8145cda22111ee55ffa8876a0",
     "RDM003": "c13d891485885373a0c125b510bf6491c3f22e115da1c1b8f0ab95cabdf572d9",
     "RDM004": "f71cf8dbeb14f2e8c69484f6ff80d20b1402943f084f713e590ea9abb6afe2fc",
     "RDM005": "561ba1e989a02839b4ed929616fb54fb8cb6414cee6b5e43434162151b853c8d",
-    "RDM006": "6ce4bb6723456794764b11952958ead6e243848a389cf97ab13040e4d56389b9",
+    "RDM006": "6ce4bb6723456794764b11952958ead6e243848a89f97ab13040e4d56389b9",
     "RDM007": "1fefa430168b7419ae9b7596b9ae51d25989d81a89f7981afe6bc21f69a22353",
     "RDM008": "b391f2d79a5827d539596a1005111febf86a0e2324c6265c700a3020188122cb",
     "RDM009": "d7bb73041868d2bc129b7d7935e28524d5d168f1d6beb1b2c56efef08fb2194d",
@@ -43,12 +23,10 @@
     "RDM017": "2b4eff690afa58c019fee95e6bddf75880f48315fc4f83bbb7f9214ca8b25790"
   };
 
-  const ADMIN_LINK = "0AqlZ35wF8lcXYiAkgz04KjzGeiSfnHs";
   const ADMIN_PW_HASH = "73442ec47da8d19de47638438c8563bb266e880cf4ce8cafa5579ed20d2b94be";
   const ADMIN_PW_KEY = "rdm_admin_pw_unlocked_v1";
 
-  window.RDM_PLAYER_LINKS = PLAYER_LINKS;
-  window.RDM_ADMIN_LINK = ADMIN_LINK;
+  window.RDM_PLAYER_IDS = Object.keys(PLAYER_PW_HASHES);
 
   function sha256Fallback(ascii) {
     function rightRotate(value, amount) { return (value >>> amount) | (value << (32 - amount)); }
@@ -123,16 +101,17 @@
   }
 
   const params = new URLSearchParams(location.search);
-  const key = (params.get('key') || '').trim();
-  const requestedPlayer = Object.keys(PLAYER_LINKS).find(id => PLAYER_LINKS[id] === key) || null;
-  const wantsAdmin = key === ADMIN_LINK;
-  const openedFromHub = params.get('portal') === 'hub';
+  const portalParam = (params.get('portal') || '').trim().toLowerCase();
+  const idParam = (params.get('id') || '').trim().toUpperCase();
+  const requestedPlayer = (portalParam === 'player' && Object.prototype.hasOwnProperty.call(PLAYER_PW_HASHES, idParam)) ? idParam : null;
+  const wantsAdmin = portalParam === 'admin';
+  const openedFromHub = params.get('from') === 'hub';
 
   if (wantsAdmin && openedFromHub) {
     window.__rdmUnlockedAdmin = false;
     try { sessionStorage.removeItem(ADMIN_PW_KEY); } catch (_) {}
     try {
-      params.delete('portal');
+      params.delete('from');
       const qs = params.toString();
       const nextUrl = location.pathname + (qs ? '?' + qs : '') + location.hash;
       if (history?.replaceState) history.replaceState(null, '', nextUrl);

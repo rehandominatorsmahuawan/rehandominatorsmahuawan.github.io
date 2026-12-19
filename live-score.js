@@ -2363,4 +2363,6 @@
 
     refreshView();
   };
+
+  window.rdmParseLiveMatchState = parseLiveMatchState;
 })();

@@ -22,6 +22,7 @@ const targets = [
   'app.js',
   'v6.js',
   'rdm-pwa.js',
+  'rdm-matchday-suite.js',
   'rdm-v6901.js',
   'rdm-v6902.js',
   'firebase-backend.js',

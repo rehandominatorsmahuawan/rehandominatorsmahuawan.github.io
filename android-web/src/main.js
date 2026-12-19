@@ -18,6 +18,7 @@ import {
 } from './data/roster.js';
 import { THEMES, getThemeInfo, migrateThemeId } from './data/themes.js';
 import { ADMIN_CONSOLE_ENABLED, PORTAL_ENABLED, resolvePortalKey } from 'virtual:rdm-portal';
+import { bindApkSuiteEvents, renderApkAnalyticsSuite, renderApkMatchdaySuite } from './ui/matchday-suite.js';
 import {
   adminDeleteDoc,
   adminRemovePlayer,
@@ -1188,6 +1189,7 @@ function renderMatchesTab() {
       ${filteredMatches.length
         ? `<div class="stackList">${filteredMatches.map(m => `<article class="surfaceCard">${renderMatchSummaryBlock(m)}</article>`).join('')}</div>`
         : `<div class="emptyState">${state.matches.length ? 'No matches in this category.' : 'No fixtures or match results added yet.'}</div>`}
+      ${renderApkMatchdaySuite({ state, parseLiveMatchState })}
     `;
   } else if (ui.matchesSubTab === 'xi') {
     body = renderPlayingXiList();
@@ -1265,6 +1267,7 @@ function renderRecordsAndTournamentsList() {
         </article>
       `).join('')}
     </div>
+    ${renderApkAnalyticsSuite({ state })}
   `;
 }
 
@@ -2858,6 +2861,8 @@ function bindScreenEvents() {
       }
     });
   });
+
+  bindApkSuiteEvents({ state, logoPath: currentLogo(), showToast, rerender: renderApp });
 
   q('btnDownloadDetailCard')?.addEventListener('click', async () => {
     const p = state.players.find(x => x.id === ui.detailPlayerId);
