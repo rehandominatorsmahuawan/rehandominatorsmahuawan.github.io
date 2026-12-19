@@ -897,12 +897,12 @@ h4 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 20px;
-  border-radius: var(--radius-sm);
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
   font-family: var(--font-ui);
-  font-size: 0.875rem;
+  font-size: 0.82rem;
   font-weight: 600;
   line-height: 1;
   text-decoration: none;
@@ -917,13 +917,13 @@ h4 {
   background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
   color: var(--accent-ink);
   border-color: color-mix(in srgb, var(--accent) 70%, white 20%);
-  box-shadow: 0 6px 18px var(--accent-glow);
+  box-shadow: 0 4px 14px var(--accent-glow);
 }
 
 .primary:hover:not(:disabled) {
   background: var(--accent-hover);
   border-color: var(--accent);
-  box-shadow: 0 8px 24px var(--accent-glow);
+  box-shadow: 0 6px 18px var(--accent-glow);
   transform: translateY(-1px);
 }
 
@@ -939,10 +939,11 @@ h4 {
 }
 
 .tinyBtn {
-  min-height: 36px;
-  padding: 0 13px;
-  font-size: 0.80rem;
+  min-height: 30px;
+  padding: 0 12px;
+  font-size: 0.76rem;
   font-weight: 600;
+  border-radius: 999px;
   background: var(--surface);
   color: var(--ink-2);
   border-color: var(--line);
@@ -8440,8 +8441,8 @@ body:has(#profile.active) .footerLinks {
   gap: 12px;
   padding: 10px 12px;
   border-radius: 12px;
-  border: 1px solid var(--border);
-  background: var(--surface-2, rgba(255, 255, 255, 0.04));
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
 }
 
 .rdmActivityMeta {
@@ -8472,8 +8473,8 @@ body:has(#profile.active) .footerLinks {
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  background: var(--accent-soft, rgba(185, 28, 28, 0.14));
-  color: var(--accent, #E11D2E);
+  background: var(--accent-soft, rgba(209, 25, 36, 0.14));
+  color: var(--accent-text, var(--accent, #D11924));
 }
 
 .rdmOfflineQueueBar .secondary {
@@ -8489,7 +8490,7 @@ body:has(#profile.active) .footerLinks {
   padding: 20px;
   border-radius: 22px;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   box-shadow: 0 8px 28px -12px rgba(15, 23, 42, 0.12);
 }
 
@@ -8508,7 +8509,7 @@ body:has(#profile.active) .footerLinks {
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--accent, #D11924);
+  color: var(--accent-text, var(--accent, #D11924));
   margin-bottom: 4px;
 }
 
@@ -8539,8 +8540,8 @@ body:has(#profile.active) .footerLinks {
   flex: 0 0 auto;
   padding: 8px 14px;
   border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface-2, rgba(148, 163, 184, 0.1));
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
   color: var(--ink);
   font-size: 0.82rem;
   font-weight: 700;
@@ -8574,9 +8575,9 @@ body:has(#profile.active) .footerLinks {
   justify-content: center;
   font-size: 0.78rem;
   font-weight: 800;
-  background: var(--surface-2, rgba(148, 163, 184, 0.14));
+  background: var(--surface-alt);
   color: var(--ink);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
 }
 
 .rdmBallPill.is-four { background: #1D4ED8; color: #FFFFFF; border-color: #1D4ED8; }
@@ -8600,12 +8601,12 @@ body:has(#profile.active) .footerLinks {
   gap: 10px;
   padding: 10px 12px;
   border-radius: 14px;
-  border: 1px solid var(--border);
-  background: var(--surface-2, rgba(148, 163, 184, 0.06));
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
 }
 
 .rdmCommOver {
-  font-family: "JetBrains Mono", monospace;
+  font-family: var(--font-mono, "JetBrains Mono", monospace);
   font-size: 0.8rem;
   font-weight: 700;
   color: var(--muted);
@@ -8632,8 +8633,8 @@ body:has(#profile.active) .footerLinks {
 .rdmLeaderCard {
   padding: 14px;
   border-radius: 16px;
-  border: 1px solid var(--border);
-  background: var(--surface-2, rgba(148, 163, 184, 0.06));
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
 }
 
 .rdmLeaderCard h4 {
@@ -8642,7 +8643,7 @@ body:has(#profile.active) .footerLinks {
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--accent, #D11924);
+  color: var(--accent-text, var(--accent, #D11924));
 }
 
 .rdmLeaderRow {
@@ -8651,7 +8652,7 @@ body:has(#profile.active) .footerLinks {
   justify-content: space-between;
   gap: 8px;
   padding: 7px 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
   font-size: 0.86rem;
 }
 
@@ -8675,7 +8676,7 @@ body:has(#profile.active) .footerLinks {
 .rdmDataTable td {
   padding: 10px 8px;
   text-align: left;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
   white-space: nowrap;
 }
 
@@ -8744,7 +8745,7 @@ body:has(#profile.active) .footerLinks {
 .rdmCalCell {
   min-height: 44px;
   border-radius: 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   background: transparent;
   color: var(--ink);
   display: flex;
@@ -8798,8 +8799,8 @@ body:has(#profile.active) .footerLinks {
 .rdmPollStat {
   padding: 12px;
   border-radius: 14px;
-  border: 1px solid var(--border);
-  background: var(--surface-2, rgba(148, 163, 184, 0.06));
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
   text-align: center;
 }
 
@@ -8825,7 +8826,7 @@ body:has(#profile.active) .footerLinks {
   border-radius: 999px;
   overflow: hidden;
   display: flex;
-  background: var(--border);
+  background: var(--line-strong, var(--line));
   margin-bottom: 14px;
 }
 
@@ -8841,8 +8842,8 @@ body:has(#profile.active) .footerLinks {
   border-radius: 999px;
   font-size: 0.76rem;
   font-weight: 700;
-  border: 1px solid var(--border);
-  background: var(--surface-2, rgba(148, 163, 184, 0.08));
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
 }
 
 .rdmPollChip.in { border-color: rgba(5, 150, 105, 0.4); color: #059669; }
@@ -8856,161 +8857,786 @@ body:has(#profile.active) .footerLinks {
   margin-top: 12px;
 }
 
-/* ==================== TRUE RESPONSIVE MOBILE LAYOUT ==================== */
-@media (max-width: 960px) {
+/* Desktop-hidden drawer chrome */
+.rdmDrawerHead,
+.rdmDrawerSectionLabel,
+.rdmDrawerFoot,
+.rdmDrawerBackdrop {
+  display: none;
+}
+
+/* ==================== UNIFIED SLIM PILL FULL-WIDTH BUTTONS ==================== */
+.spotlightActions,
+.squadCardActions,
+.proCardActions,
+.v62Actions,
+.contentActions,
+.updateActions,
+.rdmHardAdminActions,
+.socialActions,
+.galleryAdminActions,
+.profileActions,
+.proLocationActions,
+.rdmConfirmActions,
+.rdmHomeLiveActions,
+.rdmLiveCardActions,
+.rdmLiveFooterActions,
+.rdmPosterActions,
+.adminManagerBtns,
+.adminModuleActions,
+.adminSessionActions,
+.playerLockActions,
+.publicProfileFooterActions,
+.downloadBtnRow,
+.actions.homeActions,
+.heroBtns,
+.clubChronicleActions,
+.sectionActionRow,
+.footerActionsRow,
+.teamContactBarActions,
+.portalActions {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.spotlightActions > button,
+.spotlightActions > a,
+.squadCardActions > button,
+.squadCardActions > a,
+.proCardActions > button,
+.proCardActions > a,
+.v62Actions > button,
+.v62Actions > a,
+.contentActions > button,
+.contentActions > a,
+.updateActions > button,
+.updateActions > a,
+.rdmHardAdminActions > button,
+.rdmHardAdminActions > a,
+.socialActions > button,
+.socialActions > a,
+.galleryAdminActions > button,
+.galleryAdminActions > a,
+.profileActions > button,
+.profileActions > a,
+.proLocationActions > button,
+.proLocationActions > a,
+.rdmConfirmActions > button,
+.rdmConfirmActions > a,
+.rdmHomeLiveActions > button,
+.rdmHomeLiveActions > a,
+.rdmLiveCardActions > button,
+.rdmLiveCardActions > a,
+.rdmLiveFooterActions > button,
+.rdmLiveFooterActions > a,
+.rdmPosterActions > button,
+.rdmPosterActions > a,
+.adminManagerBtns > button,
+.adminManagerBtns > a,
+.adminModuleActions > button,
+.adminModuleActions > a,
+.adminSessionActions > button,
+.adminSessionActions > a,
+.playerLockActions > button,
+.playerLockActions > a,
+.publicProfileFooterActions > button,
+.publicProfileFooterActions > a,
+.downloadBtnRow > button,
+.downloadBtnRow > a,
+.actions.homeActions > button,
+.actions.homeActions > a,
+.heroBtns > button,
+.heroBtns > a,
+.clubChronicleActions > button,
+.clubChronicleActions > a,
+.sectionActionRow > button,
+.sectionActionRow > a,
+.footerActionsRow > button,
+.footerActionsRow > a,
+.teamContactBarActions > button,
+.teamContactBarActions > a,
+.portalActions > button,
+.portalActions > a {
+  flex: 1 1 115px;
+  min-width: 0;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 999px !important;
+  font-size: 0.80rem;
+  width: auto;
+  justify-content: center;
+  text-align: center;
+}
+
+.rdmLiveFooterBtnsLeft {
+  display: flex;
+  flex-wrap: wrap;
+  flex: 1 1 auto;
+  gap: 8px;
+}
+
+.rdmLiveFooterBtnsLeft > button,
+.rdmLiveFooterBtnsLeft > a {
+  flex: 1 1 110px;
+  min-width: 0;
+  min-height: 34px;
+  border-radius: 999px !important;
+  justify-content: center;
+  text-align: center;
+}
+
+.sectionHead > button,
+.sectionHead > a,
+.clubAppStrip > button,
+.clubAppStrip > a {
+  border-radius: 999px !important;
+  min-height: 34px;
+  padding: 0 15px;
+}
+
+/* ==================== TRUE RESPONSIVE WIDE-DENSITY LAYOUT ==================== */
+@media (max-width: 1024px) {
+  html {
+    font-size: 13.5px;
+  }
+
+  body {
+    font-size: 0.94rem;
+    line-height: 1.5;
+  }
+
   body:has(> header.top) {
-    padding-top: 66px;
+    padding-top: 54px;
   }
 
   header.top {
-    padding: 0 14px;
-    height: 60px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    min-height: 54px;
+    height: 54px;
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  header.top .brand {
+    gap: 8px;
+  }
+
+  header.top .brand img {
+    width: 32px;
+    height: 32px;
   }
 
   header.top .brandTitle {
-    font-size: 0.94rem;
-    max-width: 175px;
-    white-space: nowrap;
+    font-size: clamp(0.88rem, 2.2vw, 1.02rem);
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  .mobileMenuBtn {
+  header.top .headActions {
+    gap: 6px;
+  }
+
+  header.top .topWebsiteCircleBtn {
+    width: 32px;
+    height: 32px;
+  }
+
+  header.top .headPortalsCta {
+    min-height: 32px;
+    padding: 0 11px;
+    font-size: 0.78rem;
+  }
+
+  html:not([data-rdm-portal="admin"]):not([data-rdm-portal="player"]) .mobileMenuBtn {
     display: inline-flex !important;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
+    min-height: 32px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+  }
+
+  body.rdm-drawer-open {
+    overflow: hidden;
+  }
+
+  body.rdm-drawer-open header.top {
+    z-index: 1450;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .rdmDrawerBackdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1300;
+    background: rgba(2, 6, 23, 0.52);
+  }
+
+  .rdmDrawerBackdrop[hidden] {
+    display: none !important;
   }
 
   header.top .nav {
-    display: none;
+    display: flex;
     position: fixed;
-    top: 60px;
-    left: 12px;
-    right: 12px;
-    z-index: 1200;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: auto;
+    z-index: 1500;
+    width: min(82vw, 300px);
+    height: 100dvh;
+    max-height: 100dvh;
     flex-direction: column;
     align-items: stretch;
-    gap: 6px;
-    padding: 12px;
-    border-radius: 18px;
+    justify-content: flex-start;
+    gap: 4px;
+    padding: 14px 12px 18px;
+    border-radius: 22px 0 0 22px;
     background: var(--surface);
-    border: 1px solid var(--border);
-    box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.35);
-    max-height: calc(100vh - 80px);
+    border-left: 1px solid var(--line-strong);
+    box-shadow: -18px 0 48px rgba(0, 0, 0, 0.35);
     overflow-y: auto;
+    transform: translateX(104%);
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.24s ease;
   }
 
   header.top .nav.is-mobile-open {
-    display: flex;
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
   }
 
-  header.top .nav button,
+  .rdmDrawerHead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 2px 2px 12px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+    flex-shrink: 0;
+  }
+
+  .rdmDrawerBrand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .rdmDrawerBrand img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  .rdmDrawerBrand strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.96rem;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+
+  .rdmDrawerBrand span {
+    display: block;
+    font-size: 0.74rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .rdmDrawerCloseBtn {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface-alt);
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .rdmDrawerSectionLabel {
+    display: none !important;
+  }
+
+  header.top .nav button[data-page],
   header.top .nav .navLink,
-  header.top .navMoreMenu button {
+  header.top .navMoreMenu button[data-page] {
     width: 100%;
     text-align: left;
     justify-content: flex-start;
+    min-height: 38px;
+    padding: 0 14px;
+    margin: 0;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid transparent;
+    flex-shrink: 0;
+  }
+
+  header.top .nav button[data-page]:hover,
+  header.top .navMoreMenu button[data-page]:hover {
+    background: var(--surface-alt);
+  }
+
+  header.top .nav button[data-page].active,
+  header.top .navMoreMenu button[data-page].active {
+    background: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--accent) 32%, var(--line));
+    color: var(--accent-text, var(--accent));
+    font-weight: 700;
+  }
+
+  header.top .nav .navMoreBtn {
+    display: none !important;
+  }
+
+  header.top .navMoreWrap {
+    display: contents;
+  }
+
+  header.top .navMoreWrap::before {
+    content: none !important;
+    display: none !important;
+  }
+
+  header.top .navMoreMenu,
+  header.top .navMoreMenu[hidden] {
+    display: contents !important;
+  }
+
+  .rdmDrawerFoot {
+    display: block;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    flex-shrink: 0;
+  }
+
+  .rdmDrawerPortalLink {
+    width: 100%;
+    min-height: 36px;
+    border-radius: 999px !important;
+    font-size: 0.84rem;
+    justify-content: center;
+  }
+
+  html[data-rdm-portal="admin"] header.top,
+  html[data-rdm-portal="player"] header.top {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  html[data-rdm-portal="admin"] .nav,
+  html[data-rdm-portal="player"] .nav {
+    display: flex;
+    position: static;
+    flex-direction: row;
+    width: auto;
+    height: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    max-height: none;
+    overflow: visible;
+    transform: none;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  html[data-rdm-portal="admin"] .rdmDrawerHead,
+  html[data-rdm-portal="player"] .rdmDrawerHead,
+  html[data-rdm-portal="admin"] .rdmDrawerSectionLabel,
+  html[data-rdm-portal="player"] .rdmDrawerSectionLabel,
+  html[data-rdm-portal="admin"] .rdmDrawerFoot,
+  html[data-rdm-portal="player"] .rdmDrawerFoot {
+    display: none !important;
+  }
+
+  main {
+    padding: 12px 12px 48px;
+  }
+
+  .clubHero {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.75fr);
+    min-height: 0;
+    padding: 20px 18px;
+    gap: 16px;
+  }
+
+  .clubHeroCopy,
+  .clubHeroDossier {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .clubHeroCopy h1 {
+    font-size: clamp(1.55rem, 3.8vw, 2.25rem);
+    line-height: 1.08;
+    white-space: normal;
+    margin-bottom: 6px;
+  }
+
+  .heroMotto {
+    margin: 0 0 14px;
+    font-size: 0.88rem;
+  }
+
+  .clubHeroDossier {
+    padding: 12px 14px;
+  }
+
+  .clubHeroDossierList {
+    gap: 7px;
+  }
+
+  .clubHeroDossierRow {
+    padding-bottom: 7px;
+  }
+
+  .metrics {
+    margin-bottom: 24px;
+  }
+
+  .metricItem {
+    padding: 14px 14px;
+  }
+
+  .metricItem strong {
+    font-size: 1.65rem;
+  }
+
+  .rdmPortalHubGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .rdmHubTile {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .rdmHubTileIcon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .clubChronicleBand {
+    padding: 18px 16px;
+    margin-bottom: 24px;
+  }
+
+  .adminKpiGrid,
+  .rdmScorerPadGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  .adminGrid,
+  .brandAdminGrid,
+  .proGrid,
+  .proBottom {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+@media (max-width: 720px) {
+  html {
+    font-size: 11.5px;
+  }
+
+  body {
+    font-size: 0.96rem;
+    line-height: 1.45;
+  }
+
+  body:has(> header.top) {
+    padding-top: 48px;
+  }
+
+  header.top {
+    min-height: 48px;
+    height: 48px;
+    padding: 0 10px;
+    gap: 6px;
+  }
+
+  header.top .brand img {
+    width: 28px;
+    height: 28px;
+  }
+
+  header.top .brandTitle {
+    font-size: 0.92rem;
+    max-width: 195px;
+  }
+
+  header.top .topWebsiteCircleBtn {
+    width: 30px;
+    height: 30px;
+  }
+
+  header.top .headPortalsCta {
+    padding: 0 9px;
+    font-size: 0.78rem;
+    min-height: 28px;
+  }
+
+  html:not([data-rdm-portal="admin"]):not([data-rdm-portal="player"]) .mobileMenuBtn {
+    min-height: 28px;
+    padding: 0 9px;
+    font-size: 0.78rem;
+  }
+
+  header.top .nav {
+    width: min(84vw, 290px);
+  }
+
+  main,
+  .page,
+  .portalsMain {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+    padding-top: 8px;
+  }
+
+  .clubHero {
+    grid-template-columns: minmax(0, 1fr) !important;
+    padding: 16px 14px;
+    gap: 12px;
+    border-radius: 14px 14px 0 0;
+  }
+
+  .clubHeroCopy h1 {
+    font-size: clamp(1.45rem, 6.2vw, 1.95rem);
+    line-height: 1.08;
+    white-space: normal;
+  }
+
+  .heroTeam {
+    font-size: 0.98rem;
+    margin-bottom: 4px;
+  }
+
+  .heroMotto {
+    font-size: 0.86rem;
+    line-height: 1.45;
+    margin-bottom: 10px;
+  }
+
+  .heroTextLink {
+    min-height: 30px;
+    padding: 0 6px;
+    font-size: 0.82rem;
+  }
+
+  .clubHeroDossier {
     padding: 10px 12px;
     border-radius: 12px;
   }
 
-  header.top .navMoreMenu {
-    position: static;
-    box-shadow: none;
-    border: 0;
-    padding: 4px 0 0 10px;
-    background: transparent;
+  .clubHeroDossierHead {
+    padding-bottom: 6px;
+    margin-bottom: 6px;
   }
 
-  .clubHero,
-  .clubChronicleBand,
-  .clubBottomBand,
-  .portalsFeaturedGrid,
-  .kpiStripGrid,
-  .matchGrid,
-  .recordsGrid,
-  .honoursGrid,
-  .updatesGrid,
-  .galleryGrid,
-  .socialsGrid {
-    grid-template-columns: 1fr !important;
+  .clubHeroDossierList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 12px;
   }
 
-  .clubHeroCopy h1 {
-    font-size: clamp(2rem, 9vw, 3.2rem) !important;
-    line-height: 1.05;
-  }
-}
-
-@media (max-width: 640px) {
-  main,
-  .page,
-  .portalsMain {
-    padding-left: 14px !important;
-    padding-right: 14px !important;
+  .clubHeroDossierRow {
+    padding-bottom: 5px;
+    gap: 6px;
   }
 
-  header.top .headPortalsCta {
-    display: none;
+  .clubHeroDossierRow:nth-last-child(-n+2) {
+    border-bottom: 0;
+    padding-bottom: 0;
   }
 
-  #players,
-  .portalsPlayerGrid,
-  .leaderGrid,
-  .statsCards,
-  .factsGrid,
-  .heroMetrics,
-  .clubDirectoryGrid,
-  .equalBtnGrid {
-    grid-template-columns: 1fr !important;
+  .metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    border-radius: 0 0 14px 14px;
+    margin-bottom: 16px;
+  }
+
+  .metricItem {
+    padding: 10px 8px;
+  }
+
+  .metricItem span {
+    font-size: 0.72rem;
+  }
+
+  .metricItem strong {
+    font-size: 1.3rem;
+    margin: 2px 0;
+  }
+
+  .metricItem small {
+    font-size: 0.68rem;
+    line-height: 1.25;
+  }
+
+  .rdmPortalHubGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px;
+  }
+
+  .rdmHubTile {
+    padding: 10px 12px;
+    gap: 6px;
+    border-radius: 12px;
+  }
+
+  .rdmHubTileIcon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .clubFactsList,
+  .mvpStatsStrip,
+  .playerPortalStatsGrid,
+  .profileStatsSummaryGrid,
+  .squadStatsGrid,
+  .squadStatsGrid.squadStatsGridBowling,
+  .rdmLiveMetricsGrid,
+  .rdmKdmUtilityRow {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 8px;
+  }
+
+  .adminKpiGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px;
+  }
+
+  .clubChronicleBand {
+    padding: 14px 12px;
+    margin-bottom: 16px;
+    gap: 12px;
+  }
+
+  .clubDirectoryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px;
+  }
+
+  .rdmBreakdownGrid,
+  .rdmUnifiedFields,
+  .v62Grid,
+  .downloadBtnRow,
+  .portalsHeroMeta,
+  .shareChannelGrid,
+  .rdmScorerCreaseGrid,
+  .rdmLiveTabRow,
+  .rdmLiveTabRow3,
+  .rdmLiveTabRow4,
+  .rdmLiveCreaseRow,
+  .rdmKdmCreaseStrip,
+  .adminEmailForm {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px;
+  }
+
+  .leadCard {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
   }
 
   .sectionHead,
   .portalCardTop,
   .footerMain,
-  .rdmSuiteHead {
-    flex-direction: column;
-    align-items: flex-start !important;
+  .rdmSuiteHead,
+  .homeDeskHeader {
+    gap: 8px;
   }
 
   .portalActions,
   .heroBtns,
   .clubChronicleActions,
-  .rdmPosterActions {
-    width: 100%;
-    display: grid;
-    grid-template-columns: 1fr;
+  .rdmPosterActions,
+  .actions.homeActions,
+  .sectionActionRow,
+  .footerActionsRow,
+  .teamContactBarActions,
+  .downloadBtnRow {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: stretch;
     gap: 8px;
+    width: 100%;
   }
 
   .portalActions > *,
   .heroBtns > *,
   .clubChronicleActions > *,
-  .rdmPosterActions > * {
-    width: 100%;
+  .rdmPosterActions > *,
+  .actions.homeActions > *,
+  .sectionActionRow > *,
+  .footerActionsRow > *,
+  .teamContactBarActions > *,
+  .downloadBtnRow > * {
+    flex: 1 1 110px;
+    min-height: 32px;
+    min-width: 0;
+    padding: 0 12px;
+    border-radius: 999px !important;
+    font-size: 0.82rem;
+    width: auto;
     justify-content: center;
     text-align: center;
   }
 
-  .squadRoleFilters {
+  .squadRoleFilters,
+  .albumFilters {
     flex-wrap: nowrap;
     overflow-x: auto;
     padding-bottom: 4px;
     width: 100%;
+    scrollbar-width: none;
   }
 
-  .squadRoleFilters button {
+  .squadRoleFilters button,
+  .albumFilters button {
     flex: 0 0 auto;
     white-space: nowrap;
   }
 
   .rdmSuiteSection {
-    padding: 14px;
-    border-radius: 18px;
+    padding: 12px;
+    border-radius: 14px;
+    margin-top: 14px;
   }
 
   .rdmPollBars {
     gap: 6px;
+  }
+
+  .rdmPollStat {
+    padding: 8px;
   }
 
   .rdmPollStat strong {
@@ -9018,25 +9644,58 @@ body:has(#profile.active) .footerLinks {
   }
 
   .rdmCommRow {
-    grid-template-columns: 44px 28px 1fr;
-    gap: 8px;
-    padding: 8px 10px;
+    grid-template-columns: 40px 26px 1fr;
+    gap: 6px;
+    padding: 7px 8px;
   }
 
   .rdmCalCell {
-    min-height: 38px;
-    font-size: 0.76rem;
-    border-radius: 10px;
+    min-height: 32px;
+    font-size: 0.78rem;
+    border-radius: 8px;
   }
 
   .dialog,
   .modal > .dialog {
-    width: calc(100vw - 20px) !important;
-    max-width: calc(100vw - 20px) !important;
-    max-height: 90vh;
+    width: calc(100vw - 16px) !important;
+    max-width: calc(100vw - 16px) !important;
+    max-height: 90dvh;
     overflow-y: auto;
-    border-radius: 20px !important;
-    padding: 16px !important;
+    border-radius: 16px !important;
+    padding: 12px !important;
+  }
+}
+
+@media (max-width: 440px) {
+  .mobileMenuBtn span {
+    display: none;
+  }
+
+  header.top .brandTitle {
+    max-width: 145px;
+    font-size: 0.86rem;
+  }
+
+  header.top .headPortalsCta {
+    padding: 0 8px;
+    font-size: 0.74rem;
+  }
+
+  .metrics,
+  .clubFactsList {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .metricItem + .metricItem {
+    border-left: 0;
+  }
+
+  .metricItem:nth-child(even) {
+    border-left: 1px solid var(--line);
+  }
+
+  .metricItem:nth-child(n+3) {
+    border-top: 1px solid var(--line);
   }
 }
 
