@@ -8429,8 +8429,17 @@ body:has(#profile.active) .footerLinks {
   object-position: center top;
 }
 
+.leadPortrait img[src*="rdm-logo"] {
+  object-fit: contain;
+  object-position: center;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 4px;
+  border-radius: 0;
+}
+
 #players .photo img[src*="rdm-logo"],
-.leadPortrait img[src*="rdm-logo"],
 .portalPlayerTop img[src*="rdm-logo"],
 .spotlightPotmAvatar[src*="rdm-logo"],
 .mvpAvatar[src*="rdm-logo"],

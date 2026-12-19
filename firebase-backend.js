@@ -3113,10 +3113,34 @@ window.openSquadEditMenu = function (id) {
   m.querySelector('.close').onclick = () => m.remove();
   m.onclick = e => { if (e.target === m) m.remove(); };
 };
+function syncHomeCaptaincyPortraits() {
+  if (!Array.isArray(D?.players)) return;
+  const setPortrait = (imgId, nameId, matchFn, fallbackLabel) => {
+    const img = document.getElementById(imgId);
+    const player = D.players.find(matchFn);
+    if (img) {
+      const nextSrc = playerPhotoUrl(player?.image);
+      img.hidden = false;
+      img.removeAttribute('hidden');
+      img.onerror = function () {
+        this.onerror = null;
+        this.src = RDM_FALLBACK_LOGO;
+      };
+      if (img.getAttribute('src') !== nextSrc) img.src = nextSrc;
+      img.alt = mini(player?.name || fallbackLabel);
+    }
+    const nameEl = document.getElementById(nameId);
+    if (nameEl && player?.name) nameEl.textContent = mini(player.name);
+  };
+  setPortrait('homeCaptainImage', 'homeCaptainName', p => p.id === 'RDM001' || (p.name || '').toUpperCase() === 'REHAN AKHTAR', 'Captain Rehan Akhtar');
+  setPortrait('homeViceImage', 'homeViceName', p => p.id === 'RDM003' || (p.name || '').toUpperCase() === 'SAIF ALI', 'Vice-Captain Saif Ali');
+}
+
 const renderBeforeSquadFull = render;
 render = function () {
   renderBeforeSquadFull();
   renderSquadFullProfiles();
+  syncHomeCaptaincyPortraits();
 };
 
 window.adminRemovePlayer = function (id) {
