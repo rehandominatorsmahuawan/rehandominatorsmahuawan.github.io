@@ -13,11 +13,15 @@
   <meta name="theme-color" content="#D11924">
 
   <link rel="canonical" href="https://rehandominatorsmahuawan.github.io/">
-  <link rel="shortcut icon" type="image/png" href="pwa-192x192.png?v=38001">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=38001">
-  <link rel="icon" type="image/png" sizes="192x192" href="pwa-192x192.png?v=38001">
-  <link rel="icon" type="image/png" sizes="512x512" href="pwa-512x512.png?v=38001">
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=38001">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="48x48" href="https://rehandominatorsmahuawan.github.io/favicon-48x48.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="https://rehandominatorsmahuawan.github.io/favicon-96x96.png">
+  <link rel="icon" type="image/png" sizes="144x144" href="https://rehandominatorsmahuawan.github.io/favicon-144x144.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="https://rehandominatorsmahuawan.github.io/pwa-192x192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="https://rehandominatorsmahuawan.github.io/pwa-512x512.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -89,7 +93,7 @@
   <meta property="og:title" content="REHAN DOMINATORS MAHUAWAN | Official Cricket Team">
   <meta property="og:description" content="Official team portal of REHAN DOMINATORS MAHUAWAN (Mahuawan, Gopalganj, Bihar). Squad, live scores, records, tournaments, gallery &amp; player portals.">
   <meta property="og:url" content="https://rehandominatorsmahuawan.github.io/">
-  <meta property="og:image" content="https://rehandominatorsmahuawan.github.io/assets/og-banner.jpg?v=38001">
+  <meta property="og:image" content="https://rehandominatorsmahuawan.github.io/assets/og-banner.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -99,40 +103,52 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="REHAN DOMINATORS MAHUAWAN | Official Cricket Team">
   <meta name="twitter:description" content="Official cricket team from Mahuawan, Gopalganj, Bihar. Explore the 17-player squad, live scorecards, records, and honours.">
-  <meta name="twitter:image" content="https://rehandominatorsmahuawan.github.io/assets/og-banner.jpg?v=38001">
+  <meta name="twitter:image" content="https://rehandominatorsmahuawan.github.io/assets/og-banner.jpg">
   <meta name="twitter:image:alt" content="REHAN DOMINATORS MAHUAWAN — Official Cricket Team Portal">
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "REHAN DOMINATORS MAHUAWAN",
-    "alternateName": ["Rehan Dominators Mahuawan", "RDM", "RDM Mahuawan", "RDM Cricket Team", "Mahuawan Cricket Team"],
-    "url": "https://rehandominatorsmahuawan.github.io/",
-    "description": "Official cricket team portal featuring squad profiles, live match centre, career records, honours, and team updates."
-  }
-  </script>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SportsTeam",
-    "name": "REHAN DOMINATORS MAHUAWAN",
-    "alternateName": ["Rehan Dominators Mahuawan", "RDM"],
-    "sport": "Cricket",
-    "description": "Official cricket team from Mahuawan, Gopalganj, Bihar.",
-    "location": {
-      "@type": "Place",
-      "name": "Mahuawan, Gopalganj, Bihar, India",
-      "address": {
-        "@type": "PostalAddress",
-        "addressLocality": "Mahuawan, Gopalganj",
-        "addressRegion": "Bihar",
-        "addressCountry": "IN"
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://rehandominatorsmahuawan.github.io/#website",
+        "name": "REHAN DOMINATORS MAHUAWAN",
+        "alternateName": ["Rehan Dominators Mahuawan", "RDM Mahuawan", "RDM"],
+        "url": "https://rehandominatorsmahuawan.github.io/",
+        "inLanguage": "en-IN",
+        "description": "Official cricket team portal featuring squad profiles, live match centre, career records, honours, and team updates.",
+        "publisher": {
+          "@id": "https://rehandominatorsmahuawan.github.io/#team"
+        }
+      },
+      {
+        "@type": "SportsTeam",
+        "@id": "https://rehandominatorsmahuawan.github.io/#team",
+        "name": "REHAN DOMINATORS MAHUAWAN",
+        "alternateName": ["Rehan Dominators Mahuawan", "RDM"],
+        "sport": "Cricket",
+        "description": "Official cricket team from Mahuawan, Gopalganj, Bihar.",
+        "location": {
+          "@type": "Place",
+          "name": "Mahuawan, Gopalganj, Bihar, India",
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Mahuawan, Gopalganj",
+            "addressRegion": "Bihar",
+            "addressCountry": "IN"
+          }
+        },
+        "url": "https://rehandominatorsmahuawan.github.io/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://rehandominatorsmahuawan.github.io/pwa-512x512.png",
+          "width": 512,
+          "height": 512
+        },
+        "image": "https://rehandominatorsmahuawan.github.io/assets/og-banner.jpg"
       }
-    },
-    "url": "https://rehandominatorsmahuawan.github.io/",
-    "logo": "https://rehandominatorsmahuawan.github.io/pwa-512x512.png?v=38001",
-    "image": "https://rehandominatorsmahuawan.github.io/assets/og-banner.jpg?v=38001"
+    ]
   }
   </script>
   <script>(function(){try{var m=localStorage.getItem('rdm-theme')||'dark';var DARK=/^(dark|floodlight|obsidian|midnight|turf-night|amethyst|ember|arctic-dark|graphite)$/;var OK=/^(auto|light|dark|floodlight|crimson|royal|emerald|saffron|gold|violet|teal|rose|indigo|jade|amber|cyan|obsidian|midnight|turf-night|amethyst|ember|arctic-dark|graphite)$/;if(!OK.test(m))m='dark';var d=m==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):m;document.documentElement.dataset.rdmThemeMode=m;document.documentElement.dataset.rdmTheme=d;document.documentElement.dataset.rdmScheme=DARK.test(d)?'dark':'light';}catch(e){document.documentElement.dataset.rdmThemeMode='dark';document.documentElement.dataset.rdmTheme='dark';document.documentElement.dataset.rdmScheme='dark';}})();</script>
