@@ -141,11 +141,14 @@ function rdmSocialSvg(name=''){
 }
 window.rdmSocialSvg=rdmSocialSvg;
 const VALID_PUBLIC_PAGES=new Set(['home','squad','matches','records','tournaments','lineup','honours','socials','gallery','news','updates','download']);
+let __rdmCurrentPublicPage='home';
 function go(id,opts={}){
   const role=window.__rdmUrlKeyRole||'public';
   if(role==='admin'){id='admin';}
   else if(role==='player'){id='profile';}
   else if(id==='admin'||id==='profile'||!VALID_PUBLIC_PAGES.has(id)){id='home';}
+  const prevPage=__rdmCurrentPublicPage;
+  if(role==='public')__rdmCurrentPublicPage=id;
   qa('.page').forEach(x=>x.classList.toggle('active',x.id===id));
   qa('.nav button').forEach(x=>{
     const on=x.dataset.page===id;
@@ -159,14 +162,47 @@ function go(id,opts={}){
   });
   if(role==='public'&&opts.updateHash!==false&&!String(location.hash||'').startsWith('#player=')){
     const targetHash=id==='home'?'':'#'+id;
+    const nextUrl=location.pathname+location.search+targetHash;
     if((location.hash||'')!==targetHash){
-      try{history.replaceState(null,'',location.pathname+location.search+targetHash);}catch{}
+      try{
+        // Standard app navigation: keep max 1 tab above Home so Back goes straight to Home instead of replaying every visited tab
+        if(prevPage==='home'&&id!=='home'&&!history.state?.rdmSub){
+          history.pushState({rdmPage:id,rdmSub:true,rdmPushed:true},'',nextUrl);
+        }else if(id==='home'&&history.state?.rdmPushed){
+          history.back();
+        }else if(id==='home'){
+          history.replaceState({rdmPage:'home',rdmSub:false,rdmPushed:false},'',nextUrl);
+        }else{
+          history.replaceState({rdmPage:id,rdmSub:true,rdmPushed:Boolean(history.state?.rdmPushed)},'',nextUrl);
+        }
+      }catch{}
     }
   }
   if(id==='profile')renderProfile();
   if(id==='admin')renderAdmin();
   scrollTo({top:0,behavior:'smooth'});
 }
+window.addEventListener('popstate',e=>{
+  if((window.__rdmUrlKeyRole||'public')!=='public')return;
+  const openModal=document.querySelector('.modal.show');
+  if(openModal){
+    const closeBtn=openModal.querySelector('.close');
+    if(closeBtn)closeBtn.click();
+    else openModal.remove();
+    try{history.pushState({rdmPage:__rdmCurrentPublicPage,rdmSub:__rdmCurrentPublicPage!=='home',rdmPushed:__rdmCurrentPublicPage!=='home'},'',location.pathname+location.search+(__rdmCurrentPublicPage==='home'?'':'#'+__rdmCurrentPublicPage));}catch{}
+    return;
+  }
+  if(document.body.classList.contains('rdm-drawer-open')){
+    const closeDrawer=document.getElementById('rdmDrawerCloseBtn');
+    if(closeDrawer)closeDrawer.click();
+    try{history.pushState({rdmPage:__rdmCurrentPublicPage,rdmSub:__rdmCurrentPublicPage!=='home',rdmPushed:__rdmCurrentPublicPage!=='home'},'',location.pathname+location.search+(__rdmCurrentPublicPage==='home'?'':'#'+__rdmCurrentPublicPage));}catch{}
+    return;
+  }
+  const h=String(location.hash||'').replace(/^#/,'').trim().toLowerCase();
+  if(h.startsWith('player='))return;
+  const target=(h&&VALID_PUBLIC_PAGES.has(h))?h:(e.state?.rdmPage&&VALID_PUBLIC_PAGES.has(e.state.rdmPage)?e.state.rdmPage:'home');
+  go(target,{updateHash:false});
+});
 qa('[data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page));
 document.addEventListener('click',e=>{
   const b=e.target.closest?.('[data-go]');

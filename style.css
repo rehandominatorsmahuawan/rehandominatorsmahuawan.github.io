@@ -4134,18 +4134,32 @@ main {
 
 @keyframes rdmTrophyShine {
   0% {
-    transform: translateX(-140%) skewX(-18deg);
+    transform: translate3d(-145%, 0, 0) skewX(-18deg);
     opacity: 0;
   }
-  12% {
-    opacity: 1;
+  8% {
+    opacity: 0.9;
   }
-  32% {
-    transform: translateX(160%) skewX(-18deg);
+  30% {
+    transform: translate3d(165%, 0, 0) skewX(-18deg);
     opacity: 0;
   }
   100% {
-    transform: translateX(160%) skewX(-18deg);
+    transform: translate3d(165%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes rdmTrophyHoverShine {
+  0% {
+    transform: translate3d(-145%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+  22% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(165%, 0, 0) skewX(-18deg);
     opacity: 0;
   }
 }
@@ -4163,44 +4177,54 @@ main {
   border: 1px solid var(--line);
   background: var(--surface);
   box-shadow: var(--shadow-sm);
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s var(--ease), border-color 0.28s var(--ease);
+  will-change: transform;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    transform 0.44s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.44s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.38s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .honour::after {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: -4px;
   pointer-events: none;
   background: linear-gradient(
-    110deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.24) 47%,
-    rgba(251, 191, 36, 0.16) 53%,
-    transparent 80%
+    112deg,
+    transparent 18%,
+    rgba(255, 255, 255, 0.08) 38%,
+    rgba(255, 255, 255, 0.28) 49%,
+    rgba(251, 191, 36, 0.18) 54%,
+    rgba(255, 255, 255, 0.06) 63%,
+    transparent 82%
   );
-  transform: translateX(-140%) skewX(-18deg);
-  animation: rdmTrophyShine 7.5s ease-in-out infinite;
+  will-change: transform, opacity;
+  transform: translate3d(-145%, 0, 0) skewX(-18deg);
+  opacity: 0;
+  animation: rdmTrophyShine 8.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
   z-index: 2;
 }
 
 .honour:nth-child(2)::after {
-  animation-delay: 2.4s;
+  animation-delay: 2.8s;
 }
 
 .honour:nth-child(3)::after {
-  animation-delay: 4.8s;
+  animation-delay: 5.6s;
 }
 
 .honour:hover {
-  transform: translateY(-4px) scale(1.015);
-  box-shadow: 0 14px 28px -10px rgba(15, 23, 42, 0.22), 0 0 0 1px color-mix(in srgb, #FBBF24 22%, transparent);
-  border-color: color-mix(in srgb, #FBBF24 45%, var(--line-strong));
+  transform: translate3d(0, -4px, 0) scale(1.018);
+  box-shadow:
+    0 18px 34px -14px rgba(15, 23, 42, 0.24),
+    0 6px 16px -8px rgba(251, 191, 36, 0.18),
+    0 0 0 1px color-mix(in srgb, #FBBF24 26%, transparent);
+  border-color: color-mix(in srgb, #FBBF24 48%, var(--line-strong));
 }
 
 .honour:hover::after {
-  animation: none;
-  transform: translateX(160%) skewX(-18deg);
-  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: rdmTrophyHoverShine 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .trophy {
@@ -4214,26 +4238,38 @@ main {
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  transition: box-shadow 0.44s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.honour:hover .trophy {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #FBBF24 28%, transparent);
 }
 
 .trophy::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: -4px;
   pointer-events: none;
   z-index: 1;
   background: linear-gradient(
-    120deg,
-    transparent 26%,
-    rgba(255, 255, 255, 0.34) 50%,
-    transparent 74%
+    118deg,
+    transparent 22%,
+    rgba(255, 255, 255, 0.12) 40%,
+    rgba(255, 255, 255, 0.38) 50%,
+    rgba(251, 191, 36, 0.12) 57%,
+    transparent 78%
   );
-  transform: translateX(-130%) skewX(-16deg);
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+  opacity: 0;
+  transform: translate3d(-135%, 0, 0) skewX(-16deg);
+  transition:
+    transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .honour:hover .trophy::before {
-  transform: translateX(135%) skewX(-16deg);
+  opacity: 1;
+  transform: translate3d(140%, 0, 0) skewX(-16deg);
 }
 
 .honour .trophy {
@@ -4252,7 +4288,11 @@ main {
   object-fit: cover;
   object-position: center 40%;
   cursor: zoom-in;
-  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), filter 0.34s var(--ease);
+  will-change: transform, filter;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    transform 0.56s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.48s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .trophy img[src*="rdm-logo"] {
@@ -4267,8 +4307,8 @@ main {
 }
 
 .honour:hover .trophy img {
-  transform: scale(1.07);
-  filter: brightness(1.04) saturate(1.06);
+  transform: translate3d(0, 0, 0) scale(1.075);
+  filter: brightness(1.05) saturate(1.08);
 }
 
 .honour h3 {
@@ -4477,6 +4517,305 @@ main {
 .socialAction.primary:hover {
   background: var(--accent-hover);
   color: var(--accent-ink);
+}
+
+/* ==================== GALLERY HIGHLIGHTS CAROUSEL ==================== */
+
+.rdmGalleryCarousel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  margin-bottom: 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  outline: none;
+}
+
+.rdmGalleryCarousel:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.rdmCarouselHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: nowrap;
+}
+
+.rdmCarouselTitleWrap {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rdmCarouselKicker {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--accent-text);
+}
+
+.rdmCarouselHeading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rdmCarouselMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.rdmCarouselCounter {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.rdmCarouselNavGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rdmCarouselNavBtn {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-alt);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rdmCarouselNavBtn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  transform: scale(1.06);
+}
+
+.rdmCarouselViewport {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: #0b0f19;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.rdmCarouselViewport.is-dragging {
+  cursor: grabbing;
+}
+
+.rdmCarouselTrack {
+  display: flex;
+  width: 100%;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+.rdmCarouselSlide {
+  position: relative;
+  flex: 0 0 100%;
+  width: 100%;
+  margin: 0;
+  aspect-ratio: 16 / 9;
+  max-height: 430px;
+  overflow: hidden;
+  background: #0b0f19;
+}
+
+.rdmCarouselSlide img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rdmCarouselViewport:hover .rdmCarouselSlide.is-active img {
+  transform: scale(1.03);
+}
+
+.rdmCarouselSlide::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(9, 13, 24, 0.84) 0%,
+    rgba(9, 13, 24, 0.36) 38%,
+    transparent 68%
+  );
+}
+
+.rdmCarouselCaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  pointer-events: none;
+}
+
+.rdmCarouselCaptionMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rdmCarouselAlbumPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 88%, #000 12%);
+  color: #fff;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.rdmCarouselDate {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.rdmCarouselNote {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #ffffff;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+.rdmCarouselEdgeBtn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(15, 23, 42, 0.56);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.24s var(--ease), background-color 0.2s var(--ease), transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rdmCarouselEdgeBtn.is-prev {
+  left: 10px;
+}
+
+.rdmCarouselEdgeBtn.is-next {
+  right: 10px;
+}
+
+.rdmCarouselViewport:hover .rdmCarouselEdgeBtn,
+.rdmGalleryCarousel:focus-within .rdmCarouselEdgeBtn {
+  opacity: 1;
+}
+
+.rdmCarouselEdgeBtn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  transform: translateY(-50%) scale(1.08);
+}
+
+.rdmCarouselDots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.rdmCarouselDot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--line-strong);
+  cursor: pointer;
+  transition: width 0.32s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s var(--ease);
+}
+
+.rdmCarouselDot.is-active {
+  width: 24px;
+  background: var(--accent);
+}
+
+@media (max-width: 720px) {
+  .rdmGalleryCarousel {
+    padding: 10px;
+    gap: 8px;
+    border-radius: 14px;
+  }
+
+  .rdmCarouselSlide {
+    aspect-ratio: 16 / 10;
+    max-height: 280px;
+  }
+
+  .rdmCarouselCaption {
+    padding: 10px 12px;
+  }
+
+  .rdmCarouselNote {
+    font-size: 0.84rem;
+  }
+
+  .rdmCarouselEdgeBtn {
+    display: none;
+  }
 }
 
 .gallery {

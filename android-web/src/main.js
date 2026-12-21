@@ -278,16 +278,56 @@ function navigateTo(patch, { push = true, replace = false } = {}) {
 
   const next = { ...snapshotRoute(), ...patch };
   const top = navStack[navStack.length - 1];
+  const makeHomeRoute = () => ({ ...next, screen: 'public', publicTab: 'home', detailPlayerId: null });
 
   if (!sameRoute(top, next)) {
-    if (replace && navStack.length > 0) {
+    if (next.screen === 'public') {
+      const nextTab = next.publicTab || 'home';
+      if (nextTab === 'home') {
+        // Returning to Home resets the tab stack cleanly (standard app nav)
+        const wasSinglePushedTab = Boolean(window.history.state?.rdmPushed && window.history.state?.rdmIdx === 1);
+        navStack.length = 0;
+        navStack.push(next);
+        try {
+          if (wasSinglePushedTab) {
+            window.history.back();
+          } else {
+            window.history.replaceState({ rdmIdx: 0, rdmPushed: false }, '', buildRouteHash(next));
+          }
+        } catch (_) {}
+      } else {
+        // Non-Home top-level tab: always sit directly above Home (never pile up tabs)
+        const wasHomeOnly = navStack.length === 1 && top?.screen === 'public' && (top?.publicTab || 'home') === 'home';
+        navStack.length = 0;
+        navStack.push(makeHomeRoute(), next);
+        try {
+          if (wasHomeOnly && !replace && push) {
+            window.history.pushState({ rdmIdx: 1, rdmPushed: true }, '', buildRouteHash(next));
+          } else {
+            window.history.replaceState({ rdmIdx: 1, rdmPushed: Boolean(window.history.state?.rdmPushed) }, '', buildRouteHash(next));
+          }
+        } catch (_) {}
+      }
+    } else if (next.screen === 'admin' && top?.screen === 'admin') {
+      // Switching admin sub-tabs replaces in place instead of stacking
+      navStack[navStack.length - 1] = next;
+      try {
+        window.history.replaceState({ rdmIdx: navStack.length - 1 }, '', buildRouteHash(next));
+      } catch (_) {}
+    } else if (replace && navStack.length > 0) {
+      navStack[navStack.length - 1] = next;
+      try {
+        window.history.replaceState({ rdmIdx: navStack.length - 1 }, '', buildRouteHash(next));
+      } catch (_) {}
+    } else if (next.screen === 'subpage' && top?.screen === 'subpage') {
+      // Switching between drawer subpages replaces in place so Back returns straight to main tab
       navStack[navStack.length - 1] = next;
       try {
         window.history.replaceState({ rdmIdx: navStack.length - 1 }, '', buildRouteHash(next));
       } catch (_) {}
     } else if (push || navStack.length === 0) {
       navStack.push(next);
-      if (navStack.length > 24) navStack.shift();
+      if (navStack.length > 4) navStack.splice(1, navStack.length - 4);
       try {
         window.history.pushState({ rdmIdx: navStack.length - 1 }, '', buildRouteHash(next));
       } catch (_) {}
@@ -326,6 +366,18 @@ function stepBackOne() {
       window.history.replaceState({ rdmIdx: navStack.length - 1 }, '', buildRouteHash(prev));
     } catch (_) {}
     applyRouteSnapshot(prev);
+    return true;
+  }
+  // Safety net: if somehow on a non-Home screen with only 1 entry, step back to Home first
+  const cur = navStack[0] || snapshotRoute();
+  if (cur.screen !== 'public' || (cur.publicTab || 'home') !== 'home') {
+    const homeRoute = { ...cur, screen: 'public', publicTab: 'home', detailPlayerId: null };
+    navStack.length = 0;
+    navStack.push(homeRoute);
+    try {
+      window.history.replaceState({ rdmIdx: 0 }, '', buildRouteHash(homeRoute));
+    } catch (_) {}
+    applyRouteSnapshot(homeRoute);
     return true;
   }
   return false;
@@ -5304,12 +5356,16 @@ async function bootstrap() {
     } catch (_) {}
   }
 
-  // Initialize root route in history stack so phone back works 1 step at a time
+  // Initialize root route cleanly in history stack (standard app back behavior)
   const initialRoute = snapshotRoute();
   navStack.length = 0;
-  navStack.push(initialRoute);
+  if (initialRoute.screen === 'public' && (initialRoute.publicTab || 'home') !== 'home') {
+    navStack.push({ ...initialRoute, screen: 'public', publicTab: 'home', detailPlayerId: null }, initialRoute);
+  } else {
+    navStack.push(initialRoute);
+  }
   try {
-    window.history.replaceState({ rdmIdx: 0 }, '', buildRouteHash(initialRoute));
+    window.history.replaceState({ rdmIdx: navStack.length - 1 }, '', buildRouteHash(initialRoute));
   } catch (_) {}
 
   window.addEventListener('popstate', () => {

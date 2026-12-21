@@ -2354,7 +2354,11 @@ window.v63AddPartnershipRecord = v63AddPartnershipRecord;
   function syncFromHash() {
     if ((window.__rdmUrlKeyRole || 'public') !== 'public') return;
     const h = String(location.hash || '').replace(/^#/, '').trim().toLowerCase();
-    if (!h || h.startsWith('player=')) return;
+    if (h.startsWith('player=')) return;
+    if (!h) {
+      if (typeof go === 'function') go('home', { updateHash: false });
+      return;
+    }
     if (typeof VALID_PUBLIC_PAGES !== 'undefined' && VALID_PUBLIC_PAGES.has(h) && typeof go === 'function') {
       go(h, { updateHash: false });
     }
