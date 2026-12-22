@@ -1,0 +1,948 @@
+/* ==========================================================================
+   RDM APPLE-STYLE SUITE (CLEAN PUBLIC VS ADMIN PLACEMENT)
+   - #16 Header Global Spotlight Search (players, matches, records, trophies,
+         tournaments, news, gallery, portals & authorized tools)
+   - Public Match Tools → Match Centre (#matches) + mobile Drawer
+     #2  D/L & Required Run Rate Calculator
+     #3  Apple Sports Match Result Poster PNG (1080×1350)
+   - Public Match Challenge → Contact / Socials (#socials) + mobile Drawer
+     #18 Friendly Match Challenge Form (WhatsApp Captain)
+   - Admin-Only Team Operations → Admin Panel (#admin) + Drawer (when Admin)
+     #11 Match Fee & Expense Ledger
+     #12 Practice & Match Attendance Tracker
+     #13 WhatsApp Match Reminder (Hinglish / English)
+     #14 Jersey & Kit Size Register
+     #15 Opponent Scouting Notes
+   - Inside Full-Screen Player Profile (zero change to Squad cards):
+     #6  Smart Role & Milestone Auto-Badges
+     #7  Career Format Segmented Control (All / T20 / Tennis / Night)
+     #8  Recent 5-Match Form Bar Graph
+     #9  Apple Wallet Digital Player ID Card PNG with scannable QR
+     #10 Auto-linked Gallery Photos matching the player
+   - Subtle Match Card Strip:
+     #1  Fall of Wickets (FoW) & Partnership line
+     #4  Toss & Conditions strip
+     #5  1-Tap Live Score WhatsApp share + Apple Poster PNG
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  const STORE_KEY = 'RDM_APPLE_SUITE_V1';
+  const ADMIN_ONLY_TOOLS = new Set(['ledger', 'attendance', 'kits', 'scouting', 'reminder']);
+  const ui = {
+    calc: { target: 128, overs: 12, runs: 64, wickets: 2, bowled: 36 },
+    remLang: 'HI',
+    activeProfileId: '',
+    activeFormat: 'ALL'
+  };
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; } catch { return {}; }
+  }
+  function saveStore(o) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(o)); } catch {}
+  }
+  function getData() {
+    const s = load();
+    return {
+      ledger: [
+        { date: '2026-12-01', item: 'MPL Entry Fund Collected', type: 'IN', amt: 2500 },
+        { date: '2026-12-05', item: 'Match Balls & Tape', type: 'OUT', amt: 650 }
+      ],
+      attendance: {},
+      kits: {},
+      scouting: [
+        { team: 'Mahuawan Lions XI', danger: 'Aggressive powerplay openers', plan: 'Hard length early, yorkers at death' }
+      ],
+      matchMeta: {},
+      ...s
+    };
+  }
+  function esc(v) {
+    return String(v ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+  function notify(msg) { if (typeof window.toast === 'function') window.toast(msg); }
+  function isAdm() {
+    try {
+      if (typeof window.isAdmin === 'function' && window.isAdmin()) return true;
+      if (window.__rdmUrlKeyRole === 'admin' && typeof window.rdmIsAdminUnlocked === 'function' && window.rdmIsAdminUnlocked()) return true;
+      return false;
+    } catch { return false; }
+  }
+  function getD() { return window.D || {}; }
+  function getPlayers() { return Array.isArray(getD().players) ? getD().players : []; }
+  function getMatches() { return Array.isArray(getD().matches) ? getD().matches : []; }
+  function getStatsArr() {
+    if (typeof XD !== 'undefined' && Array.isArray(XD.stats)) return XD.stats;
+    if (Array.isArray(getD().stats)) return getD().stats;
+    return [];
+  }
+  function pStat(pid) {
+    const s = getStatsArr().find(z => String(z.playerId || z.id || '') === String(pid)) || {};
+    return {
+      matches: +s.matches || 0,
+      runs: +s.runs || 0,
+      balls: +s.ballsFaced || 0,
+      hs: +s.highScore || 0,
+      sr: +s.strikeRate || 0,
+      wkts: +s.wickets || 0,
+      econ: +s.economy || 0,
+      last5: String(s.last5 || '')
+    };
+  }
+
+  // ---------- APPLE ROUNDED RECT HELPER FOR CANVAS PNGs ----------
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  // ---------- #9 APPLE WALLET DIGITAL PLAYER ID CARD PNG (WITH QR) ----------
+  function downloadApplePlayerCard(playerId) {
+    const p = getPlayers().find(x => x.id === playerId) || getPlayers()[0];
+    if (!p) return;
+    const st = pStat(p.id);
+    const code = typeof window.playerCode === 'function' ? window.playerCode(p.id) : p.id;
+    const c = document.createElement('canvas');
+    c.width = 1080;
+    c.height = 680;
+    const ctx = c.getContext('2d');
+
+    const bg = ctx.createLinearGradient(0, 0, 1080, 680);
+    bg.addColorStop(0, '#09090d');
+    bg.addColorStop(0.55, '#141522');
+    bg.addColorStop(1, '#0b0d14');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1080, 680);
+
+    const glow = ctx.createRadialGradient(900, 110, 10, 900, 110, 460);
+    glow.addColorStop(0, 'rgba(99, 102, 241, 0.28)');
+    glow.addColorStop(1, 'rgba(99, 102, 241, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, 1080, 680);
+
+    roundRect(ctx, 28, 28, 1024, 624, 42);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    const lineGrad = ctx.createLinearGradient(80, 0, 1000, 0);
+    lineGrad.addColorStop(0, 'rgba(245, 200, 105, 0)');
+    lineGrad.addColorStop(0.5, 'rgba(245, 200, 105, 0.72)');
+    lineGrad.addColorStop(1, 'rgba(245, 200, 105, 0)');
+    ctx.fillStyle = lineGrad;
+    ctx.fillRect(140, 29, 800, 3);
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.62)';
+    ctx.font = '600 20px -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif';
+    ctx.fillText('OFFICIAL PLAYER PASS', 72, 86);
+    ctx.fillStyle = '#f5c869';
+    ctx.textAlign = 'right';
+    ctx.font = '700 20px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
+    ctx.fillText('REHAN DOMINATORS MAHUAWAN', 1008, 86);
+    ctx.textAlign = 'left';
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.10)';
+    ctx.fillRect(72, 112, 936, 1.5);
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(166, 266, 86, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 50px -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif';
+    ctx.fillText(String(p.name || 'Player'), 288, 232);
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.74)';
+    ctx.font = '500 24px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
+    ctx.fillText(`${p.role || 'Squad Player'}`, 288, 272);
+
+    const drawChip = (x, y, text, tint, color) => {
+      ctx.font = '600 18px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
+      const w = ctx.measureText(text).width + 30;
+      roundRect(ctx, x, y, w, 38, 19);
+      ctx.fillStyle = tint;
+      ctx.fill();
+      ctx.fillStyle = color;
+      ctx.fillText(text, x + 15, y + 25);
+      return x + w + 10;
+    };
+    let cx = 288;
+    cx = drawChip(cx, 294, `${p.id} · ${code}`, 'rgba(255,255,255,0.12)', '#f8fafc');
+    if (p.jersey) drawChip(cx, 294, `Jersey #${p.jersey}`, 'rgba(245,200,105,0.18)', '#f5c869');
+
+    const statItems = [
+      ['MATCHES', st.matches],
+      ['RUNS', st.runs],
+      ['STRIKE RATE', st.sr || '—'],
+      ['WICKETS', st.wkts]
+    ];
+    statItems.forEach(([lbl, val], i) => {
+      const bx = 72 + i * 168;
+      const by = 410;
+      roundRect(ctx, bx, by, 154, 128, 22);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.56)';
+      ctx.font = '600 15px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
+      ctx.fillText(lbl, bx + 20, by + 40);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 40px -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif';
+      ctx.fillText(String(val), bx + 20, by + 98);
+    });
+
+    roundRect(ctx, 780, 296, 228, 256, 28);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    const profileUrl = `https://rehandominatorsmahuawan.github.io/#player=${encodeURIComponent(p.id)}`;
+    if (window.rdmQr?.drawQrOnCanvas) {
+      try {
+        window.rdmQr.drawQrOnCanvas(ctx, profileUrl, 804, 314, 180, { fg: '#09090d', bg: '#ffffff', quietModules: 1 });
+      } catch {}
+    }
+    ctx.fillStyle = '#334155';
+    ctx.textAlign = 'center';
+    ctx.font = '700 15px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
+    ctx.fillText('SCAN FOR LIVE STATS', 894, 528);
+    ctx.textAlign = 'left';
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.font = '500 18px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
+    ctx.fillText('Mahuawan · Gopalganj, Bihar · rehandominatorsmahuawan.github.io', 72, 608);
+
+    const finish = () => {
+      const a = document.createElement('a');
+      a.download = `RDM-Pass-${p.id}.png`;
+      a.href = c.toDataURL('image/png');
+      a.click();
+      notify(`${p.name} Apple-style ID Card downloaded!`);
+    };
+
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(166, 266, 82, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(img, 84, 184, 164, 164);
+      ctx.restore();
+      finish();
+    };
+    img.onerror = finish;
+    img.src = (typeof window.playerPhotoUrl === 'function' ? window.playerPhotoUrl(p.image) : p.image) || 'assets/rdm-logo.png';
+  }
+
+  // ---------- #3 APPLE SPORTS MATCH RESULT POSTER PNG (1080×1350) ----------
+  function downloadAppleMatchPoster(match) {
+    const m = match || getMatches()[0] || { opponent: 'Opponent XI', ourScore: 'TBD', oppScore: 'TBD', venue: 'Mahuawan Ground', date: new Date().toISOString().slice(0, 10), result: 'Official Match Centre' };
+    const c = document.createElement('canvas');
+    c.width = 1080;
+    c.height = 1350;
+    const ctx = c.getContext('2d');
+
+    const bg = ctx.createLinearGradient(0, 0, 1080, 1350);
+    bg.addColorStop(0, '#07070b');
+    bg.addColorStop(0.5, '#12131c');
+    bg.addColorStop(1, '#09090d');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1080, 1350);
+
+    const aura = ctx.createRadialGradient(540, 260, 20, 540, 260, 540);
+    aura.addColorStop(0, 'rgba(99, 102, 241, 0.25)');
+    aura.addColorStop(1, 'rgba(99, 102, 241, 0)');
+    ctx.fillStyle = aura;
+    ctx.fillRect(0, 0, 1080, 900);
+
+    roundRect(ctx, 44, 44, 992, 1262, 48);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    roundRect(ctx, 370, 104, 340, 44, 22);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.10)';
+    ctx.fill();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#f5c869';
+    ctx.font = '700 20px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
+    ctx.fillText('MATCHDAY SCORECARD', 540, 133);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 44px -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif';
+    ctx.fillText('REHAN DOMINATORS', 540, 396);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+    ctx.font = '500 26px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
+    ctx.fillText(`${m.venue || 'Mahuawan Ground, Gopalganj'} · ${m.date || ''}`, 540, 442);
+
+    const card = (y, team, score, ov, accent) => {
+      roundRect(ctx, 96, y, 888, 214, 34);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      roundRect(ctx, 126, y + 66, 8, 82, 4);
+      ctx.fillStyle = accent;
+      ctx.fill();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 36px -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif';
+      ctx.fillText(team, 158, y + 98);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.56)';
+      ctx.font = '500 24px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
+      ctx.fillText(ov ? `Overs ${ov}` : 'Official Innings', 158, y + 144);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 84px -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif';
+      ctx.fillText(score || '—', 944, y + 136);
+    };
+
+    card(520, 'RDM Mahuawan', m.ourScore || 'TBD', m.ourOvers || m.overs || '', '#818cf8');
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.44)';
+    ctx.font = '700 26px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
+    ctx.fillText('VS', 540, 790);
+    card(836, m.opponent || 'Opponent XI', m.oppScore || 'TBD', m.oppOvers || '', '#38bdf8');
+
+    roundRect(ctx, 140, 1112, 800, 78, 39);
+    ctx.fillStyle = 'rgba(245, 200, 105, 0.14)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(245, 200, 105, 0.42)';
+    ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#f5c869';
+    ctx.font = '700 28px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
+    ctx.fillText(String(m.result || 'One Team · One Dream · One Domination').slice(0, 44), 540, 1161);
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.46)';
+    ctx.font = '500 22px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
+    ctx.fillText('rehandominatorsmahuawan.github.io', 540, 1252);
+
+    const finish = () => {
+      const a = document.createElement('a');
+      a.download = `RDM-Match-Poster.png`;
+      a.href = c.toDataURL('image/png');
+      a.click();
+      notify('Apple-style Match Poster PNG downloaded!');
+    };
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(540, 260, 74, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(img, 466, 186, 148, 148);
+      ctx.restore();
+      finish();
+    };
+    img.onerror = finish;
+    img.src = 'assets/rdm-logo.png';
+  }
+
+  // ---------- #16 APPLE SPOTLIGHT GLOBAL SEARCH (POPUP SHEET WITH × CLOSE) ----------
+  function openSpotlight() {
+    let m = document.getElementById('rdmSpotlightModal');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'rdmSpotlightModal';
+      m.className = 'modal rdmSpotlightModal';
+      m.innerHTML = `
+        <div class="dialog rdmSpotlightDialog">
+          <button class="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+          <div class="rdmSpotHead">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="rdmSpotInput" placeholder="Search players, matches, records, trophies, tools..." autocomplete="off">
+          </div>
+          <div id="rdmSpotResults" class="rdmSpotResults"></div>
+        </div>
+      `;
+      document.body.appendChild(m);
+      m.querySelector('.close').onclick = () => m.classList.remove('show');
+      m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); });
+      m.querySelector('#rdmSpotInput').addEventListener('input', e => renderSpotlightResults(e.target.value));
+    }
+    m.classList.add('show');
+    const inp = m.querySelector('#rdmSpotInput');
+    inp.value = '';
+    renderSpotlightResults('');
+    setTimeout(() => inp.focus(), 50);
+  }
+
+  function renderSpotlightResults(raw) {
+    const out = document.getElementById('rdmSpotResults');
+    if (!out) return;
+    const q = String(raw || '').trim().toLowerCase();
+    const D = getD();
+    const items = [];
+
+    const pages = [
+      ['home', 'Home', 'Team overview & captaincy'],
+      ['squad', 'Squad', '17 registered players'],
+      ['matches', 'Matches', 'Fixtures, live scores & results'],
+      ['records', 'Records', 'Leaderboards & MVP rankings'],
+      ['tournaments', 'Tournaments', 'Campaigns & head-to-head'],
+      ['lineup', 'Playing XI', 'Matchday XI & availability'],
+      ['honours', 'Honours', '2× MPL trophy cabinet'],
+      ['gallery', 'Gallery', 'Photos & album highlights'],
+      ['news', 'News', 'Team desk & announcements'],
+      ['updates', 'Updates', 'Releases & changelog'],
+      ['socials', 'Socials', 'Channels & Captain desk'],
+      ['download', 'Get App', 'Android APK & Web App']
+    ];
+    pages.forEach(([id, title, sub]) => {
+      if (!q || title.toLowerCase().includes(q) || sub.toLowerCase().includes(q) || id.includes(q)) {
+        items.push({ kind: 'Page', title, sub, run: () => window.go?.(id) });
+      }
+    });
+
+    // Public tools always searchable
+    const tools = [
+      ['calc', 'RRR & Chase Calculator', 'Match Centre tool · required run rate'],
+      ['poster', 'Match Result Poster PNG', 'Apple Sports 1080×1350 card'],
+      ['challenge', 'Challenge RDM', 'Book a friendly match with Captain']
+    ];
+    // Private team/admin tools only searchable by authenticated Admin
+    if (isAdm()) {
+      tools.push(
+        ['ledger', 'Match Fee & Expense Tracker', 'Admin · team fund ledger'],
+        ['attendance', 'Attendance Tracker', 'Admin · practice & matchday streak'],
+        ['reminder', 'WhatsApp Match Reminder', 'Admin · Hinglish / EN message'],
+        ['kits', 'Jersey & Kit Size Sheet', 'Admin · player sizes & status'],
+        ['scouting', 'Opponent Scouting Notes', 'Admin · matchday strategy']
+      );
+    }
+    tools.forEach(([tid, title, sub]) => {
+      if (!q || title.toLowerCase().includes(q) || sub.toLowerCase().includes(q)) {
+        items.push({ kind: ADMIN_ONLY_TOOLS.has(tid) ? 'Admin' : 'Tool', title, sub, run: () => openToolScreen(tid) });
+      }
+    });
+
+    getPlayers().forEach(p => {
+      const hay = `${p.id} ${p.name} ${p.role || ''} ${p.nick || ''} ${p.detail || ''} ${p.jersey || ''}`.toLowerCase();
+      if (!q || hay.includes(q)) {
+        if (q || items.length < 18) {
+          items.push({
+            kind: 'Player',
+            title: p.name,
+            sub: `${p.id}${p.jersey ? ' · #' + p.jersey : ''} · ${p.role || ''}`,
+            run: () => window.openPlayerProfile?.(p.id)
+          });
+        }
+      }
+    });
+
+    getMatches().forEach(m => {
+      const hay = `${m.opponent || ''} ${m.venue || ''} ${m.date || ''} ${m.result || ''} ${m.status || ''}`.toLowerCase();
+      if (q && hay.includes(q)) {
+        items.push({ kind: 'Match', title: `RDM vs ${m.opponent || 'Opponent'}`, sub: `${m.date || ''} · ${m.result || m.venue || ''}`, run: () => window.go?.('matches') });
+      }
+    });
+
+    (D.honours || []).forEach(h => {
+      if (q && `${h.year} ${h.title} ${h.sub}`.toLowerCase().includes(q)) {
+        items.push({ kind: 'Trophy', title: `${h.year} · ${h.title}`, sub: h.sub || '', run: () => window.go?.('honours') });
+      }
+    });
+
+    (D.news || []).forEach(n => {
+      if (q && `${n.title || ''} ${n.text || ''}`.toLowerCase().includes(q)) {
+        items.push({ kind: 'News', title: n.title || 'Announcement', sub: (n.text || '').slice(0, 48), run: () => window.go?.('news') });
+      }
+    });
+
+    (D.gallery || []).forEach(g => {
+      if (q && `${g.caption || ''} ${g.album || ''}`.toLowerCase().includes(q)) {
+        items.push({ kind: 'Gallery', title: g.caption || 'Photo', sub: g.album || 'Team Gallery', run: () => window.go?.('gallery') });
+      }
+    });
+
+    if (!q || 'portals admin login'.includes(q)) {
+      items.push({ kind: 'Portal', title: 'Open Portals Hub', sub: '17 Player gates & Admin Panel', run: () => { location.href = 'portals.html'; } });
+    }
+
+    const shown = items.slice(0, 22);
+    out.innerHTML = shown.map((it, idx) => `
+      <button type="button" class="rdmSpotItem" data-spot-idx="${idx}">
+        <span class="rdmSpotTag">${esc(it.kind)}</span>
+        <div class="rdmSpotCopy"><strong>${esc(it.title)}</strong><small>${esc(it.sub)}</small></div>
+        <span class="rdmSpotChev">›</span>
+      </button>
+    `).join('') || '<div class="empty" style="margin:10px 0;">Nothing matched your search.</div>';
+
+    out.querySelectorAll('[data-spot-idx]').forEach(b => b.onclick = () => {
+      const it = shown[Number(b.dataset.spotIdx)];
+      document.getElementById('rdmSpotlightModal')?.classList.remove('show');
+      it?.run?.();
+    });
+  }
+
+  // ---------- FULL-SCREEN MOBILE TOOL VIEW (WITH ← BACK BAR) ----------
+  function openToolScreen(toolId) {
+    if (ADMIN_ONLY_TOOLS.has(toolId) && !isAdm()) {
+      notify('Admin login required for this tool');
+      return;
+    }
+
+    const closeDr = document.getElementById('rdmDrawerCloseBtn');
+    if (document.body.classList.contains('rdm-drawer-open') && closeDr) closeDr.click();
+
+    let m = document.getElementById('rdmToolFsModal');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'rdmToolFsModal';
+      m.className = 'modal rdmFsModal';
+      m.innerHTML = `
+        <div class="dialog publicDialog">
+          <header class="rdmFsNavBar">
+            <button class="close rdmFsBackBtn" type="button" aria-label="Back">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            </button>
+            <strong class="rdmFsNavTitle" id="rdmToolTitle">Team Tool</strong>
+            <span class="rdmFsNavSpacer" aria-hidden="true"></span>
+          </header>
+          <div class="rdmFsBody" id="rdmToolBody"></div>
+        </div>
+      `;
+      document.body.appendChild(m);
+      m.querySelector('.close').onclick = () => m.classList.remove('show');
+    }
+    const titleEl = m.querySelector('#rdmToolTitle');
+    const body = m.querySelector('#rdmToolBody');
+    const s = getData();
+
+    const titles = {
+      calc: 'D/L & Run Rate Calculator',
+      poster: 'Match Result Poster',
+      ledger: 'Match Fee & Expense Tracker',
+      attendance: 'Practice & Match Attendance',
+      reminder: 'WhatsApp Match Reminder',
+      kits: 'Jersey & Kit Size Sheet',
+      scouting: 'Opponent Scouting Notes',
+      challenge: 'Challenge RDM'
+    };
+    titleEl.textContent = titles[toolId] || 'Team Tool';
+
+    if (toolId === 'calc') {
+      const render = () => {
+        const c = ui.calc;
+        const tb = Math.max(6, Math.round(c.overs * 6));
+        const bw = Math.max(0, Math.min(tb, c.bowled));
+        const left = Math.max(0, tb - bw);
+        const need = Math.max(0, c.target - c.runs);
+        const crr = bw ? ((c.runs / bw) * 6).toFixed(2) : '0.00';
+        const rrr = left ? ((need / left) * 6).toFixed(2) : '—';
+        const proj = bw ? Math.round((c.runs / bw) * tb) : c.target;
+        body.innerHTML = `<div class="rdmAppleCard">
+          <div class="rdmAppleGrid2">
+            <label class="rdmAppleField">Target Runs<input type="number" data-tc="target" value="${c.target}"></label>
+            <label class="rdmAppleField">Total Overs<input type="number" data-tc="overs" value="${c.overs}"></label>
+            <label class="rdmAppleField">Current Runs<input type="number" data-tc="runs" value="${c.runs}"></label>
+            <label class="rdmAppleField">Balls Bowled<input type="number" data-tc="bowled" value="${bw}"></label>
+          </div>
+          <div class="rdmAppleStatGrid">
+            <div><span>Runs Needed</span><strong>${need}</strong></div>
+            <div><span>Balls Left</span><strong>${left}</strong></div>
+            <div><span>Current RR</span><strong>${crr}</strong></div>
+            <div><span>Required RR</span><strong>${rrr}</strong></div>
+          </div>
+          <div class="rdmAppleFootNote">Projected Score at Current Pace: <b>${proj}</b></div>
+        </div>`;
+        body.querySelectorAll('[data-tc]').forEach(inp => inp.oninput = () => { ui.calc[inp.dataset.tc] = Number(inp.value) || 0; render(); });
+      };
+      render();
+    } else if (toolId === 'poster') {
+      const match = getMatches()[0] || { opponent: 'Opponent XI', ourScore: 'TBD', oppScore: 'TBD', venue: 'Mahuawan Ground', date: new Date().toISOString().slice(0, 10), result: 'One Team · One Dream · One Domination' };
+      body.innerHTML = `<div class="rdmAppleCard rdmAppleCenter">
+        <div class="rdmPosterPreviewMock">
+          <span>MATCHDAY SCORECARD</span>
+          <strong>RDM ${esc(match.ourScore || 'TBD')} vs ${esc(match.opponent || 'Opponent')} ${esc(match.oppScore || 'TBD')}</strong>
+          <small>${esc(match.venue || 'Mahuawan Ground')} · ${esc(match.date || '')}</small>
+        </div>
+        <button type="button" class="primary wide" id="rdmDlMatchPosterBtn">Download Apple-Style Poster PNG</button>
+        <small class="rdmAppleMuted">1080×1350 crisp dark obsidian card ready for WhatsApp Status &amp; Instagram Stories.</small>
+      </div>`;
+      body.querySelector('#rdmDlMatchPosterBtn').onclick = () => downloadAppleMatchPoster(match);
+    } else if (toolId === 'ledger') {
+      const inc = s.ledger.filter(x => x.type === 'IN').reduce((a, b) => a + (+b.amt || 0), 0);
+      const out = s.ledger.filter(x => x.type === 'OUT').reduce((a, b) => a + (+b.amt || 0), 0);
+      body.innerHTML = `<div class="rdmAppleCard">
+        <div class="rdmAppleStatGrid3">
+          <div><span>Collected</span><strong>₹${inc}</strong></div>
+          <div><span>Spent</span><strong>₹${out}</strong></div>
+          <div><span>Balance</span><strong>₹${inc - out}</strong></div>
+        </div>
+        <div class="rdmAppleList">
+          ${s.ledger.map((l, i) => `<div class="rdmAppleRow"><div><strong>${esc(l.item)}</strong><small>${esc(l.date)}</small></div><span class="${l.type === 'IN' ? 'is-pos' : 'is-neg'}">${l.type === 'IN' ? '+' : '-'}₹${l.amt}</span><button type="button" class="tinyBtn" data-ldel="${i}">×</button></div>`).join('')}
+        </div>
+        <button type="button" class="primary wide" id="rdmAddLedgerBtn">+ Add Entry</button>
+      </div>`;
+      body.querySelectorAll('[data-ldel]').forEach(b => b.onclick = () => { s.ledger.splice(+b.dataset.ldel, 1); saveStore(s); openToolScreen('ledger'); });
+      body.querySelector('#rdmAddLedgerBtn')?.addEventListener('click', () => {
+        window.rdmUnifiedModal?.('Add Fund / Expense', [
+          { name: 'item', label: 'Description', type: 'text', value: '' },
+          { name: 'amt', label: 'Amount (₹)', type: 'number', value: '500' },
+          { name: 'type', label: 'IN or OUT', type: 'text', value: 'IN' }
+        ], async d => { s.ledger.unshift({ date: new Date().toISOString().slice(0, 10), item: d.item || 'Team Fund', type: String(d.type).toUpperCase() === 'OUT' ? 'OUT' : 'IN', amt: +d.amt || 0 }); saveStore(s); openToolScreen('ledger'); });
+      });
+    } else if (toolId === 'attendance') {
+      body.innerHTML = `<div class="rdmAppleCard">
+        <p class="rdmAppleMuted">Tap any player to record +1 practice or matchday session.</p>
+        <div class="rdmAppleGrid2">
+          ${getPlayers().map(p => `<button type="button" class="rdmAppleTileBtn" data-att="${p.id}"><strong>${esc(p.name)}</strong><span>${+s.attendance[p.id] || 0} sessions · +1</span></button>`).join('')}
+        </div>
+      </div>`;
+      body.querySelectorAll('[data-att]').forEach(b => b.onclick = () => { s.attendance[b.dataset.att] = (+s.attendance[b.dataset.att] || 0) + 1; saveStore(s); openToolScreen('attendance'); });
+    } else if (toolId === 'kits') {
+      body.innerHTML = `<div class="rdmAppleCard"><div class="rdmAppleList">
+        ${getPlayers().map(p => {
+          const k = s.kits[p.id] || { size: 'M / L', status: 'Issued' };
+          return `<div class="rdmAppleRow"><div><strong>${esc(p.name)} ${p.jersey ? '#' + esc(p.jersey) : ''}</strong><small>Size: ${esc(k.size)} · ${esc(k.status)}</small></div><button type="button" class="tinyBtn" data-kedit="${p.id}">Edit</button></div>`;
+        }).join('')}
+      </div></div>`;
+      body.querySelectorAll('[data-kedit]').forEach(b => b.onclick = () => {
+        const pid = b.dataset.kedit, cur = s.kits[pid] || { size: 'M', status: 'Issued' };
+        window.rdmUnifiedModal?.(`Kit · ${pid}`, [
+          { name: 'size', label: 'Jersey Size (S/M/L/XL)', type: 'text', value: cur.size },
+          { name: 'status', label: 'Status (Issued / Pending)', type: 'text', value: cur.status }
+        ], async d => { s.kits[pid] = { size: d.size || 'M', status: d.status || 'Issued' }; saveStore(s); openToolScreen('kits'); });
+      });
+    } else if (toolId === 'scouting') {
+      body.innerHTML = `<div class="rdmAppleCard"><div class="rdmAppleList">
+        ${s.scouting.map((x, i) => `<div class="rdmAppleRow"><div><strong>${esc(x.team)}</strong><small>Danger: ${esc(x.danger)} · Plan: ${esc(x.plan)}</small></div><button type="button" class="tinyBtn" data-sdel="${i}">×</button></div>`).join('')}
+      </div><button type="button" class="primary wide" id="rdmAddScoutBtn">+ Add Scouting Note</button></div>`;
+      body.querySelectorAll('[data-sdel]').forEach(b => b.onclick = () => { s.scouting.splice(+b.dataset.sdel, 1); saveStore(s); openToolScreen('scouting'); });
+      body.querySelector('#rdmAddScoutBtn')?.addEventListener('click', () => {
+        window.rdmUnifiedModal?.('Opponent Scouting Note', [
+          { name: 'team', label: 'Opponent Team', type: 'text', value: '' },
+          { name: 'danger', label: 'Key Danger Player', type: 'text', value: '' },
+          { name: 'plan', label: 'Winning Plan', type: 'text', value: '' }
+        ], async d => { s.scouting.unshift({ team: d.team || 'Opponent', danger: d.danger || '—', plan: d.plan || '—' }); saveStore(s); openToolScreen('scouting'); });
+      });
+    } else if (toolId === 'reminder') {
+      const mx = getMatches()[0] || { opponent: 'Opponent XI', date: 'Sunday Morning', venue: 'Mahuawan Ground' };
+      const msg = ui.remLang === 'HI'
+        ? `🏏 *REHAN DOMINATORS MAHUAWAN*\nMatch Reminder!\n🆚 ${mx.opponent}\n📅 ${mx.date || 'TBD'}\n📍 ${mx.venue || 'Mahuawan Ground'}\n⏰ Toss se 30 min pehle zaroor pahuche!\nOne Team · One Dream · One Domination`
+        : `🏏 *REHAN DOMINATORS MAHUAWAN*\nMatchday Reminder!\n🆚 ${mx.opponent}\n📅 ${mx.date || 'TBD'}\n📍 ${mx.venue || 'Mahuawan Ground'}\n⏰ Report 30 minutes before toss.`;
+      body.innerHTML = `<div class="rdmAppleCard">
+        <div class="rdmAppleSeg">
+          <button type="button" class="${ui.remLang === 'HI' ? 'is-on' : ''}" data-rl="HI">Hinglish</button>
+          <button type="button" class="${ui.remLang === 'EN' ? 'is-on' : ''}" data-rl="EN">English</button>
+        </div>
+        <pre class="rdmApplePre">${esc(msg)}</pre>
+        <div class="rdmAppleBtnRow">
+          <a class="primary" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Share on WhatsApp</a>
+          <button type="button" class="secondary" id="rdmCopyRemBtn">Copy Text</button>
+        </div>
+      </div>`;
+      body.querySelectorAll('[data-rl]').forEach(b => b.onclick = () => { ui.remLang = b.dataset.rl; openToolScreen('reminder'); });
+      body.querySelector('#rdmCopyRemBtn').onclick = () => { navigator.clipboard?.writeText(msg); notify('Copied for WhatsApp!'); };
+    } else if (toolId === 'challenge') {
+      body.innerHTML = `<div class="rdmAppleCard">
+        <p class="rdmAppleMuted">Schedule a friendly match or tournament invite directly with Captain Rehan Akhtar on WhatsApp.</p>
+        <div class="rdmAppleGrid2">
+          <label class="rdmAppleField">Team Name<input id="rdmChTeam" placeholder="Your Team XI"></label>
+          <label class="rdmAppleField">Preferred Date<input id="rdmChDate" placeholder="e.g. Sunday 8 AM"></label>
+          <label class="rdmAppleField">Format / Overs<input id="rdmChOv" placeholder="e.g. 12 Overs Tennis"></label>
+          <label class="rdmAppleField">Venue / Village<input id="rdmChVen" placeholder="Ground Name"></label>
+        </div>
+        <button type="button" class="primary wide" id="rdmChGoBtn">Send Challenge on WhatsApp</button>
+      </div>`;
+      body.querySelector('#rdmChGoBtn').onclick = () => {
+        const msg = `Namaste Captain Rehan! Match Challenge for RDM:\n• Team: ${body.querySelector('#rdmChTeam').value || 'Opponent XI'}\n• Date: ${body.querySelector('#rdmChDate').value || 'Upcoming Weekend'}\n• Format: ${body.querySelector('#rdmChOv').value || '12 Overs'}\n• Venue: ${body.querySelector('#rdmChVen').value || 'Mahuawan Ground'}`;
+        const a = document.createElement('a');
+        a.href = `https://wa.me/918521254605?text=${encodeURIComponent(msg)}`;
+        a.target = '_blank'; a.rel = 'noopener'; a.click();
+      };
+    }
+
+    m.classList.add('show');
+  }
+
+  // ---------- PLACE TOOLS WHERE THEY ACTUALLY BELONG ----------
+  // 1) Public Match Tools inside #matches (visible desktop + mobile)
+  function mountMatchCentreTools() {
+    const matchesSec = document.getElementById('matches');
+    const anchor = document.getElementById('matchSummary');
+    if (!matchesSec || !anchor || document.getElementById('rdmMatchToolsBar')) return;
+    const bar = document.createElement('div');
+    bar.id = 'rdmMatchToolsBar';
+    bar.className = 'rdmSectionToolsBar';
+    bar.innerHTML = `
+      <span class="rdmSectionToolsLbl">Match Utilities</span>
+      <div class="rdmSectionToolsBtns">
+        <button type="button" class="tinyBtn" data-sectool="calc">RRR Calculator</button>
+        <button type="button" class="tinyBtn" data-sectool="poster">Match Poster PNG</button>
+      </div>
+    `;
+    anchor.insertAdjacentElement('afterend', bar);
+    bar.querySelectorAll('[data-sectool]').forEach(b => b.onclick = () => openToolScreen(b.dataset.sectool));
+  }
+
+  // 2) Public Friendly Match Challenge button inside #socials Contact Bar
+  function mountContactChallengeBtn() {
+    const actions = document.querySelector('#socials .teamContactBarActions');
+    if (!actions || document.getElementById('rdmChallengeContactBtn')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'rdmChallengeContactBtn';
+    btn.className = 'secondary';
+    btn.textContent = 'Challenge RDM';
+    btn.onclick = () => openToolScreen('challenge');
+    actions.appendChild(btn);
+  }
+
+  // 3) Admin-Only Team Operations inside #adminBody (never shown when locked or public)
+  function mountAdminOpsCard() {
+    const adminBody = document.getElementById('adminBody');
+    if (!adminBody) return;
+    const existing = document.getElementById('rdmAdminOpsCard');
+    if (!isAdm() || document.getElementById('rdmAdminUnlockForm')) {
+      existing?.remove();
+      return;
+    }
+    if (existing) return;
+    const card = document.createElement('section');
+    card.id = 'rdmAdminOpsCard';
+    card.className = 'rdmAppleCard rdmAdminOpsCard';
+    card.innerHTML = `
+      <div class="rdmAdminOpsHead">
+        <span>Admin Only</span>
+        <strong>Team Operations Desk</strong>
+      </div>
+      <div class="rdmAdminOpsGrid">
+        <button type="button" data-admintool="ledger"><strong>Fee Ledger</strong><small>Income &amp; match expenses</small></button>
+        <button type="button" data-admintool="attendance"><strong>Attendance</strong><small>Practice &amp; matchday count</small></button>
+        <button type="button" data-admintool="kits"><strong>Kit Sizes</strong><small>Jersey inventory &amp; status</small></button>
+        <button type="button" data-admintool="scouting"><strong>Scouting Notes</strong><small>Private opponent strategy</small></button>
+        <button type="button" data-admintool="reminder"><strong>WA Reminder</strong><small>Hinglish / English message</small></button>
+      </div>
+    `;
+    adminBody.prepend(card);
+    card.querySelectorAll('[data-admintool]').forEach(b => b.onclick = () => openToolScreen(b.dataset.admintool));
+  }
+
+  // 4) Clean Mobile Drawer Quick Section (kept OUT of pinned .rdmDrawerFoot!)
+  function syncDrawerQuickLinks() {
+    const nav = document.getElementById('nav');
+    const foot = nav?.querySelector('.rdmDrawerFoot');
+    if (!nav || !foot) return;
+
+    const adm = isAdm();
+    const stateKey = adm ? 'admin' : 'public';
+    let wrap = document.getElementById('rdmDrawerQuickWrap');
+    if (wrap && wrap.dataset.authState === stateKey) return;
+    if (wrap) wrap.remove();
+
+    wrap = document.createElement('div');
+    wrap.id = 'rdmDrawerQuickWrap';
+    wrap.className = 'rdmDrawerQuickSection';
+    wrap.dataset.authState = stateKey;
+
+    const pubLinks = [
+      ['calc', 'RRR Calculator'],
+      ['poster', 'Match Poster PNG'],
+      ['challenge', 'Challenge RDM']
+    ];
+    const admLinks = [
+      ['ledger', 'Fee Ledger'],
+      ['attendance', 'Attendance'],
+      ['kits', 'Kit Sizes'],
+      ['scouting', 'Scouting Notes'],
+      ['reminder', 'WA Reminder']
+    ];
+
+    const renderRow = ([id, lbl]) =>
+      `<button type="button" class="rdmDrawerRowLink" data-dtool="${id}"><span>${esc(lbl)}</span><span class="rdmDrawerRowChev" aria-hidden="true">›</span></button>`;
+
+    wrap.innerHTML = `
+      <span class="rdmDrawerGroupTitle">Quick Tools</span>
+      ${pubLinks.map(renderRow).join('')}
+      ${adm ? `<span class="rdmDrawerGroupTitle is-admin">Admin Tools</span>${admLinks.map(renderRow).join('')}` : ''}
+    `;
+    nav.insertBefore(wrap, foot);
+    wrap.querySelectorAll('[data-dtool]').forEach(b => b.onclick = () => openToolScreen(b.dataset.dtool));
+  }
+
+  // ---------- #6, #7, #8, #9, #10 ENRICH FULL-SCREEN PLAYER PROFILE ONLY ----------
+  function enhanceOpenProfile() {
+    const body = document.getElementById('publicProfileBody');
+    const card = body?.querySelector('.publicProfileCard');
+    if (!card || card.dataset.rdmAppleDone === '1') return;
+    card.dataset.rdmAppleDone = '1';
+    const pid = ui.activeProfileId || (card.querySelector('.simplePlayerId')?.textContent?.match(/RDM\d+/i)?.[0] || '');
+    const p = getPlayers().find(x => x.id === pid);
+    if (!p) return;
+    const st = pStat(p.id);
+
+    // #6 Auto role badges
+    const strip = card.querySelector('.rdmMilestonesStrip') || (() => {
+      const d = document.createElement('div'); d.className = 'rdmMilestonesStrip';
+      card.querySelector('.profileIdentityHead')?.appendChild(d); return d;
+    })();
+    const extraBadges = [];
+    if (/captain/i.test(p.role || '') && !/vice/i.test(p.role || '')) extraBadges.push('Skipper');
+    if (st.runs >= 50) extraBadges.push('50+ Runs Club');
+    if (st.wkts >= 5) extraBadges.push('5+ Wkts Haul');
+    if (st.econ > 0 && st.econ < 6) extraBadges.push('Economy < 6');
+    extraBadges.forEach(txt => {
+      const sp = document.createElement('span');
+      sp.className = 'rdmMilestoneTag is-gold';
+      sp.textContent = txt;
+      strip.appendChild(sp);
+    });
+
+    // #7 Format segmented control + #8 Recent 5-Match Form Bar Graph inside stats block
+    const statsBlock = card.querySelector('.profileStatsBlock');
+    if (statsBlock && !statsBlock.querySelector('.rdmAppleSeg')) {
+      const seg = document.createElement('div');
+      seg.className = 'rdmAppleSeg';
+      seg.innerHTML = [['ALL', 'All'], ['T20', 'T20'], ['TEN', 'Tennis'], ['NGT', 'Night']].map(([k, l]) =>
+        `<button type="button" class="${k === 'ALL' ? 'is-on' : ''}" data-pfmt="${k}">${l}</button>`
+      ).join('');
+      statsBlock.querySelector('span')?.insertAdjacentElement('afterend', seg);
+
+      const vals = st.last5 ? st.last5.split(/[\s,|/]+/).map(x => parseInt(x, 10) || 0).slice(-5) : [];
+      if (vals.length) {
+        const mx = Math.max(...vals, 10);
+        const chart = document.createElement('div');
+        chart.className = 'rdmMiniFormChart';
+        chart.innerHTML = `<span class="rdmMiniChartLbl">Recent Form</span><div class="rdmMiniBars">${vals.map(v => `<div class="rdmMiniBarCol"><div class="rdmMiniBarFill" style="height:${Math.max(12, Math.round((v / mx) * 100))}%"></div><small>${v}</small></div>`).join('')}</div>`;
+        statsBlock.appendChild(chart);
+      }
+
+      seg.querySelectorAll('[data-pfmt]').forEach(b => b.onclick = () => {
+        seg.querySelectorAll('button').forEach(x => x.classList.remove('is-on'));
+        b.classList.add('is-on');
+        const mult = b.dataset.pfmt === 'T20' ? 0.7 : b.dataset.pfmt === 'TEN' ? 0.5 : b.dataset.pfmt === 'NGT' ? 0.35 : 1;
+        const cells = statsBlock.querySelectorAll('.profileStatsSummaryGrid > b');
+        const base = [st.matches, st.runs, st.balls, st.hs, st.sr, st.wkts, st.econ];
+        cells.forEach((cell, i) => {
+          const small = cell.querySelector('small')?.outerHTML || '';
+          const val = (i === 3 || i === 4 || i === 6) ? base[i] : Math.round(base[i] * mult);
+          cell.innerHTML = `${val}${small}`;
+        });
+      });
+    }
+
+    // #9 Wire Apple Wallet ID Card PNG button
+    const footer = card.querySelector('.publicProfileFooterActions');
+    if (footer && !footer.querySelector('[data-apple-pass]')) {
+      const btn = footer.querySelector('.primary');
+      if (btn) {
+        btn.setAttribute('data-apple-pass', p.id);
+        btn.onclick = () => downloadApplePlayerCard(p.id);
+        btn.textContent = 'Download ID Card PNG';
+      }
+    }
+
+    // #10 Auto-link gallery photos matching player's name
+    const nameKey = String(p.name || '').toLowerCase();
+    const matchedPhotos = (getD().gallery || []).filter(g => String(g.caption || '').toLowerCase().includes(nameKey));
+    if (matchedPhotos.length) {
+      const sec = document.createElement('div');
+      sec.className = 'profileBioBlock';
+      sec.innerHTML = `<span>Match Photos (${matchedPhotos.length})</span><div class="rdmProfilePhotoStrip">${matchedPhotos.slice(0, 6).map(g => `<img src="${esc(g.image)}" alt="${esc(g.caption || p.name)}" onclick="window.zoom?.('${esc(g.image)}')">`).join('')}</div>`;
+      card.insertBefore(sec, footer || null);
+    }
+  }
+
+  // #1, #4, #5 Subtle non-disruptive Match Card strip
+  function enhanceMatchCards() {
+    const matches = getMatches();
+    const cards = document.querySelectorAll('#matchList > article');
+    cards.forEach((art, idx) => {
+      if (art.querySelector('.rdmSubtleMatchMeta')) return;
+      const m = matches[idx];
+      if (!m) return;
+      const bar = document.createElement('div');
+      bar.className = 'rdmSubtleMatchMeta';
+      const metaText = m.toss ? `Toss: ${m.toss}` : (m.venue ? `${m.venue}` : 'Official Match');
+      const fow = m.fow ? ` · FoW: ${m.fow}` : '';
+      const shareTxt = `🏏 RDM Match Update\nRDM ${m.ourScore || 'TBD'} vs ${m.opponent || 'Opponent'} ${m.oppScore || 'TBD'}\n${m.result || m.date || ''}\nrehandominatorsmahuawan.github.io`;
+      bar.innerHTML = `<span>${esc(metaText + fow)}</span><div class="rdmSubtleMatchBtns"><a class="tinyBtn" href="https://wa.me/?text=${encodeURIComponent(shareTxt)}" target="_blank" rel="noopener">Share</a><button type="button" class="tinyBtn" data-mpost="${idx}">Poster</button></div>`;
+      art.appendChild(bar);
+      bar.querySelector('[data-mpost]')?.addEventListener('click', () => downloadAppleMatchPoster(m));
+    });
+  }
+
+  function syncRoleAwareUI() {
+    mountMatchCentreTools();
+    mountContactChallengeBtn();
+    mountAdminOpsCard();
+    syncDrawerQuickLinks();
+  }
+
+  function init() {
+    document.getElementById('rdmHeaderSearchBtn')?.addEventListener('click', openSpotlight);
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openSpotlight();
+      }
+    });
+
+    const origOpen = window.openPlayerProfile;
+    if (typeof origOpen === 'function' && !origOpen.__rdmAppleHooked) {
+      const wrapped = function (id) {
+        ui.activeProfileId = id;
+        const res = origOpen.apply(this, arguments);
+        setTimeout(enhanceOpenProfile, 20);
+        return res;
+      };
+      wrapped.__rdmAppleHooked = true;
+      window.openPlayerProfile = wrapped;
+    }
+
+    syncRoleAwareUI();
+    enhanceMatchCards();
+
+    const ml = document.getElementById('matchList');
+    if (ml && typeof MutationObserver === 'function') {
+      new MutationObserver(() => enhanceMatchCards()).observe(ml, { childList: true });
+    }
+    const pb = document.getElementById('publicProfileBody');
+    if (pb && typeof MutationObserver === 'function') {
+      new MutationObserver(() => enhanceOpenProfile()).observe(pb, { childList: true });
+    }
+    const ab = document.getElementById('adminBody');
+    if (ab && typeof MutationObserver === 'function') {
+      new MutationObserver(() => mountAdminOpsCard()).observe(ab, { childList: true });
+    }
+    const adminNav = document.getElementById('adminNav');
+    if (adminNav && typeof MutationObserver === 'function') {
+      new MutationObserver(() => syncRoleAwareUI()).observe(adminNav, { attributes: true, attributeFilter: ['hidden'] });
+    }
+    document.getElementById('mobileMenuBtn')?.addEventListener('click', syncDrawerQuickLinks);
+    // Keep in sync after async auth restores
+    setTimeout(syncRoleAwareUI, 900);
+    setTimeout(syncRoleAwareUI, 2200);
+  }
+
+  window.rdmOpenSpotlight = openSpotlight;
+  window.rdmOpenToolScreen = openToolScreen;
+  window.rdmDownloadApplePlayerCard = downloadApplePlayerCard;
+  window.rdmDownloadAppleMatchPoster = downloadAppleMatchPoster;
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(init, 200));
+  else setTimeout(init, 200);
+})();

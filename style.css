@@ -10562,7 +10562,7 @@ body:has(#profile.active) .footerLinks {
 
 /* ==================== FULL-SCREEN MOBILE NAV VS POPUP CLOSE ==================== */
 /* Full-screen modals (edge-to-edge with mobile Back arrow on left) */
-.modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal) {
+.modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal):not(#rdmSpotlightModal) {
   padding: 0 !important;
   align-items: stretch !important;
   justify-content: stretch !important;
@@ -10571,8 +10571,8 @@ body:has(#profile.active) .footerLinks {
   -webkit-backdrop-filter: none !important;
 }
 
-.modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal) > .dialog,
-.modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal) > .light {
+.modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal):not(#rdmSpotlightModal) > .dialog,
+.modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal):not(#rdmSpotlightModal) > .light {
   width: 100% !important;
   max-width: 100% !important;
   height: 100% !important;
@@ -10585,12 +10585,12 @@ body:has(#profile.active) .footerLinks {
 }
 
 /* Generic full-screen modal back arrow pinned cleanly top-left */
-.modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal):not(#publicProfileModal) > .dialog,
-.modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal):not(#publicProfileModal) > .light {
+.modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal):not(#rdmSpotlightModal):not(#publicProfileModal):not(#rdmToolFsModal) > .dialog,
+.modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal):not(#rdmSpotlightModal):not(#publicProfileModal):not(#rdmToolFsModal) > .light {
   padding-top: 66px !important;
 }
 
-.modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal):not(#publicProfileModal) .close {
+.modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal):not(#rdmSpotlightModal):not(#publicProfileModal):not(#rdmToolFsModal) .close {
   position: fixed !important;
   top: 12px !important;
   left: 12px !important;
@@ -10799,4 +10799,1293 @@ body:has(#profile.active) .footerLinks {
     padding: 14px 12px;
   }
 }
+
+/* ==================== RDM APPLE-STYLE SUITE ==================== */
+/* #16 Spotlight Global Search (compact frosted popup sheet with × Close) */
+#rdmSpotlightModal {
+  padding: 64px 16px 24px !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  background: rgba(10, 12, 18, 0.42) !important;
+  backdrop-filter: blur(18px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+}
+
+#rdmSpotlightModal .rdmSpotlightDialog {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  max-height: min(76vh, 620px);
+  padding: 0 !important;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 22px !important;
+  border: 1px solid var(--line-strong) !important;
+  background: color-mix(in srgb, var(--surface) 92%, transparent) !important;
+  backdrop-filter: blur(26px) saturate(160%);
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.34) !important;
+}
+
+#rdmSpotlightModal .rdmSpotlightDialog > .close {
+  position: absolute !important;
+  top: 13px !important;
+  right: 13px !important;
+  left: auto !important;
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 50% !important;
+  border: 1px solid var(--line) !important;
+  background: var(--surface-alt) !important;
+  color: var(--ink-2) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 4;
+  cursor: pointer;
+}
+
+.rdmSpotHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 52px 14px 18px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.rdmSpotHead svg {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+.rdmSpotHead input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  padding: 2px 0 !important;
+  font-size: 0.98rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.rdmSpotHead input::placeholder {
+  color: var(--muted);
+}
+
+.rdmSpotResults {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rdmSpotItem {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.rdmSpotItem:hover,
+.rdmSpotItem:focus-visible {
+  background: var(--surface-alt);
+  outline: none;
+}
+
+.rdmSpotTag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  color: var(--muted);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.rdmSpotCopy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.rdmSpotCopy strong {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rdmSpotCopy small {
+  font-size: 0.74rem;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rdmSpotChev {
+  font-size: 1.15rem;
+  line-height: 1;
+  color: var(--muted);
+  text-align: right;
+}
+
+/* Full-screen Tool Screen (#rdmToolFsModal with sticky ← Back header) */
+#rdmToolFsModal .publicDialog {
+  padding: 0 !important;
+  overflow-y: auto !important;
+  background: var(--bg, var(--surface)) !important;
+}
+
+#rdmToolFsModal .rdmFsNavBar > .close {
+  position: static !important;
+  inset: auto !important;
+  width: 36px !important;
+  height: 36px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  border: 1px solid var(--line-strong) !important;
+  background: var(--surface-alt) !important;
+  color: var(--ink) !important;
+  box-shadow: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer;
+}
+
+#rdmToolFsModal .rdmFsBody {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 16px 14px 36px;
+}
+
+/* Desktop-hidden clean scrollable Quick Tools section inside mobile drawer */
+.rdmDrawerQuickSection {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .rdmDrawerQuickSection {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 10px;
+    padding: 10px 0 6px;
+    border-top: 1px solid var(--line);
+    flex-shrink: 0;
+  }
+
+  html[data-rdm-portal="admin"] .rdmDrawerQuickSection,
+  html[data-rdm-portal="player"] .rdmDrawerQuickSection {
+    display: none !important;
+  }
+
+  .rdmDrawerGroupTitle {
+    display: block;
+    padding: 4px 14px 4px;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .rdmDrawerGroupTitle.is-admin {
+    margin-top: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+
+  .rdmDrawerRowLink {
+    width: 100%;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font-size: 0.84rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.14s ease;
+  }
+
+  .rdmDrawerRowLink:hover,
+  .rdmDrawerRowLink:active {
+    background: var(--surface-alt);
+  }
+
+  .rdmDrawerRowChev {
+    font-size: 1.05rem;
+    line-height: 1;
+    color: var(--muted);
+  }
+}
+
+/* Public Match Centre utilities bar inside #matches */
+.rdmSectionToolsBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 14px;
+  margin: 0 0 12px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.rdmSectionToolsLbl {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.rdmSectionToolsBtns {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.rdmSectionToolsBtns .tinyBtn {
+  min-height: 30px !important;
+  height: 30px !important;
+  padding: 0 13px !important;
+  border-radius: 999px !important;
+  font-size: 0.74rem !important;
+  font-weight: 600 !important;
+  white-space: nowrap;
+}
+
+/* Admin-Only Team Operations card inside #adminBody */
+.rdmAdminOpsCard {
+  margin-bottom: 16px;
+  padding: 16px !important;
+  gap: 12px !important;
+}
+
+.rdmAdminOpsHead {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rdmAdminOpsHead span {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-text, var(--accent));
+}
+
+.rdmAdminOpsHead strong {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.rdmAdminOpsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.rdmAdminOpsGrid button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.rdmAdminOpsGrid button:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.rdmAdminOpsGrid button strong {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.rdmAdminOpsGrid button small {
+  font-size: 0.7rem;
+  color: var(--muted);
+  line-height: 1.25;
+}
+
+@media (max-width: 520px) {
+  .rdmSectionToolsBar {
+    padding: 8px 10px;
+  }
+
+  .rdmSectionToolsLbl {
+    display: none;
+  }
+
+  .rdmSectionToolsBtns {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rdmAdminOpsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Shared Apple Card primitives inside full-screen tools */
+.rdmAppleCard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 18px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.rdmAppleCenter {
+  align-items: center;
+  text-align: center;
+}
+
+.rdmAppleGrid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.rdmAppleField {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.rdmAppleField input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-size: 0.92rem;
+  font-weight: 600;
+  outline: none;
+}
+
+.rdmAppleField input:focus {
+  border-color: var(--accent);
+}
+
+.rdmAppleStatGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.rdmAppleStatGrid3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.rdmAppleStatGrid > div,
+.rdmAppleStatGrid3 > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 12px 6px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  text-align: center;
+}
+
+.rdmAppleStatGrid span,
+.rdmAppleStatGrid3 span {
+  font-size: 0.67rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.rdmAppleStatGrid strong,
+.rdmAppleStatGrid3 strong {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.rdmAppleFootNote {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  font-size: 0.82rem;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+.rdmAppleMuted {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.rdmAppleList {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface-alt);
+}
+
+.rdmAppleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rdmAppleRow:last-child {
+  border-bottom: 0;
+}
+
+.rdmAppleRow > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rdmAppleRow strong {
+  font-size: 0.86rem;
+  color: var(--ink);
+}
+
+.rdmAppleRow small {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.rdmAppleRow .is-pos {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #16a34a;
+  white-space: nowrap;
+}
+
+.rdmAppleRow .is-neg {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #e11d48;
+  white-space: nowrap;
+}
+
+.rdmAppleTileBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.rdmAppleTileBtn:hover {
+  border-color: var(--accent);
+}
+
+.rdmAppleTileBtn strong {
+  font-size: 0.84rem;
+  color: var(--ink);
+}
+
+.rdmAppleTileBtn span {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+/* iOS-style Segmented Control (shared by Profile Format Filter & Reminder Lang) */
+.rdmAppleSeg {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  margin-top: 6px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+}
+
+.rdmAppleSeg button {
+  flex: 1 1 0;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.rdmAppleSeg button.is-on {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+}
+
+.rdmApplePre {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.rdmAppleBtnRow {
+  display: flex;
+  gap: 8px;
+}
+
+.rdmAppleBtnRow > a,
+.rdmAppleBtnRow > button {
+  flex: 1 1 0;
+  min-height: 36px;
+  height: 36px;
+  border-radius: 999px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+#rdmToolFsModal .rdmAppleCard .primary.wide {
+  min-height: 38px;
+  height: 38px;
+  border-radius: 999px !important;
+  font-size: 0.84rem;
+}
+
+.rdmPosterPreviewMock {
+  width: 100%;
+  max-width: 340px;
+  padding: 28px 20px;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(145deg, #0b0c12 0%, #161828 100%);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.34);
+}
+
+.rdmPosterPreviewMock span {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #f5c869;
+}
+
+.rdmPosterPreviewMock strong {
+  font-size: 1rem;
+  line-height: 1.3;
+  color: #ffffff;
+}
+
+.rdmPosterPreviewMock small {
+  font-size: 0.74rem;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+/* Profile enrichments (inside full-screen #publicProfileModal only) */
+.rdmMiniFormChart {
+  margin-top: 10px;
+  padding: 10px 12px 8px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+}
+
+.rdmMiniChartLbl {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.rdmMiniBars {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  height: 58px;
+  align-items: end;
+}
+
+.rdmMiniBarCol {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+}
+
+.rdmMiniBarFill {
+  width: 100%;
+  max-width: 24px;
+  border-radius: 6px 6px 3px 3px;
+  background: linear-gradient(180deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 55%, transparent) 100%);
+  min-height: 6px;
+}
+
+.rdmMiniBarCol small {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.rdmProfilePhotoStrip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.rdmProfilePhotoStrip img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+
+/* Subtle Match Card hairline footer strip */
+.rdmSubtleMatchMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.rdmSubtleMatchMeta > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rdmSubtleMatchBtns {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.rdmSubtleMatchBtns .tinyBtn {
+  min-height: 26px !important;
+  height: 26px !important;
+  padding: 0 10px !important;
+  border-radius: 999px !important;
+  font-size: 0.69rem !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-decoration: none;
+}
+
+@media (max-width: 600px) {
+  #rdmSpotlightModal {
+    padding: 18px 10px 18px !important;
+  }
+
+  .rdmAppleStatGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rdmAppleGrid2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==================== MODERN iOS LIQUID GLASS LAYER ==================== */
+:root {
+  --ios-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ios-sheet-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --ios-glass-blur: saturate(185%) blur(24px);
+  --ios-rim: inset 0 0.5px 0 rgba(255, 255, 255, 0.65);
+  --ios-ambient: 0 10px 30px -12px rgba(15, 23, 42, 0.11), 0 1px 3px rgba(15, 23, 42, 0.05);
+  --ios-header-glass: color-mix(in srgb, var(--bg) 74%, transparent);
+  --ios-surface-glass: color-mix(in srgb, var(--surface) 84%, transparent);
+  --ios-sheet-glass: color-mix(in srgb, var(--surface) 90%, transparent);
+  --ios-track: color-mix(in srgb, var(--surface-alt) 82%, transparent);
+  --ios-thumb-shadow: 0 3px 10px rgba(15, 23, 42, 0.12), 0 0.5px 1px rgba(15, 23, 42, 0.08);
+}
+
+html[data-rdm-scheme="dark"] {
+  --ios-rim: inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
+  --ios-ambient: 0 14px 36px -14px rgba(0, 0, 0, 0.62), 0 1px 2px rgba(0, 0, 0, 0.35);
+  --ios-header-glass: color-mix(in srgb, var(--bg) 72%, transparent);
+  --ios-surface-glass: color-mix(in srgb, var(--surface) 78%, transparent);
+  --ios-sheet-glass: color-mix(in srgb, var(--surface) 88%, transparent);
+  --ios-track: rgba(255, 255, 255, 0.07);
+  --ios-thumb-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
+}
+
+/* Smooth iOS rendering & balanced typography */
+html, body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, .sectionHead h2, .clubHeroCopy h1 {
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+
+h3, .rdmFsNavTitle {
+  letter-spacing: -0.016em;
+}
+
+/* Crisp tabular numerals for every stat, score & financial amount */
+.profileStatsSummaryGrid > b,
+.squadStatsGrid > b,
+.matchSummaryStrip,
+.rdmAppleStatGrid strong,
+.rdmAppleStatGrid3 strong,
+.rdmAppleRow .is-pos,
+.rdmAppleRow .is-neg,
+.rdmMiniBarCol small {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Liquid Glass Top Header */
+header.top {
+  background: var(--ios-header-glass) !important;
+  backdrop-filter: var(--ios-glass-blur) !important;
+  -webkit-backdrop-filter: var(--ios-glass-blur) !important;
+  border-bottom: 0.5px solid var(--line-strong) !important;
+  box-shadow: var(--ios-rim) !important;
+}
+
+/* Frosted glass circular icon triggers in header */
+.topWebsiteCircleBtn {
+  background: var(--ios-surface-glass) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 0.5px solid var(--line-strong) !important;
+  box-shadow: var(--ios-rim) !important;
+  transition: transform 0.18s var(--ios-ease), background-color 0.18s var(--ios-ease), border-color 0.18s var(--ios-ease) !important;
+}
+
+.topWebsiteCircleBtn:hover {
+  background: var(--surface) !important;
+  border-color: var(--accent) !important;
+}
+
+.topWebsiteCircleBtn:active {
+  transform: scale(0.91) !important;
+}
+
+/* Desktop nav links: clean iOS translucent hover pill */
+@media (min-width: 1025px) {
+  .nav button[data-page],
+  .nav a.navLink,
+  .navMoreBtn {
+    border-radius: 999px !important;
+    transition: color 0.16s var(--ios-ease), background-color 0.16s var(--ios-ease), transform 0.16s var(--ios-ease) !important;
+  }
+
+  .nav button[data-page].active,
+  .navMoreBtn.active {
+    background: var(--accent-soft) !important;
+    color: var(--accent-text, var(--accent)) !important;
+  }
+
+  .nav button[data-page]::after,
+  .navMoreBtn::after {
+    display: none !important;
+  }
+
+  .navMoreMenu {
+    border-radius: 20px !important;
+    border: 0.5px solid var(--line-strong) !important;
+    background: var(--ios-sheet-glass) !important;
+    backdrop-filter: saturate(185%) blur(28px) !important;
+    -webkit-backdrop-filter: saturate(185%) blur(28px) !important;
+    box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.28), var(--ios-rim) !important;
+    padding: 6px !important;
+  }
+
+  .navMoreMenu button[data-page] {
+    border-radius: 12px !important;
+  }
+}
+
+/* Mobile Floating Liquid Glass Drawer Sheet */
+@media (max-width: 1024px) {
+  html:not([data-rdm-portal="admin"]):not([data-rdm-portal="player"]) header.top .nav {
+    border-radius: 28px 0 0 28px !important;
+    background: var(--ios-sheet-glass) !important;
+    backdrop-filter: saturate(190%) blur(34px) !important;
+    -webkit-backdrop-filter: saturate(190%) blur(34px) !important;
+    border-left: 0.5px solid var(--line-strong) !important;
+    box-shadow: -20px 0 54px rgba(0, 0, 0, 0.28), var(--ios-rim) !important;
+    transition: transform 0.34s var(--ios-sheet-ease), visibility 0.28s ease !important;
+  }
+
+  .rdmDrawerBackdrop {
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+  }
+
+  .rdmDrawerCloseBtn {
+    background: var(--ios-track) !important;
+    border: 0.5px solid var(--line-strong) !important;
+    box-shadow: var(--ios-rim) !important;
+    transition: transform 0.16s var(--ios-ease) !important;
+  }
+
+  .rdmDrawerCloseBtn:active {
+    transform: scale(0.9) !important;
+  }
+
+  header.top .nav button[data-page],
+  header.top .navMoreMenu button[data-page],
+  .rdmDrawerRowLink {
+    border-radius: 14px !important;
+    transition: background-color 0.14s var(--ios-ease), transform 0.14s var(--ios-ease) !important;
+  }
+
+  header.top .nav button[data-page]:active,
+  header.top .navMoreMenu button[data-page]:active,
+  .rdmDrawerRowLink:active {
+    transform: scale(0.98);
+  }
+}
+
+/* Sticky Translucent iOS UINavigationBar for Full-Screen Views */
+.rdmFsNavBar {
+  background: var(--ios-header-glass) !important;
+  backdrop-filter: var(--ios-glass-blur) !important;
+  -webkit-backdrop-filter: var(--ios-glass-blur) !important;
+  border-bottom: 0.5px solid var(--line-strong) !important;
+  box-shadow: var(--ios-rim);
+}
+
+.rdmFsBackBtn,
+#publicProfileModal .rdmFsNavBar > .close,
+#rdmToolFsModal .rdmFsNavBar > .close {
+  background: var(--ios-track) !important;
+  border: 0.5px solid var(--line-strong) !important;
+  box-shadow: var(--ios-rim) !important;
+  transition: transform 0.16s var(--ios-ease), background-color 0.16s var(--ios-ease) !important;
+}
+
+.rdmFsBackBtn:active,
+#publicProfileModal .rdmFsNavBar > .close:active,
+#rdmToolFsModal .rdmFsNavBar > .close:active {
+  transform: scale(0.9) !important;
+}
+
+/* Modern iOS Inset-Grouped Squircles & Hairline Specular Surfaces */
+.clubHero {
+  border-radius: 26px !important;
+  border: 0.5px solid var(--line-strong) !important;
+  box-shadow: var(--ios-ambient), inset 0 0.5px 0 rgba(255, 255, 255, 0.14) !important;
+  overflow: hidden;
+}
+
+.player,
+.honour,
+.socialCard,
+.teamContactBar,
+.list > article,
+.gallery figure,
+.rdmSectionToolsBar,
+.rdmAppleCard,
+#publicProfileModal .publicProfileCard {
+  border-radius: 22px !important;
+  border: 0.5px solid var(--line-strong) !important;
+  box-shadow: var(--ios-ambient), var(--ios-rim) !important;
+  transition: transform 0.2s var(--ios-ease), border-color 0.2s var(--ios-ease), box-shadow 0.2s var(--ios-ease) !important;
+}
+
+.player:active,
+.honour:active,
+.socialCard:active {
+  transform: scale(0.985);
+}
+
+@media (hover: hover) {
+  .player:hover,
+  .honour:hover,
+  .socialCard:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--accent) 42%, var(--line-strong)) !important;
+  }
+}
+
+/* Nested Inner Groups (strict iOS concentric radius math: r_inner = 16px) */
+#publicProfileModal .profileBioBlock,
+#publicProfileModal .profileStatsBlock,
+#publicProfileModal .profileSocialsBlock,
+#publicProfileModal .rdmQrProfileBox,
+.rdmAppleList,
+.rdmApplePre,
+.rdmMiniFormChart {
+  border-radius: 16px !important;
+  border: 0.5px solid var(--line) !important;
+}
+
+#publicProfileModal .profileStatsSummaryGrid > b,
+.rdmAppleStatGrid > div,
+.rdmAppleStatGrid3 > div,
+.rdmAppleTileBtn,
+.rdmAdminOpsGrid button {
+  border-radius: 14px !important;
+  border: 0.5px solid var(--line) !important;
+  transition: transform 0.16s var(--ios-ease), border-color 0.16s var(--ios-ease), background-color 0.16s var(--ios-ease);
+}
+
+.rdmAppleTileBtn:active,
+.rdmAdminOpsGrid button:active {
+  transform: scale(0.96);
+}
+
+/* Authentic iOS UISegmentedControl */
+.rdmAppleSeg,
+.matchFilterBar,
+.albumFilters {
+  padding: 3px !important;
+  border-radius: 999px !important;
+  border: 0.5px solid var(--line) !important;
+  background: var(--ios-track) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.rdmAppleSeg button,
+.matchFilterBar button,
+.albumFilters button {
+  border-radius: 999px !important;
+  border: 0 !important;
+  font-weight: 600;
+  transition: background-color 0.18s var(--ios-ease), color 0.18s var(--ios-ease), box-shadow 0.18s var(--ios-ease), transform 0.16s var(--ios-ease) !important;
+}
+
+.rdmAppleSeg button.is-on,
+.matchFilterBar button.active,
+.albumFilters button.active {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  box-shadow: var(--ios-thumb-shadow) !important;
+}
+
+/* Tactile iOS Capsule Buttons */
+.primary,
+.secondary,
+.tinyBtn {
+  transition: transform 0.16s var(--ios-ease), background-color 0.16s var(--ios-ease), border-color 0.16s var(--ios-ease), opacity 0.16s var(--ios-ease) !important;
+}
+
+.primary {
+  background: var(--accent) !important;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 100%) !important;
+  border: 0.5px solid color-mix(in srgb, var(--accent) 82%, white 18%) !important;
+  box-shadow: 0 6px 16px -6px var(--accent-glow), inset 0 0.5px 0 rgba(255, 255, 255, 0.28) !important;
+}
+
+.secondary {
+  background: var(--ios-surface-glass) !important;
+  border: 0.5px solid var(--line-strong) !important;
+  box-shadow: var(--ios-rim) !important;
+}
+
+.tinyBtn {
+  background: var(--ios-track) !important;
+  border: 0.5px solid var(--line) !important;
+}
+
+.primary:active:not(:disabled),
+.secondary:active:not(:disabled),
+.tinyBtn:active:not(:disabled) {
+  transform: scale(0.95) !important;
+}
+
+/* Clean iOS Soft Filled Inputs */
+input[type="text"],
+input[type="search"],
+input[type="password"],
+input[type="email"],
+input[type="number"],
+input[type="date"],
+input[type="time"],
+input[type="url"],
+select,
+textarea,
+.rdmAppleField input {
+  border-radius: 14px !important;
+  border: 0.5px solid var(--line-strong) !important;
+  background: var(--ios-track) !important;
+  transition: border-color 0.16s var(--ios-ease), box-shadow 0.16s var(--ios-ease), background-color 0.16s var(--ios-ease) !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus,
+.rdmAppleField input:focus {
+  outline: none;
+  background: var(--surface) !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-soft) !important;
+}
+
+/* iOS Frosted Glass Popups (Spotlight, Theme, Alerts & Unified Dialogs) */
+#rdmSpotlightModal .rdmSpotlightDialog,
+#rdmWebsiteThemeModal .dialog,
+#rdmWebsiteAlertsModal .dialog,
+.modal:not(.rdmFsModal) > .dialog {
+  border-radius: 26px !important;
+  border: 0.5px solid var(--line-strong) !important;
+  background: var(--ios-sheet-glass) !important;
+  backdrop-filter: saturate(190%) blur(32px) !important;
+  -webkit-backdrop-filter: saturate(190%) blur(32px) !important;
+  box-shadow: 0 30px 70px -16px rgba(0, 0, 0, 0.42), var(--ios-rim) !important;
+}
+
+.rdmSpotHead input {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.rdmSpotHead input:focus {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* iOS Dynamic Island Style Floating Toast */
+#toast {
+  border-radius: 999px !important;
+  padding: 10px 20px !important;
+  background: rgba(17, 19, 25, 0.86) !important;
+  color: #FFFFFF !important;
+  backdrop-filter: saturate(185%) blur(24px) !important;
+  -webkit-backdrop-filter: saturate(185%) blur(24px) !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.48), inset 0 0.5px 0 rgba(255, 255, 255, 0.2) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+}
+
+/* Modern Back-to-Top Floating Glass Circle */
+.backToTop {
+  border-radius: 999px !important;
+  background: var(--ios-sheet-glass) !important;
+  color: var(--ink) !important;
+  backdrop-filter: var(--ios-glass-blur) !important;
+  -webkit-backdrop-filter: var(--ios-glass-blur) !important;
+  border: 0.5px solid var(--line-strong) !important;
+  box-shadow: var(--ios-ambient), var(--ios-rim) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* ==================== HERO DARK-GLASS & MOBILE POLISH FIXES ==================== */
+/* Keep all 4 circular top-right header controls identically frosted */
+html:not([data-rdm-portal="admin"]):not([data-rdm-portal="player"]) .mobileMenuBtn {
+  background: var(--ios-surface-glass) !important;
+  color: var(--ink) !important;
+  border: 0.5px solid var(--line-strong) !important;
+  box-shadow: var(--ios-rim) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Restore high-contrast dark-glass pills inside the dark hero banner across all themes */
+.clubHero .primary {
+  color: #FFFFFF !important;
+}
+
+.clubHero .secondary {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #FFFFFF !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.30) !important;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.24) !important;
+  backdrop-filter: saturate(160%) blur(14px);
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+}
+
+.clubHero .secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.22) !important;
+  border-color: rgba(255, 255, 255, 0.48) !important;
+  color: #FFFFFF !important;
+}
+
+.clubHero .heroTextLink {
+  background: rgba(251, 191, 36, 0.14) !important;
+  color: #FCD34D !important;
+  border: 0.5px solid rgba(251, 191, 36, 0.38) !important;
+  border-radius: 999px !important;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.12) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  text-decoration: none !important;
+}
+
+.clubHero .heroTextLink:hover {
+  background: rgba(251, 191, 36, 0.24) !important;
+  border-color: rgba(252, 211, 77, 0.65) !important;
+  color: #FFFFFF !important;
+}
+
+/* Detached iOS grouped stat card below hero */
+.metrics {
+  margin-top: 10px !important;
+  border-radius: 22px !important;
+  border: 0.5px solid var(--line-strong) !important;
+  box-shadow: var(--ios-ambient), var(--ios-rim) !important;
+  overflow: hidden;
+}
+
+/* Clean aligned mobile hero dossier (2x2 stacked label/value cells) */
+@media (max-width: 768px) {
+  .clubHeroDossier {
+    padding: 14px 16px !important;
+    border-radius: 18px !important;
+    background: rgba(15, 19, 34, 0.62) !important;
+    border: 0.5px solid rgba(255, 255, 255, 0.14) !important;
+  }
+
+  .clubHeroDossierHead {
+    padding-bottom: 9px !important;
+    margin-bottom: 10px !important;
+    border-bottom: 0.5px solid rgba(255, 255, 255, 0.12) !important;
+  }
+
+  .clubHeroDossierList {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px 16px !important;
+  }
+
+  .clubHeroDossierRow {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    gap: 3px !important;
+    padding-bottom: 0 !important;
+    border-bottom: 0 !important;
+  }
+
+  .clubHeroDossierRow dt {
+    font-size: 0.69rem !important;
+    line-height: 1.2;
+    color: rgba(203, 213, 225, 0.72) !important;
+  }
+
+  .clubHeroDossierRow dd {
+    font-size: 0.86rem !important;
+    line-height: 1.25 !important;
+    text-align: left !important;
+    font-weight: 700 !important;
+    color: #FFFFFF !important;
+  }
+}
+
+
+
 

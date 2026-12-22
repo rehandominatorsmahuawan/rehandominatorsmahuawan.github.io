@@ -248,7 +248,7 @@ bindAdds();render();if(session){let valid=session.mode==='admin'||D.players.some
 if(typeof saveLater!=='undefined'&&saveLater)save();
 
 (function rdmSyncFsBackButtons(){
-  const POPUP_IDS=new Set(['rdmWebsiteThemeModal','rdmWebsiteAlertsModal']);
+  const POPUP_IDS=new Set(['rdmWebsiteThemeModal','rdmWebsiteAlertsModal','rdmSpotlightModal']);
   const BACK_SVG='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>';
   function apply(modal){
     if(!modal||!modal.classList?.contains('modal'))return;
