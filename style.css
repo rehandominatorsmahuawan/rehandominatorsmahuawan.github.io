@@ -10560,4 +10560,243 @@ body:has(#profile.active) .footerLinks {
   }
 }
 
+/* ==================== FULL-SCREEN MOBILE NAV VS POPUP CLOSE ==================== */
+/* Full-screen modals (edge-to-edge with mobile Back arrow on left) */
+.modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal) {
+  padding: 0 !important;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+  background: var(--surface) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal) > .dialog,
+.modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal) > .light {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Generic full-screen modal back arrow pinned cleanly top-left */
+.modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal):not(#publicProfileModal) > .dialog,
+.modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal):not(#publicProfileModal) > .light {
+  padding-top: 66px !important;
+}
+
+.modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal):not(#publicProfileModal) .close {
+  position: fixed !important;
+  top: 12px !important;
+  left: 12px !important;
+  right: auto !important;
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 50% !important;
+}
+
+/* Dedicated full-screen Player Profile with sticky mobile app top bar */
+#publicProfileModal .publicDialog {
+  padding: 0 !important;
+  overflow-y: auto !important;
+  background: var(--bg, var(--surface)) !important;
+}
+
+.rdmFsNavBar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 8px;
+  height: 54px;
+  padding: 0 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+#publicProfileModal .rdmFsNavBar > .close,
+.rdmFsBackBtn {
+  position: static !important;
+  inset: auto !important;
+  width: 36px !important;
+  height: 36px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  border: 1px solid var(--line-strong) !important;
+  background: var(--surface-alt) !important;
+  color: var(--ink) !important;
+  box-shadow: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer;
+}
+
+.rdmFsNavTitle {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--ink);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rdmFsNavSpacer {
+  width: 36px;
+  height: 36px;
+}
+
+#publicProfileModal .rdmFsBody {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 14px 12px 32px;
+}
+
+#publicProfileModal .publicProfileCard {
+  width: 100%;
+  padding: 20px 18px 18px;
+  gap: 14px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+#publicProfileModal .profileHeroBanner {
+  padding-bottom: 14px;
+  gap: 14px;
+  align-items: center;
+}
+
+#publicProfileModal .profileStatsSummaryGrid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+#publicProfileModal .profileStatsSummaryGrid.is-bowling {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  margin-top: 8px;
+}
+
+#publicProfileModal .profileStatsSummaryGrid > b {
+  min-width: 0;
+  padding: 10px 4px;
+  border-radius: 12px;
+}
+
+#publicProfileModal .rdmQrProfileBox {
+  margin-top: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface-alt);
+}
+
+#publicProfileModal .profileSocialRow {
+  flex-wrap: nowrap !important;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+}
+
+#publicProfileModal .profileSocialMeta {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#publicProfileModal .profileSocialMeta small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#publicProfileModal .profileSocialOpenBtn {
+  flex-shrink: 0;
+  min-height: 30px;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 999px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#publicProfileModal .publicProfileFooterActions {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px;
+  width: 100%;
+  margin-top: 2px !important;
+}
+
+#publicProfileModal .publicProfileFooterActions > button,
+#publicProfileModal .publicProfileFooterActions > a {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 34px !important;
+  height: 34px !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  font-size: 0.78rem !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+#publicProfileModal .publicProfileFooterActions > :first-child {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 600px) {
+  #publicProfileModal .rdmFsBody {
+    padding: 10px 10px 28px;
+  }
+
+  #publicProfileModal .publicProfileCard {
+    padding: 18px 14px 16px;
+    gap: 12px;
+    border-radius: 18px;
+  }
+
+  #publicProfileModal .profileHeroBanner {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+  }
+
+  #publicProfileModal .profileAvatarFrame {
+    width: 88px;
+    height: 88px;
+  }
+
+  #publicProfileModal .profileIdentityHead {
+    align-items: center;
+    flex: 0 1 auto;
+    width: 100%;
+  }
+
+  #publicProfileModal .profileTagLine,
+  #publicProfileModal .profileOfficial,
+  #publicProfileModal .rdmMilestonesStrip {
+    justify-content: center;
+  }
+
+  #publicProfileModal .profileBioBlock,
+  #publicProfileModal .profileStatsBlock,
+  #publicProfileModal .profileSocialsBlock {
+    padding: 14px 12px;
+  }
+}
 

@@ -912,19 +912,25 @@ function profileHtml(p, editable = false) {
     ? `<div class="profileSocialList">${socials.map((s, i) => {
         const href = safeUrl(s.url);
         return `<div class="profileSocialRow">
-          <div>
+          <div class="profileSocialMeta">
             <strong>${esc(mini(s.name || ('Social ' + (i + 1))))}</strong>
-            ${href ? `<small>${esc(href.replace(/^https?:\/\/(www\.)?/i, '').slice(0, 42))}</small>` : ''}
+            ${href ? `<small>${esc(href.replace(/^https?:\/\/(www\.)?/i, '').slice(0, 48))}</small>` : ''}
           </div>
-          ${href ? `<a class="tinyBtn" href="${esc(href)}" target="_blank" rel="noopener">Open</a>` : ''}
+          ${href ? `<a class="tinyBtn profileSocialOpenBtn" href="${esc(href)}" target="_blank" rel="noopener">Open</a>` : ''}
         </div>`;
       }).join('')}</div>`
     : '<p class="mutedMini">No social links added yet</p>';
 
   const qrUrl = `https://rehandominatorsmahuawan.github.io/#player=${encodeURIComponent(p.id)}`;
   const qrSvg = typeof window.rdmQr?.renderQrSvg === 'function' ? window.rdmQr.renderQrSvg(qrUrl, 78) : '';
+  const normKey = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const pKey = normKey(p.name), idKey = normKey(p.id);
+  const potmCount = Math.max(
+    (D.matches || []).filter(m => { const pm = normKey(m.potm); return pm && ((pKey && pm.includes(pKey)) || (idKey && pm.includes(idKey))); }).length,
+    ((typeof XD !== 'undefined' ? XD.achievements : []) || []).filter(a => /player of the match|potm/i.test(`${a.title || ''} ${a.detail || ''}`) && ((pKey && normKey(a.playerName).includes(pKey)) || (idKey && normKey(a.playerName).includes(idKey)))).length
+  );
   const formArr = typeof window.rdmParseLast5Form === 'function' ? window.rdmParseLast5Form(st.last5 || '') : [];
-  const milestones = typeof window.rdmComputePlayerMilestones === 'function' ? window.rdmComputePlayerMilestones({ ...st, potmCount }) : [];
+  const milestones = typeof window.rdmComputePlayerMilestones === 'function' ? window.rdmComputePlayerMilestones({ stat: st, potmCount }) : [];
   const milestonesHtml = milestones.length
     ? `<div class="rdmMilestonesStrip">${milestones.map(m => `<span class="rdmMilestoneTag${m.tier === 'gold' ? ' is-gold' : ''}">${esc(m.label)}</span>`).join('')}</div>`
     : '';
@@ -959,6 +965,7 @@ function profileHtml(p, editable = false) {
         <b>${nStat(st.runs)}<small>Runs</small></b>
         <b>${nStat(st.ballsFaced)}<small>Balls</small></b>
         <b>${nStat(st.highScore)}<small>High Score</small></b>
+      </div><div class="profileStatsSummaryGrid is-bowling">
         <b>${nStat(st.strikeRate)}<small>Strike Rate</small></b>
         <b>${nStat(st.wickets)}<small>Wickets</small></b>
         <b>${nStat(st.economy)}<small>Economy</small></b>
@@ -1621,13 +1628,17 @@ window.openPlayerProfile = id => {
   if (!m) {
     m = document.createElement('div');
     m.id = 'publicProfileModal';
-    m.className = 'modal';
-    m.innerHTML = '<div class="dialog publicDialog"><button class="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button><div id="publicProfileBody"></div></div>';
+    m.className = 'modal rdmFsModal';
+    m.innerHTML = '<div class="dialog publicDialog"><header class="rdmFsNavBar"><button class="close rdmFsBackBtn" type="button" aria-label="Back"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button><strong class="rdmFsNavTitle">Player Profile</strong><span class="rdmFsNavSpacer" aria-hidden="true"></span></header><div class="rdmFsBody" id="publicProfileBody"></div></div>';
     document.body.appendChild(m);
     m.querySelector('.close').onclick = () => m.classList.remove('show');
     m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); });
   }
+  const navTitle = m.querySelector('.rdmFsNavTitle');
+  if (navTitle) navTitle.textContent = p.name || 'Player Profile';
   q('#publicProfileBody').innerHTML = profileHtml(p, false);
+  const dlg = m.querySelector('.publicDialog');
+  if (dlg) dlg.scrollTop = 0;
   m.classList.add('show');
 };
 

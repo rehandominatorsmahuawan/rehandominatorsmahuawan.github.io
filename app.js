@@ -246,3 +246,31 @@ q('#cropZoom').oninput=e=>{crop.scale=+e.target.value;drawCrop()};let cc=q('#cro
 bindAdds();render();if(session){let valid=session.mode==='admin'||D.players.some(p=>p.id===session.playerId);if(!valid){session=null;localStorage.removeItem(SK)}updateAuthUI()}
 
 if(typeof saveLater!=='undefined'&&saveLater)save();
+
+(function rdmSyncFsBackButtons(){
+  const POPUP_IDS=new Set(['rdmWebsiteThemeModal','rdmWebsiteAlertsModal']);
+  const BACK_SVG='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>';
+  function apply(modal){
+    if(!modal||!modal.classList?.contains('modal'))return;
+    if(POPUP_IDS.has(modal.id))return;
+    modal.classList.add('rdmFsModal');
+    const btn=modal.querySelector('.close');
+    if(btn&&btn.dataset.rdmBackReady!=='1'){
+      btn.dataset.rdmBackReady='1';
+      btn.classList.add('rdmFsBackBtn');
+      btn.setAttribute('aria-label','Back');
+      btn.innerHTML=BACK_SVG;
+    }
+  }
+  function scan(){document.querySelectorAll('.modal').forEach(apply);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan,{once:true});
+  else scan();
+  if(typeof MutationObserver==='function'){
+    new MutationObserver(muts=>{
+      muts.forEach(mu=>{
+        if(mu.type==='childList')mu.addedNodes.forEach(n=>{if(n.nodeType===1){if(n.classList?.contains('modal'))apply(n);n.querySelectorAll?.('.modal').forEach(apply);}});
+      });
+    }).observe(document.body,{childList:true,subtree:true});
+  }
+})();
+
