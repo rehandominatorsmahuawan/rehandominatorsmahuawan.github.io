@@ -20,6 +20,16 @@ import { THEMES, getThemeInfo, migrateThemeId } from './data/themes.js';
 import { ADMIN_CONSOLE_ENABLED, PORTAL_ENABLED, resolvePortalKey } from 'virtual:rdm-portal';
 import { bindApkSuiteEvents, renderApkAnalyticsSuite, renderApkMatchdaySuite } from './ui/matchday-suite.js';
 import {
+  bindApkAppleSuite,
+  downloadAppleWalletPlayerCard,
+  renderApkAdminOpsCard,
+  renderApkChallengeContactCard,
+  renderApkDrawerQuickSection,
+  renderApkMatchToolsBar,
+  renderApkProfileExtras,
+  renderApkSubtleMatchMeta
+} from './ui/apple-suite.js';
+import {
   adminDeleteDoc,
   adminRemovePlayer,
   adminSaveBrandSettings,
@@ -482,7 +492,8 @@ function renderTopBar({ title = 'RDM Official', showBack = false, showPublicNav 
   const unreadCount = getUnreadAlertCount();
   const alertBtnHtml = `<button type="button" class="topAlertBtn" id="btnOpenAlerts" aria-label="Alerts &amp; Permissions"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>${unreadCount > 0 ? '<span class="topAlertDot" aria-hidden="true"></span>' : ''}</button>`;
   const themeBtnHtml = `<button type="button" class="topThemeBtn" id="topThemeBtn" data-pick-theme="1" aria-label="Change theme"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".75" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".75" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".75" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".75" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2Z"/></svg></button>`;
-  const defaultRight = rightActionHtml ? `${alertBtnHtml}${rightActionHtml}` : `${alertBtnHtml}${themeBtnHtml}`;
+  const searchBtnHtml = `<button type="button" class="topThemeBtn" id="btnOpenSpotlight" aria-label="Search RDM"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>`;
+  const defaultRight = rightActionHtml ? `${alertBtnHtml}${searchBtnHtml}${rightActionHtml}` : `${alertBtnHtml}${themeBtnHtml}${searchBtnHtml}`;
 
   return `
     <header class="topBar">
@@ -552,6 +563,7 @@ function renderSideDrawer() {
               <span aria-hidden="true">›</span>
             </button>
           `).join('')}
+          ${renderApkDrawerQuickSection()}
         </div>
 
         <div class="drawerFooter">
@@ -1232,6 +1244,7 @@ function renderMatchesTab() {
 
     body = `
       ${renderMatchSummaryStripHtml(matchStats)}
+      ${renderApkMatchToolsBar()}
       ${bestInfo ? `<div style="margin-bottom:4px;">${renderBestMatchCardHtml(bestInfo, { compact: false })}</div>` : ''}
       ${state.matches.length ? `
         <div class="filterRow filterRowAuto">
@@ -1239,7 +1252,7 @@ function renderMatchesTab() {
         </div>
       ` : ''}
       ${filteredMatches.length
-        ? `<div class="stackList">${filteredMatches.map(m => `<article class="surfaceCard">${renderMatchSummaryBlock(m)}</article>`).join('')}</div>`
+        ? `<div class="stackList">${filteredMatches.map(m => `<article class="surfaceCard">${renderMatchSummaryBlock(m)}${renderApkSubtleMatchMeta(m)}</article>`).join('')}</div>`
         : `<div class="emptyState">${state.matches.length ? 'No matches in this category.' : 'No fixtures or match results added yet.'}</div>`}
       ${renderApkMatchdaySuite({ state, parseLiveMatchState })}
     `;
@@ -1529,7 +1542,7 @@ function renderPlayerDetailPage() {
           ${availability?.status ? `<p class="sectionSub" style="margin-top:4px;font-weight:700;color:var(--brand-text);">Match Status: ${escHtml(formatTextCase(availability.status))}</p>` : ''}
         </div>
         <div class="profileCardActions">
-          <button type="button" class="btnPrimary btnSm" id="btnDownloadDetailCard">Download Player Card</button>
+          <button type="button" class="btnPrimary btnSm" id="btnDownloadDetailCard">Download ID Card PNG</button>
           ${PORTAL_ENABLED ? `<button type="button" class="btnSecondary btnSm" id="btnDetailPlayerPortal" data-detail-login-player="${escHtml(player.id)}">${isVerifiedPlayer(player.id) ? 'Edit My Profile' : 'Player Login'}</button>` : ''}
         </div>
       </section>
@@ -1598,6 +1611,7 @@ function renderPlayerDetailPage() {
           </div>
         </section>
       ` : ''}
+      ${renderApkProfileExtras({ player, stat })}
     </div>
     ${renderWebFooter()}
   `;
@@ -1696,7 +1710,7 @@ function renderTeamSubpage() {
   } else if (ui.morePage === 'honours') {
     body = renderHonoursList();
   } else if (ui.morePage === 'socials') {
-    body = renderOfficialChannelsHtml();
+    body = renderOfficialChannelsHtml() + renderApkChallengeContactCard();
   } else if (ui.morePage === 'about') {
     body = `
       <div class="surfaceCard">
@@ -2089,6 +2103,7 @@ function renderAdminDashboard() {
         <div class="factBox"><strong class="num">${state.gallery.length}</strong><span>Gallery Photos</span></div>
       </div>
 
+      ${renderApkAdminOpsCard()}
       <div class="surfaceCard">
         <h3 class="sectionTitle is-sub" style="margin-bottom:12px;">Quick Admin Actions</h3>
         <div class="adminActionGrid">
@@ -2464,6 +2479,12 @@ function renderApp() {
     if (syncBanner) contentHost.prepend(syncBanner);
   }
   bindScreenEvents();
+  bindApkAppleSuite({
+    root,
+    navigateTo,
+    openPlayerDetail: id => navigateTo({ screen: 'playerDetail', detailPlayerId: id }),
+    closeDrawer: () => setDrawerOpen(false)
+  });
   enhanceSelects(root);
   if (ui.screen === 'public' && ui.publicTab === 'matches' && ui.matchesSubTab === 'fixtures') {
     const trendWrap = document.getElementById('androidMatchTrendWrap');
@@ -2916,24 +2937,11 @@ function bindScreenEvents() {
 
   bindApkSuiteEvents({ state, logoPath: currentLogo(), showToast, rerender: renderApp });
 
-  q('btnDownloadDetailCard')?.addEventListener('click', async () => {
+  q('btnDownloadDetailCard')?.addEventListener('click', () => {
     const p = state.players.find(x => x.id === ui.detailPlayerId);
     if (!p) return;
     try {
-      const stat = state.stats.find(s => s.playerId === p.id) || null;
-      const availability = state.availability.find(a => a.playerId === p.id)?.status || '';
-      const pNameUp = String(p.name || '').trim().toUpperCase();
-      const potmCount = state.matches.filter(m => {
-        const pm = String(m?.potm || '').trim().toUpperCase();
-        return pm && (pm === p.id.toUpperCase() || (pNameUp && pm === pNameUp));
-      }).length;
-      await downloadPlayerProfileCard({
-        player: p,
-        stat,
-        availability,
-        potmCount,
-        brandLogo: currentLogo()
-      });
+      downloadAppleWalletPlayerCard(p.id);
     } catch (_) {
       showToast('Unable to export profile card');
     }

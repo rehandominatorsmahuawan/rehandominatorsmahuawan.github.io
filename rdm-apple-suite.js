@@ -657,20 +657,49 @@
       body.querySelectorAll('[data-rl]').forEach(b => b.onclick = () => { ui.remLang = b.dataset.rl; openToolScreen('reminder'); });
       body.querySelector('#rdmCopyRemBtn').onclick = () => { navigator.clipboard?.writeText(msg); notify('Copied for WhatsApp!'); };
     } else if (toolId === 'challenge') {
+      const toSansBoldItalic = str => String(str || '').replace(/[A-Za-z]/g, ch => {
+        const c = ch.charCodeAt(0);
+        return String.fromCodePoint(c >= 97 ? 0x1D656 + (c - 97) : 0x1D63C + (c - 65));
+      });
+      const buildMsg = () => {
+        const team = (body.querySelector('#rdmChTeam')?.value || '').trim() || 'Royal Strikers XI';
+        const date = (body.querySelector('#rdmChDate')?.value || '').trim() || 'Upcoming Weekend';
+        const fmt = (body.querySelector('#rdmChOv')?.value || '').trim() || 'T-10 Match';
+        const ven = (body.querySelector('#rdmChVen')?.value || '').trim() || 'Mahuawan Cricket Ground';
+        return [
+          '🏏✨ 𝑹𝑫𝑴 𝑴𝒂𝒕𝒄𝒉 𝑪𝒉𝒂𝒍𝒍𝒆𝒏𝒈𝒆 ✨🏏',
+          '',
+          '🕌 𝑨𝒔𝒔𝒂𝒍𝒂𝒎𝒖 𝑨𝒍𝒂𝒊𝒌𝒖𝒎, 𝘾𝙖𝙥𝙩𝙖𝙞𝙣 𝙍𝙚𝙝𝙖𝙣! 👑',
+          '🤝 𝑾𝒆 𝒂𝒓𝒆 𝒑𝒍𝒆𝒂𝒔𝒆𝒅 𝒕𝒐 𝒄𝒉𝒂𝒍𝒍𝒆𝒏𝒈𝒆 𝒚𝒐𝒖𝒓 𝒕𝒆𝒂𝒎 𝒕𝒐 𝒂 𝒇𝒓𝒊𝒆𝒏𝒅𝒍𝒚 𝒄𝒓𝒊𝒄𝒌𝒆𝒕 𝒃𝒂𝒕𝒕𝒍𝒆!',
+          '',
+          '🏆 𝑴𝒂𝒕𝒄𝒉 𝑫𝒆𝒕𝒂𝒊𝒍𝒔',
+          `🔹 𝑻𝒆𝒂𝒎 : ${toSansBoldItalic(team)}`,
+          `📅 𝑫𝒂𝒕𝒆 : ${toSansBoldItalic(date)}`,
+          `🏏 𝑭𝒐𝒓𝒎𝒂𝒕 : ${toSansBoldItalic(fmt)}`,
+          `📍 𝑽𝒆𝒏𝒖𝒆 : ${toSansBoldItalic(ven)}`,
+          '',
+          '📢 𝘾𝙖𝙥𝙩𝙖𝙞𝙣, 𝙬𝙚 𝙖𝙬𝙖𝙞𝙩 𝙮𝙤𝙪𝙧 𝙧𝙚𝙨𝙥𝙤𝙣𝙨𝙚!',
+          '✅ 𝑰𝒇 𝒚𝒐𝒖 𝒂𝒄𝒄𝒆𝒑𝒕 𝒕𝒉𝒊𝒔 𝒄𝒉𝒂𝒍𝒍𝒆𝒏𝒈𝒆, 𝒑𝒍𝒆𝒂𝒔𝒆 𝒓𝒆𝒑𝒍𝒚:',
+          '🔥 𝘾𝙝𝙖𝙡𝙡𝙚𝙣𝙜𝙚 𝘼𝙘𝙘𝙚𝙥𝙩𝙚𝙙! 🔥',
+          '',
+          '🤲 𝑰𝒏𝒔𝒉𝒂𝑨𝒍𝒍𝒂𝒉, 𝒎𝒂𝒚 𝒊𝒕 𝒃𝒆 𝒂 𝒘𝒐𝒏𝒅𝒆𝒓𝒇𝒖𝒍 𝒎𝒂𝒕𝒄𝒉 𝒇𝒊𝒍𝒍𝒆𝒅 𝒘𝒊𝒕𝒉 𝒓𝒆𝒔𝒑𝒆𝒄𝒕, 𝒇𝒂𝒊𝒓 𝒑𝒍𝒂𝒚 & 𝒔𝒑𝒐𝒓𝒕𝒔𝒎𝒂𝒏𝒔𝒉𝒊𝒑.',
+          '🕌 𝑱𝒂𝒛𝒂𝒌𝑨𝒍𝒍𝒂𝒉𝒖 𝑲𝒉𝒂𝒊𝒓𝒂𝒏!',
+          '🏏 𝑳𝒆𝒕 𝒕𝒉𝒆 𝒈𝒂𝒎𝒆 𝒃𝒆𝒈𝒊𝒏! 👑'
+        ].join('\n');
+      };
       body.innerHTML = `<div class="rdmAppleCard">
         <p class="rdmAppleMuted">Schedule a friendly match or tournament invite directly with Captain Rehan Akhtar on WhatsApp.</p>
         <div class="rdmAppleGrid2">
-          <label class="rdmAppleField">Team Name<input id="rdmChTeam" placeholder="Your Team XI"></label>
-          <label class="rdmAppleField">Preferred Date<input id="rdmChDate" placeholder="e.g. Sunday 8 AM"></label>
-          <label class="rdmAppleField">Format / Overs<input id="rdmChOv" placeholder="e.g. 12 Overs Tennis"></label>
-          <label class="rdmAppleField">Venue / Village<input id="rdmChVen" placeholder="Ground Name"></label>
+          <label class="rdmAppleField">Team Name<input id="rdmChTeam" placeholder="e.g. Royal Strikers XI"></label>
+          <label class="rdmAppleField">Preferred Date<input id="rdmChDate" placeholder="e.g. Sunday, 27 December 2026"></label>
+          <label class="rdmAppleField">Format / Overs<input id="rdmChOv" placeholder="e.g. T-10 Match"></label>
+          <label class="rdmAppleField">Venue / Village<input id="rdmChVen" placeholder="e.g. Mahuawan Cricket Ground"></label>
         </div>
-        <button type="button" class="primary wide" id="rdmChGoBtn">Send Challenge on WhatsApp</button>
+        <button type="button" class="primary wide" id="rdmChGoBtn">Send on WhatsApp</button>
       </div>`;
       body.querySelector('#rdmChGoBtn').onclick = () => {
-        const msg = `Namaste Captain Rehan! Match Challenge for RDM:\n• Team: ${body.querySelector('#rdmChTeam').value || 'Opponent XI'}\n• Date: ${body.querySelector('#rdmChDate').value || 'Upcoming Weekend'}\n• Format: ${body.querySelector('#rdmChOv').value || '12 Overs'}\n• Venue: ${body.querySelector('#rdmChVen').value || 'Mahuawan Ground'}`;
         const a = document.createElement('a');
-        a.href = `https://wa.me/918521254605?text=${encodeURIComponent(msg)}`;
+        a.href = `https://wa.me/918521254605?text=${encodeURIComponent(buildMsg())}`;
         a.target = '_blank'; a.rel = 'noopener'; a.click();
       };
     }
