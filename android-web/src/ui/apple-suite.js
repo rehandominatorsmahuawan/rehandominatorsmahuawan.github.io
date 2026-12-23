@@ -212,108 +212,373 @@ export function downloadAppleWalletPlayerCard(playerId) {
   img.src = resolvePlayerImage(p.image) || CLUB_INFO.logoPath;
 }
 
-// ---------- #3 APPLE SPORTS MATCH RESULT POSTER PNG (1080×1350) ----------
-export function downloadAppleSportsPoster(match) {
-  const m = match || (state.matches || [])[0] || { opponent: 'Opponent XI', ourScore: 'TBD', oppScore: 'TBD', venue: 'Mahuawan Ground', date: new Date().toISOString().slice(0, 10), result: 'Official Match Centre' };
-  const c = document.createElement('canvas');
+// ---------- #3 BROADCAST MATCH POSTER PNG (1080×1350) ----------
+export const POSTER_THEMES = {
+  royal: {
+    label: 'Royal',
+    bg0: '#040714', bg1: '#0D1530', bg2: '#050812',
+    glowA: 'rgba(99, 102, 241, 0.34)', glowB: 'rgba(245, 200, 105, 0.22)',
+    beam: 'rgba(147, 197, 253, 0.13)',
+    gold: '#F5C869', goldDeep: '#C99632',
+    cardA: '#818CF8', cardB: '#38BDF8',
+    swatch: '#4F46E5'
+  },
+  gold: {
+    label: 'Gold',
+    bg0: '#0A0703', bg1: '#211708', bg2: '#090603',
+    glowA: 'rgba(245, 158, 11, 0.30)', glowB: 'rgba(253, 224, 71, 0.18)',
+    beam: 'rgba(253, 230, 138, 0.14)',
+    gold: '#FDE047', goldDeep: '#D97706',
+    cardA: '#FBBF24', cardB: '#F97316',
+    swatch: '#D97706'
+  },
+  crimson: {
+    label: 'Crimson',
+    bg0: '#100308', bg1: '#2B0A16', bg2: '#0D0307',
+    glowA: 'rgba(244, 63, 94, 0.34)', glowB: 'rgba(245, 200, 105, 0.20)',
+    beam: 'rgba(253, 164, 175, 0.13)',
+    gold: '#F5C869', goldDeep: '#B45309',
+    cardA: '#FB7185', cardB: '#F59E0B',
+    swatch: '#E11D48'
+  },
+  emerald: {
+    label: 'Turf',
+    bg0: '#03100A', bg1: '#0A291C', bg2: '#030C08',
+    glowA: 'rgba(16, 185, 129, 0.32)', glowB: 'rgba(245, 200, 105, 0.18)',
+    beam: 'rgba(110, 231, 183, 0.13)',
+    gold: '#F5C869', goldDeep: '#CA8A04',
+    cardA: '#34D399', cardB: '#38BDF8',
+    swatch: '#059669'
+  }
+};
+let _posterLogoImg = null;
+let _posterLogoTried = false;
+
+function loadPosterLogo(cb) {
+  if (_posterLogoImg) { cb(_posterLogoImg); return; }
+  if (_posterLogoTried) { cb(null); return; }
+  _posterLogoTried = true;
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => { _posterLogoImg = img; cb(img); };
+  img.onerror = () => cb(null);
+  img.src = state.brandLogo || CLUB_INFO.logoPath;
+}
+
+function fitCanvasText(ctx, text, maxW, startPx, minPx, weight, family) {
+  let sz = startPx;
+  while (sz > minPx) {
+    ctx.font = `${weight} ${sz}px ${family}`;
+    if (ctx.measureText(text).width <= maxW) break;
+    sz -= 2;
+  }
+  ctx.font = `${weight} ${sz}px ${family}`;
+  return text;
+}
+
+export function renderAppleSportsPoster(c, match, themeId = 'royal', logoImg = null) {
+  const m = match || (state.matches || [])[0] || { opponent: 'Opponent XI', ourScore: 'TBD', oppScore: 'TBD', venue: 'Mahuawan Ground', date: new Date().toISOString().slice(0, 10), result: 'One Team · One Dream · One Domination' };
+  const t = POSTER_THEMES[themeId] || POSTER_THEMES.royal;
   c.width = 1080;
   c.height = 1350;
   const ctx = c.getContext('2d');
+  const SANS = '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif';
 
   const bg = ctx.createLinearGradient(0, 0, 1080, 1350);
-  bg.addColorStop(0, '#07070b');
-  bg.addColorStop(0.5, '#12131c');
-  bg.addColorStop(1, '#09090d');
+  bg.addColorStop(0, t.bg0);
+  bg.addColorStop(0.52, t.bg1);
+  bg.addColorStop(1, t.bg2);
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, 1080, 1350);
 
-  const aura = ctx.createRadialGradient(540, 260, 20, 540, 260, 540);
-  aura.addColorStop(0, 'rgba(99, 102, 241, 0.25)');
-  aura.addColorStop(1, 'rgba(99, 102, 241, 0)');
-  ctx.fillStyle = aura;
-  ctx.fillRect(0, 0, 1080, 900);
+  const drawBeam = (sx, tx0, tx1) => {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(sx, 0);
+    ctx.lineTo(tx1, 1050);
+    ctx.lineTo(tx0, 1050);
+    ctx.closePath();
+    const g = ctx.createLinearGradient(sx, 0, (tx0 + tx1) / 2, 1050);
+    g.addColorStop(0, t.beam);
+    g.addColorStop(0.65, 'rgba(255,255,255,0.02)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.restore();
+  };
+  drawBeam(140, -120, 620);
+  drawBeam(940, 460, 1200);
 
-  roundRect(ctx, 44, 44, 992, 1262, 48);
+  const auraTop = ctx.createRadialGradient(540, 265, 16, 540, 265, 490);
+  auraTop.addColorStop(0, t.glowA);
+  auraTop.addColorStop(0.55, t.glowB);
+  auraTop.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = auraTop;
+  ctx.fillRect(0, 0, 1080, 820);
+
+  const auraBot = ctx.createRadialGradient(540, 1260, 10, 540, 1260, 600);
+  auraBot.addColorStop(0, t.glowA);
+  auraBot.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = auraBot;
+  ctx.fillRect(0, 740, 1080, 610);
+
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,255,255,0.028)';
+  ctx.lineWidth = 2;
+  for (let x = -1350; x < 1800; x += 48) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x + 760, 1350);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,255,255,0.055)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(540, 770, 470, 310, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([12, 12]);
+  ctx.beginPath();
+  ctx.ellipse(540, 770, 340, 210, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  roundRect(ctx, 36, 36, 1008, 1278, 44);
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
   ctx.lineWidth = 2;
   ctx.stroke();
-
-  roundRect(ctx, 370, 104, 340, 44, 22);
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.10)';
-  ctx.fill();
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#f5c869';
-  ctx.font = '700 20px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
-  ctx.fillText('MATCHDAY SCORECARD', 540, 133);
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '700 44px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
-  ctx.fillText('REHAN DOMINATORS', 540, 396);
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
-  ctx.font = '500 26px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
-  ctx.fillText(`${m.venue || 'Mahuawan Ground, Gopalganj'} · ${m.date || ''}`, 540, 442);
-
-  const card = (y, team, score, ov, accent) => {
-    roundRect(ctx, 96, y, 888, 214, 34);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    roundRect(ctx, 126, y + 66, 8, 82, 4);
-    ctx.fillStyle = accent;
-    ctx.fill();
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '700 36px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
-    ctx.fillText(team, 158, y + 98);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.56)';
-    ctx.font = '500 24px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
-    ctx.fillText(ov ? `Overs ${ov}` : 'Official Innings', 158, y + 144);
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '700 84px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
-    ctx.fillText(score || '—', 944, y + 136);
-  };
-  card(520, 'RDM Mahuawan', m.ourScore || 'TBD', m.ourOvers || m.overs || '', '#818cf8');
-  ctx.textAlign = 'center';
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.44)';
-  ctx.font = '700 26px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
-  ctx.fillText('VS', 540, 790);
-  card(836, m.opponent || 'Opponent XI', m.oppScore || 'TBD', m.oppOvers || '', '#38bdf8');
-
-  roundRect(ctx, 140, 1112, 800, 78, 39);
-  ctx.fillStyle = 'rgba(245, 200, 105, 0.14)';
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(245, 200, 105, 0.42)';
+  roundRect(ctx, 52, 52, 976, 1246, 34);
+  ctx.strokeStyle = 'rgba(245, 200, 105, 0.24)';
+  ctx.lineWidth = 1.5;
   ctx.stroke();
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#f5c869';
-  ctx.font = '700 28px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
-  ctx.fillText(String(m.result || 'One Team · One Dream · One Domination').slice(0, 44), 540, 1161);
 
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.46)';
-  ctx.font = '500 22px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
-  ctx.fillText('rehandominatorsmahuawan.github.io', 540, 1252);
-
-  const finish = () => {
-    triggerDownloadDataUrl(c.toDataURL('image/png'), 'RDM-Match-Poster.png');
-    showToast('Apple-style Match Poster PNG downloaded!');
+  const drawCorner = (x, y, dx, dy) => {
+    ctx.save();
+    ctx.strokeStyle = t.gold;
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x + dx * 48, y);
+    ctx.lineTo(x, y);
+    ctx.lineTo(x, y + dy * 48);
+    ctx.stroke();
+    ctx.restore();
   };
-  const img = new Image();
-  img.crossOrigin = 'anonymous';
-  img.onload = () => {
+  drawCorner(76, 76, 1, 1);
+  drawCorner(1004, 76, -1, 1);
+  drawCorner(76, 1274, 1, -1);
+  drawCorner(1004, 1274, -1, -1);
+
+  const hasScores = Boolean((m.ourScore && m.ourScore !== 'TBD') || (m.oppScore && m.oppScore !== 'TBD'));
+  const badgeLabel = hasScores ? 'OFFICIAL MATCH RESULT' : (String(m.status || '').toUpperCase().includes('LIVE') ? 'LIVE MATCHDAY' : 'UPCOMING FIXTURE');
+  roundRect(ctx, 326, 86, 428, 48, 24);
+  const pillGrad = ctx.createLinearGradient(326, 86, 754, 134);
+  pillGrad.addColorStop(0, t.gold);
+  pillGrad.addColorStop(1, t.goldDeep);
+  ctx.fillStyle = pillGrad;
+  ctx.fill();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#0D0B07';
+  ctx.font = `800 20px ${SANS}`;
+  ctx.fillText(badgeLabel, 540, 117);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(540, 260, 102, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(245, 200, 105, 0.36)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([10, 8]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(540, 260, 84, 0, Math.PI * 2);
+  ctx.strokeStyle = t.gold;
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(540, 260, 79, 0, Math.PI * 2);
+  ctx.fillStyle = '#0F172A';
+  ctx.fill();
+  ctx.clip();
+  if (logoImg) {
+    ctx.drawImage(logoImg, 461, 181, 158, 158);
+  } else {
+    ctx.fillStyle = t.gold;
+    ctx.font = `800 46px ${SANS}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('RDM', 540, 276);
+  }
+  ctx.restore();
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = `900 50px ${SANS}`;
+  ctx.fillText('REHAN DOMINATORS', 540, 424);
+  ctx.fillStyle = t.gold;
+  ctx.font = `700 22px ${SANS}`;
+  ctx.fillText('◆   MAHUAWAN  ·  GOPALGANJ  ·  EST. 2024   ◆', 540, 464);
+
+  const drawTeamCard = (y, teamName, initials, score, oversText, accentColor, isLeftHome) => {
+    roundRect(ctx, 88, y, 904, 198, 32);
+    const cg = ctx.createLinearGradient(88, y, 992, y + 198);
+    cg.addColorStop(0, 'rgba(255, 255, 255, 0.12)');
+    cg.addColorStop(1, 'rgba(255, 255, 255, 0.04)');
+    ctx.fillStyle = cg;
+    ctx.fill();
+    ctx.strokeStyle = isLeftHome ? 'rgba(245, 200, 105, 0.40)' : 'rgba(255, 255, 255, 0.18)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    roundRect(ctx, 88, y + 36, 10, 126, 5);
+    ctx.fillStyle = accentColor;
+    ctx.fill();
+
     ctx.save();
     ctx.beginPath();
-    ctx.arc(540, 260, 74, 0, Math.PI * 2);
-    ctx.closePath();
-    ctx.clip();
-    ctx.drawImage(img, 466, 186, 148, 148);
+    ctx.moveTo(130, y + 2);
+    ctx.lineTo(950, y + 2);
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
     ctx.restore();
-    finish();
+
+    ctx.save();
+    roundRect(ctx, 128, y + 54, 90, 90, 24);
+    ctx.fillStyle = accentColor;
+    ctx.fill();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#0B0F1A';
+    ctx.font = `900 30px ${SANS}`;
+    ctx.fillText(initials, 173, y + 110);
+    ctx.restore();
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#FFFFFF';
+    fitCanvasText(ctx, String(teamName).toUpperCase(), 450, 36, 24, 800, SANS);
+    ctx.fillText(String(teamName).toUpperCase(), 242, y + 92);
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.66)';
+    ctx.font = `600 22px ${SANS}`;
+    ctx.fillText(oversText, 242, y + 132);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#FFFFFF';
+    const scoreStr = String(score || 'TBD').toUpperCase();
+    fitCanvasText(ctx, scoreStr, 290, 76, 46, 900, SANS);
+    ctx.fillText(scoreStr, 956, y + 124);
   };
-  img.onerror = finish;
-  img.src = state.brandLogo || CLUB_INFO.logoPath;
+
+  const oppName = String(m.opponent || 'Opponent XI').trim();
+  const oppInit = oppName.split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'OP';
+  const rdmOv = m.ourOvers || m.overs ? `Overs ${m.ourOvers || m.overs}` : 'Home Team · Official XI';
+  const oppOv = m.oppOvers ? `Overs ${m.oppOvers}` : (m.overs ? `Overs ${m.overs}` : 'Visiting Team');
+
+  drawTeamCard(510, 'RDM Mahuawan', 'RDM', m.ourScore || 'TBD', rdmOv, t.cardA, true);
+
+  ctx.save();
+  const lg = ctx.createLinearGradient(120, 758, 960, 758);
+  lg.addColorStop(0, 'rgba(255,255,255,0)');
+  lg.addColorStop(0.38, t.gold);
+  lg.addColorStop(0.5, 'rgba(255,255,255,0)');
+  lg.addColorStop(0.62, t.gold);
+  lg.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.strokeStyle = lg;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(120, 758);
+  ctx.lineTo(960, 758);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(540, 758, 44, 0, Math.PI * 2);
+  ctx.fillStyle = t.bg1;
+  ctx.fill();
+  ctx.strokeStyle = t.gold;
+  ctx.lineWidth = 3.5;
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = t.gold;
+  ctx.font = `900 26px ${SANS}`;
+  ctx.fillText('VS', 540, 767);
+  ctx.restore();
+
+  drawTeamCard(808, oppName, oppInit, m.oppScore || 'TBD', oppOv, t.cardB, false);
+
+  const potm = String(m.potm || m.mom || m.playerOfMatch || '').trim();
+  const resultText = String(m.result || 'One Team · One Dream · One Domination').trim();
+  const bannerY = potm ? 1034 : 1048;
+
+  roundRect(ctx, 108, bannerY, 864, 72, 36);
+  const rg = ctx.createLinearGradient(108, bannerY, 972, bannerY + 72);
+  rg.addColorStop(0, 'rgba(245, 200, 105, 0.22)');
+  rg.addColorStop(0.5, 'rgba(245, 200, 105, 0.12)');
+  rg.addColorStop(1, 'rgba(245, 200, 105, 0.22)');
+  ctx.fillStyle = rg;
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(245, 200, 105, 0.62)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = t.gold;
+  fitCanvasText(ctx, resultText.toUpperCase(), 800, 27, 19, 800, SANS);
+  ctx.fillText(resultText.toUpperCase(), 540, bannerY + 45);
+
+  if (potm) {
+    ctx.fillStyle = 'rgba(255,255,255,0.88)';
+    ctx.font = `700 21px ${SANS}`;
+    ctx.fillText(`★  PLAYER OF THE MATCH: ${potm.toUpperCase()}`, 540, 1138);
+  }
+
+  const infoY = 1154;
+  roundRect(ctx, 88, infoY, 904, 86, 22);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  const cols = [
+    ['DATE', String(m.date || 'TBA').slice(0, 18)],
+    ['VENUE', String(m.venue || 'Mahuawan Ground').slice(0, 22)],
+    ['FORMAT', m.overs ? `${m.overs} Overs` : String(m.format || 'Matchday')]
+  ];
+  cols.forEach(([lbl, val], idx) => {
+    const cx = 88 + (904 / 3) * (idx + 0.5);
+    if (idx > 0) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+      ctx.beginPath();
+      ctx.moveTo(88 + (904 / 3) * idx, infoY + 18);
+      ctx.lineTo(88 + (904 / 3) * idx, infoY + 68);
+      ctx.stroke();
+    }
+    ctx.textAlign = 'center';
+    ctx.fillStyle = t.gold;
+    ctx.font = `700 16px ${SANS}`;
+    ctx.fillText(lbl, cx, infoY + 34);
+    ctx.fillStyle = '#FFFFFF';
+    fitCanvasText(ctx, val, 260, 22, 16, 700, SANS);
+    ctx.fillText(val, cx, infoY + 64);
+  });
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.52)';
+  ctx.font = `600 19px ${SANS}`;
+  ctx.fillText('rehandominatorsmahuawan.github.io  ·  @RehanDominators', 540, 1272);
+}
+
+export function downloadAppleSportsPoster(match, themeId = 'royal') {
+  const c = document.createElement('canvas');
+  loadPosterLogo(logo => {
+    renderAppleSportsPoster(c, match, themeId, logo);
+    triggerDownloadDataUrl(c.toDataURL('image/png'), `RDM-Match-Poster-${themeId}.png`);
+    showToast('Match Poster PNG downloaded!');
+  });
 }
 
 // ---------- #16 SPOTLIGHT GLOBAL SEARCH ----------
@@ -481,22 +746,63 @@ export function openApkToolSheet(toolId) {
   }
 
   if (toolId === 'poster') {
-    const match = (state.matches || [])[0] || { opponent: 'Opponent XI', ourScore: 'TBD', oppScore: 'TBD', venue: 'Mahuawan Ground', date: new Date().toISOString().slice(0, 10) };
+    const allMatches = state.matches || [];
+    const fallbackMatch = { opponent: 'Opponent XI', ourScore: 'TBD', oppScore: 'TBD', venue: 'Mahuawan Ground', date: new Date().toISOString().slice(0, 10), overs: '10', result: 'One Team · One Dream · One Domination' };
+    const list = allMatches.length ? allMatches : [fallbackMatch];
+    let selIdx = 0;
+    let selTheme = 'royal';
+
+    const buildBody = () => `
+      <div class="rdmApkStack rdmApkCenter rdmPosterStudio">
+        ${list.length > 1 ? `<label class="rdmApkField rdmPosterMatchPick">Select Match
+          <select id="rdmApkPosterMatchSel" class="rdmApkInput rdmPosterSelect">
+            ${list.map((x, i) => `<option value="${i}" ${i === selIdx ? 'selected' : ''}>vs ${escHtml(x.opponent || 'Opponent XI')} · ${escHtml(x.date || 'TBA')}</option>`).join('')}
+          </select>
+        </label>` : ''}
+        <div class="rdmPosterThemes" role="tablist" aria-label="Poster Theme">
+          ${Object.entries(POSTER_THEMES).map(([k, t]) => `<button type="button" class="rdmPosterThemeBtn ${selTheme === k ? 'is-on' : ''}" data-apk-ptheme="${k}"><i style="background:${t.swatch}"></i>${t.label}</button>`).join('')}
+        </div>
+        <div class="rdmPosterCanvasWrap">
+          <canvas id="rdmApkPosterPreviewCanvas" width="1080" height="1350"></canvas>
+        </div>
+        <div class="rdmPosterBtnRow">
+          <button type="button" class="btnPrimary btnSm" id="rdmApkDlPosterBtn">Download PNG</button>
+          <button type="button" class="btnSecondary btnSm" id="rdmApkSharePosterBtn">Share Poster</button>
+        </div>
+        <small class="rdmApkMuted">1080×1350 HD Broadcast Poster · Ready for WhatsApp Status &amp; Stories.</small>
+      </div>
+    `;
+
     openCustomSheet({
       title: titles[toolId],
-      bodyHtml: `
-        <div class="rdmApkStack rdmApkCenter">
-          <div class="rdmApkPosterMock">
-            <span>MATCHDAY SCORECARD</span>
-            <strong>RDM ${escHtml(match.ourScore || 'TBD')} vs ${escHtml(match.opponent || 'Opponent')} ${escHtml(match.oppScore || 'TBD')}</strong>
-            <small>${escHtml(match.venue || 'Mahuawan Ground')} · ${escHtml(match.date || '')}</small>
-          </div>
-          <button type="button" class="btnPrimary btnSm btnFull" id="rdmApkDlPosterBtn">Download Apple-Style Poster PNG</button>
-          <small class="rdmApkMuted">1080×1350 dark obsidian card ready for WhatsApp Status &amp; Stories.</small>
-        </div>
-      `,
+      bodyHtml: `<div id="rdmApkPosterHost">${buildBody()}</div>`,
       onReady: overlay => {
-        overlay.querySelector('#rdmApkDlPosterBtn').onclick = () => downloadAppleSportsPoster(match);
+        const host = overlay.querySelector('#rdmApkPosterHost');
+        const paint = () => {
+          const cur = list[selIdx] || fallbackMatch;
+          const canvas = host.querySelector('#rdmApkPosterPreviewCanvas');
+          loadPosterLogo(logo => renderAppleSportsPoster(canvas, cur, selTheme, logo));
+          const sel = host.querySelector('#rdmApkPosterMatchSel');
+          if (sel) sel.onchange = () => { selIdx = Number(sel.value) || 0; host.innerHTML = buildBody(); paint(); };
+          host.querySelectorAll('[data-apk-ptheme]').forEach(b => {
+            b.onclick = () => { selTheme = b.dataset.apkPtheme; host.innerHTML = buildBody(); paint(); };
+          });
+          host.querySelector('#rdmApkDlPosterBtn').onclick = () => downloadAppleSportsPoster(cur, selTheme);
+          host.querySelector('#rdmApkSharePosterBtn').onclick = async () => {
+            try {
+              const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+              const file = new File([blob], `RDM-Match-Poster-${selTheme}.png`, { type: 'image/png' });
+              if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                await navigator.share({ files: [file], title: 'RDM Match Poster', text: `RDM vs ${cur.opponent || 'Opponent XI'}` });
+                return;
+              }
+            } catch (err) {
+              if (err && err.name === 'AbortError') return;
+            }
+            downloadAppleSportsPoster(cur, selTheme);
+          };
+        };
+        paint();
       }
     });
     return;
@@ -625,24 +931,30 @@ export function openApkToolSheet(toolId) {
           const fmt = (overlay.querySelector('#rdmApkChOv').value || '').trim() || 'T-10 Match';
           const ven = (overlay.querySelector('#rdmApkChVen').value || '').trim() || 'Mahuawan Cricket Ground';
           const msg = [
+            '━━━━━━━━━━━━━━━━━━━━',
             '🏏✨ 𝑹𝑫𝑴 𝑴𝒂𝒕𝒄𝒉 𝑪𝒉𝒂𝒍𝒍𝒆𝒏𝒈𝒆 ✨🏏',
+            '━━━━━━━━━━━━━━━━━━━━',
             '',
             '🕌 𝑨𝒔𝒔𝒂𝒍𝒂𝒎𝒖 𝑨𝒍𝒂𝒊𝒌𝒖𝒎, 𝘾𝙖𝙥𝙩𝙖𝙞𝙣 𝙍𝙚𝙝𝙖𝙣! 👑',
             '🤝 𝑾𝒆 𝒂𝒓𝒆 𝒑𝒍𝒆𝒂𝒔𝒆𝒅 𝒕𝒐 𝒄𝒉𝒂𝒍𝒍𝒆𝒏𝒈𝒆 𝒚𝒐𝒖𝒓 𝒕𝒆𝒂𝒎 𝒕𝒐 𝒂 𝒇𝒓𝒊𝒆𝒏𝒅𝒍𝒚 𝒄𝒓𝒊𝒄𝒌𝒆𝒕 𝒃𝒂𝒕𝒕𝒍𝒆!',
             '',
-            '🏆 𝑴𝒂𝒕𝒄𝒉 𝑫𝒆𝒕𝒂𝒊𝒍𝒔',
-            `🔹 𝑻𝒆𝒂𝒎 : ${toSansBoldItalic(team)}`,
-            `📅 𝑫𝒂𝒕𝒆 : ${toSansBoldItalic(date)}`,
-            `🏏 𝑭𝒐𝒓𝒎𝒂𝒕 : ${toSansBoldItalic(fmt)}`,
-            `📍 𝑽𝒆𝒏𝒖𝒆 : ${toSansBoldItalic(ven)}`,
+            '┌─── 🏆 𝑴𝒂𝒕𝒄𝒉 𝑫𝒆𝒕𝒂𝒊𝒍𝒔 ───',
+            `│ 🔹 𝑻𝒆𝒂𝒎   : ${toSansBoldItalic(team)}`,
+            `│ 📅 𝑫𝒂𝒕𝒆   : ${toSansBoldItalic(date)}`,
+            `│ 🏏 𝑭𝒐𝒓𝒎𝒂𝒕 : ${toSansBoldItalic(fmt)}`,
+            `│ 📍 𝑽𝒆𝒏𝒖𝒆  : ${toSansBoldItalic(ven)}`,
+            '└────────────────────',
             '',
             '📢 𝘾𝙖𝙥𝙩𝙖𝙞𝙣, 𝙬𝙚 𝙖𝙬𝙖𝙞𝙩 𝙮𝙤𝙪𝙧 𝙧𝙚𝙨𝙥𝙤𝙣𝙨𝙚!',
             '✅ 𝑰𝒇 𝒚𝒐𝒖 𝒂𝒄𝒄𝒆𝒑𝒕 𝒕𝒉𝒊𝒔 𝒄𝒉𝒂𝒍𝒍𝒆𝒏𝒈𝒆, 𝒑𝒍𝒆𝒂𝒔𝒆 𝒓𝒆𝒑𝒍𝒚:',
             '🔥 𝘾𝙝𝙖𝙡𝙡𝙚𝙣𝙜𝙚 𝘼𝙘𝙘𝙚𝙥𝙩𝙚𝙙! 🔥',
             '',
+            '━━━━━━━━━━━━━━━━━━━━',
             '🤲 𝑰𝒏𝒔𝒉𝒂𝑨𝒍𝒍𝒂𝒉, 𝒎𝒂𝒚 𝒊𝒕 𝒃𝒆 𝒂 𝒘𝒐𝒏𝒅𝒆𝒓𝒇𝒖𝒍 𝒎𝒂𝒕𝒄𝒉 𝒇𝒊𝒍𝒍𝒆𝒅 𝒘𝒊𝒕𝒉 𝒓𝒆𝒔𝒑𝒆𝒄𝒕, 𝒇𝒂𝒊𝒓 𝒑𝒍𝒂𝒚 & 𝒔𝒑𝒐𝒓𝒕𝒔𝒎𝒂𝒏𝒔𝒉𝒊𝒑.',
+            '',
             '🕌 𝑱𝒂𝒛𝒂𝒌𝑨𝒍𝒍𝒂𝒉𝒖 𝑲𝒉𝒂𝒊𝒓𝒂𝒏!',
-            '🏏 𝑳𝒆𝒕 𝒕𝒉𝒆 𝒈𝒂𝒎𝒆 𝒃𝒆𝒈𝒊𝒏! 👑'
+            '🏏 𝑳𝒆𝒕 𝒕𝒉𝒆 𝒈𝒂𝒎𝒆 𝒃𝒆𝒈𝒊𝒏! 👑',
+            '━━━━━━━━━━━━━━━━━━━━'
           ].join('\n');
           openExternalUrl(`https://wa.me/918521254605?text=${encodeURIComponent(msg)}`);
         };
@@ -782,10 +1094,67 @@ export function openApkToolSheet(toolId) {
   }
 
   if (toolId === 'reminder') {
+    const toMathBoldItalic = str => String(str || '').replace(/[A-Za-z]/g, ch => {
+      const c = ch.charCodeAt(0);
+      return String.fromCodePoint(c >= 97 ? 0x1D482 + (c - 97) : 0x1D468 + (c - 65));
+    });
     const mx = (state.matches || [])[0] || { opponent: 'Opponent XI', date: 'Sunday Morning', venue: 'Mahuawan Ground' };
-    const getMsg = () => uiState.remLang === 'HI'
-      ? `🏏 *REHAN DOMINATORS MAHUAWAN*\nMatch Reminder!\n🆚 ${mx.opponent}\n📅 ${mx.date || 'TBD'}\n📍 ${mx.venue || 'Mahuawan Ground'}\n⏰ Toss se 30 min pehle zaroor pahuche!\nOne Team · One Dream · One Domination`
-      : `🏏 *REHAN DOMINATORS MAHUAWAN*\nMatchday Reminder!\n🆚 ${mx.opponent}\n📅 ${mx.date || 'TBD'}\n📍 ${mx.venue || 'Mahuawan Ground'}\n⏰ Report 30 minutes before toss.`;
+    const opp = mx.opponent || 'Opponent XI';
+    const dt = mx.date || 'Sunday Morning';
+    const ven = mx.venue || 'Mahuawan Ground';
+    const getMsg = () => uiState.remLang === 'HN'
+      ? [
+        '🏏✨ 𝑹𝑫𝑴 *मैच दिवस सूचना* ✨🏏',
+        '',
+        '👑 𝑹𝒆𝒉𝒂𝒏 𝑫𝒐𝒎𝒊𝒏𝒂𝒕𝒐𝒓𝒔 𝑴𝒂𝒉𝒖𝒂𝒘𝒂𝒏',
+        '',
+        '🏆 *मैच की जानकारी*',
+        `🆚 *विपक्षी टीम :* ${opp}`,
+        `📅 *तारीख :* ${dt}`,
+        `📍 *मैदान :* ${ven}`,
+        '',
+        '⏰ *ज़रूरी सूचना*',
+        '📢 *_सभी खिलाड़ी टॉस से 30 मिनट पहले मैदान पर पहुँचें।_*',
+        '',
+        '🤲 _इंशाअल्लाह, मुलाकात मैदान पर होगी!_',
+        '',
+        '🔥 *एक टीम · एक सपना · एक दबदबा* 👑🏏'
+      ].join('\n')
+      : uiState.remLang === 'EN'
+        ? [
+          '🏏✨ 𝑹𝑫𝑴 𝑴𝒂𝒕𝒄𝒉𝒅𝒂𝒚 𝑹𝒆𝒎𝒊𝒏𝒅𝒆𝒓 ✨🏏',
+          '',
+          '👑 𝑹𝒆𝒉𝒂𝒏 𝑫𝒐𝒎𝒊𝒏𝒂𝒕𝒐𝒓𝒔 𝑴𝒂𝒉𝒖𝒂𝒘𝒂𝒏',
+          '',
+          '🏆 𝑴𝒂𝒕𝒄𝒉 𝑫𝒆𝒕𝒂𝒊𝒍𝒔',
+          `🆚 𝑶𝒑𝒑𝒐𝒏𝒆𝒏𝒕 : ${toMathBoldItalic(opp)}`,
+          `📅 𝑫𝒂𝒕𝒆 : ${toMathBoldItalic(dt)}`,
+          `📍 𝑽𝒆𝒏𝒖𝒆 : ${toMathBoldItalic(ven)}`,
+          '',
+          '⏰ 𝑰𝒎𝒑𝒐𝒓𝒕𝒂𝒏𝒕 𝑹𝒆𝒎𝒊𝒏𝒅𝒆𝒓',
+          '📢 𝑷𝒍𝒆𝒂𝒔𝒆 𝒓𝒆𝒑𝒐𝒓𝒕 30 𝒎𝒊𝒏𝒖𝒕𝒆𝒔 𝒃𝒆𝒇𝒐𝒓𝒆 𝒕𝒐𝒔𝒔.',
+          '',
+          '🤲 𝑰𝒏𝒔𝒉𝒂𝑨𝒍𝒍𝒂𝒉, 𝒔𝒆𝒆 𝒚𝒐𝒖 𝒂𝒍𝒍 𝒐𝒏 𝒎𝒂𝒕𝒄𝒉𝒅𝒂𝒚!',
+          '',
+          '🔥 𝑶𝒏𝒆 𝑻𝒆𝒂𝒎 · 𝑶𝒏𝒆 𝑫𝒓𝒆𝒂𝒎 · 𝑶𝒏𝒆 𝑫𝒐𝒎𝒊𝒏𝒂𝒕𝒊𝒐𝒏 👑🏏'
+        ].join('\n')
+        : [
+          '🏏✨ 𝑹𝑫𝑴 𝑴𝒂𝒕𝒄𝒉 𝑹𝒆𝒎𝒊𝒏𝒅𝒆𝒓 ✨🏏',
+          '',
+          '👑 𝑹𝒆𝒉𝒂𝒏 𝑫𝒐𝒎𝒊𝒏𝒂𝒕𝒐𝒓𝒔 𝑴𝒂𝒉𝒖𝒂𝒘𝒂𝒏',
+          '',
+          '🏆 𝑴𝒂𝒕𝒄𝒉 𝑫𝒆𝒕𝒂𝒊𝒍𝒔',
+          `🆚 𝑶𝒑𝒑𝒐𝒏𝒆𝒏𝒕 : ${toMathBoldItalic(opp)}`,
+          `📅 𝑫𝒂𝒕𝒆 : ${toMathBoldItalic(dt)}`,
+          `📍 𝑽𝒆𝒏𝒖𝒆 : ${toMathBoldItalic(ven)}`,
+          '',
+          '⏰ 𝑰𝒎𝒑𝒐𝒓𝒕𝒂𝒏𝒕 𝑹𝒆𝒎𝒊𝒏𝒅𝒆𝒓',
+          '⚡ 𝑻𝒐𝒔𝒔 𝒔𝒆 30 𝒎𝒊𝒏𝒖𝒕𝒆 𝒑𝒆𝒉𝒍𝒆 𝒈𝒓𝒐𝒖𝒏𝒅 𝒑𝒂𝒓 𝒛𝒂𝒓𝒐𝒐𝒓 𝒑𝒂𝒉𝒖𝒏𝒄𝒉𝒆𝒏!',
+          '',
+          "🤲 𝑰𝒏𝒔𝒉𝒂𝑨𝒍𝒍𝒂𝒉, 𝒍𝒆𝒕'𝒔 𝒎𝒂𝒌𝒆 𝒊𝒕 𝒂 𝒈𝒓𝒆𝒂𝒕 𝒎𝒂𝒕𝒄𝒉!",
+          '',
+          '🔥 𝑶𝒏𝒆 𝑻𝒆𝒂𝒎 · 𝑶𝒏𝒆 𝑫𝒓𝒆𝒂𝒎 · 𝑶𝒏𝒆 𝑫𝒐𝒎𝒊𝒏𝒂𝒕𝒊𝒐𝒏 👑🏏'
+        ].join('\n');
     openCustomSheet({
       title: titles[toolId],
       bodyHtml: `
@@ -793,8 +1162,9 @@ export function openApkToolSheet(toolId) {
           <div class="rdmApkSeg">
             <button type="button" class="${uiState.remLang === 'HI' ? 'is-on' : ''}" data-rl="HI">Hinglish</button>
             <button type="button" class="${uiState.remLang === 'EN' ? 'is-on' : ''}" data-rl="EN">English</button>
+            <button type="button" class="${uiState.remLang === 'HN' ? 'is-on' : ''}" data-rl="HN">Hindi</button>
           </div>
-          <pre class="rdmApkPre" id="rdmApkRemPre">${escHtml(getMsg())}</pre>
+          <pre class="rdmApkPre${uiState.remLang === 'HN' ? ' is-hindi' : ''}" id="rdmApkRemPre">${escHtml(getMsg())}</pre>
           <div class="rdmApkBtnRow">
             <button type="button" class="btnPrimary btnSm" id="rdmApkRemWaBtn">Share on WhatsApp</button>
             <button type="button" class="btnSecondary btnSm" id="rdmApkRemCopyBtn">Copy Text</button>
@@ -805,7 +1175,9 @@ export function openApkToolSheet(toolId) {
         overlay.querySelectorAll('[data-rl]').forEach(b => b.onclick = () => {
           uiState.remLang = b.dataset.rl;
           overlay.querySelectorAll('[data-rl]').forEach(x => x.classList.toggle('is-on', x.dataset.rl === uiState.remLang));
-          overlay.querySelector('#rdmApkRemPre').textContent = getMsg();
+          const pre = overlay.querySelector('#rdmApkRemPre');
+          pre.textContent = getMsg();
+          pre.classList.toggle('is-hindi', uiState.remLang === 'HN');
         });
         overlay.querySelector('#rdmApkRemWaBtn').onclick = () => openExternalUrl(`https://wa.me/?text=${encodeURIComponent(getMsg())}`);
         overlay.querySelector('#rdmApkRemCopyBtn').onclick = () => { navigator.clipboard?.writeText(getMsg()); showToast('Copied for WhatsApp!'); };
@@ -903,7 +1275,20 @@ export function renderApkSubtleMatchMeta(match) {
   if (!match) return '';
   const meta = match.toss ? `Toss: ${match.toss}` : (match.venue || 'Official Match');
   const fow = match.fow ? ` · FoW: ${match.fow}` : '';
-  const shareTxt = `🏏 RDM Match Update\nRDM ${match.ourScore || 'TBD'} vs ${match.opponent || 'Opponent'} ${match.oppScore || 'TBD'}\n${match.result || match.date || ''}\nrehandominatorsmahuawan.github.io`;
+  const shareTxt = [
+    '━━━━━━━━━━━━━━━━━━━━',
+    '🏏✨ *𝑹𝑫𝑴 𝑴𝒂𝒕𝒄𝒉 𝑼𝒑𝒅𝒂𝒕𝒆* ✨🏏',
+    '━━━━━━━━━━━━━━━━━━━━',
+    '',
+    `👑 *RDM* : ${match.ourScore || 'TBD'}`,
+    `🆚 *${match.opponent || 'Opponent'}* : ${match.oppScore || 'TBD'}`,
+    '',
+    `🏆 *${match.result || match.date || 'Official Match'}*`,
+    match.venue ? `📍 ${match.venue}` : '',
+    '',
+    '🌐 rehandominatorsmahuawan.github.io',
+    '━━━━━━━━━━━━━━━━━━━━'
+  ].filter(Boolean).join('\n');
   const mid = escHtml(match._docId || match.id || '');
   return `
     <div class="rdmApkSubtleMatch">
