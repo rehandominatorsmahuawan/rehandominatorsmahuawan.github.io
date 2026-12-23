@@ -26,6 +26,7 @@ import {
   renderApkChallengeContactCard,
   renderApkDrawerQuickSection,
   renderApkMatchToolsBar,
+  renderApkPlayerSelfCard,
   renderApkProfileExtras,
   renderApkSubtleMatchMeta
 } from './ui/apple-suite.js';
@@ -2073,6 +2074,8 @@ function renderPlayerPortalScreen() {
           </div>
         ` : ''}
       </section>
+
+      ${renderApkPlayerSelfCard(player)}
 
       <section class="surfaceCard">
         <div class="rdmQrProfileBox">

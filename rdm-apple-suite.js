@@ -66,6 +66,7 @@
   function notify(msg) { if (typeof window.toast === 'function') window.toast(msg); }
   function isAdm() {
     try {
+      if (typeof window.rdmAdmin === 'function' && window.rdmAdmin()) return true;
       if (typeof window.isAdmin === 'function' && window.isAdmin()) return true;
       if (window.__rdmUrlKeyRole === 'admin' && typeof window.rdmIsAdminUnlocked === 'function' && window.rdmIsAdminUnlocked()) return true;
       return false;
@@ -661,9 +662,25 @@
         const c = ch.charCodeAt(0);
         return String.fromCodePoint(c >= 97 ? 0x1D656 + (c - 97) : 0x1D63C + (c - 65));
       });
+      const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      const fmtFullDate = d => `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+      const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const nextSun = new Date(today);
+      const addDays = (7 - today.getDay()) % 7 || 7;
+      nextSun.setDate(today.getDate() + addDays);
+
+      let selectedDate = new Date(nextSun);
+      let viewYear = selectedDate.getFullYear();
+      let viewMonth = selectedDate.getMonth();
+      let calOpen = false;
+
       const buildMsg = () => {
         const team = (body.querySelector('#rdmChTeam')?.value || '').trim() || 'Royal Strikers XI';
-        const date = (body.querySelector('#rdmChDate')?.value || '').trim() || 'Upcoming Weekend';
+        const date = fmtFullDate(selectedDate);
         const fmt = (body.querySelector('#rdmChOv')?.value || '').trim() || 'T-10 Match';
         const ven = (body.querySelector('#rdmChVen')?.value || '').trim() || 'Mahuawan Cricket Ground';
         return [
@@ -687,16 +704,96 @@
           '🏏 𝑳𝒆𝒕 𝒕𝒉𝒆 𝒈𝒂𝒎𝒆 𝒃𝒆𝒈𝒊𝒏! 👑'
         ].join('\n');
       };
+
       body.innerHTML = `<div class="rdmAppleCard">
         <p class="rdmAppleMuted">Schedule a friendly match or tournament invite directly with Captain Rehan Akhtar on WhatsApp.</p>
         <div class="rdmAppleGrid2">
           <label class="rdmAppleField">Team Name<input id="rdmChTeam" placeholder="e.g. Royal Strikers XI"></label>
-          <label class="rdmAppleField">Preferred Date<input id="rdmChDate" placeholder="e.g. Sunday, 27 December 2026"></label>
+          <div class="rdmAppleField">
+            <span>Preferred Date</span>
+            <button type="button" class="rdmDateTrigger" id="rdmChDateBtn" aria-expanded="false">
+              <span class="rdmDateTrigLeft">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="4"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span id="rdmChDateText">${esc(fmtFullDate(selectedDate))}</span>
+              </span>
+              <svg class="rdmDateChev" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+          </div>
+          <div class="rdmIosCalPop" id="rdmChCalPop" hidden></div>
           <label class="rdmAppleField">Format / Overs<input id="rdmChOv" placeholder="e.g. T-10 Match"></label>
           <label class="rdmAppleField">Venue / Village<input id="rdmChVen" placeholder="e.g. Mahuawan Cricket Ground"></label>
         </div>
         <button type="button" class="primary wide" id="rdmChGoBtn">Send on WhatsApp</button>
       </div>`;
+
+      const dateBtn = body.querySelector('#rdmChDateBtn');
+      const dateText = body.querySelector('#rdmChDateText');
+      const calPop = body.querySelector('#rdmChCalPop');
+
+      const paintCalendar = () => {
+        const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+        const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+        const cells = [];
+        for (let i = 0; i < firstDay; i++) cells.push('<span class="rdmCalEmpty"></span>');
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dt = new Date(viewYear, viewMonth, d);
+          const isPast = dt < today;
+          const isSel = sameDay(dt, selectedDate);
+          const isToday = sameDay(dt, today);
+          cells.push(`<button type="button" class="rdmCalDay${isSel ? ' is-sel' : ''}${isToday ? ' is-today' : ''}${isPast ? ' is-past' : ''}" data-cday="${d}" ${isPast ? 'disabled' : ''}>${d}</button>`);
+        }
+        calPop.innerHTML = `
+          <div class="rdmCalHead">
+            <button type="button" class="rdmCalNav" data-cmov="-1" aria-label="Previous month">‹</button>
+            <strong>${MONTHS[viewMonth]} ${viewYear}</strong>
+            <button type="button" class="rdmCalNav" data-cmov="1" aria-label="Next month">›</button>
+          </div>
+          <div class="rdmCalQuick">
+            <button type="button" data-cq="tomorrow">Tomorrow</button>
+            <button type="button" data-cq="sun">This Sunday</button>
+            <button type="button" data-cq="nextsun">Next Sunday</button>
+          </div>
+          <div class="rdmCalWeek"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+          <div class="rdmCalGrid">${cells.join('')}</div>
+        `;
+        calPop.querySelectorAll('[data-cmov]').forEach(b => b.onclick = () => {
+          viewMonth += Number(b.dataset.cmov);
+          if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+          if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+          paintCalendar();
+        });
+        calPop.querySelectorAll('[data-cq]').forEach(b => b.onclick = () => {
+          const pick = new Date(today);
+          if (b.dataset.cq === 'tomorrow') pick.setDate(today.getDate() + 1);
+          else if (b.dataset.cq === 'sun') pick.setDate(today.getDate() + ((7 - today.getDay()) % 7 || 7));
+          else if (b.dataset.cq === 'nextsun') pick.setDate(today.getDate() + ((7 - today.getDay()) % 7 || 7) + 7);
+          selectedDate = pick;
+          viewYear = pick.getFullYear();
+          viewMonth = pick.getMonth();
+          dateText.textContent = fmtFullDate(selectedDate);
+          calOpen = false;
+          calPop.hidden = true;
+          dateBtn.setAttribute('aria-expanded', 'false');
+          dateBtn.classList.remove('is-open');
+        });
+        calPop.querySelectorAll('[data-cday]').forEach(b => b.onclick = () => {
+          selectedDate = new Date(viewYear, viewMonth, Number(b.dataset.cday));
+          dateText.textContent = fmtFullDate(selectedDate);
+          calOpen = false;
+          calPop.hidden = true;
+          dateBtn.setAttribute('aria-expanded', 'false');
+          dateBtn.classList.remove('is-open');
+        });
+      };
+
+      dateBtn.onclick = () => {
+        calOpen = !calOpen;
+        calPop.hidden = !calOpen;
+        dateBtn.setAttribute('aria-expanded', String(calOpen));
+        dateBtn.classList.toggle('is-open', calOpen);
+        if (calOpen) paintCalendar();
+      };
+
       body.querySelector('#rdmChGoBtn').onclick = () => {
         const a = document.createElement('a');
         a.href = `https://wa.me/918521254605?text=${encodeURIComponent(buildMsg())}`;
@@ -914,11 +1011,49 @@
     });
   }
 
+  // 5) Logged-in Player's Own Profile extras (#profileBody) — strictly self read-only details
+  function enhancePlayerPortalProfile() {
+    const pb = document.getElementById('profileBody');
+    if (!pb || pb.querySelector('#rdmPlayerUnlockForm') || pb.querySelector('#rdmPlayerSelfCard')) return;
+    const extras = pb.querySelector('.playerPortalExtras');
+    if (!extras) return;
+    const p = (typeof window.rdmPlayer === 'function' && window.rdmPlayer()) ||
+      (typeof window.currentPlayer === 'function' && window.currentPlayer()) ||
+      null;
+    if (!p || !p.id) return;
+    const s = getData();
+    const sessions = Number(s.attendance?.[p.id] || 0);
+    const kit = s.kits?.[p.id] || { size: 'M / L', status: 'Issued' };
+    const st = pStat(p.id);
+    const vals = st.last5 ? st.last5.split(/[\s,|/]+/).map(x => parseInt(x, 10) || 0).slice(-5) : [];
+    const mx = vals.length ? Math.max(...vals, 10) : 10;
+
+    const card = document.createElement('section');
+    card.id = 'rdmPlayerSelfCard';
+    card.className = 'playerPortalCard rdmPlayerSelfCard';
+    card.innerHTML = `
+      <div class="rdmAdminOpsHead">
+        <span>My Team Details</span>
+        <strong>Attendance, Kit &amp; Digital Pass</strong>
+      </div>
+      <div class="rdmPlayerSelfGrid">
+        <div class="rdmPlayerSelfItem"><span>Attendance</span><strong>${sessions} Sessions</strong></div>
+        <div class="rdmPlayerSelfItem"><span>Jersey Size</span><strong>${esc(kit.size || 'M / L')}</strong></div>
+        <div class="rdmPlayerSelfItem"><span>Kit Status</span><strong>${esc(kit.status || 'Issued')}</strong></div>
+      </div>
+      ${vals.length ? `<div class="rdmMiniFormChart"><span class="rdmMiniChartLbl">Recent Form</span><div class="rdmMiniBars">${vals.map(v => `<div class="rdmMiniBarCol"><div class="rdmMiniBarFill" style="height:${Math.max(12, Math.round((v / mx) * 100))}%"></div><small>${v}</small></div>`).join('')}</div></div>` : ''}
+      <button type="button" class="primary wide" id="rdmPortalWalletBtn" style="margin-top:12px;">Download Wallet ID Pass PNG</button>
+    `;
+    extras.appendChild(card);
+    card.querySelector('#rdmPortalWalletBtn')?.addEventListener('click', () => downloadApplePlayerCard(p.id));
+  }
+
   function syncRoleAwareUI() {
     mountMatchCentreTools();
     mountContactChallengeBtn();
     mountAdminOpsCard();
     syncDrawerQuickLinks();
+    enhancePlayerPortalProfile();
   }
 
   function init() {
@@ -952,6 +1087,10 @@
     const pb = document.getElementById('publicProfileBody');
     if (pb && typeof MutationObserver === 'function') {
       new MutationObserver(() => enhanceOpenProfile()).observe(pb, { childList: true });
+    }
+    const selfPb = document.getElementById('profileBody');
+    if (selfPb && typeof MutationObserver === 'function') {
+      new MutationObserver(() => enhancePlayerPortalProfile()).observe(selfPb, { childList: true });
     }
     const ab = document.getElementById('adminBody');
     if (ab && typeof MutationObserver === 'function') {

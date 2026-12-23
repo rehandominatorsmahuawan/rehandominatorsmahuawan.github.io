@@ -513,6 +513,21 @@ export function openApkToolSheet(toolId) {
 
   if (toolId === 'challenge') {
     // EXACT requested Unicode message format — NO preview box, NO Copy Text button
+    const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const fmtFullDate = d => `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+    const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const nextSun = new Date(today);
+    nextSun.setDate(today.getDate() + ((7 - today.getDay()) % 7 || 7));
+
+    let selectedDate = new Date(nextSun);
+    let viewYear = selectedDate.getFullYear();
+    let viewMonth = selectedDate.getMonth();
+    let calOpen = false;
+
     openCustomSheet({
       title: titles[toolId],
       subtitle: 'Send a friendly match challenge to Captain Rehan Akhtar',
@@ -520,7 +535,17 @@ export function openApkToolSheet(toolId) {
         <div class="rdmApkStack">
           <div class="rdmApkGrid2">
             <label class="rdmApkField">Team Name<input id="rdmApkChTeam" class="rdmApkInput" placeholder="e.g. Royal Strikers XI"></label>
-            <label class="rdmApkField">Preferred Date<input id="rdmApkChDate" class="rdmApkInput" placeholder="e.g. Sunday, 27 December 2026"></label>
+            <div class="rdmApkField">
+              <span>Preferred Date</span>
+              <button type="button" class="rdmDateTrigger" id="rdmApkChDateBtn" aria-expanded="false">
+                <span class="rdmDateTrigLeft">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="4"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  <span id="rdmApkChDateText">${escHtml(fmtFullDate(selectedDate))}</span>
+                </span>
+                <svg class="rdmDateChev" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+            </div>
+            <div class="rdmIosCalPop" id="rdmApkChCalPop" hidden></div>
             <label class="rdmApkField">Format / Overs<input id="rdmApkChOv" class="rdmApkInput" placeholder="e.g. T-10 Match"></label>
             <label class="rdmApkField">Venue / Village<input id="rdmApkChVen" class="rdmApkInput" placeholder="e.g. Mahuawan Cricket Ground"></label>
           </div>
@@ -528,9 +553,84 @@ export function openApkToolSheet(toolId) {
         </div>
       `,
       onReady: overlay => {
+        const dateBtn = overlay.querySelector('#rdmApkChDateBtn');
+        const dateText = overlay.querySelector('#rdmApkChDateText');
+        const calPop = overlay.querySelector('#rdmApkChCalPop');
+
+        const closeCal = () => {
+          calOpen = false;
+          calPop.hidden = true;
+          dateBtn.setAttribute('aria-expanded', 'false');
+          dateBtn.classList.remove('is-open');
+        };
+
+        const paintCalendar = () => {
+          const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+          const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+          const cells = [];
+          for (let i = 0; i < firstDay; i++) cells.push('<span class="rdmCalEmpty"></span>');
+          for (let d = 1; d <= daysInMonth; d++) {
+            const dt = new Date(viewYear, viewMonth, d);
+            const isPast = dt < today;
+            const isSel = sameDay(dt, selectedDate);
+            const isToday = sameDay(dt, today);
+            cells.push(`<button type="button" class="rdmCalDay${isSel ? ' is-sel' : ''}${isToday ? ' is-today' : ''}${isPast ? ' is-past' : ''}" data-cday="${d}" ${isPast ? 'disabled' : ''}>${d}</button>`);
+          }
+          calPop.innerHTML = `
+            <div class="rdmCalHead">
+              <button type="button" class="rdmCalNav" data-cmov="-1" aria-label="Previous month">‹</button>
+              <strong>${MONTHS[viewMonth]} ${viewYear}</strong>
+              <button type="button" class="rdmCalNav" data-cmov="1" aria-label="Next month">›</button>
+            </div>
+            <div class="rdmCalQuick">
+              <button type="button" data-cq="tomorrow">Tomorrow</button>
+              <button type="button" data-cq="sun">This Sunday</button>
+              <button type="button" data-cq="nextsun">Next Sunday</button>
+            </div>
+            <div class="rdmCalWeek"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+            <div class="rdmCalGrid">${cells.join('')}</div>
+          `;
+          calPop.querySelectorAll('[data-cmov]').forEach(b => {
+            b.onclick = () => {
+              viewMonth += Number(b.dataset.cmov);
+              if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+              if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+              paintCalendar();
+            };
+          });
+          calPop.querySelectorAll('[data-cq]').forEach(b => {
+            b.onclick = () => {
+              const pick = new Date(today);
+              if (b.dataset.cq === 'tomorrow') pick.setDate(today.getDate() + 1);
+              else if (b.dataset.cq === 'sun') pick.setDate(today.getDate() + ((7 - today.getDay()) % 7 || 7));
+              else if (b.dataset.cq === 'nextsun') pick.setDate(today.getDate() + ((7 - today.getDay()) % 7 || 7) + 7);
+              selectedDate = pick;
+              viewYear = pick.getFullYear();
+              viewMonth = pick.getMonth();
+              dateText.textContent = fmtFullDate(selectedDate);
+              closeCal();
+            };
+          });
+          calPop.querySelectorAll('[data-cday]').forEach(b => {
+            b.onclick = () => {
+              selectedDate = new Date(viewYear, viewMonth, Number(b.dataset.cday));
+              dateText.textContent = fmtFullDate(selectedDate);
+              closeCal();
+            };
+          });
+        };
+
+        dateBtn.onclick = () => {
+          calOpen = !calOpen;
+          calPop.hidden = !calOpen;
+          dateBtn.setAttribute('aria-expanded', String(calOpen));
+          dateBtn.classList.toggle('is-open', calOpen);
+          if (calOpen) paintCalendar();
+        };
+
         overlay.querySelector('#rdmApkChSendBtn').onclick = () => {
           const team = (overlay.querySelector('#rdmApkChTeam').value || '').trim() || 'Royal Strikers XI';
-          const date = (overlay.querySelector('#rdmApkChDate').value || '').trim() || 'Upcoming Weekend';
+          const date = fmtFullDate(selectedDate);
           const fmt = (overlay.querySelector('#rdmApkChOv').value || '').trim() || 'T-10 Match';
           const ven = (overlay.querySelector('#rdmApkChVen').value || '').trim() || 'Mahuawan Cricket Ground';
           const msg = [
@@ -834,6 +934,25 @@ export function renderApkSubtleMatchMeta(match) {
   `;
 }
 
+export function renderApkPlayerSelfCard(player) {
+  if (!player) return '';
+  const s = getData();
+  const sessions = Number(s.attendance?.[player.id] || 0);
+  const kit = s.kits?.[player.id] || { size: 'M / L', status: 'Issued' };
+  return `
+    <section class="surfaceCard">
+      <span class="sectionKicker">My Team Details</span>
+      <h2 class="sectionTitle is-sub" style="margin-bottom:10px;">Attendance &amp; Kit Info</h2>
+      <div class="rdmApkSelfGrid">
+        <div class="rdmApkSelfItem"><span>Attendance</span><strong>${sessions} Sessions</strong></div>
+        <div class="rdmApkSelfItem"><span>Jersey Size</span><strong>${escHtml(kit.size || 'M / L')}</strong></div>
+        <div class="rdmApkSelfItem"><span>Kit Status</span><strong>${escHtml(kit.status || 'Issued')}</strong></div>
+      </div>
+      <button type="button" class="btnSecondary btnSm btnFull" style="margin-top:10px;" data-apk-wallet-pass="${escHtml(player.id)}">Download Wallet ID Pass PNG</button>
+    </section>
+  `;
+}
+
 export function bindApkAppleSuite({ root, navigateTo, openPlayerDetail, closeDrawer }) {
   if (!root) return;
   root.querySelector('#btnOpenSpotlight')?.addEventListener('click', () => openApkSpotlight({ navigateTo, openPlayerDetail }));
@@ -842,6 +961,9 @@ export function bindApkAppleSuite({ root, navigateTo, openPlayerDetail, closeDra
       closeDrawer?.();
       openApkToolSheet(btn.dataset.apkTool);
     });
+  });
+  root.querySelectorAll('[data-apk-wallet-pass]').forEach(btn => {
+    btn.addEventListener('click', () => downloadAppleWalletPlayerCard(btn.dataset.apkWalletPass));
   });
   root.querySelectorAll('[data-apk-share-match]').forEach(btn => {
     btn.addEventListener('click', e => {

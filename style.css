@@ -12086,6 +12086,243 @@ html:not([data-rdm-portal="admin"]):not([data-rdm-portal="player"]) .mobileMenuB
   }
 }
 
+/* ==================== PREMIUM iOS DATE PICKER ==================== */
+.rdmDateTrigger {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 14px;
+  border: 0.5px solid var(--line-strong);
+  background: var(--ios-track);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.16s var(--ios-ease), box-shadow 0.16s var(--ios-ease), background-color 0.16s var(--ios-ease);
+}
+
+.rdmDateTrigger.is-open,
+.rdmDateTrigger:focus-visible {
+  outline: none;
+  background: var(--surface);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.rdmDateTrigLeft {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.rdmDateTrigLeft svg {
+  flex-shrink: 0;
+  color: var(--accent-text, var(--accent));
+}
+
+.rdmDateTrigLeft > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rdmDateChev {
+  flex-shrink: 0;
+  color: var(--muted);
+  transition: transform 0.2s var(--ios-ease);
+}
+
+.rdmDateTrigger.is-open .rdmDateChev {
+  transform: rotate(180deg);
+}
+
+.rdmIosCalPop {
+  grid-column: 1 / -1;
+  padding: 14px;
+  border-radius: 20px;
+  border: 0.5px solid var(--line-strong);
+  background: var(--ios-sheet-glass);
+  backdrop-filter: saturate(185%) blur(24px);
+  -webkit-backdrop-filter: saturate(185%) blur(24px);
+  box-shadow: var(--ios-ambient), var(--ios-rim);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: rdmCalFadeIn 0.18s var(--ios-ease);
+}
+
+.rdmIosCalPop[hidden] {
+  display: none !important;
+}
+
+@keyframes rdmCalFadeIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.rdmCalHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rdmCalHead strong {
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.rdmCalNav {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 0.5px solid var(--line-strong);
+  background: var(--ios-track);
+  color: var(--ink);
+  font-size: 1.15rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.14s var(--ios-ease), background-color 0.14s var(--ios-ease);
+}
+
+.rdmCalNav:active {
+  transform: scale(0.9);
+}
+
+.rdmCalQuick {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.rdmCalQuick button {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 0.5px solid var(--line);
+  background: var(--ios-track);
+  color: var(--ink-2);
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.14s var(--ios-ease), color 0.14s var(--ios-ease), border-color 0.14s var(--ios-ease);
+}
+
+.rdmCalQuick button:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text, var(--accent));
+}
+
+.rdmCalWeek {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 2px 0;
+}
+
+.rdmCalGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.rdmCalEmpty {
+  height: 36px;
+}
+
+.rdmCalDay {
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s var(--ios-ease), background-color 0.14s var(--ios-ease), color 0.14s var(--ios-ease);
+}
+
+.rdmCalDay:hover:not(:disabled) {
+  background: var(--ios-track);
+}
+
+.rdmCalDay:active:not(:disabled) {
+  transform: scale(0.88);
+}
+
+.rdmCalDay.is-today:not(.is-sel) {
+  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--accent-text, var(--accent));
+}
+
+.rdmCalDay.is-sel {
+  background: var(--accent);
+  color: #FFFFFF;
+  font-weight: 700;
+  box-shadow: 0 4px 12px -4px var(--accent-glow);
+}
+
+.rdmCalDay.is-past {
+  color: var(--muted);
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+/* ==================== PLAYER PORTAL SELF DETAILS CARD ==================== */
+.rdmPlayerSelfGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.rdmPlayerSelfItem {
+  padding: 11px 10px;
+  border-radius: 14px;
+  border: 0.5px solid var(--line);
+  background: var(--ios-track, var(--surface-alt));
+  text-align: center;
+}
+
+.rdmPlayerSelfItem span {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.rdmPlayerSelfItem strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+
+
 
 
 
