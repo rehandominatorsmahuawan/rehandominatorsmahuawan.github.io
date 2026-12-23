@@ -22,6 +22,7 @@ import { bindApkSuiteEvents, renderApkAnalyticsSuite, renderApkMatchdaySuite } f
 import {
   bindApkAppleSuite,
   downloadAppleWalletPlayerCard,
+  editOwnKitSize,
   renderApkAdminOpsCard,
   renderApkChallengeContactCard,
   renderApkDrawerQuickSection,
@@ -3167,6 +3168,12 @@ function bindPlayerPortalEvents() {
         },
         onPermissionDenied: () => openPlayerPortalAuthPrompt(player)
       });
+    });
+  });
+
+  q('btnPortalEditKitSize')?.addEventListener('click', () => {
+    requireEditPin(() => {
+      editOwnKitSize(player, () => renderApp());
     });
   });
 

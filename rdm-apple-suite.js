@@ -416,25 +416,15 @@
       }
     });
 
-    // Public tools always searchable
+    // Public tools always searchable; Admin Tools live strictly inside Admin Portal
     const tools = [
       ['calc', 'RRR & Chase Calculator', 'Match Centre tool · required run rate'],
       ['poster', 'Match Result Poster PNG', 'Apple Sports 1080×1350 card'],
       ['challenge', 'Challenge RDM', 'Book a friendly match with Captain']
     ];
-    // Private team/admin tools only searchable by authenticated Admin
-    if (isAdm()) {
-      tools.push(
-        ['ledger', 'Match Fee & Expense Tracker', 'Admin · team fund ledger'],
-        ['attendance', 'Attendance Tracker', 'Admin · practice & matchday streak'],
-        ['reminder', 'WhatsApp Match Reminder', 'Admin · Hinglish / EN message'],
-        ['kits', 'Jersey & Kit Size Sheet', 'Admin · player sizes & status'],
-        ['scouting', 'Opponent Scouting Notes', 'Admin · matchday strategy']
-      );
-    }
     tools.forEach(([tid, title, sub]) => {
       if (!q || title.toLowerCase().includes(q) || sub.toLowerCase().includes(q)) {
-        items.push({ kind: ADMIN_ONLY_TOOLS.has(tid) ? 'Admin' : 'Tool', title, sub, run: () => openToolScreen(tid) });
+        items.push({ kind: 'Tool', title, sub, run: () => openToolScreen(tid) });
       }
     });
 
@@ -867,34 +857,25 @@
     card.querySelectorAll('[data-admintool]').forEach(b => b.onclick = () => openToolScreen(b.dataset.admintool));
   }
 
-  // 4) Clean Mobile Drawer Quick Section (kept OUT of pinned .rdmDrawerFoot!)
+  // 4) Clean Mobile Drawer Quick Section (kept OUT of pinned .rdmDrawerFoot! Public tools ONLY — Admin Tools stay inside Admin Portal)
   function syncDrawerQuickLinks() {
     const nav = document.getElementById('nav');
     const foot = nav?.querySelector('.rdmDrawerFoot');
     if (!nav || !foot) return;
 
-    const adm = isAdm();
-    const stateKey = adm ? 'admin' : 'public';
     let wrap = document.getElementById('rdmDrawerQuickWrap');
-    if (wrap && wrap.dataset.authState === stateKey) return;
+    if (wrap && wrap.dataset.authState === 'public-only') return;
     if (wrap) wrap.remove();
 
     wrap = document.createElement('div');
     wrap.id = 'rdmDrawerQuickWrap';
     wrap.className = 'rdmDrawerQuickSection';
-    wrap.dataset.authState = stateKey;
+    wrap.dataset.authState = 'public-only';
 
     const pubLinks = [
       ['calc', 'RRR Calculator'],
       ['poster', 'Match Poster PNG'],
       ['challenge', 'Challenge RDM']
-    ];
-    const admLinks = [
-      ['ledger', 'Fee Ledger'],
-      ['attendance', 'Attendance'],
-      ['kits', 'Kit Sizes'],
-      ['scouting', 'Scouting Notes'],
-      ['reminder', 'WA Reminder']
     ];
 
     const renderRow = ([id, lbl]) =>
@@ -903,7 +884,6 @@
     wrap.innerHTML = `
       <span class="rdmDrawerGroupTitle">Quick Tools</span>
       ${pubLinks.map(renderRow).join('')}
-      ${adm ? `<span class="rdmDrawerGroupTitle is-admin">Admin Tools</span>${admLinks.map(renderRow).join('')}` : ''}
     `;
     nav.insertBefore(wrap, foot);
     wrap.querySelectorAll('[data-dtool]').forEach(b => b.onclick = () => openToolScreen(b.dataset.dtool));
@@ -1032,19 +1012,44 @@
     card.id = 'rdmPlayerSelfCard';
     card.className = 'playerPortalCard rdmPlayerSelfCard';
     card.innerHTML = `
-      <div class="rdmAdminOpsHead">
-        <span>My Team Details</span>
-        <strong>Attendance, Kit &amp; Digital Pass</strong>
+      <div class="rdmPlayerSelfHead">
+        <div class="rdmAdminOpsHead">
+          <span>My Team Details</span>
+          <strong>Attendance, Kit &amp; Digital Pass</strong>
+        </div>
+        <button type="button" class="tinyBtn" id="rdmPortalEditSizeBtn">Edit Size</button>
       </div>
       <div class="rdmPlayerSelfGrid">
         <div class="rdmPlayerSelfItem"><span>Attendance</span><strong>${sessions} Sessions</strong></div>
-        <div class="rdmPlayerSelfItem"><span>Jersey Size</span><strong>${esc(kit.size || 'M / L')}</strong></div>
+        <div class="rdmPlayerSelfItem"><span>Jersey Size</span><strong id="rdmPortalKitSizeVal">${esc(kit.size || 'M / L')}</strong></div>
         <div class="rdmPlayerSelfItem"><span>Kit Status</span><strong>${esc(kit.status || 'Issued')}</strong></div>
       </div>
+      <p class="rdmPlayerSelfNote">Attendance and Kit Status are view-only and updated by Admin in the Admin Portal.</p>
       ${vals.length ? `<div class="rdmMiniFormChart"><span class="rdmMiniChartLbl">Recent Form</span><div class="rdmMiniBars">${vals.map(v => `<div class="rdmMiniBarCol"><div class="rdmMiniBarFill" style="height:${Math.max(12, Math.round((v / mx) * 100))}%"></div><small>${v}</small></div>`).join('')}</div></div>` : ''}
       <button type="button" class="primary wide" id="rdmPortalWalletBtn" style="margin-top:12px;">Download Wallet ID Pass PNG</button>
     `;
     extras.appendChild(card);
+    card.querySelector('#rdmPortalEditSizeBtn')?.addEventListener('click', () => {
+      const openSizeModal = () => {
+        const latest = getData();
+        const cur = latest.kits?.[p.id] || { size: 'M / L', status: 'Issued' };
+        window.rdmUnifiedModal?.('My Jersey Size', [
+          { name: 'size', label: 'Jersey Size (S / M / L / XL / XXL)', type: 'text', value: cur.size || 'M / L' }
+        ], async d => {
+          latest.kits = latest.kits || {};
+          latest.kits[p.id] = { size: String(d.size || cur.size || 'M / L').trim(), status: cur.status || 'Issued' };
+          saveStore(latest);
+          const el = card.querySelector('#rdmPortalKitSizeVal');
+          if (el) el.textContent = latest.kits[p.id].size;
+          notify('Jersey size updated');
+        });
+      };
+      if (window.rdmHasPlayerEditPin?.(p.id) && !window.rdmIsPlayerEditPinUnlocked?.(p.id)) {
+        window.rdmOpenPlayerPinUnlockModal?.(p.id, openSizeModal);
+      } else {
+        openSizeModal();
+      }
+    });
     card.querySelector('#rdmPortalWalletBtn')?.addEventListener('click', () => downloadApplePlayerCard(p.id));
   }
 

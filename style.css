@@ -12321,6 +12321,20 @@ html:not([data-rdm-portal="admin"]):not([data-rdm-portal="player"]) .mobileMenuB
   font-variant-numeric: tabular-nums;
 }
 
+.rdmPlayerSelfHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rdmPlayerSelfNote {
+  margin: 9px 0 0;
+  font-size: 0.73rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
 
 
 

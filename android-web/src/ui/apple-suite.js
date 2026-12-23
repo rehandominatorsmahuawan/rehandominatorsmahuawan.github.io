@@ -347,18 +347,9 @@ export function openApkSpotlight({ navigateTo, openPlayerDetail }) {
       ['poster', 'Match Result Poster PNG', 'Apple Sports 1080×1350 card'],
       ['challenge', 'Challenge RDM', 'Book a friendly match with Captain']
     ];
-    if (adm) {
-      tools.push(
-        ['ledger', 'Match Fee & Expense Tracker', 'Admin · team fund ledger'],
-        ['attendance', 'Attendance Tracker', 'Admin · practice & matchday count'],
-        ['kits', 'Jersey & Kit Size Sheet', 'Admin · player sizes & status'],
-        ['scouting', 'Opponent Scouting Notes', 'Admin · matchday strategy'],
-        ['reminder', 'WhatsApp Match Reminder', 'Admin · Hinglish / EN message']
-      );
-    }
     tools.forEach(([tid, title, sub]) => {
       if (!q || title.toLowerCase().includes(q) || sub.toLowerCase().includes(q)) {
-        items.push({ kind: ADMIN_ONLY_TOOLS.has(tid) ? 'Admin' : 'Tool', title, sub, run: () => openApkToolSheet(tid) });
+        items.push({ kind: 'Tool', title, sub, run: () => openApkToolSheet(tid) });
       }
     });
 
@@ -825,21 +816,12 @@ export function openApkToolSheet(toolId) {
 
 // ---------- UI SNIPPET RENDERERS ----------
 export function renderApkDrawerQuickSection() {
-  const adm = isVerifiedAdmin();
   const row = (id, lbl) => `<button type="button" class="drawerNavBtn" data-apk-tool="${id}"><span class="drawerNavLeft"><span>${escHtml(lbl)}</span></span><span aria-hidden="true">›</span></button>`;
   return `
     <div class="drawerGroupLabel" style="margin-top:12px;">Quick Tools</div>
     ${row('calc', 'RRR Calculator')}
     ${row('poster', 'Match Poster PNG')}
     ${row('challenge', 'Challenge RDM')}
-    ${adm ? `
-      <div class="drawerGroupLabel" style="margin-top:12px;">Admin Tools</div>
-      ${row('ledger', 'Fee Ledger')}
-      ${row('attendance', 'Attendance')}
-      ${row('kits', 'Kit Sizes')}
-      ${row('scouting', 'Scouting Notes')}
-      ${row('reminder', 'WA Reminder')}
-    ` : ''}
   `;
 }
 
@@ -934,6 +916,26 @@ export function renderApkSubtleMatchMeta(match) {
   `;
 }
 
+export function editOwnKitSize(player, onDone) {
+  if (!player?.id) return;
+  const s = getData();
+  const cur = s.kits?.[player.id] || { size: 'M / L', status: 'Issued' };
+  openFormSheet({
+    title: 'My Jersey Size',
+    subtitle: 'Attendance and Kit Status are managed by Admin only.',
+    fields: [
+      { name: 'size', label: 'Jersey Size (S / M / L / XL / XXL)', type: 'text', value: cur.size || 'M / L', required: true }
+    ],
+    onSubmit: async d => {
+      s.kits = s.kits || {};
+      s.kits[player.id] = { size: (d.size || cur.size || 'M / L').trim(), status: cur.status || 'Issued' };
+      saveStore(s);
+      showToast('Jersey size updated');
+      onDone?.();
+    }
+  });
+}
+
 export function renderApkPlayerSelfCard(player) {
   if (!player) return '';
   const s = getData();
@@ -941,13 +943,19 @@ export function renderApkPlayerSelfCard(player) {
   const kit = s.kits?.[player.id] || { size: 'M / L', status: 'Issued' };
   return `
     <section class="surfaceCard">
-      <span class="sectionKicker">My Team Details</span>
-      <h2 class="sectionTitle is-sub" style="margin-bottom:10px;">Attendance &amp; Kit Info</h2>
+      <div class="rdmApkSelfHead">
+        <div>
+          <span class="sectionKicker">My Team Details</span>
+          <h2 class="sectionTitle is-sub">Attendance &amp; Kit Info</h2>
+        </div>
+        <button type="button" class="btnSecondary btnSm" id="btnPortalEditKitSize">Edit Size</button>
+      </div>
       <div class="rdmApkSelfGrid">
         <div class="rdmApkSelfItem"><span>Attendance</span><strong>${sessions} Sessions</strong></div>
         <div class="rdmApkSelfItem"><span>Jersey Size</span><strong>${escHtml(kit.size || 'M / L')}</strong></div>
         <div class="rdmApkSelfItem"><span>Kit Status</span><strong>${escHtml(kit.status || 'Issued')}</strong></div>
       </div>
+      <p class="rdmApkSelfNote">Attendance and Kit Status are view-only and updated by Admin in the Admin Portal.</p>
       <button type="button" class="btnSecondary btnSm btnFull" style="margin-top:10px;" data-apk-wallet-pass="${escHtml(player.id)}">Download Wallet ID Pass PNG</button>
     </section>
   `;
