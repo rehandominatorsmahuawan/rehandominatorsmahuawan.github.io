@@ -77,6 +77,57 @@
   src: url("assets/fonts/jetbrains-mono-latin-700-normal.woff2") format("woff2");
 }
 
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("assets/fonts/barlow-condensed-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("assets/fonts/barlow-condensed-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("assets/fonts/barlow-condensed-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("assets/fonts/barlow-condensed-latin-800-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Oswald";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("assets/fonts/oswald-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Oswald";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("assets/fonts/oswald-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Oswald";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("assets/fonts/oswald-latin-700-normal.woff2") format("woff2");
+}
+
 :root,
 [data-rdm-theme="light"] {
   color-scheme: light;
@@ -7236,6 +7287,9 @@ body:has(#profile.active) .footerLinks {
 .dialog h2 {
   font-size: 1.48rem;
   margin-bottom: 14px;
+}
+
+.modal:not(.rdmFsModal) .dialog h2 {
   padding-right: 54px;
 }
 
@@ -7252,7 +7306,7 @@ body:has(#profile.active) .footerLinks {
 .matchPosterCard,
 .sharePlayerPreview,
 .installGuideHead {
-  padding-right: 60px;
+  padding-right: 0;
 }
 
 .proTitle h2 {
@@ -7376,20 +7430,64 @@ body:has(#profile.active) .footerLinks {
   border: 0;
 }
 
+#cropModal {
+  z-index: 2400 !important;
+}
+
+#cropModal .close {
+  z-index: 2410 !important;
+}
+
+#cropModal > .dialog {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 72px 20px 36px !important;
+}
+
+#cropModal > .dialog h2 {
+  width: 100%;
+  max-width: 380px;
+  text-align: center;
+  padding-right: 0 !important;
+}
+
+#cropModal > .dialog label {
+  width: 100%;
+  max-width: 340px;
+  margin: 8px auto 14px;
+  text-align: left;
+}
+
+#cropModal > .dialog .primary.wide {
+  width: 100%;
+  max-width: 340px;
+}
+
 .cropStage {
   display: flex;
   justify-content: center;
+  width: 100%;
   margin: 12px 0;
 }
 
 #cropCanvas {
+  width: min(300px, 78vw);
+  height: min(300px, 78vw);
+  max-width: 320px;
+  max-height: 320px;
   border-radius: 50%;
-  border: 2px solid var(--line-strong);
+  border: 2px solid var(--accent);
+  background: var(--surface-alt);
   touch-action: none;
   cursor: grab;
+  box-shadow: var(--ios-ambient);
 }
 
 .cropHelp {
+  max-width: 340px;
   margin: 0 0 8px;
   font-size: 0.84rem;
   color: var(--muted);
@@ -10585,12 +10683,12 @@ body:has(#profile.active) .footerLinks {
 }
 
 /* Generic full-screen modal back arrow pinned cleanly top-left */
-.modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal):not(#rdmSpotlightModal):not(#publicProfileModal):not(#rdmToolFsModal) > .dialog,
-.modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal):not(#rdmSpotlightModal):not(#publicProfileModal):not(#rdmToolFsModal) > .light {
+.modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal):not(#rdmSpotlightModal):not(#publicProfileModal):not(#adminPlayerProfileModal):not(#rdmToolFsModal) > .dialog,
+.modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal):not(#rdmSpotlightModal):not(#publicProfileModal):not(#adminPlayerProfileModal):not(#rdmToolFsModal) > .light {
   padding-top: 66px !important;
 }
 
-.modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal):not(#rdmSpotlightModal):not(#publicProfileModal):not(#rdmToolFsModal) .close {
+.modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal):not(#rdmSpotlightModal):not(#publicProfileModal):not(#adminPlayerProfileModal):not(#rdmToolFsModal) .close {
   position: fixed !important;
   top: 12px !important;
   left: 12px !important;
@@ -10601,7 +10699,8 @@ body:has(#profile.active) .footerLinks {
 }
 
 /* Dedicated full-screen Player Profile with sticky mobile app top bar */
-#publicProfileModal .publicDialog {
+#publicProfileModal .publicDialog,
+#adminPlayerProfileModal .publicDialog {
   padding: 0 !important;
   overflow-y: auto !important;
   background: var(--bg, var(--surface)) !important;
@@ -10622,6 +10721,7 @@ body:has(#profile.active) .footerLinks {
 }
 
 #publicProfileModal .rdmFsNavBar > .close,
+#adminPlayerProfileModal .rdmFsNavBar > .close,
 .rdmFsBackBtn {
   position: static !important;
   inset: auto !important;
@@ -10654,14 +10754,16 @@ body:has(#profile.active) .footerLinks {
   height: 36px;
 }
 
-#publicProfileModal .rdmFsBody {
+#publicProfileModal .rdmFsBody,
+#adminPlayerProfileModal .rdmFsBody {
   width: 100%;
   max-width: 720px;
   margin: 0 auto;
-  padding: 14px 12px 32px;
+  padding: 14px 14px 36px;
 }
 
-#publicProfileModal .publicProfileCard {
+#publicProfileModal .publicProfileCard,
+#adminPlayerProfileModal .publicProfileCard {
   width: 100%;
   padding: 20px 18px 18px;
   gap: 14px;
@@ -10671,38 +10773,44 @@ body:has(#profile.active) .footerLinks {
   box-shadow: var(--shadow-sm);
 }
 
-#publicProfileModal .profileHeroBanner {
+#publicProfileModal .profileHeroBanner,
+#adminPlayerProfileModal .profileHeroBanner {
   padding-bottom: 14px;
   gap: 14px;
   align-items: center;
 }
 
-#publicProfileModal .profileStatsSummaryGrid {
+#publicProfileModal .profileStatsSummaryGrid,
+#adminPlayerProfileModal .profileStatsSummaryGrid {
   display: grid !important;
   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   gap: 8px;
   margin-top: 8px;
 }
 
-#publicProfileModal .profileStatsSummaryGrid.is-bowling {
+#publicProfileModal .profileStatsSummaryGrid.is-bowling,
+#adminPlayerProfileModal .profileStatsSummaryGrid.is-bowling {
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   margin-top: 8px;
 }
 
-#publicProfileModal .profileStatsSummaryGrid > b {
+#publicProfileModal .profileStatsSummaryGrid > b,
+#adminPlayerProfileModal .profileStatsSummaryGrid > b {
   min-width: 0;
   padding: 10px 4px;
   border-radius: 12px;
 }
 
-#publicProfileModal .rdmQrProfileBox {
+#publicProfileModal .rdmQrProfileBox,
+#adminPlayerProfileModal .rdmQrProfileBox {
   margin-top: 0;
   padding: 12px 14px;
   border-radius: 14px;
   background: var(--surface-alt);
 }
 
-#publicProfileModal .profileSocialRow {
+#publicProfileModal .profileSocialRow,
+#adminPlayerProfileModal .profileSocialRow {
   flex-wrap: nowrap !important;
   align-items: center;
   gap: 10px;
@@ -10710,18 +10818,21 @@ body:has(#profile.active) .footerLinks {
   border-radius: 12px;
 }
 
-#publicProfileModal .profileSocialMeta {
+#publicProfileModal .profileSocialMeta,
+#adminPlayerProfileModal .profileSocialMeta {
   flex: 1 1 auto;
   min-width: 0;
 }
 
-#publicProfileModal .profileSocialMeta small {
+#publicProfileModal .profileSocialMeta small,
+#adminPlayerProfileModal .profileSocialMeta small {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-#publicProfileModal .profileSocialOpenBtn {
+#publicProfileModal .profileSocialOpenBtn,
+#adminPlayerProfileModal .profileSocialOpenBtn {
   flex-shrink: 0;
   min-height: 30px;
   height: 30px;
@@ -10732,7 +10843,8 @@ body:has(#profile.active) .footerLinks {
   justify-content: center;
 }
 
-#publicProfileModal .publicProfileFooterActions {
+#publicProfileModal .publicProfileFooterActions,
+#adminPlayerProfileModal .publicProfileFooterActions {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   gap: 8px;
@@ -10741,7 +10853,9 @@ body:has(#profile.active) .footerLinks {
 }
 
 #publicProfileModal .publicProfileFooterActions > button,
-#publicProfileModal .publicProfileFooterActions > a {
+#publicProfileModal .publicProfileFooterActions > a,
+#adminPlayerProfileModal .publicProfileFooterActions > button,
+#adminPlayerProfileModal .publicProfileFooterActions > a {
   width: 100% !important;
   min-width: 0 !important;
   min-height: 34px !important;
@@ -10754,34 +10868,62 @@ body:has(#profile.active) .footerLinks {
   justify-content: center !important;
 }
 
-#publicProfileModal .publicProfileFooterActions > :first-child {
+#publicProfileModal .publicProfileFooterActions > :first-child,
+#adminPlayerProfileModal .publicProfileFooterActions > :first-child {
   grid-column: 1 / -1;
 }
 
+#adminPlayerProfileModal .adminPlayerQuickStrip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+  width: 100%;
+}
+
+#adminPlayerProfileModal .adminPlayerQuickStrip > div {
+  padding: 12px 6px;
+  border-radius: 14px;
+  border: 0.5px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--ios-ambient);
+  min-width: 0;
+}
+
+#adminPlayerProfileModal .adminPlayerActions {
+  margin-top: 14px;
+  width: 100%;
+}
+
 @media (max-width: 600px) {
-  #publicProfileModal .rdmFsBody {
+  #publicProfileModal .rdmFsBody,
+  #adminPlayerProfileModal .rdmFsBody {
     padding: 10px 10px 28px;
   }
 
-  #publicProfileModal .publicProfileCard {
+  #publicProfileModal .publicProfileCard,
+  #adminPlayerProfileModal .publicProfileCard {
     padding: 18px 14px 16px;
     gap: 12px;
     border-radius: 18px;
   }
 
-  #publicProfileModal .profileHeroBanner {
+  #publicProfileModal .profileHeroBanner,
+  #adminPlayerProfileModal .profileHeroBanner {
     flex-direction: column;
     align-items: center;
     text-align: center;
     gap: 10px;
   }
 
-  #publicProfileModal .profileAvatarFrame {
+  #publicProfileModal .profileAvatarFrame,
+  #adminPlayerProfileModal .profileAvatarFrame {
     width: 88px;
     height: 88px;
   }
 
-  #publicProfileModal .profileIdentityHead {
+  #publicProfileModal .profileIdentityHead,
+  #adminPlayerProfileModal .profileIdentityHead {
     align-items: center;
     flex: 0 1 auto;
     width: 100%;
@@ -10789,14 +10931,29 @@ body:has(#profile.active) .footerLinks {
 
   #publicProfileModal .profileTagLine,
   #publicProfileModal .profileOfficial,
-  #publicProfileModal .rdmMilestonesStrip {
+  #publicProfileModal .rdmMilestonesStrip,
+  #adminPlayerProfileModal .profileTagLine,
+  #adminPlayerProfileModal .profileOfficial,
+  #adminPlayerProfileModal .rdmMilestonesStrip {
     justify-content: center;
   }
 
   #publicProfileModal .profileBioBlock,
   #publicProfileModal .profileStatsBlock,
-  #publicProfileModal .profileSocialsBlock {
+  #publicProfileModal .profileSocialsBlock,
+  #adminPlayerProfileModal .profileBioBlock,
+  #adminPlayerProfileModal .profileStatsBlock,
+  #adminPlayerProfileModal .profileSocialsBlock {
     padding: 14px 12px;
+  }
+
+  #adminPlayerProfileModal .adminPlayerQuickStrip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  #adminPlayerProfileModal .adminPlayerQuickStrip > div:nth-child(4),
+  #adminPlayerProfileModal .adminPlayerQuickStrip > div:nth-child(5) {
+    grid-column: span 1;
   }
 }
 
@@ -11762,6 +11919,7 @@ header.top {
 
 .rdmFsBackBtn,
 #publicProfileModal .rdmFsNavBar > .close,
+#adminPlayerProfileModal .rdmFsNavBar > .close,
 #rdmToolFsModal .rdmFsNavBar > .close {
   background: var(--ios-track) !important;
   border: 0.5px solid var(--line-strong) !important;
@@ -11771,6 +11929,7 @@ header.top {
 
 .rdmFsBackBtn:active,
 #publicProfileModal .rdmFsNavBar > .close:active,
+#adminPlayerProfileModal .rdmFsNavBar > .close:active,
 #rdmToolFsModal .rdmFsNavBar > .close:active {
   transform: scale(0.9) !important;
 }
@@ -11791,7 +11950,8 @@ header.top {
 .gallery figure,
 .rdmSectionToolsBar,
 .rdmAppleCard,
-#publicProfileModal .publicProfileCard {
+#publicProfileModal .publicProfileCard,
+#adminPlayerProfileModal .publicProfileCard {
   border-radius: 22px !important;
   border: 0.5px solid var(--line-strong) !important;
   box-shadow: var(--ios-ambient), var(--ios-rim) !important;
@@ -11818,6 +11978,10 @@ header.top {
 #publicProfileModal .profileStatsBlock,
 #publicProfileModal .profileSocialsBlock,
 #publicProfileModal .rdmQrProfileBox,
+#adminPlayerProfileModal .profileBioBlock,
+#adminPlayerProfileModal .profileStatsBlock,
+#adminPlayerProfileModal .profileSocialsBlock,
+#adminPlayerProfileModal .rdmQrProfileBox,
 .rdmAppleList,
 .rdmApplePre,
 .rdmMiniFormChart {
@@ -11826,6 +11990,7 @@ header.top {
 }
 
 #publicProfileModal .profileStatsSummaryGrid > b,
+#adminPlayerProfileModal .profileStatsSummaryGrid > b,
 .rdmAppleStatGrid > div,
 .rdmAppleStatGrid3 > div,
 .rdmAppleTileBtn,
@@ -12681,3 +12846,125 @@ html:not([data-rdm-portal="admin"]):not([data-rdm-portal="player"]) .mobileMenuB
   color: #FFFFFF !important;
   box-shadow: 0 6px 14px -6px rgba(21, 128, 61, 0.55) !important;
 }
+
+.rdmPosterEditBox {
+  text-align: left;
+  border-radius: 14px;
+  border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--surface) 88%, var(--ink) 4%);
+  padding: 10px 12px;
+}
+
+.rdmPosterEditBox > summary {
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rdmPosterEditBox > summary::after {
+  content: "▾";
+  font-size: 0.85rem;
+  color: var(--ink-2);
+}
+
+.rdmPosterEditBox[open] > summary {
+  margin-bottom: 10px;
+}
+
+.rdmPosterEditBox[open] > summary::after {
+  content: "▴";
+}
+
+.rdmPosterLogoRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--surface) 92%, var(--ink) 4%);
+}
+
+.rdmPosterLogoThumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  border: 2px solid color-mix(in srgb, var(--accent) 55%, #F5C869 45%);
+  background: linear-gradient(135deg, #1E293B 0%, #0B1222 100%);
+  color: #FFFFFF;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.rdmPosterLogoThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.rdmPosterLogoMeta {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rdmPosterLogoMeta strong {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.rdmPosterLogoMeta small {
+  font-size: 0.72rem;
+  color: var(--ink-2);
+  line-height: 1.2;
+}
+
+.rdmPosterLogoBtns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.rdmPosterLogoUploadBtn,
+.rdmPosterLogoClearBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.rdmPosterLogoUploadBtn {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 92%, white 8%) 0%, var(--accent) 100%);
+  color: #FFFFFF;
+  border: 0;
+  box-shadow: 0 4px 10px -4px var(--accent-glow);
+}
+
+.rdmPosterLogoClearBtn {
+  background: color-mix(in srgb, #EF4444 12%, transparent);
+  color: #EF4444;
+  border: 1px solid color-mix(in srgb, #EF4444 35%, transparent);
+}
+

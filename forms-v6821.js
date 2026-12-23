@@ -418,7 +418,7 @@
     if (!rdmAdmin?.()) return toast?.('Admin only');
     return modal('Add Scorecard', [
       { name: 'opponent', label: 'Opponent', required: true },
-      { name: 'date', label: 'Date' },
+      { name: 'date', label: 'Date', type: 'date' },
       { name: 'venue', label: 'Venue' },
       { name: 'ourScore', label: 'RDM Score' },
       { name: 'oppScore', label: 'Opponent Score' },

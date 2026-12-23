@@ -1786,18 +1786,67 @@ window.deleteOwnSocial = async i => {
   if (synced) toast('Social link deleted');
 };
 
-const originalChooseDP = window.chooseDP;
+function rdmOpenDpPicker(targetId) {
+  const p = D.players.find(x => x.id === targetId);
+  if (!p) return toast?.('Player not found');
+  rdmCropTarget = p.id;
+  const prev = document.getElementById('rdmTempDpInput');
+  if (prev) prev.remove();
+  const inp = document.createElement('input');
+  inp.id = 'rdmTempDpInput';
+  inp.type = 'file';
+  inp.accept = 'image/*';
+  inp.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none;';
+  document.body.appendChild(inp);
+  const cleanup = () => { setTimeout(() => { try { inp.remove(); } catch (_e) {} }, 1200); };
+  inp.onchange = () => {
+    const f = inp.files && inp.files[0];
+    if (!f) { cleanup(); return; }
+    const reader = new FileReader();
+    reader.onerror = () => { toast?.('Could not read photo file'); cleanup(); };
+    reader.onload = () => {
+      const im = new Image();
+      im.onerror = () => { toast?.('Invalid image file'); cleanup(); };
+      im.onload = () => {
+        const cm = q('#cropModal');
+        if (typeof window.rdmOpenCropForImage === 'function') {
+          window.rdmOpenCropForImage(im);
+        } else {
+          crop = { img: im, scale: 1, x: 0, y: 0, drag: false, lx: 0, ly: 0 };
+          const z = q('#cropZoom');
+          if (z) z.value = 1;
+          if (cm) { cm.style.zIndex = '2400'; cm.classList.add('show'); }
+          if (typeof drawCrop === 'function') drawCrop();
+        }
+        if (cm) {
+          cm.style.zIndex = '2400';
+          cm.classList.add('show');
+          const closeBtn = cm.querySelector('.close');
+          if (closeBtn) {
+            closeBtn.onclick = () => {
+              cm.classList.remove('show');
+              rdmCropTarget = null;
+            };
+          }
+        }
+        cleanup();
+      };
+      im.src = reader.result;
+    };
+    reader.readAsDataURL(f);
+  };
+  inp.click();
+}
+
 window.chooseDP = () => {
   const p = rdmPlayer();
   if (!p || !rdmPlayerUnlockedNow(p.id)) return toast?.('Unlock profile first');
   if (!rdmAdmin() && !window.rdmRequirePlayerEditPin(p.id, () => window.chooseDP())) return;
-  rdmCropTarget = p.id;
-  originalChooseDP();
+  rdmOpenDpPicker(p.id);
 };
 window.adminChooseDP = id => {
-  if (!rdmAdmin()) return;
-  rdmCropTarget = id;
-  originalChooseDP();
+  if (!rdmAdmin()) return toast?.('Admin only');
+  rdmOpenDpPicker(id);
 };
 window.adminResetDP = async id => {
   if (!rdmAdmin()) return;
@@ -1810,6 +1859,7 @@ window.adminResetDP = async id => {
   toast('Photo reset to RDM logo');
 };
 q('#cropSave').onclick = async () => {
+  const saveBtn = q('#cropSave');
   if (rdmCropTarget) {
     const isSelf = rdmPlayer()?.id === rdmCropTarget && rdmPlayerUnlockedNow(rdmCropTarget);
     if (!rdmAdmin() && !isSelf) return toast?.('Not allowed');
@@ -1817,32 +1867,37 @@ q('#cropSave').onclick = async () => {
     return toast?.('Not allowed');
   }
   const p = D.players.find(x => x.id === (rdmCropTarget || rdmPlayer()?.id));
-  if (!p || !crop.img) return;
+  if (!p || !crop.img) return toast?.('Please choose a photo first');
+  const prevTxt = saveBtn ? saveBtn.textContent : 'Save Photo';
+  if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Saving...'; }
   const src = q('#cropCanvas'), out = document.createElement('canvas');
-  out.width = 320;
-  out.height = 320;
+  out.width = 400;
+  out.height = 400;
   const octx = out.getContext('2d');
   octx.fillStyle = '#FFFFFF';
-  octx.fillRect(0, 0, 320, 320);
+  octx.fillRect(0, 0, 400, 400);
   octx.save();
   octx.beginPath();
-  octx.arc(160, 160, 159, 0, Math.PI * 2);
+  octx.arc(200, 200, 199, 0, Math.PI * 2);
   octx.clip();
-  octx.drawImage(src, 0, 0, 320, 320);
+  octx.drawImage(src, 0, 0, 400, 400);
   octx.restore();
-  p.image = out.toDataURL('image/jpeg', 0.80);
+  p.image = out.toDataURL('image/jpeg', 0.82);
   try {
     const synced = await rdmProfileWrite(p, { image: p.image });
-    q('#cropModal').classList.remove('show');
+    q('#cropModal')?.classList.remove('show');
     const editedId = p.id;
     rdmCropTarget = null;
     rdmRefresh();
     window.refreshAdminSectionManager?.();
     if (document.getElementById('adminPlayerProfileModal')?.classList.contains('show')) window.adminOpenPlayerProfile?.(editedId);
+    if (document.getElementById('publicProfileModal')?.classList.contains('show')) window.openPlayerProfile?.(editedId);
     if (synced) toast('Photo saved & synced');
   } catch (e) {
     console.error(e);
     toast('Photo save failed');
+  } finally {
+    if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = prevTxt; }
   }
 };
 
@@ -3194,12 +3249,14 @@ window.adminOpenPlayerProfile = function (id) {
   if (!m) {
     m = document.createElement('div');
     m.id = 'adminPlayerProfileModal';
-    m.className = 'modal';
-    m.innerHTML = '<div class="dialog publicDialog adminPlayerDialog"><button class="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button><div id="adminPlayerProfileBody"></div></div>';
+    m.className = 'modal rdmFsModal';
+    m.innerHTML = '<div class="dialog publicDialog adminPlayerDialog"><header class="rdmFsNavBar"><button class="close rdmFsBackBtn" type="button" aria-label="Back"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button><strong class="rdmFsNavTitle">Player Profile</strong><span class="rdmFsNavSpacer" aria-hidden="true"></span></header><div class="rdmFsBody" id="adminPlayerProfileBody"></div></div>';
     document.body.appendChild(m);
     m.querySelector('.close').onclick = () => m.classList.remove('show');
     m.onclick = e => { if (e.target === m) m.classList.remove('show'); };
   }
+  const navTitle = m.querySelector('.rdmFsNavTitle');
+  if (navTitle) navTitle.textContent = p.name || 'Player Profile';
   const st = (typeof XD !== 'undefined' && Array.isArray(XD.stats)) ? (XD.stats.find(z => z.playerId === id) || {}) : {};
   const av = (typeof XD !== 'undefined' && Array.isArray(XD.availability)) ? XD.availability.find(z => z.playerId === id) : null;
   const avStatus = (av?.status || 'NOT SET').toUpperCase();
@@ -3220,6 +3277,8 @@ window.adminOpenPlayerProfile = function (id) {
     <button type="button" class="secondary" onclick="adminResetDP('${esc(p.id)}')">Use RDM Logo</button>
     <button type="button" class="tinyBtn danger" onclick="adminRemovePlayer('${esc(p.id)}')">Remove Player</button>
   </div>`;
+  const dlg = m.querySelector('.publicDialog');
+  if (dlg) dlg.scrollTop = 0;
   m.classList.add('show');
 };
 

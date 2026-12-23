@@ -72,7 +72,7 @@
       return false;
     } catch { return false; }
   }
-  function getD() { return window.D || {}; }
+  function getD() { return (typeof D !== 'undefined' && D) ? D : (window.D || {}); }
   function getPlayers() { return Array.isArray(getD().players) ? getD().players : []; }
   function getMatches() { return Array.isArray(getD().matches) ? getD().matches : []; }
   function getStatsArr() {
@@ -253,53 +253,107 @@
   const POSTER_THEMES = {
     royal: {
       label: 'Royal',
-      bg0: '#040714', bg1: '#0D1530', bg2: '#050812',
-      glowA: 'rgba(99, 102, 241, 0.34)', glowB: 'rgba(245, 200, 105, 0.22)',
-      beam: 'rgba(147, 197, 253, 0.13)',
-      gold: '#F5C869', goldDeep: '#C99632',
+      bg0: '#030611', bg1: '#0C1736', bg2: '#040710',
+      glowA: 'rgba(99, 102, 241, 0.38)', glowB: 'rgba(56, 189, 248, 0.24)',
+      beam: 'rgba(186, 220, 255, 0.14)',
+      turf: 'rgba(16, 185, 129, 0.16)', turfDeep: 'rgba(6, 78, 59, 0.34)',
+      gold: '#F5C869', goldLight: '#FFF2C0', goldDeep: '#C68E28',
       cardA: '#818CF8', cardB: '#38BDF8',
       swatch: '#4F46E5'
     },
     gold: {
       label: 'Gold',
-      bg0: '#0A0703', bg1: '#211708', bg2: '#090603',
-      glowA: 'rgba(245, 158, 11, 0.30)', glowB: 'rgba(253, 224, 71, 0.18)',
-      beam: 'rgba(253, 230, 138, 0.14)',
-      gold: '#FDE047', goldDeep: '#D97706',
-      cardA: '#FBBF24', cardB: '#F97316',
+      bg0: '#090602', bg1: '#231807', bg2: '#080502',
+      glowA: 'rgba(245, 158, 11, 0.36)', glowB: 'rgba(253, 224, 71, 0.22)',
+      beam: 'rgba(254, 240, 178, 0.15)',
+      turf: 'rgba(132, 204, 22, 0.10)', turfDeep: 'rgba(54, 83, 20, 0.26)',
+      gold: '#FDE047', goldLight: '#FEF9C3', goldDeep: '#CA8A04',
+      cardA: '#FBBF24', cardB: '#FB923C',
       swatch: '#D97706'
     },
     crimson: {
       label: 'Crimson',
-      bg0: '#100308', bg1: '#2B0A16', bg2: '#0D0307',
-      glowA: 'rgba(244, 63, 94, 0.34)', glowB: 'rgba(245, 200, 105, 0.20)',
-      beam: 'rgba(253, 164, 175, 0.13)',
-      gold: '#F5C869', goldDeep: '#B45309',
-      cardA: '#FB7185', cardB: '#F59E0B',
+      bg0: '#0E0207', bg1: '#2D0A18', bg2: '#0B0206',
+      glowA: 'rgba(244, 63, 94, 0.40)', glowB: 'rgba(245, 200, 105, 0.24)',
+      beam: 'rgba(254, 205, 211, 0.14)',
+      turf: 'rgba(16, 185, 129, 0.12)', turfDeep: 'rgba(6, 78, 59, 0.28)',
+      gold: '#F5C869', goldLight: '#FFF2C0', goldDeep: '#B45309',
+      cardA: '#FB7185', cardB: '#FBBF24',
       swatch: '#E11D48'
     },
     emerald: {
       label: 'Turf',
-      bg0: '#03100A', bg1: '#0A291C', bg2: '#030C08',
-      glowA: 'rgba(16, 185, 129, 0.32)', glowB: 'rgba(245, 200, 105, 0.18)',
-      beam: 'rgba(110, 231, 183, 0.13)',
-      gold: '#F5C869', goldDeep: '#CA8A04',
+      bg0: '#020E09', bg1: '#092B1D', bg2: '#020B07',
+      glowA: 'rgba(16, 185, 129, 0.38)', glowB: 'rgba(56, 189, 248, 0.22)',
+      beam: 'rgba(167, 243, 208, 0.14)',
+      turf: 'rgba(16, 185, 129, 0.22)', turfDeep: 'rgba(6, 78, 59, 0.40)',
+      gold: '#F5C869', goldLight: '#FFF2C0', goldDeep: '#CA8A04',
       cardA: '#34D399', cardB: '#38BDF8',
       swatch: '#059669'
     }
   };
   let _posterLogoImg = null;
-  let _posterLogoTried = false;
+  const _oppLogoCache = new Map();
 
   function loadPosterLogo(cb) {
-    if (_posterLogoImg) { cb(_posterLogoImg); return; }
-    if (_posterLogoTried) { cb(null); return; }
-    _posterLogoTried = true;
+    if (_posterLogoImg && _posterLogoImg.complete && _posterLogoImg.naturalWidth > 0) {
+      cb(_posterLogoImg);
+      return;
+    }
+    const domImg = Array.from(document.querySelectorAll('img')).find(
+      el => /rdm-logo/i.test(el.getAttribute('src') || '') && el.complete && el.naturalWidth > 0
+    );
+    if (domImg) {
+      _posterLogoImg = domImg;
+      cb(domImg);
+      return;
+    }
+    const candidates = [
+      'assets/rdm-logo.png?v=38000',
+      'assets/rdm-logo.png',
+      './assets/rdm-logo.png',
+      '/assets/rdm-logo.png'
+    ];
+    let idx = 0;
+    const tryNext = () => {
+      if (idx >= candidates.length) { cb(null); return; }
+      const src = candidates[idx++];
+      const img = new Image();
+      img.onload = () => { _posterLogoImg = img; cb(img); };
+      img.onerror = tryNext;
+      img.src = src;
+    };
+    tryNext();
+  }
+
+  function loadOppLogo(src, cb) {
+    const clean = String(src || '').trim();
+    if (!clean) { cb(null); return; }
+    const cached = _oppLogoCache.get(clean);
+    if (cached && cached.complete && cached.naturalWidth > 0) {
+      cb(cached);
+      return;
+    }
     const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => { _posterLogoImg = img; cb(img); };
+    if (/^https?:/i.test(clean)) img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      _oppLogoCache.set(clean, img);
+      cb(img);
+    };
     img.onerror = () => cb(null);
-    img.src = 'assets/rdm-logo.png';
+    img.src = clean;
+  }
+
+  function drawCoverImageInCircle(ctx, img, cx, cy, r) {
+    const iw = img.naturalWidth || img.width;
+    const ih = img.naturalHeight || img.height;
+    if (!iw || !ih) return false;
+    const diam = r * 2;
+    const scale = Math.max(diam / iw, diam / ih);
+    const dw = iw * scale;
+    const dh = ih * scale;
+    ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
+    return true;
   }
 
   function fitCanvasText(ctx, text, maxW, startPx, minPx, weight, family) {
@@ -313,331 +367,787 @@
     return text;
   }
 
-  function renderAppleMatchPoster(c, match, themeId = 'royal', logoImg = null) {
-    const m = match || getMatches()[0] || { opponent: 'Opponent XI', ourScore: 'TBD', oppScore: 'TBD', venue: 'Mahuawan Ground', date: new Date().toISOString().slice(0, 10), result: 'One Team · One Dream · One Domination' };
+  function wrapCanvasLines(ctx, text, maxW, maxLines = 2) {
+    const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return [''];
+    const lines = [];
+    let cur = words[0];
+    for (let i = 1; i < words.length; i++) {
+      const next = `${cur} ${words[i]}`;
+      if (ctx.measureText(next).width <= maxW) {
+        cur = next;
+      } else {
+        lines.push(cur);
+        cur = words[i];
+        if (lines.length === maxLines - 1) {
+          const rest = [cur, ...words.slice(i + 1)].join(' ');
+          cur = rest;
+          break;
+        }
+      }
+    }
+    lines.push(cur);
+    return lines.slice(0, maxLines);
+  }
+
+  let _posterFontsPromise = null;
+  function ensurePosterFonts(cb) {
+    if (typeof document === 'undefined' || !document.fonts || !document.fonts.load) {
+      cb();
+      return;
+    }
+    if (!_posterFontsPromise) {
+      const specs = [
+        '800 68px "Barlow Condensed"',
+        '700 42px "Barlow Condensed"',
+        '700 32px "Oswald"',
+        '800 18px "Outfit"',
+        '700 18px "Outfit"',
+        '600 18px "Plus Jakarta Sans"'
+      ];
+      const loads = Promise.allSettled(specs.map(s => document.fonts.load(s)));
+      const timeout = new Promise(resolve => setTimeout(resolve, 1200));
+      _posterFontsPromise = Promise.race([loads, timeout]);
+    }
+    _posterFontsPromise.then(() => cb(), () => cb());
+  }
+
+  function setTrack(ctx, px) {
+    try {
+      if ('letterSpacing' in ctx) ctx.letterSpacing = `${px}px`;
+    } catch (_e) {}
+  }
+
+  function renderAppleMatchPoster(c, match, themeId = 'royal', logoImg = null, oppLogoImg = null) {
+    const m = match || getMatches()[0] || { opponent: 'Opponent XI', ourScore: '', oppScore: '', venue: 'Mahuawan Ground', date: new Date().toISOString().slice(0, 10), result: 'One Team · One Dream · One Domination' };
     const t = POSTER_THEMES[themeId] || POSTER_THEMES.royal;
     c.width = 1080;
     c.height = 1350;
     const ctx = c.getContext('2d');
-    const SANS = '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif';
+    const DISPLAY = '"Barlow Condensed", "Oswald", "Outfit", sans-serif';
+    const UI = '"Outfit", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
+    const SANS = '"Plus Jakarta Sans", "Outfit", -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
+    setTrack(ctx, 0);
 
-    // 1. Deep broadcast background
-    const bg = ctx.createLinearGradient(0, 0, 1080, 1350);
+    const cleanScore = v => {
+      const s = String(v || '').trim();
+      return (!s || /^(tbd|tba|-|—)$/i.test(s)) ? '' : s;
+    };
+    const formatPosterDate = v => {
+      const raw = String(v || '').trim();
+      if (!raw) return 'MATCHDAY';
+      const mm = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (mm) {
+        const MON = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+        return `${Number(mm[3])} ${MON[Number(mm[2]) - 1] || ''} ${mm[1]}`;
+      }
+      return raw.toUpperCase().slice(0, 18);
+    };
+    const parseRuns = s => {
+      const mRun = String(s || '').match(/^(\d+)/);
+      return mRun ? Number(mRun[1]) : -1;
+    };
+
+    const rdmScoreClean = cleanScore(m.ourScore);
+    const oppScoreClean = cleanScore(m.oppScore);
+    const hasScores = Boolean(rdmScoreClean || oppScoreClean);
+    const resultRaw = String(m.result || '').trim();
+    const rdmRuns = parseRuns(rdmScoreClean);
+    const oppRuns = parseRuns(oppScoreClean);
+    const rdmWon = hasScores && (/\b(rdm|rehan|dominators)\s+won\b/i.test(resultRaw) || (rdmRuns >= 0 && oppRuns >= 0 && rdmRuns > oppRuns && !/lost|opp.*won/i.test(resultRaw)));
+    const oppWon = hasScores && !rdmWon && ((/\b(won|beat)\b/i.test(resultRaw) && !/rdm|rehan|dominators/i.test(resultRaw)) || (rdmRuns >= 0 && oppRuns >= 0 && oppRuns > rdmRuns));
+
+    // 1. Deep Multi-Stop Night Stadium Sky Backdrop
+    const bg = ctx.createLinearGradient(0, 0, 0, 1350);
     bg.addColorStop(0, t.bg0);
-    bg.addColorStop(0.52, t.bg1);
+    bg.addColorStop(0.28, t.bg1);
+    bg.addColorStop(0.56, t.bg0);
+    bg.addColorStop(0.84, t.bg1);
     bg.addColorStop(1, t.bg2);
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, 1080, 1350);
 
-    // 2. Dual stadium floodlight cone beams
-    const drawBeam = (sx, tx0, tx1) => {
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(sx, 0);
-      ctx.lineTo(tx1, 1050);
-      ctx.lineTo(tx0, 1050);
-      ctx.closePath();
-      const g = ctx.createLinearGradient(sx, 0, (tx0 + tx1) / 2, 1050);
-      g.addColorStop(0, t.beam);
-      g.addColorStop(0.65, 'rgba(255,255,255,0.02)');
-      g.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = g;
-      ctx.fill();
-      ctx.restore();
-    };
-    drawBeam(140, -120, 620);
-    drawBeam(940, 460, 1200);
-
-    // 3. Radial crest & bottom turf aura
-    const auraTop = ctx.createRadialGradient(540, 265, 16, 540, 265, 490);
-    auraTop.addColorStop(0, t.glowA);
-    auraTop.addColorStop(0.55, t.glowB);
-    auraTop.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = auraTop;
-    ctx.fillRect(0, 0, 1080, 820);
-
-    const auraBot = ctx.createRadialGradient(540, 1260, 10, 540, 1260, 600);
-    auraBot.addColorStop(0, t.glowA);
-    auraBot.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = auraBot;
-    ctx.fillRect(0, 740, 1080, 610);
-
-    // 4. Subtle diagonal broadcast texture lines
+    // 2. Subtle Stadium Bowl Canopy Silhouette & Horizon Glow
     ctx.save();
-    ctx.strokeStyle = 'rgba(255,255,255,0.028)';
+    const horizGlow = ctx.createRadialGradient(540, 995, 40, 540, 995, 620);
+    horizGlow.addColorStop(0, 'rgba(255, 255, 255, 0.08)');
+    horizGlow.addColorStop(0.45, t.beam);
+    horizGlow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = horizGlow;
+    ctx.fillRect(0, 620, 1080, 460);
+
+    // Layered stadium tier arches
+    ctx.strokeStyle = 'rgba(255,255,255,0.035)';
     ctx.lineWidth = 2;
-    for (let x = -1350; x < 1800; x += 48) {
+    for (let r = 0; r < 4; r++) {
       ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x + 760, 1350);
+      ctx.ellipse(540, 1020 + r * 28, 760 - r * 55, 190 - r * 20, 0, Math.PI, Math.PI * 2);
       ctx.stroke();
     }
     ctx.restore();
 
-    // 5. Subtle cricket field oval watermark
+    // 3. Subtle Broadcast Diagonal Texture Lines
     ctx.save();
-    ctx.strokeStyle = 'rgba(255,255,255,0.055)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.ellipse(540, 770, 470, 310, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([12, 12]);
-    ctx.beginPath();
-    ctx.ellipse(540, 770, 340, 210, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    ctx.strokeStyle = 'rgba(255,255,255,0.018)';
+    ctx.lineWidth = 1;
+    for (let x = -500; x < 1600; x += 36) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + 420, 1350);
+      ctx.stroke();
+    }
     ctx.restore();
 
-    // 6. Double metallic frame + gold corner brackets
-    roundRect(ctx, 36, 36, 1008, 1278, 44);
+    // 4. Dual Team Energy Halves Behind Duel Arena
+    const leftClash = ctx.createRadialGradient(268, 735, 30, 268, 735, 520);
+    leftClash.addColorStop(0, t.glowA);
+    leftClash.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = leftClash;
+    ctx.fillRect(0, 340, 680, 820);
+
+    const rightClash = ctx.createRadialGradient(812, 735, 30, 812, 735, 520);
+    rightClash.addColorStop(0, t.glowB);
+    rightClash.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rightClash;
+    ctx.fillRect(400, 340, 680, 820);
+
+    // 5. Dramatic Overhead Floodlight Towers + Soft Anamorphic Flare
+    const drawFloodlight = (fx, tx0, tx1) => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(fx, 0);
+      ctx.lineTo(tx1, 1060);
+      ctx.lineTo(tx0, 1060);
+      ctx.closePath();
+      const g = ctx.createLinearGradient(fx, 0, (tx0 + tx1) / 2, 1060);
+      g.addColorStop(0, t.beam);
+      g.addColorStop(0.5, 'rgba(255,255,255,0.032)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.fill();
+
+      const fl = ctx.createRadialGradient(fx, 18, 4, fx, 18, 195);
+      fl.addColorStop(0, 'rgba(255,252,240,0.72)');
+      fl.addColorStop(0.24, t.beam);
+      fl.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = fl;
+      ctx.fillRect(fx - 195, 0, 390, 240);
+
+      // Horizontal flare streak
+      const st = ctx.createLinearGradient(fx - 170, 18, fx + 170, 18);
+      st.addColorStop(0, 'rgba(255,255,255,0)');
+      st.addColorStop(0.5, 'rgba(255,250,235,0.38)');
+      st.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = st;
+      ctx.fillRect(fx - 170, 15, 340, 6);
+      ctx.restore();
+    };
+    drawFloodlight(92, -180, 630);
+    drawFloodlight(988, 450, 1260);
+
+    // 6. Perspective Floodlit Cricket Turf, Mowing Bands & Pitch Strip
+    ctx.save();
+    const turfY = 968;
+    const turfG = ctx.createLinearGradient(0, turfY, 0, 1350);
+    turfG.addColorStop(0, 'rgba(0,0,0,0)');
+    turfG.addColorStop(0.24, t.turf);
+    turfG.addColorStop(1, t.turfDeep);
+    ctx.fillStyle = turfG;
+    ctx.fillRect(0, turfY, 1080, 382);
+
+    // Alternating mowing bands
+    for (let i = -6; i < 6; i++) {
+      if (Math.abs(i) % 2 === 0) continue;
+      ctx.fillStyle = 'rgba(255,255,255,0.025)';
+      ctx.beginPath();
+      ctx.moveTo(540 + i * 56, turfY + 18);
+      ctx.lineTo(540 + (i + 1) * 56, turfY + 18);
+      ctx.lineTo(540 + (i + 1) * 168, 1350);
+      ctx.lineTo(540 + i * 168, 1350);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Crisp boundary oval + dashed 30-yard circle
+    ctx.strokeStyle = 'rgba(245, 200, 105, 0.28)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(540, 1020, 560, 68, 0, Math.PI, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.setLineDash([12, 12]);
+    ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(540, 1090, 340, 44, 0, Math.PI, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Glowing cricket pitch strip with crease line
+    const pGrad = ctx.createLinearGradient(0, 994, 0, 1350);
+    pGrad.addColorStop(0, 'rgba(245, 200, 105, 0.06)');
+    pGrad.addColorStop(0.5, 'rgba(245, 200, 105, 0.14)');
+    pGrad.addColorStop(1, 'rgba(245, 200, 105, 0.05)');
+    ctx.fillStyle = pGrad;
+    ctx.beginPath();
+    ctx.moveTo(494, 994);
+    ctx.lineTo(586, 994);
+    ctx.lineTo(682, 1350);
+    ctx.lineTo(398, 1350);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(456, 1058);
+    ctx.lineTo(624, 1058);
+    ctx.stroke();
+    ctx.restore();
+
+    // 7. Subtle Athletic Side Chevrons framing Duel Cards
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,0.042)';
+    ctx.lineWidth = 2.5;
+    for (let k = 0; k < 5; k++) {
+      const ox = 42 + k * 24;
+      ctx.beginPath(); ctx.moveTo(ox, 560); ctx.lineTo(ox + 56, 738); ctx.lineTo(ox, 916); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(1080 - ox, 560); ctx.lineTo(1080 - ox - 56, 738); ctx.lineTo(1080 - ox, 916); ctx.stroke();
+    }
+    ctx.restore();
+
+    // 8. Floating Golden Stadium Spark Bokeh
+    ctx.save();
+    const sparks = [
+      [158,196,3.2,0.58],[236,332,2.2,0.42],[318,154,2.8,0.52],[788,168,3.2,0.58],[886,288,2.4,0.46],
+      [938,402,3.0,0.48],[132,438,2.6,0.40],[408,302,1.8,0.50],[682,286,2.0,0.48],[540,492,3.4,0.54],
+      [198,956,2.4,0.36],[872,946,2.8,0.40],[342,1034,2.0,0.32],[748,1026,2.2,0.36]
+    ];
+    sparks.forEach(([sx, sy, sr, sa]) => {
+      ctx.fillStyle = `rgba(253, 224, 130, ${sa})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.restore();
+
+    // 9. Outer Metallic Double Broadcast Frame + Corner Accents
+    roundRect(ctx, 28, 28, 1024, 1294, 42);
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
     ctx.lineWidth = 2;
     ctx.stroke();
-    roundRect(ctx, 52, 52, 976, 1246, 34);
-    ctx.strokeStyle = 'rgba(245, 200, 105, 0.24)';
-    ctx.lineWidth = 1.5;
+    roundRect(ctx, 44, 44, 992, 1262, 32);
+    const frameG = ctx.createLinearGradient(44, 44, 1036, 1306);
+    frameG.addColorStop(0, 'rgba(245, 200, 105, 0.42)');
+    frameG.addColorStop(0.5, 'rgba(255, 255, 255, 0.14)');
+    frameG.addColorStop(1, 'rgba(245, 200, 105, 0.42)');
+    ctx.strokeStyle = frameG;
+    ctx.lineWidth = 1.8;
     ctx.stroke();
 
     const drawCorner = (x, y, dx, dy) => {
       ctx.save();
       ctx.strokeStyle = t.gold;
-      ctx.lineWidth = 5;
+      ctx.lineWidth = 6;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(x + dx * 48, y);
+      ctx.moveTo(x + dx * 56, y);
       ctx.lineTo(x, y);
-      ctx.lineTo(x, y + dy * 48);
+      ctx.lineTo(x, y + dy * 56);
       ctx.stroke();
       ctx.restore();
     };
-    drawCorner(76, 76, 1, 1);
-    drawCorner(1004, 76, -1, 1);
-    drawCorner(76, 1274, 1, -1);
-    drawCorner(1004, 1274, -1, -1);
+    drawCorner(64, 64, 1, 1);
+    drawCorner(1016, 64, -1, 1);
+    drawCorner(64, 1286, 1, -1);
+    drawCorner(1016, 1286, -1, -1);
 
-    // 7. Top status ribbon badge
-    const hasScores = Boolean((m.ourScore && m.ourScore !== 'TBD') || (m.oppScore && m.oppScore !== 'TBD'));
-    const badgeLabel = hasScores ? 'OFFICIAL MATCH RESULT' : (String(m.status || '').toUpperCase().includes('LIVE') ? 'LIVE MATCHDAY' : 'UPCOMING FIXTURE');
-    roundRect(ctx, 326, 86, 428, 48, 24);
-    const pillGrad = ctx.createLinearGradient(326, 86, 754, 134);
-    pillGrad.addColorStop(0, t.gold);
-    pillGrad.addColorStop(1, t.goldDeep);
-    ctx.fillStyle = pillGrad;
+    // 10. Top Winged Championship Ribbon
+    const badgeLabel = hasScores
+      ? 'OFFICIAL MATCH RESULT'
+      : (String(m.status || '').toUpperCase().includes('LIVE') ? 'LIVE MATCHDAY' : 'UPCOMING FIXTURE');
+    ctx.save();
+    ctx.strokeStyle = 'rgba(245, 200, 105, 0.52)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(146, 104); ctx.lineTo(304, 104); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(776, 104); ctx.lineTo(934, 104); ctx.stroke();
+    [[304,104],[776,104]].forEach(([dx,dy]) => {
+      ctx.fillStyle = t.gold;
+      ctx.beginPath(); ctx.moveTo(dx,dy-6); ctx.lineTo(dx+6,dy); ctx.lineTo(dx,dy+6); ctx.lineTo(dx-6,dy); ctx.closePath(); ctx.fill();
+    });
+    roundRect(ctx, 322, 78, 436, 52, 26);
+    const pillG = ctx.createLinearGradient(322, 78, 758, 130);
+    pillG.addColorStop(0, t.gold);
+    pillG.addColorStop(0.5, t.goldLight);
+    pillG.addColorStop(1, t.goldDeep);
+    ctx.fillStyle = pillG;
     ctx.fill();
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#0D0B07';
-    ctx.font = `800 20px ${SANS}`;
-    ctx.fillText(badgeLabel, 540, 117);
-
-    // 8. Embossed circular crest halo + logo
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(540, 260, 102, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(245, 200, 105, 0.36)';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([10, 8]);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    ctx.fillStyle = '#110C04';
+    setTrack(ctx, 2.5);
+    fitCanvasText(ctx, badgeLabel, 392, 17, 13, 800, UI);
+    ctx.fillText(badgeLabel, 540, 110);
+    setTrack(ctx, 0);
     ctx.restore();
 
+    // 11. Regal Circular Header Crest Medallion (RDM Official Emblem)
     ctx.save();
-    ctx.beginPath();
-    ctx.arc(540, 260, 84, 0, Math.PI * 2);
-    ctx.strokeStyle = t.gold;
-    ctx.lineWidth = 4;
+    const topCy = 250;
+    const topGlow = ctx.createRadialGradient(540, topCy, 24, 540, topCy, 178);
+    topGlow.addColorStop(0, 'rgba(245, 200, 105, 0.36)');
+    topGlow.addColorStop(0.52, t.glowA);
+    topGlow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = topGlow;
+    ctx.beginPath(); ctx.arc(540, topCy, 178, 0, Math.PI * 2); ctx.fill();
+
+    // Fine orbital compass ticks
+    for (let i = 0; i < 40; i++) {
+      const a = (i / 40) * Math.PI * 2;
+      const r1 = 98, r2 = i % 5 === 0 ? 112 : 105;
+      ctx.strokeStyle = i % 5 === 0 ? t.gold : 'rgba(245, 200, 105, 0.32)';
+      ctx.lineWidth = i % 5 === 0 ? 3 : 1.4;
+      ctx.beginPath();
+      ctx.moveTo(540 + Math.cos(a) * r1, topCy + Math.sin(a) * r1);
+      ctx.lineTo(540 + Math.cos(a) * r2, topCy + Math.sin(a) * r2);
+      ctx.stroke();
+    }
+
+    // Outer metallic gold ring
+    const topRingG = ctx.createLinearGradient(454, topCy - 86, 626, topCy + 86);
+    topRingG.addColorStop(0, t.goldLight);
+    topRingG.addColorStop(0.5, t.gold);
+    topRingG.addColorStop(1, t.goldDeep);
+    ctx.beginPath(); ctx.arc(540, topCy, 88, 0, Math.PI * 2);
+    ctx.strokeStyle = topRingG;
+    ctx.lineWidth = 6;
     ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(540, 260, 79, 0, Math.PI * 2);
-    ctx.fillStyle = '#0F172A';
+
+    // Circular clipped RDM crest
+    ctx.beginPath(); ctx.arc(540, topCy, 82, 0, Math.PI * 2);
+    ctx.fillStyle = '#090F1E';
     ctx.fill();
     ctx.clip();
     if (logoImg) {
-      ctx.drawImage(logoImg, 461, 181, 158, 158);
+      try { drawCoverImageInCircle(ctx, logoImg, 540, topCy, 82); } catch (_e) {}
     } else {
       ctx.fillStyle = t.gold;
-      ctx.font = `800 46px ${SANS}`;
+      setTrack(ctx, 2);
+      ctx.font = `800 56px ${DISPLAY}`;
       ctx.textAlign = 'center';
-      ctx.fillText('RDM', 540, 276);
+      ctx.fillText('RDM', 540, topCy + 19);
+      setTrack(ctx, 0);
     }
     ctx.restore();
 
-    // 9. Bold display team title & tagline
+    // 12. Heroic Metallic Masthead — Full Official Team Name
+    ctx.save();
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = `900 50px ${SANS}`;
-    ctx.fillText('REHAN DOMINATORS', 540, 424);
+    ctx.shadowColor = 'rgba(0,0,0,0.72)';
+    ctx.shadowBlur = 24;
+    ctx.shadowOffsetY = 8;
+    const titleG = ctx.createLinearGradient(0, 372, 0, 442);
+    titleG.addColorStop(0, '#FFFFFF');
+    titleG.addColorStop(0.58, '#F8FAFC');
+    titleG.addColorStop(1, '#CBD5E1');
+    ctx.fillStyle = titleG;
+    setTrack(ctx, 1.8);
+    fitCanvasText(ctx, 'REHAN DOMINATORS MAHUAWAN', 944, 68, 40, 800, DISPLAY);
+    ctx.fillText('REHAN DOMINATORS MAHUAWAN', 540, 428);
+    setTrack(ctx, 0);
+    ctx.restore();
+
+    ctx.save();
+    ctx.textAlign = 'center';
     ctx.fillStyle = t.gold;
-    ctx.font = `700 22px ${SANS}`;
-    ctx.fillText('◆   MAHUAWAN  ·  GOPALGANJ  ·  EST. 2024   ◆', 540, 464);
+    setTrack(ctx, 3.6);
+    fitCanvasText(ctx, '◆   GOPALGANJ  ·  BIHAR  ·  EST. 2024   ◆', 880, 18, 13, 700, UI);
+    ctx.fillText('◆   GOPALGANJ  ·  BIHAR  ·  EST. 2024   ◆', 540, 466);
+    setTrack(ctx, 0);
+    ctx.restore();
 
-    // 10. Broadcast glass scoreboard cards
-    const drawTeamCard = (y, teamName, initials, score, oversText, accentColor, isLeftHome) => {
-      roundRect(ctx, 88, y, 904, 198, 32);
-      const cg = ctx.createLinearGradient(88, y, 992, y + 198);
-      cg.addColorStop(0, 'rgba(255, 255, 255, 0.12)');
-      cg.addColorStop(1, 'rgba(255, 255, 255, 0.04)');
-      ctx.fillStyle = cg;
-      ctx.fill();
-      ctx.strokeStyle = isLeftHome ? 'rgba(245, 200, 105, 0.40)' : 'rgba(255, 255, 255, 0.18)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
+    // Subtle divider under masthead
+    const mDiv = ctx.createLinearGradient(220, 488, 860, 488);
+    mDiv.addColorStop(0, 'rgba(245,200,105,0)');
+    mDiv.addColorStop(0.5, 'rgba(245,200,105,0.48)');
+    mDiv.addColorStop(1, 'rgba(245,200,105,0)');
+    ctx.strokeStyle = mDiv;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(220, 488); ctx.lineTo(860, 488); ctx.stroke();
 
-      // Left glow bar
-      roundRect(ctx, 88, y + 36, 10, 126, 5);
-      ctx.fillStyle = accentColor;
-      ctx.fill();
-
-      // Top gloss line
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(130, y + 2);
-      ctx.lineTo(950, y + 2);
-      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      ctx.restore();
-
-      // Shield monogram badge
-      ctx.save();
-      roundRect(ctx, 128, y + 54, 90, 90, 24);
-      ctx.fillStyle = accentColor;
-      ctx.fill();
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#0B0F1A';
-      ctx.font = `900 30px ${SANS}`;
-      ctx.fillText(initials, 173, y + 110);
-      ctx.restore();
-
-      // Team name (auto-fit)
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#FFFFFF';
-      fitCanvasText(ctx, String(teamName).toUpperCase(), 450, 36, 24, 800, SANS);
-      ctx.fillText(String(teamName).toUpperCase(), 242, y + 92);
-
-      // Overs / label
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.66)';
-      ctx.font = `600 22px ${SANS}`;
-      ctx.fillText(oversText, 242, y + 132);
-
-      // Score readout
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#FFFFFF';
-      const scoreStr = String(score || 'TBD').toUpperCase();
-      fitCanvasText(ctx, scoreStr, 290, 76, 46, 900, SANS);
-      ctx.fillText(scoreStr, 956, y + 124);
-    };
-
+    // 13. DRAMATIC SPLIT DUEL SCOREBOARD ARENA WITH CIRCULAR TEAM CRESTS
     const oppName = String(m.opponent || 'Opponent XI').trim();
     const oppInit = oppName.split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'OP';
-    const rdmOv = m.ourOvers || m.overs ? `Overs ${m.ourOvers || m.overs}` : 'Home Team · Official XI';
-    const oppOv = m.oppOvers ? `Overs ${m.oppOvers}` : (m.overs ? `Overs ${m.overs}` : 'Visiting Team');
+    const rdmOv = rdmScoreClean
+      ? (m.ourOvers || m.overs ? `${m.ourOvers || m.overs} OVERS` : 'OFFICIAL INNINGS')
+      : (m.overs ? `${m.overs} OVERS · HOME` : 'HOME TEAM');
+    const oppOv = oppScoreClean
+      ? (m.oppOvers || m.overs ? `${m.oppOvers || m.overs} OVERS` : 'OFFICIAL INNINGS')
+      : (m.overs ? `${m.overs} OVERS · AWAY` : 'VISITING TEAM');
 
-    drawTeamCard(510, 'RDM Mahuawan', 'RDM', m.ourScore || 'TBD', rdmOv, t.cardA, true);
+    const hexToRgba = (color, alpha) => {
+      const s = String(color || '').trim();
+      if (s.startsWith('rgba(')) return s;
+      if (s.startsWith('rgb(')) return s.replace(/^rgb\((.+)\)$/i, (_, inner) => `rgba(${inner}, ${alpha})`);
+      const mHex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(s);
+      if (mHex) {
+        const h = mHex[1].length === 3 ? mHex[1].split('').map(ch => ch + ch).join('') : mHex[1];
+        const r = parseInt(h.slice(0, 2), 16);
+        const g = parseInt(h.slice(2, 4), 16);
+        const b = parseInt(h.slice(4, 6), 16);
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+      return `rgba(255, 255, 255, ${alpha})`;
+    };
 
-    // Center glowing VS medallion with flanking rays
+    const drawCircularCrest = (cx, cy, r, teamLogoImg, initials, accent, isWinner) => {
+      ctx.save();
+      // Soft halo aura behind circular crest
+      const aura = ctx.createRadialGradient(cx, cy, r * 0.45, cx, cy, r * 1.58);
+      aura.addColorStop(0, isWinner ? 'rgba(245, 200, 105, 0.42)' : hexToRgba(accent, 0.34));
+      aura.addColorStop(0.45, isWinner ? 'rgba(245, 200, 105, 0.22)' : hexToRgba(accent, 0.14));
+      aura.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath(); ctx.arc(cx, cy, r * 1.58, 0, Math.PI * 2); ctx.fill();
+
+      // Subtle dashed orbital ring
+      ctx.save();
+      ctx.strokeStyle = isWinner ? 'rgba(245, 200, 105, 0.55)' : 'rgba(255, 255, 255, 0.22)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 6]);
+      ctx.beginPath(); ctx.arc(cx, cy, r + 11, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+
+      // Base circular medallion fill
+      const innerR = r - 4;
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
+      const discG = ctx.createRadialGradient(cx - innerR * 0.28, cy - innerR * 0.28, 6, cx, cy, innerR);
+      if (teamLogoImg) {
+        discG.addColorStop(0, '#141E35');
+        discG.addColorStop(1, '#070C18');
+      } else {
+        discG.addColorStop(0, accent);
+        discG.addColorStop(1, '#0B1222');
+      }
+      ctx.fillStyle = discG;
+      ctx.fill();
+      ctx.clip();
+      let drewImg = false;
+      if (teamLogoImg) {
+        try { drewImg = drawCoverImageInCircle(ctx, teamLogoImg, cx, cy, innerR); } catch (_e) { drewImg = false; }
+      }
+      if (!drewImg) {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.shadowColor = 'rgba(0,0,0,0.45)';
+        ctx.shadowBlur = 10;
+        setTrack(ctx, 1.5);
+        ctx.font = `800 46px ${DISPLAY}`;
+        ctx.fillText(initials, cx, cy + 16);
+        setTrack(ctx, 0);
+      }
+      ctx.restore();
+
+      // Metallic bevel ring
+      const crG = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+      if (isWinner || drewImg) {
+        crG.addColorStop(0, t.goldLight);
+        crG.addColorStop(0.5, t.gold);
+        crG.addColorStop(1, t.goldDeep);
+      } else {
+        crG.addColorStop(0, 'rgba(255,255,255,0.88)');
+        crG.addColorStop(0.5, accent);
+        crG.addColorStop(1, 'rgba(255,255,255,0.34)');
+      }
+      ctx.beginPath(); ctx.arc(cx, cy, r - 2, 0, Math.PI * 2);
+      ctx.strokeStyle = crG;
+      ctx.lineWidth = isWinner ? 5.5 : 4.5;
+      ctx.stroke();
+
+      // Fine inner specular highlight ring
+      ctx.beginPath(); ctx.arc(cx, cy, innerR - 1, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    const drawDuelCard = (x, y, w, h, teamName, initials, scoreVal, oversLabel, accent, isWinner, isHome, teamLogoImg = null) => {
+      const cx = x + w / 2;
+      ctx.save();
+      // Deep frosted broadcast card with subtle drop shadow
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+      ctx.shadowBlur = 28;
+      ctx.shadowOffsetY = 14;
+      roundRect(ctx, x, y, w, h, 36);
+      const cg = ctx.createLinearGradient(x, y, x, y + h);
+      cg.addColorStop(0, 'rgba(18, 26, 48, 0.80)');
+      cg.addColorStop(0.5, 'rgba(10, 16, 32, 0.84)');
+      cg.addColorStop(1, 'rgba(6, 10, 22, 0.90)');
+      ctx.fillStyle = cg;
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+
+      // Bottom inner glow pool
+      ctx.save();
+      roundRect(ctx, x, y, w, h, 36);
+      ctx.clip();
+      const bPool = ctx.createRadialGradient(cx, y + h - 20, 10, cx, y + h - 20, 220);
+      bPool.addColorStop(0, isWinner ? 'rgba(245, 200, 105, 0.24)' : 'rgba(255, 255, 255, 0.08)');
+      bPool.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = bPool;
+      ctx.fillRect(x, y + h - 240, w, 240);
+      ctx.restore();
+
+      // Card rim stroke
+      roundRect(ctx, x, y, w, h, 36);
+      ctx.strokeStyle = isWinner ? t.gold : (isHome ? 'rgba(245, 200, 105, 0.44)' : 'rgba(255, 255, 255, 0.20)');
+      ctx.lineWidth = isWinner ? 3.5 : 2;
+      ctx.stroke();
+
+      // Top metallic bar highlight
+      roundRect(ctx, x + 94, y + 0, w - 188, 7, 3.5);
+      ctx.fillStyle = isWinner ? t.gold : accent;
+      ctx.fill();
+
+      // Winner / Home-Away eyebrow
+      if (isWinner) {
+        roundRect(ctx, cx - 76, y + 20, 152, 30, 15);
+        const wg = ctx.createLinearGradient(cx - 76, y + 20, cx + 76, y + 50);
+        wg.addColorStop(0, t.gold);
+        wg.addColorStop(0.5, t.goldLight);
+        wg.addColorStop(1, t.goldDeep);
+        ctx.fillStyle = wg;
+        ctx.fill();
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#110C04';
+        setTrack(ctx, 2);
+        ctx.font = `800 12.5px ${UI}`;
+        ctx.fillText('★  WINNER', cx, y + 40);
+        setTrack(ctx, 0);
+      } else {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = isHome ? 'rgba(245, 200, 105, 0.86)' : 'rgba(255, 255, 255, 0.56)';
+        setTrack(ctx, 2.2);
+        ctx.font = `700 12.5px ${UI}`;
+        ctx.fillText(isHome ? 'HOME TEAM' : 'OPPONENT', cx, y + 39);
+        setTrack(ctx, 0);
+      }
+
+      // Circular team crest
+      drawCircularCrest(cx, y + 124, 58, teamLogoImg, initials, accent, isWinner);
+
+      // Team name (smart 1–2 line wrap in crisp condensed display font)
+      const upper = String(teamName).toUpperCase();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#FFFFFF';
+      setTrack(ctx, 1);
+      ctx.font = `800 34px ${DISPLAY}`;
+      const lines = wrapCanvasLines(ctx, upper, w - 44, 2);
+      if (lines.length === 1) {
+        fitCanvasText(ctx, lines[0], w - 40, 38, 22, 800, DISPLAY);
+        ctx.fillText(lines[0], cx, y + 232);
+      } else {
+        fitCanvasText(ctx, lines[0], w - 40, 31, 19, 800, DISPLAY);
+        ctx.fillText(lines[0], cx, y + 219);
+        fitCanvasText(ctx, lines[1], w - 40, 29, 18, 800, DISPLAY);
+        ctx.fillText(lines[1], cx, y + 249);
+      }
+      setTrack(ctx, 0);
+
+      // Subtle hairline separator
+      const sLine = ctx.createLinearGradient(x + 48, y + 266, x + w - 48, y + 266);
+      sLine.addColorStop(0, 'rgba(255,255,255,0)');
+      sLine.addColorStop(0.5, isWinner ? 'rgba(245,200,105,0.45)' : 'rgba(255,255,255,0.20)');
+      sLine.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.strokeStyle = sLine;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(x + 48, y + 266); ctx.lineTo(x + w - 48, y + 266); ctx.stroke();
+
+      // HUGE Broadcast Score
+      if (scoreVal) {
+        ctx.save();
+        ctx.shadowColor = isWinner ? 'rgba(245, 200, 105, 0.36)' : 'rgba(0,0,0,0.45)';
+        ctx.shadowBlur = 18;
+        ctx.fillStyle = isWinner ? t.gold : '#FFFFFF';
+        const sTxt = scoreVal.toUpperCase();
+        setTrack(ctx, 1.5);
+        fitCanvasText(ctx, sTxt, w - 38, 96, 52, 800, DISPLAY);
+        ctx.fillText(sTxt, cx, y + 352);
+        setTrack(ctx, 0);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = 'rgba(255,255,255,0.34)';
+        ctx.font = `700 58px ${DISPLAY}`;
+        ctx.fillText('—', cx, y + 344);
+      }
+
+      // Clean overs capsule
+      roundRect(ctx, cx - 108, y + 378, 216, 38, 19);
+      ctx.fillStyle = 'rgba(255,255,255,0.09)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      setTrack(ctx, 1.4);
+      fitCanvasText(ctx, oversLabel, 192, 14, 11, 700, UI);
+      ctx.fillText(oversLabel, cx, y + 402);
+      setTrack(ctx, 0);
+      ctx.restore();
+    };
+
+    drawDuelCard(66, 514, 434, 448, 'Rehan Dominators Mahuawan', 'RDM', rdmScoreClean, rdmOv, t.cardA, rdmWon, true, logoImg);
+    drawDuelCard(580, 514, 434, 448, oppName, oppInit, oppScoreClean, oppOv, t.cardB, oppWon, false, oppLogoImg);
+
+    // Center Vertical Energy Clash Beam + Circular VS Medallion
     ctx.save();
-    const lg = ctx.createLinearGradient(120, 758, 960, 758);
-    lg.addColorStop(0, 'rgba(255,255,255,0)');
-    lg.addColorStop(0.38, t.gold);
-    lg.addColorStop(0.5, 'rgba(255,255,255,0)');
-    lg.addColorStop(0.62, t.gold);
-    lg.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.strokeStyle = lg;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(120, 758);
-    ctx.lineTo(960, 758);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.arc(540, 758, 44, 0, Math.PI * 2);
-    ctx.fillStyle = t.bg1;
-    ctx.fill();
-    ctx.strokeStyle = t.gold;
+    const vLine = ctx.createLinearGradient(540, 498, 540, 976);
+    vLine.addColorStop(0, 'rgba(245,200,105,0)');
+    vLine.addColorStop(0.5, t.gold);
+    vLine.addColorStop(1, 'rgba(245,200,105,0)');
+    ctx.strokeStyle = vLine;
     ctx.lineWidth = 3.5;
-    ctx.stroke();
-    ctx.textAlign = 'center';
-    ctx.fillStyle = t.gold;
-    ctx.font = `900 26px ${SANS}`;
-    ctx.fillText('VS', 540, 767);
-    ctx.restore();
+    ctx.beginPath(); ctx.moveTo(540, 498); ctx.lineTo(540, 976); ctx.stroke();
 
-    drawTeamCard(808, oppName, oppInit, m.oppScore || 'TBD', oppOv, t.cardB, false);
+    const vsGlow = ctx.createRadialGradient(540, 738, 12, 540, 738, 86);
+    vsGlow.addColorStop(0, 'rgba(245, 200, 105, 0.56)');
+    vsGlow.addColorStop(1, 'rgba(245, 200, 105, 0)');
+    ctx.fillStyle = vsGlow;
+    ctx.beginPath(); ctx.arc(540, 738, 86, 0, Math.PI * 2); ctx.fill();
 
-    // 11. Result / Tagline Banner + optional Player of the Match pill
-    const potm = String(m.potm || m.mom || m.playerOfMatch || '').trim();
-    const resultText = String(m.result || 'One Team · One Dream · One Domination').trim();
-    const bannerY = potm ? 1034 : 1048;
-
-    roundRect(ctx, 108, bannerY, 864, 72, 36);
-    const rg = ctx.createLinearGradient(108, bannerY, 972, bannerY + 72);
-    rg.addColorStop(0, 'rgba(245, 200, 105, 0.22)');
-    rg.addColorStop(0.5, 'rgba(245, 200, 105, 0.12)');
-    rg.addColorStop(1, 'rgba(245, 200, 105, 0.22)');
-    ctx.fillStyle = rg;
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(245, 200, 105, 0.62)';
+    // Circular VS badge with fine outer halo ring
+    ctx.beginPath(); ctx.arc(540, 738, 52, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(245, 200, 105, 0.34)';
     ctx.lineWidth = 2;
     ctx.stroke();
-    ctx.textAlign = 'center';
-    ctx.fillStyle = t.gold;
-    fitCanvasText(ctx, resultText.toUpperCase(), 800, 27, 19, 800, SANS);
-    ctx.fillText(resultText.toUpperCase(), 540, bannerY + 45);
 
+    ctx.beginPath(); ctx.arc(540, 738, 43, 0, Math.PI * 2);
+    const vsBg = ctx.createRadialGradient(540, 728, 6, 540, 738, 44);
+    vsBg.addColorStop(0, '#1B2542');
+    vsBg.addColorStop(1, t.bg0);
+    ctx.fillStyle = vsBg;
+    ctx.fill();
+    ctx.strokeStyle = t.gold;
+    ctx.lineWidth = 4.5;
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = t.goldLight;
+    setTrack(ctx, 1.5);
+    ctx.font = `800 38px ${DISPLAY}`;
+    ctx.fillText('VS', 540, 751);
+    setTrack(ctx, 0);
+    ctx.restore();
+
+    // 14. Beveled Championship Result / Tagline Ribbon
+    const potm = String(m.potm || m.mom || m.playerOfMatch || '').trim();
+    const resultText = String(resultRaw || 'One Team · One Dream · One Domination').trim();
+    const bannerY = potm ? 992 : 1018;
+    ctx.save();
+    roundRect(ctx, 84, bannerY, 912, 76, 38);
+    const rg = ctx.createLinearGradient(84, bannerY, 996, bannerY + 76);
+    rg.addColorStop(0, 'rgba(245, 200, 105, 0.28)');
+    rg.addColorStop(0.5, 'rgba(245, 200, 105, 0.14)');
+    rg.addColorStop(1, 'rgba(245, 200, 105, 0.28)');
+    ctx.fillStyle = rg;
+    ctx.fill();
+    ctx.strokeStyle = t.gold;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Top inner sheen on result banner
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(148, bannerY + 3); ctx.lineTo(932, bannerY + 3); ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#FFF5CC';
+    setTrack(ctx, 1.4);
+    fitCanvasText(ctx, resultText.toUpperCase(), 856, 36, 20, 800, DISPLAY);
+    ctx.fillText(resultText.toUpperCase(), 540, bannerY + 50);
+    setTrack(ctx, 0);
+    ctx.restore();
+
+    // 15. Player of the Match Spotlight Badge (when set)
     if (potm) {
-      ctx.fillStyle = 'rgba(255,255,255,0.88)';
-      ctx.font = `700 21px ${SANS}`;
-      ctx.fillText(`★  PLAYER OF THE MATCH: ${potm.toUpperCase()}`, 540, 1138);
+      ctx.save();
+      roundRect(ctx, 202, 1084, 676, 56, 28);
+      ctx.fillStyle = 'rgba(10, 15, 30, 0.62)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(245, 200, 105, 0.50)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = t.goldLight;
+      setTrack(ctx, 1.2);
+      fitCanvasText(ctx, `★  PLAYER OF THE MATCH:  ${potm.toUpperCase()}`, 628, 19, 13, 700, UI);
+      ctx.fillText(`★  PLAYER OF THE MATCH:  ${potm.toUpperCase()}`, 540, 1118);
+      setTrack(ctx, 0);
+      ctx.restore();
     }
 
-    // 12. 3-column Match Info Footer Bar
-    const infoY = 1154;
-    roundRect(ctx, 88, infoY, 904, 86, 22);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+    // 16. Clean 3-Column Broadcast Match Info Footer Bar
+    const infoY = 1158;
+    roundRect(ctx, 68, infoY, 944, 92, 24);
+    ctx.fillStyle = 'rgba(8, 12, 24, 0.78)';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
     const cols = [
-      ['DATE', String(m.date || 'TBA').slice(0, 18)],
-      ['VENUE', String(m.venue || 'Mahuawan Ground').slice(0, 22)],
-      ['FORMAT', m.overs ? `${m.overs} Overs` : String(m.format || 'Matchday')]
+      ['DATE', formatPosterDate(m.date)],
+      ['VENUE', String(m.venue || 'Mahuawan Ground').toUpperCase().slice(0, 24)],
+      ['FORMAT', m.overs ? `${m.overs} OVERS` : String(m.format || 'MATCHDAY').toUpperCase()]
     ];
     cols.forEach(([lbl, val], idx) => {
-      const cx = 88 + (904 / 3) * (idx + 0.5);
+      const colCx = 68 + (944 / 3) * (idx + 0.5);
       if (idx > 0) {
-        ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)';
         ctx.beginPath();
-        ctx.moveTo(88 + (904 / 3) * idx, infoY + 18);
-        ctx.lineTo(88 + (904 / 3) * idx, infoY + 68);
+        ctx.moveTo(68 + (944 / 3) * idx, infoY + 20);
+        ctx.lineTo(68 + (944 / 3) * idx, infoY + 72);
         ctx.stroke();
       }
       ctx.textAlign = 'center';
       ctx.fillStyle = t.gold;
-      ctx.font = `700 16px ${SANS}`;
-      ctx.fillText(lbl, cx, infoY + 34);
+      setTrack(ctx, 2.4);
+      ctx.font = `700 13px ${UI}`;
+      ctx.fillText(lbl, colCx, infoY + 33);
       ctx.fillStyle = '#FFFFFF';
-      fitCanvasText(ctx, val, 260, 22, 16, 700, SANS);
-      ctx.fillText(val, cx, infoY + 64);
+      setTrack(ctx, 0.8);
+      fitCanvasText(ctx, val, 278, 28, 17, 700, DISPLAY);
+      ctx.fillText(val, colCx, infoY + 70);
+      setTrack(ctx, 0);
     });
 
-    // 13. Clean Footer Branding
+    // 17. Clean Footer Branding
+    ctx.save();
     ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.52)';
-    ctx.font = `600 19px ${SANS}`;
-    ctx.fillText('rehandominatorsmahuawan.github.io  ·  @RehanDominators', 540, 1272);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+    const footerBrand = 'rehandominatorsmahuawan.github.io  ·  @itsrehandominatorsmahuawan';
+    setTrack(ctx, 0.6);
+    fitCanvasText(ctx, footerBrand, 920, 17, 13, 600, SANS);
+    ctx.fillText(footerBrand, 540, 1283);
+    setTrack(ctx, 0);
+    ctx.restore();
   }
 
-  function downloadAppleMatchPoster(match, themeId = 'royal') {
+  function downloadAppleMatchPoster(match, themeId = 'royal', oppLogoSrc = '') {
     const c = document.createElement('canvas');
-    loadPosterLogo(logo => {
-      renderAppleMatchPoster(c, match, themeId, logo);
-      const a = document.createElement('a');
-      a.download = `RDM-Match-Poster-${themeId}.png`;
-      a.href = c.toDataURL('image/png');
-      a.click();
-      notify('Match Poster PNG downloaded!');
+    const resolvedOpp = oppLogoSrc || match?.oppLogo || match?.opponentLogo || '';
+    ensurePosterFonts(() => {
+      loadPosterLogo(logo => {
+        loadOppLogo(resolvedOpp, oppImg => {
+          renderAppleMatchPoster(c, match, themeId, logo, oppImg);
+          const a = document.createElement('a');
+          a.download = `RDM-Match-Poster-${themeId}.png`;
+          a.href = c.toDataURL('image/png');
+          a.click();
+          notify('Match Poster PNG downloaded!');
+        });
+      });
     });
   }
 
@@ -844,13 +1354,18 @@
       render();
     } else if (toolId === 'poster') {
       const allMatches = getMatches();
-      const fallbackMatch = { opponent: 'Opponent XI', ourScore: 'TBD', oppScore: 'TBD', venue: 'Mahuawan Ground', date: new Date().toISOString().slice(0, 10), overs: '10', result: 'One Team · One Dream · One Domination' };
+      const blankScore = v => (!v || /^(tbd|tba)$/i.test(String(v).trim())) ? '' : String(v);
+      const fallbackMatch = { opponent: 'Opponent XI', ourScore: '', oppScore: '', ourOvers: '', oppOvers: '', venue: 'Mahuawan Ground', date: new Date().toISOString().slice(0, 10), overs: '10', result: 'One Team · One Dream · One Domination', potm: '', oppLogo: '' };
       const list = allMatches.length ? allMatches : [fallbackMatch];
       let selIdx = 0;
       let selTheme = 'royal';
+      let draft = { ...fallbackMatch, ...list[0], ourScore: blankScore(list[0].ourScore), oppScore: blankScore(list[0].oppScore), oppLogo: list[0].oppLogo || list[0].opponentLogo || '' };
+
+      const getOppInitials = name => String(name || 'Opponent XI').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'OP';
 
       const renderStudio = () => {
-        const cur = list[selIdx] || fallbackMatch;
+        const hasAnyScore = Boolean(draft.ourScore || draft.oppScore);
+        const oppInit = getOppInitials(draft.opponent);
         body.innerHTML = `<div class="rdmAppleCard rdmAppleCenter rdmPosterStudio">
           ${list.length > 1 ? `<label class="rdmAppleField rdmPosterMatchPick">Select Match
             <select id="rdmPosterMatchSel" class="rdmPosterSelect">
@@ -863,6 +1378,45 @@
           <div class="rdmPosterCanvasWrap">
             <canvas id="rdmPosterPreviewCanvas" width="1080" height="1350"></canvas>
           </div>
+          <details class="rdmPosterEditBox" ${hasAnyScore ? '' : 'open'}>
+            <summary>Edit Details (Opponent, Logo, Score, Result)</summary>
+            <div class="rdmPosterLogoRow">
+              <div class="rdmPosterLogoThumb" id="rdmPosterOppThumb">
+                ${draft.oppLogo ? `<img src="${esc(draft.oppLogo)}" alt="Opponent logo">` : `<span>${esc(oppInit)}</span>`}
+              </div>
+              <div class="rdmPosterLogoMeta">
+                <strong>Opponent Logo</strong>
+                <small>Optional · circular crest on right side</small>
+              </div>
+              <div class="rdmPosterLogoBtns">
+                <label class="rdmPosterLogoUploadBtn">
+                  <input type="file" id="rdmPosterOppLogoInput" accept="image/*" hidden>
+                  ${draft.oppLogo ? 'Change' : 'Upload'}
+                </label>
+                ${draft.oppLogo ? '<button type="button" class="rdmPosterLogoClearBtn" id="rdmPosterOppLogoClear">Remove</button>' : ''}
+              </div>
+            </div>
+            <div class="rdmAppleGrid2">
+              <label class="rdmAppleField">Opponent<input type="text" data-pf="opponent" value="${esc(draft.opponent || '')}" placeholder="Opponent XI"></label>
+              <label class="rdmAppleField">Overs / Format<input type="text" data-pf="overs" value="${esc(draft.overs || '')}" placeholder="10"></label>
+              <label class="rdmAppleField">RDM Score<input type="text" data-pf="ourScore" value="${esc(draft.ourScore || '')}" placeholder="e.g. 142/4"></label>
+              <label class="rdmAppleField">Opponent Score<input type="text" data-pf="oppScore" value="${esc(draft.oppScore || '')}" placeholder="e.g. 128/8"></label>
+              <label class="rdmAppleField">Venue<input type="text" data-pf="venue" value="${esc(draft.venue || '')}" placeholder="Mahuawan Ground"></label>
+              <div class="rdmAppleField">
+                <span>Date</span>
+                <button type="button" class="rdmDateTrigger" id="rdmPosterDateBtn" aria-expanded="false">
+                  <span class="rdmDateTrigLeft">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="4"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span id="rdmPosterDateText">${esc(draft.date || 'Select Date')}</span>
+                  </span>
+                  <svg class="rdmDateChev" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+              </div>
+              <div class="rdmIosCalPop" id="rdmPosterCalPop" hidden></div>
+              <label class="rdmAppleField">Result / Headline<input type="text" data-pf="result" value="${esc(draft.result || '')}" placeholder="RDM Won by 14 Runs"></label>
+              <label class="rdmAppleField">Player of the Match<input type="text" data-pf="potm" value="${esc(draft.potm || draft.mom || '')}" placeholder="Optional"></label>
+            </div>
+          </details>
           <div class="rdmPosterBtnRow">
             <button type="button" class="primary" id="rdmDlMatchPosterBtn">Download PNG</button>
             <button type="button" class="secondary" id="rdmShareMatchPosterBtn">Share Poster</button>
@@ -871,26 +1425,151 @@
         </div>`;
 
         const canvas = body.querySelector('#rdmPosterPreviewCanvas');
-        loadPosterLogo(logo => renderAppleMatchPoster(canvas, cur, selTheme, logo));
+        const paintLive = () => ensurePosterFonts(() => {
+          loadPosterLogo(logo => {
+            loadOppLogo(draft.oppLogo || '', oppImg => renderAppleMatchPoster(canvas, draft, selTheme, logo, oppImg));
+          });
+        });
+        paintLive();
+
+        const oppFileInp = body.querySelector('#rdmPosterOppLogoInput');
+        if (oppFileInp) oppFileInp.onchange = () => {
+          const f = oppFileInp.files && oppFileInp.files[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            if (typeof reader.result === 'string') {
+              draft.oppLogo = reader.result;
+              renderStudio();
+            }
+          };
+          reader.readAsDataURL(f);
+        };
+        const oppClearBtn = body.querySelector('#rdmPosterOppLogoClear');
+        if (oppClearBtn) oppClearBtn.onclick = () => {
+          draft.oppLogo = '';
+          renderStudio();
+        };
+
+        // Premium iOS Calendar Date Selector inside Match Poster Studio
+        const MONTHS_P = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        const SHORT_M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const pToday = new Date(); pToday.setHours(0, 0, 0, 0);
+        const parseIso = v => {
+          const mm = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+          if (mm) return new Date(Number(mm[1]), Number(mm[2]) - 1, Number(mm[3]));
+          const d = new Date(v);
+          return Number.isNaN(d.getTime()) ? new Date(pToday) : d;
+        };
+        const toIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const fmtChip = d => `${d.getDate()} ${SHORT_M[d.getMonth()]} ${d.getFullYear()}`;
+        const sameDayP = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+
+        let pSel = parseIso(draft.date);
+        let pViewY = pSel.getFullYear();
+        let pViewM = pSel.getMonth();
+        let pCalOpen = false;
+        const pDateBtn = body.querySelector('#rdmPosterDateBtn');
+        const pDateTxt = body.querySelector('#rdmPosterDateText');
+        const pCalPop = body.querySelector('#rdmPosterCalPop');
+        if (pDateTxt) pDateTxt.textContent = fmtChip(pSel);
+
+        const applyDate = dt => {
+          pSel = dt;
+          pViewY = dt.getFullYear();
+          pViewM = dt.getMonth();
+          draft.date = toIso(dt);
+          if (pDateTxt) pDateTxt.textContent = fmtChip(dt);
+          pCalOpen = false;
+          if (pCalPop) pCalPop.hidden = true;
+          if (pDateBtn) { pDateBtn.setAttribute('aria-expanded', 'false'); pDateBtn.classList.remove('is-open'); }
+          paintLive();
+        };
+
+        const paintPosterCal = () => {
+          if (!pCalPop) return;
+          const firstDay = new Date(pViewY, pViewM, 1).getDay();
+          const daysInM = new Date(pViewY, pViewM + 1, 0).getDate();
+          const cells = [];
+          for (let i = 0; i < firstDay; i++) cells.push('<span class="rdmCalEmpty"></span>');
+          for (let d = 1; d <= daysInM; d++) {
+            const dt = new Date(pViewY, pViewM, d);
+            cells.push(`<button type="button" class="rdmCalDay${sameDayP(dt, pSel) ? ' is-sel' : ''}${sameDayP(dt, pToday) ? ' is-today' : ''}" data-pcday="${d}">${d}</button>`);
+          }
+          pCalPop.innerHTML = `
+            <div class="rdmCalHead">
+              <button type="button" class="rdmCalNav" data-pcmov="-1" aria-label="Previous month">‹</button>
+              <strong>${MONTHS_P[pViewM]} ${pViewY}</strong>
+              <button type="button" class="rdmCalNav" data-pcmov="1" aria-label="Next month">›</button>
+            </div>
+            <div class="rdmCalQuick">
+              <button type="button" data-pcq="yesterday">Yesterday</button>
+              <button type="button" data-pcq="today">Today</button>
+              <button type="button" data-pcq="tomorrow">Tomorrow</button>
+            </div>
+            <div class="rdmCalWeek"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+            <div class="rdmCalGrid">${cells.join('')}</div>
+          `;
+          pCalPop.querySelectorAll('[data-pcmov]').forEach(b => b.onclick = () => {
+            pViewM += Number(b.dataset.pcmov);
+            if (pViewM < 0) { pViewM = 11; pViewY--; }
+            if (pViewM > 11) { pViewM = 0; pViewY++; }
+            paintPosterCal();
+          });
+          pCalPop.querySelectorAll('[data-pcq]').forEach(b => b.onclick = () => {
+            const pick = new Date(pToday);
+            if (b.dataset.pcq === 'yesterday') pick.setDate(pToday.getDate() - 1);
+            else if (b.dataset.pcq === 'tomorrow') pick.setDate(pToday.getDate() + 1);
+            applyDate(pick);
+          });
+          pCalPop.querySelectorAll('[data-pcday]').forEach(b => b.onclick = () => {
+            applyDate(new Date(pViewY, pViewM, Number(b.dataset.pcday)));
+          });
+        };
+
+        if (pDateBtn && pCalPop) {
+          pDateBtn.onclick = () => {
+            pCalOpen = !pCalOpen;
+            pCalPop.hidden = !pCalOpen;
+            pDateBtn.setAttribute('aria-expanded', pCalOpen ? 'true' : 'false');
+            pDateBtn.classList.toggle('is-open', pCalOpen);
+            if (pCalOpen) paintPosterCal();
+          };
+        }
 
         const sel = body.querySelector('#rdmPosterMatchSel');
-        if (sel) sel.onchange = () => { selIdx = Number(sel.value) || 0; renderStudio(); };
+        if (sel) sel.onchange = () => {
+          selIdx = Number(sel.value) || 0;
+          const next = list[selIdx] || fallbackMatch;
+          draft = { ...fallbackMatch, ...next, ourScore: blankScore(next.ourScore), oppScore: blankScore(next.oppScore), oppLogo: next.oppLogo || next.opponentLogo || '' };
+          renderStudio();
+        };
+        body.querySelectorAll('[data-pf]').forEach(inp => {
+          inp.oninput = () => {
+            draft[inp.dataset.pf] = inp.value;
+            if (inp.dataset.pf === 'opponent' && !draft.oppLogo) {
+              const th = body.querySelector('#rdmPosterOppThumb span');
+              if (th) th.textContent = getOppInitials(draft.opponent);
+            }
+            paintLive();
+          };
+        });
         body.querySelectorAll('[data-ptheme]').forEach(b => {
           b.onclick = () => { selTheme = b.dataset.ptheme; renderStudio(); };
         });
-        body.querySelector('#rdmDlMatchPosterBtn').onclick = () => downloadAppleMatchPoster(cur, selTheme);
+        body.querySelector('#rdmDlMatchPosterBtn').onclick = () => downloadAppleMatchPoster(draft, selTheme, draft.oppLogo);
         body.querySelector('#rdmShareMatchPosterBtn').onclick = async () => {
           try {
             const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
             const file = new File([blob], `RDM-Match-Poster-${selTheme}.png`, { type: 'image/png' });
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
-              await navigator.share({ files: [file], title: 'RDM Match Poster', text: `RDM vs ${cur.opponent || 'Opponent XI'}` });
+              await navigator.share({ files: [file], title: 'RDM Match Poster', text: `RDM vs ${draft.opponent || 'Opponent XI'}` });
               return;
             }
           } catch (err) {
             if (err && err.name === 'AbortError') return;
           }
-          downloadAppleMatchPoster(cur, selTheme);
+          downloadAppleMatchPoster(draft, selTheme, draft.oppLogo);
         };
       };
       renderStudio();
@@ -1374,8 +2053,8 @@
         '🏏✨ *𝑹𝑫𝑴 𝑴𝒂𝒕𝒄𝒉 𝑼𝒑𝒅𝒂𝒕𝒆* ✨🏏',
         '━━━━━━━━━━━━━━━━━━━━',
         '',
-        `👑 *RDM* : ${m.ourScore || 'TBD'}`,
-        `🆚 *${m.opponent || 'Opponent'}* : ${m.oppScore || 'TBD'}`,
+        `👑 *RDM* : ${m.ourScore || '—'}`,
+        `🆚 *${m.opponent || 'Opponent'}* : ${m.oppScore || '—'}`,
         '',
         `🏆 *${m.result || m.date || 'Official Match'}*`,
         m.venue ? `📍 ${m.venue}` : '',
