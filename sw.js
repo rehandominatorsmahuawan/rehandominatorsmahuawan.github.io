@@ -1,11 +1,11 @@
-const CACHE = 'rdm-v38004';
+const CACHE = 'rdm-v38005';
 const CORE = [
   './',
   'index.html',
   'portals.html',
-  'style.css?v=38.9.8',
+  'style.css?v=38.9.9',
   'firebase-config.js?v=38.0.0',
-  'app.js?v=38.0.8',
+  'app.js?v=38.0.9',
   'firebase-login.js?v=38.0.0',
   'access-links.js?v=38.0.0',
   'qr-lite.js?v=38.0.0',
@@ -15,7 +15,7 @@ const CORE = [
   'admin-auth-email.js?v=38.0.0',
   'assets/d3.min.js?v=38.0.0',
   'live-score.js?v=38.0.0',
-  'v6.js?v=38.0.0',
+  'v6.js?v=38.0.6',
   'gallery-v686.js?v=38.0.0',
   'updates.js?v=38.0.0',
   'forms-v6821.js?v=38.0.0',

@@ -10614,14 +10614,14 @@ body:has(#profile.active) .footerLinks {
     border-radius: 8px;
   }
 
-  .dialog,
-  .modal > .dialog {
-    width: calc(100vw - 16px) !important;
-    max-width: calc(100vw - 16px) !important;
+  .modal:not(.rdmFsModal) > .dialog {
+    width: calc(100vw - 20px) !important;
+    max-width: calc(100vw - 20px) !important;
     max-height: 90dvh;
+    margin: auto !important;
     overflow-y: auto;
-    border-radius: 16px !important;
-    padding: 12px !important;
+    border-radius: 22px !important;
+    padding: 16px !important;
   }
 }
 
@@ -10683,12 +10683,12 @@ body:has(#profile.active) .footerLinks {
 }
 
 /* Generic full-screen modal back arrow pinned cleanly top-left */
-.modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal):not(#rdmSpotlightModal):not(#publicProfileModal):not(#adminPlayerProfileModal):not(#rdmToolFsModal) > .dialog,
-.modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal):not(#rdmSpotlightModal):not(#publicProfileModal):not(#adminPlayerProfileModal):not(#rdmToolFsModal) > .light {
+.modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal):not(#rdmSpotlightModal):not(#publicProfileModal):not(#adminPlayerProfileModal):not(#rdmAdminManagerModal):not(#rdmToolFsModal) > .dialog,
+.modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal):not(#rdmSpotlightModal):not(#publicProfileModal):not(#adminPlayerProfileModal):not(#rdmAdminManagerModal):not(#rdmToolFsModal) > .light {
   padding-top: 66px !important;
 }
 
-.modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal):not(#rdmSpotlightModal):not(#publicProfileModal):not(#adminPlayerProfileModal):not(#rdmToolFsModal) .close {
+.modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal):not(#rdmSpotlightModal):not(#publicProfileModal):not(#adminPlayerProfileModal):not(#rdmAdminManagerModal):not(#rdmToolFsModal) .close {
   position: fixed !important;
   top: 12px !important;
   left: 12px !important;
@@ -10698,12 +10698,42 @@ body:has(#profile.active) .footerLinks {
   border-radius: 50% !important;
 }
 
-/* Dedicated full-screen Player Profile with sticky mobile app top bar */
+/* Dedicated full-screen Player Profile & Admin Manager with sticky mobile app top bar */
 #publicProfileModal .publicDialog,
-#adminPlayerProfileModal .publicDialog {
+#adminPlayerProfileModal .publicDialog,
+#rdmAdminManagerModal .rdmAdminManagerDialog {
   padding: 0 !important;
   overflow-y: auto !important;
   background: var(--bg, var(--surface)) !important;
+}
+
+#rdmAdminManagerModal .rdmFsBody {
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 14px 14px 40px;
+}
+
+#rdmAdminManagerModal .adminManagerHead {
+  margin-bottom: 14px;
+}
+
+#rdmAdminManagerModal .adminManagerRow {
+  border-radius: 16px;
+  border: 0.5px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--ios-ambient);
+}
+
+@media (max-width: 520px) {
+  #rdmAdminManagerModal .rdmFsBody {
+    padding: 12px 10px 32px;
+  }
+
+  #rdmAdminManagerModal .adminManagerRow {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
 }
 
 .rdmFsNavBar {
@@ -10722,6 +10752,7 @@ body:has(#profile.active) .footerLinks {
 
 #publicProfileModal .rdmFsNavBar > .close,
 #adminPlayerProfileModal .rdmFsNavBar > .close,
+#rdmAdminManagerModal .rdmFsNavBar > .close,
 .rdmFsBackBtn {
   position: static !important;
   inset: auto !important;

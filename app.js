@@ -269,8 +269,9 @@ if(typeof saveLater!=='undefined'&&saveLater)save();
     new MutationObserver(muts=>{
       muts.forEach(mu=>{
         if(mu.type==='childList')mu.addedNodes.forEach(n=>{if(n.nodeType===1){if(n.classList?.contains('modal'))apply(n);n.querySelectorAll?.('.modal').forEach(apply);}});
+        else if(mu.type==='attributes'&&mu.target?.classList?.contains('modal')&&!mu.target.classList.contains('rdmFsModal'))apply(mu.target);
       });
-    }).observe(document.body,{childList:true,subtree:true});
+    }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
   }
 })();
 

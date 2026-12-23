@@ -1521,7 +1521,11 @@ function buildAdminManagerHtml(type) {
     };
   }
   if (type === 'stats') {
-    const players = (typeof D !== 'undefined' && Array.isArray(D.players)) ? D.players : [];
+    const players = ((typeof D !== 'undefined' && Array.isArray(D.players)) ? [...D.players] : []).sort((a, b) => {
+      const na = parseInt(String(a.id || '').replace(/\D+/g, ''), 10) || 9999;
+      const nb = parseInt(String(b.id || '').replace(/\D+/g, ''), 10) || 9999;
+      return na - nb;
+    });
     const stats = (typeof XD !== 'undefined' && Array.isArray(XD.stats)) ? XD.stats : [];
     return {
       title: 'Player Stats & Ranking',
@@ -1661,11 +1665,11 @@ window.openAdminSectionManager = function (type) {
   if (!m) {
     m = document.createElement('div');
     m.id = 'rdmAdminManagerModal';
-    m.className = 'modal show rdmUnifiedModal';
+    m.className = 'modal show rdmFsModal rdmUnifiedModal';
     document.body.appendChild(m);
   }
-  m.className = 'modal show rdmUnifiedModal';
-  m.innerHTML = `<div class="dialog publicDialog rdmAdminManagerDialog" role="dialog" aria-modal="true"><button class="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button><div class="adminManagerHead"><span class="sectionKicker">Command Console</span><h2>${spec.title}</h2><p>${spec.sub}</p></div>${spec.top}${spec.body}</div>`;
+  m.className = 'modal show rdmFsModal rdmUnifiedModal';
+  m.innerHTML = `<div class="dialog publicDialog rdmAdminManagerDialog" role="dialog" aria-modal="true"><header class="rdmFsNavBar"><button class="close rdmFsBackBtn" type="button" aria-label="Back"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button><strong class="rdmFsNavTitle">${admEsc(spec.title)}</strong><span class="rdmFsNavSpacer" aria-hidden="true"></span></header><div class="rdmFsBody"><div class="adminManagerHead"><span class="sectionKicker">Command Console</span><p>${spec.sub}</p></div>${spec.top}${spec.body}</div></div>`;
   const close = () => { _rdmCurrentAdminManager = null; window._admMgrFilter = ''; m.remove(); };
   m.querySelector('.close').onclick = close;
   m.onclick = e => { if (e.target === m) close(); };
