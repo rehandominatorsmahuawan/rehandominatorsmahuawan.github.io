@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RDM Live Preview — Website &amp; Android APK</title>
+  <meta name="description" content="Side-by-side live preview of the Rehan Dominators Mahuawan Website and Android APK.">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=38000">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07090F;
+      --panel: #0F131D;
+      --line: rgba(255, 255, 255, 0.11);
+      --ink: #F8FAFC;
+      --muted: #94A3B8;
+      --accent: #E11D48;
+      --gold: #FBBF24;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(225, 29, 72, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(251, 191, 36, 0.12), transparent 34%),
+        var(--bg);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 20px;
+      background: rgba(9, 12, 20, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+    .brand strong {
+      display: block;
+      font-size: 0.94rem;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .brand span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .seg {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--line);
+    }
+    .seg button, .actBtn {
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+    .seg button.active {
+      background: #FFFFFF;
+      color: #0B0F19;
+    }
+    .actBtn {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--ink);
+    }
+    .actBtn:hover {
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #FEF3C7;
+    }
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 412px;
+      gap: 20px;
+      padding: 20px;
+      min-height: calc(100vh - 64px);
+      align-items: stretch;
+    }
+    .stage[data-mode="web"] {
+      grid-template-columns: 1fr;
+    }
+    .stage[data-mode="web"] .apkPane { display: none; }
+    .stage[data-mode="apk"] {
+      grid-template-columns: minmax(0, 440px);
+      justify-content: center;
+    }
+    .stage[data-mode="apk"] .webPane { display: none; }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 28px 64px -26px rgba(0, 0, 0, 0.75);
+    }
+    .paneHead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .paneTitle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .dots {
+      display: inline-flex;
+      gap: 5px;
+    }
+    .dots i {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .dots i:first-child { background: #EF4444; }
+    .dots i:nth-child(2) { background: #FBBF24; }
+    .dots i:nth-child(3) { background: #22C55E; }
+    .paneTitle strong {
+      font-size: 0.82rem;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .paneTitle span {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, monospace;
+    }
+    .paneLink {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--gold);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .paneLink:hover { text-decoration: underline; }
+    iframe {
+      width: 100%;
+      flex: 1;
+      min-height: 76vh;
+      border: 0;
+      background: #0B0F19;
+    }
+    .apkPane {
+      border-radius: 36px;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      padding: 10px;
+      background: linear-gradient(180deg, #161B26 0%, #0A0D14 100%);
+    }
+    .apkPane .paneHead {
+      border-radius: 24px 24px 12px 12px;
+      margin-bottom: 8px;
+      border: 1px solid var(--line);
+    }
+    .phoneBezel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      border-radius: 26px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #050608;
+    }
+    @media (max-width: 1020px) {
+      .stage {
+        grid-template-columns: 1fr;
+        padding: 12px;
+      }
+      .apkPane {
+        max-width: 440px;
+        width: 100%;
+        justify-self: center;
+      }
+      iframe { min-height: 68vh; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="assets/rdm-logo.png?v=38000" alt="RDM Logo">
+      <div>
+        <strong>Rehan Dominators Mahuawan</strong>
+        <span>Live Dual Preview · Website &amp; Android APK</span>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="seg" role="tablist" aria-label="Preview layout">
+        <button type="button" class="active" data-view="split">Side by Side</button>
+        <button type="button" data-view="web">Website</button>
+        <button type="button" data-view="apk">Android APK</button>
+      </div>
+      <button type="button" class="actBtn" id="reloadBothBtn">Reload Both</button>
+      <a class="actBtn" href="./">Open Website ↗</a>
+      <a class="actBtn" href="./apk/">Open APK ↗</a>
+    </div>
+  </header>
+
+  <main class="stage" id="stage" data-mode="split">
+    <section class="pane webPane" aria-label="Official Website preview">
+      <div class="paneHead">
+        <div class="paneTitle">
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <strong>Official Website</strong>
+          <span>/</span>
+        </div>
+        <a class="paneLink" href="./" target="_blank" rel="noopener">Full Window ↗</a>
+      </div>
+      <iframe id="webFrame" src="./" title="Rehan Dominators Mahuawan Official Website"></iframe>
+    </section>
+
+    <section class="pane apkPane" aria-label="Android APK preview">
+      <div class="paneHead">
+        <div class="paneTitle">
+          <strong>Android APK</strong>
+          <span>/apk/</span>
+        </div>
+        <a class="paneLink" href="./apk/" target="_blank" rel="noopener">Full Screen ↗</a>
+      </div>
+      <div class="phoneBezel">
+        <iframe id="apkFrame" src="./apk/" title="Rehan Dominators Mahuawan Android APK"></iframe>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var stage = document.getElementById('stage');
+      var webFrame = document.getElementById('webFrame');
+      var apkFrame = document.getElementById('apkFrame');
+      document.querySelectorAll('[data-view]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('[data-view]').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          stage.dataset.mode = btn.getAttribute('data-view');
+        });
+      });
+      document.getElementById('reloadBothBtn').addEventListener('click', function () {
+        if (webFrame) webFrame.contentWindow.location.reload();
+        if (apkFrame) apkFrame.contentWindow.location.reload();
+      });
+    })();
+  </script>
+</body>
+</html>

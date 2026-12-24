@@ -5,6 +5,7 @@ import path from 'node:path';
 function copyStaticFilesPlugin() {
   const staticFiles = [
     'portals.html',
+    'preview.html',
     'app.js',
     'access-links.js',
     'admin-auth-email.js',
@@ -24,6 +25,7 @@ function copyStaticFilesPlugin() {
     'premium-select.js',
     'rdm-matchday-suite.js',
     'rdm-apple-suite.js',
+    'rdm-pro-redesign.js',
     'updates.js',
     'v6.js',
     'style.css',

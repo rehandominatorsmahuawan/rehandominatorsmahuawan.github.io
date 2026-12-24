@@ -7248,3 +7248,607 @@ body.keyboard-open .bottomNav {
   border: 1px solid rgba(239, 68, 68, 0.35);
 }
 
+/* ==================== RDM APK PRO BROADCAST & EDITORIAL REDESIGN (ALL TABS) ==================== */
+
+body {
+  background-image:
+    radial-gradient(640px 300px at 8% -4%, var(--brand-soft), transparent 68%),
+    radial-gradient(520px 260px at 94% 2%, var(--brass-soft), transparent 66%);
+  background-attachment: fixed;
+}
+
+.topBar {
+  border-bottom: 1px solid color-mix(in srgb, var(--brand-brass) 22%, var(--border-strong)) !important;
+  box-shadow: 0 8px 26px -18px rgba(0, 0, 0, 0.32), inset 0 -1px 0 rgba(251, 191, 36, 0.14);
+}
+
+.topBrandText {
+  letter-spacing: -0.02em;
+}
+
+.heroBannerCard {
+  border: 1px solid rgba(251, 191, 36, 0.34) !important;
+  box-shadow:
+    0 24px 52px -18px rgba(0, 0, 0, 0.56),
+    0 0 0 1px rgba(255, 255, 255, 0.06) inset,
+    inset 0 1px 0 rgba(254, 243, 199, 0.28) !important;
+}
+
+.heroBannerCard::before {
+  content: '';
+  position: absolute;
+  inset: -40% -20% auto -20%;
+  height: 70%;
+  background: radial-gradient(ellipse at 50% 0%, rgba(251, 191, 36, 0.22) 0%, rgba(225, 29, 46, 0.08) 42%, transparent 74%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.heroBannerCard::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(253, 230, 138, 0.72) 50%, transparent 100%);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.heroCrestBadge {
+  border-radius: 50% !important;
+  padding: 3px;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.26) 0%, rgba(251, 191, 36, 0.06) 66%, transparent 100%) !important;
+  border: 1.5px solid rgba(253, 230, 138, 0.55) !important;
+  box-shadow:
+    0 0 0 4px rgba(251, 191, 36, 0.14),
+    0 12px 26px -8px rgba(0, 0, 0, 0.65) !important;
+  overflow: hidden !important;
+}
+
+.heroCrestBadge img {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.heroDisplayTitle {
+  background: linear-gradient(125deg, #FFFFFF 0%, #FEF3C7 56%, #FCA5A5 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  text-wrap: balance;
+}
+
+.heroMatchTicket {
+  border: 1px solid rgba(253, 230, 138, 0.28) !important;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.13) 0%, rgba(15, 23, 42, 0.34) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 12px 24px -14px rgba(0, 0, 0, 0.52);
+}
+
+.heroPrimaryBtn {
+  background: linear-gradient(180deg, #FFFFFF 0%, #FEF3C7 100%) !important;
+  color: #111318 !important;
+  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.38), inset 0 1px 0 #FFFFFF !important;
+}
+
+.kpiCardBtn {
+  background:
+    radial-gradient(160px 100px at 100% 0%, var(--brass-soft), transparent 72%),
+    var(--bg-surface);
+  border: 1px solid color-mix(in srgb, var(--brand-brass) 16%, var(--border-strong));
+}
+
+.kpiCardBtn.is-featured {
+  background:
+    radial-gradient(180px 120px at 95% 0%, rgba(251, 191, 36, 0.30), transparent 65%),
+    linear-gradient(145deg, color-mix(in srgb, var(--brand-blue-dark) 88%, #090C14) 0%, var(--brand-blue) 66%, color-mix(in srgb, var(--brand-blue-dark) 78%, #78350F) 100%) !important;
+  border: 1px solid rgba(253, 230, 138, 0.44) !important;
+  color: #FFFFFF !important;
+  box-shadow:
+    0 16px 32px -12px var(--brand-shadow),
+    inset 0 1px 0 rgba(254, 243, 199, 0.34) !important;
+}
+
+.kpiCardBtn.is-featured .kpiValue {
+  color: #FFFFFF !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+}
+
+.kpiCardBtn.is-featured .kpiLabel {
+  color: rgba(255, 255, 255, 0.90) !important;
+}
+
+.kpiCardBtn.is-featured .kpiArrow {
+  color: #FDE68A !important;
+}
+
+.kpiCardBtn.is-featured .kpiIconBox {
+  background: rgba(255, 255, 255, 0.18) !important;
+  border: 1px solid rgba(253, 230, 138, 0.36) !important;
+  color: #FEF3C7 !important;
+}
+
+.kpiCardBtn,
+.surfaceCard,
+.spotlightCard,
+.leaderCard,
+.playerCard,
+.matchCard,
+.honourCard,
+.galleryTile {
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.surfaceCard {
+  background:
+    radial-gradient(240px 120px at 100% 0%, var(--brass-soft), transparent 72%),
+    var(--bg-surface);
+}
+
+.spotlightCard {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--brand-brass) 24%, var(--border-strong));
+  background:
+    radial-gradient(220px 130px at 100% 0%, var(--brass-soft), transparent 70%),
+    radial-gradient(180px 120px at 0% 100%, var(--brand-soft), transparent 72%),
+    var(--bg-surface);
+  box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.leaderCard {
+  border: 1px solid color-mix(in srgb, var(--brand-brass) 20%, var(--border-strong));
+  background:
+    radial-gradient(140px 90px at 90% 0%, var(--brass-soft), transparent 72%),
+    var(--bg-surface);
+}
+
+.playerCard {
+  border: 1px solid color-mix(in srgb, var(--brand-brass) 16%, var(--border-strong));
+  background:
+    radial-gradient(160px 90px at 100% 0%, var(--brass-soft), transparent 72%),
+    var(--bg-surface);
+}
+
+.playerCard:hover {
+  border-color: color-mix(in srgb, var(--brand-brass) 45%, var(--border-strong));
+}
+
+.playerCardAvatar {
+  border: 2px solid color-mix(in srgb, var(--brand-brass) 42%, var(--bg-surface)) !important;
+  box-shadow: 0 0 0 2px var(--brass-soft), 0 6px 14px rgba(0, 0, 0, 0.16) !important;
+}
+
+.matchScoreRow {
+  background: linear-gradient(180deg, var(--bg-subtle) 0%, color-mix(in srgb, var(--brand-soft) 36%, var(--bg-subtle)) 100%);
+  border: 1px solid color-mix(in srgb, var(--brand-brass) 18%, var(--border-hairline));
+}
+
+.galleryTile {
+  border: 1px solid color-mix(in srgb, var(--brand-brass) 16%, var(--border-strong));
+  box-shadow: var(--shadow-soft);
+}
+
+.galleryTile:hover {
+  border-color: color-mix(in srgb, var(--brand-brass) 52%, var(--brand-blue));
+}
+
+.galleryTile img {
+  transition: transform 0.34s var(--ease-out);
+}
+
+.galleryTile:hover img {
+  transform: scale(1.04);
+}
+
+.honourCard {
+  border: 1px solid color-mix(in srgb, var(--brand-brass) 28%, var(--border-strong));
+  background: linear-gradient(180deg, var(--brass-soft) 0%, var(--bg-surface) 38%);
+}
+
+.honourMediaBtn {
+  background: radial-gradient(circle at 50% 62%, rgba(251, 191, 36, 0.22) 0%, var(--bg-subtle) 74%);
+}
+
+.kpiCardBtn:active,
+.leaderCard:active,
+.playerCard:active,
+.apkQuickTile:active,
+.apkSpotCard:active,
+.apkTrophyCard:active,
+.apkLookCard:active {
+  transform: scale(0.975);
+}
+
+.bottomNav {
+  border: 1px solid color-mix(in srgb, var(--brand-brass) 28%, var(--border-strong)) !important;
+  box-shadow:
+    0 18px 42px -12px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(254, 243, 199, 0.28) !important;
+}
+
+.navTabBtn.active {
+  background: linear-gradient(180deg, var(--brand-soft) 0%, color-mix(in srgb, var(--brass-soft) 65%, var(--brand-soft)) 100%) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand-brass) 26%, transparent);
+}
+
+.apkProSection {
+  margin-top: 22px;
+}
+
+.apkQuickGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.apkQuickTile {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  min-height: 76px;
+  padding: 13px 14px;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--brand-brass) 22%, var(--border-strong));
+  background:
+    radial-gradient(140px 80px at 100% 0%, var(--brass-soft), transparent 72%),
+    var(--bg-surface);
+  box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.apkQuickTile:hover {
+  border-color: color-mix(in srgb, var(--brand-brass) 48%, var(--border-strong));
+}
+
+.apkQuickKicker {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--brand-brass);
+}
+
+.apkQuickTile strong {
+  margin-top: 3px;
+  font-family: var(--font-display);
+  font-size: 1.04rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  line-height: 1.15;
+}
+
+.apkQuickTile small {
+  margin-top: 2px;
+  font-size: 0.70rem;
+  color: var(--ink-muted);
+}
+
+.apkIntelCard,
+.apkRolesCard {
+  padding: 16px;
+  border-radius: 20px;
+  background:
+    radial-gradient(220px 120px at 100% 0%, var(--brass-soft), transparent 72%),
+    var(--bg-surface);
+  border: 1px solid color-mix(in srgb, var(--brand-brass) 20%, var(--border-strong));
+  box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  margin-bottom: 12px;
+}
+
+.apkIntelTop {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+
+.apkRingWrap {
+  position: relative;
+  width: 74px;
+  height: 74px;
+  flex-shrink: 0;
+}
+
+.apkRingTrack { stroke: var(--bg-subtle); }
+.apkRingFill {
+  stroke: var(--brand-blue);
+  filter: drop-shadow(0 0 6px var(--brand-shadow));
+  transition: stroke-dashoffset 0.7s ease;
+}
+
+.apkRingCenter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.apkRingCenter strong {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--ink-primary);
+}
+
+.apkRingCenter span {
+  font-size: 0.56rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.apkIntelNums {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.apkIntelNums div {
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+}
+
+.apkIntelNums span {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.apkIntelNums strong {
+  display: block;
+  margin-top: 2px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+}
+
+.apkFormStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.apkFormLbl { font-size: 0.72rem; font-weight: 700; color: var(--ink-muted); }
+.apkFormChips { display: flex; gap: 5px; align-items: center; }
+.apkFormChip {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+.apkFormChip.is-W { background: var(--win-soft); color: var(--success-text); }
+.apkFormChip.is-L { background: var(--danger-bg); color: var(--danger-text); }
+.apkFormChip.is-T, .apkFormChip.is-NR { background: var(--brass-soft); color: var(--brand-brass); }
+.apkFormMuted { font-size: 0.70rem; color: var(--ink-muted); }
+
+.apkRoleHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.apkRoleHead strong { font-size: 0.86rem; color: var(--ink-primary); }
+.apkRoleHead span { font-size: 0.72rem; color: var(--ink-muted); font-family: 'JetBrains Mono', monospace; }
+
+.apkRoleBar {
+  display: flex;
+  gap: 4px;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--bg-subtle);
+  margin-bottom: 10px;
+}
+.apkRoleBar span { display: block; height: 100%; border-radius: 999px; }
+.apkRoleBar .is-bat, .apkRoleBtn i.is-bat { background: var(--brand-blue); }
+.apkRoleBar .is-all, .apkRoleBtn i.is-all { background: #6366F1; }
+.apkRoleBar .is-lead, .apkRoleBtn i.is-lead { background: var(--brand-brass); }
+
+.apkRoleBtns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.apkRoleBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-height: 44px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
+  cursor: pointer;
+}
+.apkRoleBtn i { width: 16px; height: 3px; border-radius: 999px; display: block; }
+.apkRoleBtn span { font-size: 0.68rem; color: var(--ink-muted); font-weight: 600; }
+.apkRoleBtn strong { font-family: 'JetBrains Mono', monospace; font-size: 0.92rem; }
+
+.apkSpotStack {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.apkSpotCard {
+  width: 100%;
+  text-align: left;
+  padding: 13px 14px;
+  border-radius: 18px;
+  background:
+    radial-gradient(180px 90px at 100% 0%, var(--brand-soft), transparent 72%),
+    var(--bg-surface);
+  border: 1px solid color-mix(in srgb, var(--brand-brass) 22%, var(--border-strong));
+  box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+}
+
+.apkSpotCard.is-bowl {
+  background:
+    radial-gradient(180px 90px at 100% 0%, var(--win-soft), transparent 72%),
+    var(--bg-surface);
+}
+
+.apkSpotCard.is-mvp {
+  background:
+    radial-gradient(180px 90px at 100% 0%, var(--brass-soft), transparent 72%),
+    var(--bg-surface);
+  border-color: color-mix(in srgb, var(--brand-brass) 38%, var(--border-strong));
+}
+
+.apkSpotTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.apkSpotLabel { font-size: 0.70rem; font-weight: 700; color: var(--brand-text); }
+.apkSpotCard.is-bowl .apkSpotLabel { color: var(--success-text); }
+.apkSpotCard.is-mvp .apkSpotLabel { color: var(--brand-brass); }
+.apkSpotCode { font-size: 0.68rem; color: var(--ink-muted); }
+
+.apkSpotRow {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.apkSpotAvatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid color-mix(in srgb, var(--brand-brass) 45%, var(--border-strong));
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+  flex-shrink: 0;
+}
+.apkSpotMeta { flex: 1; min-width: 0; }
+.apkSpotMeta strong { display: block; font-size: 0.94rem; color: var(--ink-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.apkSpotMeta span { display: block; font-size: 0.72rem; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.apkSpotStat { text-align: right; flex-shrink: 0; }
+.apkSpotStat b { display: block; font-family: 'Outfit', sans-serif; font-size: 1.42rem; font-weight: 800; line-height: 1; color: var(--ink-primary); }
+.apkSpotStat small { display: block; font-size: 0.66rem; color: var(--ink-muted); margin-top: 2px; }
+
+.apkTrophyRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.apkTrophyCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 12px 8px;
+  border-radius: 18px;
+  background: var(--bg-surface);
+  border: 1px solid color-mix(in srgb, var(--brand-brass) 22%, var(--border-strong));
+  box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+}
+
+.apkTrophyCard.is-featured {
+  background: linear-gradient(180deg, var(--brass-soft) 0%, var(--bg-surface) 65%);
+  border-color: color-mix(in srgb, var(--brand-brass) 48%, var(--border-strong));
+}
+
+.apkTrophyYear { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; font-weight: 700; color: var(--brand-brass); }
+.apkTrophyStage {
+  width: 100%;
+  height: 78px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 60%, rgba(251, 191, 36, 0.24) 0%, var(--bg-subtle) 75%);
+  border: 1px solid var(--border-hairline);
+}
+.apkTrophyStage img { max-height: 64px; width: auto; object-fit: contain; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.28)); }
+.apkTrophyCard strong { font-size: 0.72rem; line-height: 1.25; color: var(--ink-primary); }
+
+.apkEraRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.apkEraCard {
+  padding: 12px 10px;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+}
+.apkEraCard.is-active {
+  border-color: color-mix(in srgb, var(--brand-blue) 42%, var(--border-strong));
+  background: linear-gradient(180deg, var(--brand-soft) 0%, var(--bg-surface) 100%);
+}
+.apkEraCard span { display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; font-weight: 700; color: var(--brand-text); }
+.apkEraCard strong { display: block; margin-top: 3px; font-size: 0.80rem; color: var(--ink-primary); }
+.apkEraCard small { display: block; margin-top: 3px; font-size: 0.68rem; line-height: 1.35; color: var(--ink-muted); }
+
+.apkLookbookRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.apkLookCard {
+  position: relative;
+  min-height: 140px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--brand-brass) 28%, var(--border-strong));
+  padding: 0;
+  cursor: pointer;
+  background: #0D0F16;
+  text-align: left;
+  box-shadow: var(--shadow-soft);
+}
+.apkLookCard img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s var(--ease-out);
+}
+.apkLookCard:active img { transform: scale(1.04); }
+.apkLookScrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 12, 18, 0.12) 0%, rgba(10, 12, 18, 0.88) 100%); }
+.apkLookText { position: absolute; left: 12px; right: 12px; bottom: 11px; z-index: 2; }
+.apkLookText small { display: block; font-size: 0.62rem; font-weight: 700; color: #FDE68A; letter-spacing: 0.04em; }
+.apkLookText strong { display: block; font-family: 'Outfit', sans-serif; font-size: 0.96rem; color: #FFFFFF; margin-top: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .apkRingFill,
+  .galleryTile img,
+  .apkLookCard img,
+  .kpiCardBtn,
+  .surfaceCard,
+  .playerCard {
+    transition: none !important;
+  }
+}

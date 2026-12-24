@@ -979,7 +979,256 @@ function renderHomeTab() {
     </section>
 
     ${renderHomeHighlightsSection()}
+    ${renderApkProShowcaseSections()}
   `;
+}
+
+function renderApkProShowcaseSections() {
+  try {
+    const players = Array.isArray(state.players) ? state.players : [];
+    const matches = Array.isArray(state.matches) ? state.matches : [];
+    const honours = Array.isArray(state.honours) ? state.honours : [];
+    const analyticsResult = computePlayerAnalytics(players, state.stats || [], matches, state.achievements || []);
+    const analyticsList = Array.isArray(analyticsResult?.ranked) ? analyticsResult.ranked : [];
+    const matchStats = computeMatchSummaryStats(matches) || {};
+
+    const roles = { BATSMAN: 0, ALLROUNDER: 0, BOWLER: 0, LEADERS: 0 };
+    players.forEach(p => {
+      const r = String(p?.role || '').toUpperCase();
+      if (r.includes('CAPTAIN') || r.includes('KEEPER') || r.includes('WK')) roles.LEADERS++;
+      if (r.includes('ALL-ROUNDER') || r.includes('ALL ROUNDER')) roles.ALLROUNDER++;
+      else if (r.includes('BOWLER')) roles.BOWLER++;
+      else if (r.includes('BATSMAN') || r.includes('BATTER')) roles.BATSMAN++;
+    });
+    const totalSquad = Math.max(1, players.length || 17);
+
+    const played = Number(matchStats.played || 0);
+    const wins = Number(matchStats.wins || 0);
+    const losses = Number(matchStats.losses || 0);
+    const winPctNum = typeof matchStats.winPctNum === 'number' && Number.isFinite(matchStats.winPctNum)
+      ? matchStats.winPctNum
+      : 0;
+    const winPctDisplay = played > 0 && typeof matchStats.winPctText === 'string' && matchStats.winPctText !== '—'
+      ? matchStats.winPctText
+      : '—';
+    const recentForm = Array.isArray(matchStats.recentForm) ? matchStats.recentForm.slice(0, 5) : [];
+
+    const circ = 2 * Math.PI * 30;
+    const ringRatio = played > 0 ? Math.max(0, Math.min(1, winPctNum / 100)) : 0.72;
+    const dashOffset = circ * (1 - ringRatio);
+
+    const getRuns = item => Number(item?.s?.runs || 0);
+    const getHs = item => Number(item?.s?.highScore || 0);
+    const getWkts = item => Number(item?.s?.wickets || 0);
+    const getMatches = item => Number(item?.s?.matches || 0);
+    const getMvp = item => Number(item?.mvpPoints || 0);
+
+    const sortedRuns = [...analyticsList].sort((a, b) => (getRuns(b) - getRuns(a)) || (getHs(b) - getHs(a)) || (getMvp(b) - getMvp(a)));
+    const sortedWkts = [...analyticsList].sort((a, b) => (getWkts(b) - getWkts(a)) || (getMatches(b) - getMatches(a)) || (getMvp(b) - getMvp(a)));
+    const topBat = sortedRuns[0] || null;
+    const topBowl = sortedWkts.find(x => x?.p?.id !== topBat?.p?.id && getWkts(x) > 0) || sortedWkts[0] || null;
+    const topMvp = analyticsResult?.bestPlayer || analyticsList[0] || null;
+
+    const totalRuns = analyticsList.reduce((sum, x) => sum + getRuns(x), 0);
+    const totalWkts = analyticsList.reduce((sum, x) => sum + getWkts(x), 0);
+
+    const trophies = [
+      { year: '2024', title: 'MPL Champions', img: 'assets/trophy-2024.png' },
+      { year: '2025', title: 'Defending Winners', img: 'assets/trophy-2025.png' },
+      { year: '2026', title: 'Season Honours', img: 'assets/trophy-2026.png' }
+    ];
+    honours.slice(0, 3).forEach((h, i) => {
+      if (!trophies[i] || !h) return;
+      if (h.year) trophies[i].year = String(h.year);
+      if (h.title) trophies[i].title = String(h.title);
+    });
+
+    const spotCard = (label, val, unit, subMeta, item, cls) => {
+      if (!item?.p) return '';
+      const av = avatarAttrs(item.p.image);
+      return `
+        <button type="button" class="apkSpotCard ${cls}" data-open-player="${escHtml(item.p.id)}">
+          <div class="apkSpotTop">
+            <span class="apkSpotLabel">${escHtml(label)}</span>
+            <span class="apkSpotCode num">${escHtml(item.p.id || '')}</span>
+          </div>
+          <div class="apkSpotRow">
+            <img class="apkSpotAvatar ${av.cls}" src="${escHtml(av.src)}" alt="${escHtml(item.p.name)}" referrerPolicy="no-referrer" onerror="this.onerror=null;this.src='${CLUB_INFO.logoPath}'">
+            <div class="apkSpotMeta">
+              <strong>${escHtml(formatTextCase(item.p.name))}</strong>
+              <span>${escHtml(subMeta)}</span>
+            </div>
+            <div class="apkSpotStat">
+              <b class="num">${escHtml(val)}</b>
+              <small>${escHtml(unit)}</small>
+            </div>
+          </div>
+        </button>
+      `;
+    };
+
+    const batSub = topBat
+      ? `${formatTextCase(topBat.p?.role || 'Batter')}${getHs(topBat) > 0 ? ` · HS ${getHs(topBat)}` : ''}`
+      : 'Batter';
+    const bowlSub = topBowl
+      ? `${formatTextCase(topBowl.p?.role || 'Bowler')}${topBowl.s?.bestBowling ? ` · Best ${topBowl.s.bestBowling}` : ''}`
+      : 'Bowler';
+    const mvpSub = topMvp
+      ? `${formatTextCase(topMvp.p?.role || 'All-Rounder')}${topMvp.potmCount > 0 ? ` · ${topMvp.potmCount}× POTM` : ''}`
+      : 'Core Impact';
+
+    return `
+      <section class="apkProSection" aria-label="Quick Matchday Access">
+        <div class="apkQuickGrid">
+          <button type="button" class="apkQuickTile" data-public-tab="matches">
+            <span class="apkQuickKicker">Center</span>
+            <strong>Matches</strong>
+            <small class="num">${matches.length} Logged</small>
+          </button>
+          <button type="button" class="apkQuickTile" data-open-subpage="xi">
+            <span class="apkQuickKicker">Lineup</span>
+            <strong>Playing XI</strong>
+            <small>Matchday Squad</small>
+          </button>
+          <button type="button" class="apkQuickTile" data-open-subpage="records">
+            <span class="apkQuickKicker">Archive</span>
+            <strong>Records</strong>
+            <small>Career Stats</small>
+          </button>
+          <button type="button" class="apkQuickTile" data-open-subpage="honours">
+            <span class="apkQuickKicker">Legacy</span>
+            <strong>Honours</strong>
+            <small class="num">${Math.max(3, honours.length)} Trophies</small>
+          </button>
+        </div>
+      </section>
+
+      <section class="apkProSection">
+        <div class="sectionHeader" style="margin-bottom:12px;">
+          <div>
+            <span class="sectionKicker">Team Intelligence</span>
+            <h2 class="sectionTitle">Form, Balance &amp; Leaders</h2>
+          </div>
+          <button type="button" class="btnGhost btnSm" data-open-subpage="records">Records ›</button>
+        </div>
+
+        <article class="apkIntelCard">
+          <div class="apkIntelTop">
+            <div class="apkRingWrap">
+              <svg viewBox="0 0 74 74" width="74" height="74" aria-hidden="true">
+                <circle class="apkRingTrack" cx="37" cy="37" r="30" fill="none" stroke-width="6"/>
+                <circle class="apkRingFill" cx="37" cy="37" r="30" fill="none" stroke-width="6" stroke-linecap="round"
+                  stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dashOffset.toFixed(1)}" transform="rotate(-90 37 37)"/>
+              </svg>
+              <div class="apkRingCenter">
+                <strong class="num">${escHtml(winPctDisplay)}</strong>
+                <span>Win Rate</span>
+              </div>
+            </div>
+            <div class="apkIntelNums">
+              <div><span>Runs</span><strong class="num">${totalRuns > 0 ? totalRuns : '—'}</strong></div>
+              <div><span>Wickets</span><strong class="num">${totalWkts > 0 ? totalWkts : '—'}</strong></div>
+              <div><span>Played</span><strong class="num">${played > 0 ? played : matches.length}</strong></div>
+              <div><span>Record</span><strong class="num">${played > 0 ? `${wins}W-${losses}L` : 'Ready'}</strong></div>
+            </div>
+          </div>
+          <div class="apkFormStrip">
+            <span class="apkFormLbl">Recent Form</span>
+            <div class="apkFormChips">
+              ${recentForm.length
+                ? recentForm.map(f => `<span class="apkFormChip is-${escHtml(f.code)}" title="${escHtml(f.opponent || 'Match')}">${escHtml(f.code)}</span>`).join('')
+                : '<span class="apkFormMuted">Updates after match results</span>'}
+            </div>
+          </div>
+        </article>
+
+        <article class="apkRolesCard">
+          <div class="apkRoleHead">
+            <strong>Squad Composition</strong>
+            <span class="num">${players.length} Players</span>
+          </div>
+          <div class="apkRoleBar" aria-hidden="true">
+            <span class="is-bat" style="width:${Math.max(10, (roles.BATSMAN / totalSquad) * 100).toFixed(1)}%"></span>
+            <span class="is-all" style="width:${Math.max(10, (roles.ALLROUNDER / totalSquad) * 100).toFixed(1)}%"></span>
+            <span class="is-lead" style="width:${Math.max(10, (roles.LEADERS / totalSquad) * 100).toFixed(1)}%"></span>
+          </div>
+          <div class="apkRoleBtns">
+            <button type="button" class="apkRoleBtn" data-apk-role="BATSMAN"><i class="is-bat"></i><span>Batters</span><strong class="num">${roles.BATSMAN}</strong></button>
+            <button type="button" class="apkRoleBtn" data-apk-role="ALLROUNDER"><i class="is-all"></i><span>All-Round</span><strong class="num">${roles.ALLROUNDER}</strong></button>
+            <button type="button" class="apkRoleBtn" data-apk-role="LEADERS"><i class="is-lead"></i><span>Leaders</span><strong class="num">${roles.LEADERS}</strong></button>
+          </div>
+        </article>
+
+        <div class="apkSpotStack">
+          ${spotCard('Batting Leader', getRuns(topBat) > 0 ? String(getRuns(topBat)) : '—', 'Runs', batSub, topBat, 'is-bat')}
+          ${spotCard('Bowling Leader', getWkts(topBowl) > 0 ? String(getWkts(topBowl)) : '—', 'Wkts', bowlSub, topBowl, 'is-bowl')}
+          ${topMvp && topMvp.p?.id !== topBat?.p?.id && topMvp.p?.id !== topBowl?.p?.id
+            ? spotCard('Core Impact', getMvp(topMvp) > 0 ? String(getMvp(topMvp)) : '—', 'MVP', mvpSub, topMvp, 'is-mvp')
+            : ''}
+        </div>
+      </section>
+
+      <section class="apkProSection">
+        <div class="sectionHeader" style="margin-bottom:12px;">
+          <div>
+            <span class="sectionKicker">Silverware Archive</span>
+            <h2 class="sectionTitle">Trophy Cabinet</h2>
+          </div>
+          <button type="button" class="btnGhost btnSm" data-open-subpage="honours">All Honours ›</button>
+        </div>
+        <div class="apkTrophyRow">
+          ${trophies.map((t, i) => `
+            <button type="button" class="apkTrophyCard ${i === 1 ? 'is-featured' : ''}" data-open-subpage="honours">
+              <span class="apkTrophyYear num">${escHtml(t.year)}</span>
+              <div class="apkTrophyStage">
+                <img src="${escHtml(t.img)}" alt="${escHtml(t.year + ' ' + t.title)}" loading="lazy" referrerPolicy="no-referrer" onerror="this.onerror=null;this.src='${CLUB_INFO.logoPath}'">
+              </div>
+              <strong>${escHtml(formatTextCase(t.title))}</strong>
+            </button>
+          `).join('')}
+        </div>
+      </section>
+
+      <section class="apkProSection">
+        <div class="sectionHeader" style="margin-bottom:12px;">
+          <div>
+            <span class="sectionKicker">Team Journey</span>
+            <h2 class="sectionTitle">2024 – 2026 Era</h2>
+          </div>
+        </div>
+        <div class="apkEraRow">
+          <div class="apkEraCard"><span class="num">2024</span><strong>First Title</strong><small>Founded in Gopalganj &amp; MPL winners</small></div>
+          <div class="apkEraCard"><span class="num">2025</span><strong>Title Defended</strong><small>Back-to-back championship reign</small></div>
+          <div class="apkEraCard is-active"><span class="num">2026</span><strong>Pro Digital Hub</strong><small>Live scoring, analytics &amp; OTA APK</small></div>
+        </div>
+      </section>
+
+      <section class="apkProSection">
+        <div class="sectionHeader" style="margin-bottom:12px;">
+          <div>
+            <span class="sectionKicker">Visual Archive</span>
+            <h2 class="sectionTitle">Inside RDM</h2>
+          </div>
+          <button type="button" class="btnGhost btnSm" data-public-tab="gallery">Gallery ›</button>
+        </div>
+        <div class="apkLookbookRow">
+          <button type="button" class="apkLookCard" data-public-tab="squad">
+            <img src="src/assets/images/craft_cricket_gear_editorial_1796305990590.jpg" alt="Matchday Craft" loading="lazy" referrerPolicy="no-referrer" onerror="this.style.opacity='0'">
+            <span class="apkLookScrim"></span>
+            <span class="apkLookText"><small>Matchday Craft</small><strong>${players.length}-Man Squad</strong></span>
+          </button>
+          <button type="button" class="apkLookCard" data-public-tab="gallery">
+            <img src="src/assets/images/club_victory_gallery_scene_1796305990889.jpg" alt="Victory Moments" loading="lazy" referrerPolicy="no-referrer" onerror="this.style.opacity='0'">
+            <span class="apkLookScrim"></span>
+            <span class="apkLookText"><small>Victory Archive</small><strong>Team Gallery</strong></span>
+          </button>
+        </div>
+      </section>
+    `;
+  } catch (err) {
+    console.warn('renderApkProShowcaseSections skipped:', err);
+    return '';
+  }
 }
 
 function renderBallChipHtml(tok) {
@@ -2974,6 +3223,14 @@ function bindScreenEvents() {
     btn.addEventListener('click', () => {
       ui.squadFilter = btn.dataset.squadFilter;
       renderApp();
+    });
+  });
+  document.querySelectorAll('[data-apk-role]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      ui.squadFilter = btn.dataset.apkRole || 'ALL';
+      ui.publicTab = 'squad';
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   });
 
@@ -5350,7 +5607,7 @@ function initWelcomeSplash() {
   };
   splash.addEventListener('click', dismiss, { once: true });
   const reduceMotion = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  setTimeout(dismiss, reduceMotion ? 60 : 1450);
+  setTimeout(dismiss, reduceMotion ? 60 : 650);
 }
 
 async function bootstrap() {

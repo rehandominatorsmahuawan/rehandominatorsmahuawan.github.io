@@ -1921,6 +1921,13 @@ main {
   background: var(--surface-alt);
   border: 1px solid var(--line-strong);
   text-align: center;
+  animation: rdmCountdownPulse 2.8s ease-in-out infinite;
+  will-change: transform, box-shadow;
+}
+
+.cdUnit:last-of-type {
+  border-color: var(--accent-glow);
+  animation: rdmCountdownSecPulse 1.6s ease-in-out infinite;
 }
 
 .cdUnit strong {
@@ -1948,6 +1955,37 @@ main {
   font-size: 1.45rem;
   font-weight: 700;
   color: var(--muted);
+  animation: rdmCountdownSepPulse 1.6s ease-in-out infinite;
+  will-change: opacity;
+}
+
+@keyframes rdmCountdownPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  50% {
+    box-shadow: 0 0 16px -3px var(--accent-glow);
+  }
+}
+
+@keyframes rdmCountdownSecPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 transparent;
+  }
+  50% {
+    transform: scale(1.03);
+    box-shadow: 0 0 20px -2px var(--accent-glow);
+  }
+}
+
+@keyframes rdmCountdownSepPulse {
+  0%, 100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 .countdown {
@@ -12998,4 +13036,603 @@ html:not([data-rdm-portal="admin"]):not([data-rdm-portal="player"]) .mobileMenuB
   color: #EF4444;
   border: 1px solid color-mix(in srgb, #EF4444 35%, transparent);
 }
+
+/* ==================== RDM PRO BROADCAST & EDITORIAL REDESIGN (ALL PAGES) ==================== */
+
+.rdmProProgress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 165;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--brass) 55%, var(--indigo) 100%);
+}
+
+.rdmGlowTrack {
+  position: relative;
+}
+
+@media (pointer: fine) {
+  .rdmGlowTrack::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s var(--ease);
+    background: radial-gradient(
+      340px circle at var(--mx, 50%) var(--my, 50%),
+      var(--accent-soft) 0%,
+      transparent 72%
+    );
+    z-index: 0;
+  }
+  .rdmGlowTrack:hover::before {
+    opacity: 1;
+  }
+  .rdmGlowTrack > * {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+/* Sitewide refined championship headers, dividers & card depth */
+.sectionHead h2,
+.homeDeskHeader h2,
+.leadTitle h2 {
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.sectionKicker,
+.sectionHead span,
+.leadTitle span {
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+}
+
+.playerCard,
+.matchCard,
+.honourCard,
+.newsCard,
+.updateCard,
+.socialCard {
+  transition: transform 0.2s var(--ease), border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.playerCard:hover,
+.matchCard:hover,
+.honourCard:hover,
+.newsCard:hover,
+.updateCard:hover,
+.socialCard:hover {
+  border-color: var(--accent-glow);
+  box-shadow: 0 14px 32px -18px var(--accent-glow), var(--shadow-sm);
+}
+
+/* Elevated broadcast hero finish */
+#home .clubHero {
+  border-radius: var(--radius-lg) !important;
+  border: 1px solid var(--line-strong) !important;
+  box-shadow: 0 28px 64px -26px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+
+#home .clubHero h1 {
+  text-wrap: balance;
+  letter-spacing: -0.025em;
+}
+
+#home .clubHero h1 span {
+  background: linear-gradient(120deg, #FFFFFF 0%, #FDE68A 48%, #FB7185 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+#home .clubHeroDossier {
+  background: rgba(12, 15, 24, 0.74) !important;
+  backdrop-filter: blur(22px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 18px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 18px 36px -18px rgba(0, 0, 0, 0.6) !important;
+}
+
+.metrics .metricItem {
+  position: relative;
+  overflow: hidden;
+  transition: background-color 0.2s var(--ease);
+}
+
+.metrics .metricItem:hover {
+  background: var(--surface-alt);
+}
+
+/* Smooth architectural scroll reveals */
+.rdmReveal {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rdmReveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.48s var(--ease), transform 0.48s var(--ease);
+    will-change: opacity, transform;
+  }
+  .rdmReveal.is-in {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Asymmetric Bento upgrade for Explore RDM Portal */
+@media (min-width: 980px) {
+  #home .rdmPortalHubGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+  }
+  #home .rdmPortalHubGrid .rdmHubTile:nth-child(1),
+  #home .rdmPortalHubGrid .rdmHubTile:nth-child(2) {
+    grid-column: span 2;
+    padding: 20px 22px;
+    min-height: 92px;
+  }
+}
+
+#home .rdmHubTile {
+  position: relative;
+  transition: transform 0.2s var(--ease), border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), background-color 0.2s var(--ease);
+}
+
+#home .rdmHubTile:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-glow);
+  box-shadow: 0 14px 30px -18px var(--accent-glow);
+}
+
+#home .rdmHubTile::after {
+  content: "›";
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  line-height: 1;
+  color: var(--muted);
+  opacity: 0.45;
+  transition: transform 0.2s var(--ease), opacity 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+#home .rdmHubTile:hover::after {
+  opacity: 1;
+  color: var(--accent-text);
+  transform: translateX(3px);
+}
+
+/* Quick Command Strip below .metrics */
+.rdmProCommandStrip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin: -26px 0 34px;
+  padding: 8px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.rdmCmdBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 0.80rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease), color 0.16s var(--ease), transform 0.16s var(--ease);
+}
+
+.rdmCmdBtn svg {
+  color: var(--accent-text);
+  flex-shrink: 0;
+}
+
+.rdmCmdBtn:hover {
+  background: var(--surface);
+  border-color: var(--accent-glow);
+  transform: translateY(-1px);
+}
+
+.rdmCmdBtn:active {
+  transform: scale(0.98);
+}
+
+/* 03. Team Intelligence Hub */
+.rdmProIntelGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.rdmProFormCard,
+.rdmProRolesCard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 22px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.rdmProFormHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rdmProCardKicker {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.rdmProCardMeta {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rdmProFormMain {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 22px;
+}
+
+.rdmWinRingWrap {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  flex-shrink: 0;
+}
+
+.rdmWinRingTrack { stroke: var(--subtle); }
+.rdmWinRingFill { stroke: var(--accent); transition: stroke-dashoffset 0.8s var(--ease); }
+
+.rdmWinRingLabel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.rdmWinRingLabel strong {
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.rdmWinRingLabel span {
+  margin-top: 3px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.rdmProFormStats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+}
+
+.rdmProFormStats div {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+}
+
+.rdmProFormStats span {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.rdmProFormStats strong {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-display);
+  font-size: 1.24rem;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.rdmProFormBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+.rdmProFormLabel {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.rdmFormChipRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.rdmFormChip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.rdmFormChip.is-W { background: var(--win-soft); color: var(--win); }
+.rdmFormChip.is-L { background: var(--danger-soft); color: var(--danger); }
+.rdmFormChip.is-T, .rdmFormChip.is-D { background: var(--brass-soft); color: var(--brass); }
+.rdmFormEmpty { font-size: 0.76rem; color: var(--muted); }
+
+.rdmRoleStack {
+  display: flex;
+  gap: 4px;
+  height: 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--subtle);
+}
+
+.rdmRoleSeg { display: block; height: 100%; border-radius: 999px; transition: width 0.6s var(--ease); }
+.rdmRoleSeg.is-bat, .rdmRoleDot.is-bat { background: var(--accent); }
+.rdmRoleSeg.is-all, .rdmRoleDot.is-all { background: var(--indigo); }
+.rdmRoleSeg.is-bowl, .rdmRoleDot.is-bowl { background: var(--win); }
+.rdmRoleSeg.is-wk, .rdmRoleDot.is-wk { background: var(--brass); }
+
+.rdmRoleLegend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.rdmRoleItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.16s var(--ease), transform 0.16s var(--ease);
+}
+
+.rdmRoleItem:hover { border-color: var(--accent-glow); transform: translateY(-1px); }
+.rdmRoleDot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.rdmRoleName { flex: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rdmRoleItem strong { font-family: var(--font-mono); font-size: 0.84rem; font-variant-numeric: tabular-nums; }
+
+.rdmProSpotlightRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.rdmProSpotlightCard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.2s var(--ease), border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.rdmProSpotlightCard:hover { transform: translateY(-2px); border-color: var(--accent-glow); box-shadow: var(--shadow-md); }
+.rdmProSpotTop { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rdmProSpotLabel { font-size: 0.74rem; font-weight: 700; color: var(--accent-text); }
+.rdmProSpotlightCard.is-bowl .rdmProSpotLabel { color: var(--win); }
+.rdmProSpotlightCard.is-impact .rdmProSpotLabel { color: var(--brass); }
+.rdmProSpotId { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); }
+.rdmProSpotBody { display: flex; align-items: center; gap: 12px; }
+.rdmProSpotAvatar { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--line-strong); background: var(--surface-alt); flex-shrink: 0; }
+.rdmProSpotMeta { min-width: 0; }
+.rdmProSpotMeta strong { display: block; font-family: var(--font-display); font-size: 1.08rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rdmProSpotMeta span { display: block; margin-top: 2px; font-size: 0.75rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rdmProSpotFoot { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+.rdmProSpotFoot b { font-family: var(--font-display); font-size: 1.85rem; font-weight: 800; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.rdmProSpotFoot small { font-size: 0.74rem; font-weight: 600; color: var(--muted); text-align: right; }
+
+/* 04. Trophy Pedestal Archive */
+.rdmTrophyPedestalGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.rdmTrophyPedestal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 22px 20px 20px;
+  border-radius: 22px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.22s var(--ease), border-color 0.22s var(--ease), box-shadow 0.22s var(--ease);
+}
+
+.rdmTrophyPedestal.is-featured {
+  background: linear-gradient(180deg, var(--brass-soft) 0%, var(--surface) 62%);
+  border-color: color-mix(in srgb, var(--brass) 38%, var(--line-strong));
+}
+
+.rdmTrophyPedestal:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--brass) 58%, var(--line-strong));
+  box-shadow: var(--shadow-md);
+}
+
+.rdmTrophyYear { font-family: var(--font-mono); font-size: 0.76rem; font-weight: 700; letter-spacing: 0.08em; color: var(--brass); }
+
+.rdmTrophyImgStage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 150px;
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 60%, var(--brass-soft) 0%, var(--trophy-stage) 72%);
+  border: 1px solid var(--line);
+}
+
+.rdmTrophyImgStage img {
+  max-height: 126px;
+  width: auto;
+  object-fit: contain;
+  transition: transform 0.28s var(--ease);
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.28));
+}
+
+.rdmTrophyPedestal:hover .rdmTrophyImgStage img { transform: translateY(-4px) scale(1.04); }
+.rdmTrophyCopy strong { display: block; font-family: var(--font-display); font-size: 1.06rem; font-weight: 700; color: var(--ink); text-wrap: balance; }
+.rdmTrophyCopy span { display: block; margin-top: 3px; font-size: 0.76rem; color: var(--muted); }
+
+/* Era Timeline */
+.rdmEraTimeline {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.rdmEraNode {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+}
+
+.rdmEraNode.is-active {
+  border-color: var(--accent-glow);
+  background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface-alt) 100%);
+}
+
+.rdmEraYear { display: block; font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+.rdmEraNode strong { display: block; margin-top: 4px; font-family: var(--font-display); font-size: 0.96rem; font-weight: 700; color: var(--ink); }
+.rdmEraNode small { display: block; margin-top: 4px; font-size: 0.76rem; line-height: 1.45; color: var(--muted); }
+
+/* 06. Visual Archive Lookbook */
+.rdmLookbookGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.rdmLookbookCard {
+  position: relative;
+  min-height: 250px;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  background: var(--hero-surface);
+  transition: transform 0.22s var(--ease), border-color 0.22s var(--ease), box-shadow 0.22s var(--ease);
+}
+
+.rdmLookbookCard:hover { transform: translateY(-3px); border-color: var(--accent-glow); box-shadow: var(--shadow-md); }
+.rdmLookbookCard img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.45s var(--ease); }
+.rdmLookbookCard:hover img { transform: scale(1.05); }
+.rdmLookbookScrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 12, 18, 0.12) 0%, rgba(10, 12, 18, 0.45) 48%, rgba(10, 12, 18, 0.92) 100%); pointer-events: none; }
+.rdmLookbookCopy { position: absolute; left: 20px; right: 20px; bottom: 18px; z-index: 2; color: #F8FAFC; }
+.rdmLookbookKicker { display: block; font-family: var(--font-mono); font-size: 0.70rem; font-weight: 700; letter-spacing: 0.06em; color: #FDE68A; margin-bottom: 5px; }
+.rdmLookbookCopy strong { display: block; font-family: var(--font-display); font-size: 1.24rem; font-weight: 700; line-height: 1.15; color: #FFFFFF; }
+.rdmLookbookCopy p { margin: 4px 0 0; font-size: 0.78rem; color: rgba(248, 250, 252, 0.80); }
+
+@media (max-width: 1060px) {
+  .rdmProCommandStrip { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: -18px 0 28px; }
+  .rdmProIntelGrid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 780px) {
+  .rdmProSpotlightRow,
+  .rdmTrophyPedestalGrid,
+  .rdmLookbookGrid,
+  .rdmEraTimeline { grid-template-columns: 1fr; }
+  .rdmProCommandStrip { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 0 22px; }
+  .rdmProFormMain { grid-template-columns: 1fr; justify-items: center; }
+  .rdmProFormStats { width: 100%; }
+  .rdmLookbookCard { min-height: 200px; }
+  .rdmTrophyImgStage { height: 128px; }
+  .rdmTrophyImgStage img { max-height: 108px; }
+}
+
+@media print {
+  .rdmProProgress,
+  .rdmProCommandStrip { display: none !important; }
+}
+
 

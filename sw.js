@@ -1,9 +1,10 @@
-const CACHE = 'rdm-v38005';
+const CACHE = 'rdm-v40000';
 const CORE = [
   './',
   'index.html',
   'portals.html',
-  'style.css?v=38.9.9',
+  'preview.html',
+  'style.css?v=40.0.0',
   'firebase-config.js?v=38.0.0',
   'app.js?v=38.0.9',
   'firebase-login.js?v=38.0.0',
@@ -26,6 +27,7 @@ const CORE = [
   'rdm-pwa.js?v=38.0.0',
   'rdm-matchday-suite.js?v=38.0.0',
   'rdm-apple-suite.js?v=39.0.0',
+  'rdm-pro-redesign.js?v=1.0.0',
   'site.webmanifest?v=38000',
   'assets/rdm-logo.png?v=38000',
   'assets/trophy-2024.png',
