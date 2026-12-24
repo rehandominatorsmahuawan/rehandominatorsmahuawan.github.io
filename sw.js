@@ -1,10 +1,10 @@
-const CACHE = 'rdm-v40000';
+const CACHE = 'rdm-v41000';
 const CORE = [
   './',
   'index.html',
   'portals.html',
   'preview.html',
-  'style.css?v=40.0.0',
+  'style.css?v=41.0.0',
   'firebase-config.js?v=38.0.0',
   'app.js?v=38.0.9',
   'firebase-login.js?v=38.0.0',

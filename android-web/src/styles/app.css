@@ -7852,3 +7852,154 @@ body {
     transition: none !important;
   }
 }
+
+/* ==================== RDM APK CHAMPIONSHIP EDITION V2 + CIRCULAR PLAYER DPs ==================== */
+
+/* Subtle broadcast accent sheen across top of viewport */
+.appMain,
+.tabContent {
+  position: relative;
+}
+
+/* Elevated hero crest & ticket glow */
+.heroBannerCard {
+  background-image:
+    radial-gradient(280px 160px at 92% 8%, rgba(251, 191, 36, 0.20), transparent 72%),
+    var(--hero-card-bg);
+}
+
+.heroCrestBadge {
+  border-radius: 50% !important;
+  aspect-ratio: 1 / 1 !important;
+  border: 2px solid rgba(253, 230, 138, 0.68) !important;
+  box-shadow:
+    0 0 0 5px rgba(251, 191, 36, 0.14),
+    0 14px 30px -8px rgba(0, 0, 0, 0.68) !important;
+}
+
+/* Delicate top highlight on match & section cards (no thick left stripes) */
+.surfaceCard,
+.spotlightCard,
+.apkIntelCard,
+.apkRolesCard,
+.apkTrophyCard,
+.apkSpotCard,
+.apkQuickTile {
+  position: relative;
+}
+
+.spotlightCard::after,
+.apkIntelCard::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 18px;
+  right: 18px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--brand-brass) 55%, transparent) 50%, transparent 100%);
+}
+
+/* Side Drawer liquid brass frame */
+.drawerPanel {
+  border-right: 1px solid color-mix(in srgb, var(--brand-brass) 28%, var(--border-strong)) !important;
+  box-shadow: 24px 0 60px -24px rgba(0, 0, 0, 0.48) !important;
+}
+
+/* Profile hero card elevation */
+.fullProfileHero {
+  border-radius: 24px;
+  border: 1px solid color-mix(in srgb, var(--brand-brass) 24%, var(--border-strong));
+  background:
+    radial-gradient(240px 140px at 50% 0%, var(--brass-soft), transparent 72%),
+    var(--bg-surface);
+}
+
+/* Enhanced bottom glass dock glow */
+.bottomNav {
+  box-shadow:
+    0 20px 44px -14px rgba(0, 0, 0, 0.42),
+    0 0 0 0.5px rgba(253, 230, 138, 0.22) inset,
+    inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+
+/* Universal strictly circular player profile DPs everywhere in APK (photos + crest fallbacks) */
+.avatarCircle,
+.avatarCircle.is-photo,
+.avatarCircle.is-crest,
+.playerCardAvatar,
+.fullProfileAvatar,
+.leaderCard img,
+.mvpAvatar,
+.spotlightPotmAvatar,
+.matchPotmAvatar,
+.compareMiniAvatar,
+.apkSpotAvatar,
+.loginLogoBox,
+.loginLogoBox img,
+.loginLogoBox img.is-photo,
+.rdmSelectAvatar,
+.rdmSelectAvatar img,
+#rdmCropCanvas {
+  border-radius: 50% !important;
+  aspect-ratio: 1 / 1 !important;
+  overflow: hidden !important;
+}
+
+.avatarCircle.is-photo,
+.playerCardAvatar,
+.fullProfileAvatar,
+.leaderCard img,
+.mvpAvatar,
+.spotlightPotmAvatar,
+.matchPotmAvatar,
+.compareMiniAvatar,
+.apkSpotAvatar,
+.loginLogoBox img.is-photo {
+  object-fit: cover;
+  object-position: center top;
+}
+
+/* Keep crest fallbacks circular inside a warm brass frame (never square!) */
+.avatarCircle.is-crest,
+.playerCardAvatar.is-crest,
+.fullProfileAvatar.is-crest,
+.leaderCard img.is-crest,
+.mvpAvatar.is-crest,
+.spotlightPotmAvatar.is-crest,
+.matchPotmAvatar.is-crest,
+.apkSpotAvatar.is-crest,
+.loginLogoBox {
+  border-radius: 50% !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  padding: 3px !important;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.22) 0%, var(--bg-subtle) 78%) !important;
+  border: 2px solid color-mix(in srgb, var(--brand-brass) 48%, var(--border-strong)) !important;
+  box-shadow: 0 0 0 3px var(--brass-soft), 0 8px 18px -8px rgba(0, 0, 0, 0.28) !important;
+}
+
+.loginLogoBox img:not(.is-photo) {
+  border-radius: 50% !important;
+  object-fit: contain !important;
+  object-position: center !important;
+}
+
+/* Golden halo rings on main player DPs */
+.fullProfileAvatar,
+.mvpAvatar,
+.spotlightPotmAvatar,
+.matchPotmAvatar,
+.leaderCard img,
+.compareMiniAvatar {
+  border: 2.5px solid color-mix(in srgb, var(--brand-brass) 52%, var(--brand-blue)) !important;
+  box-shadow: 0 0 0 3px var(--brass-soft), 0 10px 24px -10px rgba(0, 0, 0, 0.34) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlightCard::after,
+  .apkIntelCard::after {
+    transition: none !important;
+  }
+}
+
