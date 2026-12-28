@@ -4,7 +4,9 @@ import path from 'node:path';
 
 function copyAndroidPublicAssetsPlugin() {
   const safeStaticFiles = [
+    'firebase-applet-config.json',
     'firebase-config.js',
+    'firebase-modular.js',
     'favicon-32x32.png',
     'pwa-192x192.png',
     'pwa-512x512.png',
@@ -29,6 +31,7 @@ function copyAndroidPublicAssetsPlugin() {
 
   const mimeTypes = {
     '.js': 'application/javascript; charset=utf-8',
+    '.json': 'application/json; charset=utf-8',
     '.png': 'image/png',
     '.jpg': 'image/jpeg',
     '.jpeg': 'image/jpeg',

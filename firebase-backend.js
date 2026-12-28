@@ -168,6 +168,9 @@ function rdmReportWriteError(err, label = 'Cloud sync') {
   console.warn(label + ' error:', err?.code || err?.message || err);
   const code = String(err?.code || '');
   if (code === 'permission-denied') {
+    try {
+      window.rdmHandleFirestoreError?.(err, window.RDM_OPERATION_TYPE?.WRITE || 'write', label);
+    } catch (_) {}
     toast?.('Saved locally. Publish updated firestore.rules in Firebase Console to enable live multi-device sync.');
   } else {
     toast?.('Saved locally. Will sync when online.');

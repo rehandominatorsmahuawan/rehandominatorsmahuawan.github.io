@@ -1,23 +1,47 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Pillar 4.1: Global Safety Net (Default Deny)
     match /{document=**} {
       allow read, write: if false;
     }
 
+    // ---------- Shared Security Primitives ----------
     function isValidId(id) {
-      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
-    function signedIn() {
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
       return request.auth != null;
     }
 
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified()
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() == 'rehanalam7124517@gmail.com';
+    }
+
     function isAdmin() {
-      return signedIn()
-        && exists(/databases/$(database)/documents/Accounts/$(request.auth.uid))
-        && get(/databases/$(database)/documents/Accounts/$(request.auth.uid)).data.role == 'admin'
-        && get(/databases/$(database)/documents/Accounts/$(request.auth.uid)).data.active == true;
+      return isBootstrappedAdmin()
+        || (isVerified()
+          && exists(/databases/$(database)/documents/Accounts/$(request.auth.uid))
+          && get(/databases/$(database)/documents/Accounts/$(request.auth.uid)).data.role == 'admin'
+          && get(/databases/$(database)/documents/Accounts/$(request.auth.uid)).data.active == true);
     }
 
     function optStr(data, key, maxLen) {
@@ -36,8 +60,48 @@ service cloud.firestore {
       return !(key in data) || data[key] == null || data[key] is bool;
     }
 
+    function optUpdatedAt(data) {
+      return !('updatedAt' in data) || data.updatedAt == request.time;
+    }
+
     function onlyChanges(allowed) {
-      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(allowed);
+      return incoming().diff(existing()).affectedKeys().hasOnly(allowed);
+    }
+
+    function createdMsUnchanged() {
+      return !('createdMs' in existing())
+        || (('createdMs' in incoming()) && incoming().createdMs == existing().createdMs);
+    }
+
+    function isBoundedStrOrMapList(data, key, maxItems) {
+      return !(key in data)
+        || data[key] == null
+        || (data[key] is list
+          && data[key].size() <= maxItems
+          && (data[key].size() == 0 || data[key][0] is string || data[key][0] is map));
+    }
+
+    function isBoundedStrList(data, key, maxItems) {
+      return !(key in data)
+        || data[key] == null
+        || (data[key] is list
+          && data[key].size() <= maxItems
+          && (data[key].size() == 0 || data[key][0] is string));
+    }
+
+    // ---------- Entity Validation Blueprints ----------
+    function accountKeys() {
+      return ['role', 'active', 'playerId', 'email', 'updatedAt'];
+    }
+
+    function isValidAccount(data) {
+      return data.keys().hasAll(['role', 'active'])
+        && data.keys().hasOnly(accountKeys())
+        && data.role is string && data.role in ['admin', 'player']
+        && data.active is bool
+        && optStr(data, 'playerId', 32)
+        && optStr(data, 'email', 254)
+        && optUpdatedAt(data);
     }
 
     function teamPlayerKeys() {
@@ -57,8 +121,13 @@ service cloud.firestore {
         && optStr(data, 'image', 960000)
         && optStr(data, 'nick', 120)
         && optStr(data, 'bio', 1600)
+        && optStr(data, 'pass', 128)
+        && isBoundedStrOrMapList(data, 'socials', 6)
         && optNum(data, 'order')
-        && optBool(data, 'active');
+        && optBool(data, 'active')
+        && optNum(data, 'createdMs')
+        && optNum(data, 'updatedMs')
+        && optUpdatedAt(data);
     }
 
     function playerProfileKeys() {
@@ -78,8 +147,9 @@ service cloud.firestore {
         && optStr(data, 'nick', 120)
         && optStr(data, 'bio', 1600)
         && optStr(data, 'image', 960000)
-        && (!('socials' in data) || data.socials == null || (data.socials is list && data.socials.size() <= 3))
-        && optNum(data, 'updatedMs');
+        && isBoundedStrOrMapList(data, 'socials', 3)
+        && optNum(data, 'updatedMs')
+        && optUpdatedAt(data);
     }
 
     function matchKeys() {
@@ -98,14 +168,51 @@ service cloud.firestore {
     function isValidMatch(data) {
       return data.keys().hasOnly(matchKeys())
         && optStr(data, 'opponent', 160)
+        && optStr(data, 'matchType', 64)
+        && optStr(data, 'date', 64)
+        && optStr(data, 'time', 64)
+        && optStr(data, 'matchDate', 64)
+        && optStr(data, 'matchTime', 64)
+        && optStr(data, 'dateTime', 64)
+        && optStr(data, 'scheduledAt', 64)
+        && optStr(data, 'startTime', 64)
+        && optNumOrStr(data, 'overs', 32)
+        && optStr(data, 'matchStatus', 64)
+        && optStr(data, 'status', 64)
+        && optStr(data, 'tossWinner', 120)
+        && optStr(data, 'tossDecision', 64)
+        && optStr(data, 'venueName', 240)
+        && optStr(data, 'venue', 240)
+        && optStr(data, 'area', 120)
+        && optStr(data, 'district', 120)
+        && optStr(data, 'state', 120)
+        && optNumOrStr(data, 'latitude', 32)
+        && optNumOrStr(data, 'longitude', 32)
+        && optStr(data, 'venueType', 64)
+        && optStr(data, 'pitchType', 64)
+        && optStr(data, 'official', 120)
+        && optStr(data, 'tournament', 160)
         && optStr(data, 'note', 4000)
         && optBool(data, 'isBestMatch')
         && optBool(data, 'bestMatch')
+        && optStr(data, 'ourScore', 64)
+        && optStr(data, 'oppScore', 64)
+        && optNumOrStr(data, 'ourOvers', 32)
+        && optNumOrStr(data, 'oppOvers', 32)
+        && optStr(data, 'result', 160)
+        && optStr(data, 'margin', 160)
+        && optStr(data, 'potm', 120)
+        && optNumOrStr(data, 'ourWickets', 16)
+        && optNumOrStr(data, 'oppWickets', 16)
+        && optNumOrStr(data, 'ourExtras', 64)
+        && optNumOrStr(data, 'oppExtras', 64)
         && optStr(data, 'batting', 8000)
         && optStr(data, 'bowling', 8000)
         && optStr(data, 'partnerships', 4000)
         && optStr(data, 'fow', 4000)
-        && optNum(data, 'createdMs');
+        && optNum(data, 'createdMs')
+        && optNum(data, 'updatedMs')
+        && optUpdatedAt(data);
     }
 
     function newsKeys() {
@@ -117,7 +224,9 @@ service cloud.firestore {
         && optStr(data, 'title', 240)
         && optStr(data, 'text', 12000)
         && optBool(data, 'pinned')
-        && optNum(data, 'createdMs');
+        && optNum(data, 'createdMs')
+        && optNum(data, 'updatedMs')
+        && optUpdatedAt(data);
     }
 
     function updateKeys() {
@@ -135,7 +244,11 @@ service cloud.firestore {
         && optStr(data, 'date', 64)
         && optStr(data, 'url', 500)
         && optBool(data, 'pinned')
-        && optNum(data, 'createdMs');
+        && optBool(data, 'done')
+        && optNumOrStr(data, 'doneAt', 64)
+        && optNum(data, 'createdMs')
+        && optNum(data, 'updatedMs')
+        && optUpdatedAt(data);
     }
 
     function honourKeys() {
@@ -148,7 +261,10 @@ service cloud.firestore {
         && optStr(data, 'title', 160)
         && optStr(data, 'sub', 240)
         && optStr(data, 'image', 960000)
-        && optNumOrStr(data, 'order', 16);
+        && optNumOrStr(data, 'order', 16)
+        && optNum(data, 'createdMs')
+        && optNum(data, 'updatedMs')
+        && optUpdatedAt(data);
     }
 
     function galleryKeys() {
@@ -160,7 +276,9 @@ service cloud.firestore {
         && optStr(data, 'image', 960000)
         && optStr(data, 'caption', 400)
         && optStr(data, 'album', 64)
-        && optNum(data, 'createdMs');
+        && optNum(data, 'createdMs')
+        && optNum(data, 'updatedMs')
+        && optUpdatedAt(data);
     }
 
     function socialKeys() {
@@ -174,7 +292,10 @@ service cloud.firestore {
         && optStr(data, 'url', 600)
         && optStr(data, 'icon', 32)
         && optStr(data, 'image', 960000)
-        && optNumOrStr(data, 'order', 16);
+        && optNumOrStr(data, 'order', 16)
+        && optNum(data, 'createdMs')
+        && optNum(data, 'updatedMs')
+        && optUpdatedAt(data);
     }
 
     function playerStatsKeys() {
@@ -188,9 +309,23 @@ service cloud.firestore {
     function isValidPlayerStats(data) {
       return data.keys().hasOnly(playerStatsKeys())
         && optStr(data, 'playerId', 32)
+        && optNum(data, 'matches')
+        && optNum(data, 'runs')
+        && optNum(data, 'wickets')
+        && optNum(data, 'highScore')
+        && optNum(data, 'fours')
+        && optNum(data, 'sixes')
+        && optNum(data, 'fifties')
+        && optNum(data, 'hundreds')
+        && optNum(data, 'runOuts')
+        && optNum(data, 'strikeRate')
+        && optNum(data, 'economy')
+        && optNum(data, 'ballsFaced')
         && optStr(data, 'bestBowling', 64)
         && optStr(data, 'last5', 240)
-        && optStr(data, 'season', 32);
+        && optStr(data, 'season', 32)
+        && optNum(data, 'updatedMs')
+        && optUpdatedAt(data);
     }
 
     function achievementKeys() {
@@ -203,7 +338,9 @@ service cloud.firestore {
         && optStr(data, 'playerName', 120)
         && optStr(data, 'detail', 1200)
         && optStr(data, 'season', 32)
-        && optNum(data, 'createdMs');
+        && optNum(data, 'createdMs')
+        && optNum(data, 'updatedMs')
+        && optUpdatedAt(data);
     }
 
     function availabilityKeys() {
@@ -211,9 +348,12 @@ service cloud.firestore {
     }
 
     function isValidAvailability(data) {
-      return data.keys().hasOnly(availabilityKeys())
-        && data.playerId is string && data.playerId.size() <= 32
-        && data.status is string && data.status in ['AVAILABLE', 'UNAVAILABLE', 'NOT SET'];
+      return data.keys().hasAll(['playerId', 'status'])
+        && data.keys().hasOnly(availabilityKeys())
+        && data.playerId is string && data.playerId.size() >= 1 && data.playerId.size() <= 32
+        && data.status is string && data.status in ['AVAILABLE', 'UNAVAILABLE', 'NOT SET']
+        && optNum(data, 'updatedMs')
+        && optUpdatedAt(data);
     }
 
     function playingXiKeys() {
@@ -224,9 +364,11 @@ service cloud.firestore {
       return data.keys().hasOnly(playingXiKeys())
         && optStr(data, 'title', 160)
         && optStr(data, 'match', 200)
-        && (!('players' in data) || data.players == null || (data.players is list && data.players.size() <= 15))
-        && (!('subs' in data) || data.subs == null || (data.subs is list && data.subs.size() <= 15))
-        && optNum(data, 'createdMs');
+        && isBoundedStrList(data, 'players', 15)
+        && isBoundedStrList(data, 'subs', 15)
+        && optNum(data, 'createdMs')
+        && optNum(data, 'updatedMs')
+        && optUpdatedAt(data);
     }
 
     function teamRecordKeys() {
@@ -238,10 +380,20 @@ service cloud.firestore {
 
     function isValidTeamRecord(data) {
       return data.keys().hasOnly(teamRecordKeys())
+        && optStr(data, 'recordType', 32)
+        && optStr(data, 'category', 64)
+        && optStr(data, 'season', 32)
         && optStr(data, 'title', 200)
         && optStr(data, 'value', 160)
+        && optStr(data, 'player', 120)
+        && optStr(data, 'player2', 120)
+        && optStr(data, 'wicket', 64)
+        && optStr(data, 'opponent', 120)
+        && optStr(data, 'date', 64)
         && optStr(data, 'note', 1200)
-        && optNum(data, 'createdMs');
+        && optNum(data, 'createdMs')
+        && optNum(data, 'updatedMs')
+        && optUpdatedAt(data);
     }
 
     function tournamentKeys() {
@@ -256,8 +408,29 @@ service cloud.firestore {
     function isValidTournament(data) {
       return data.keys().hasOnly(tournamentKeys())
         && optStr(data, 'name', 200)
+        && optStr(data, 'season', 32)
+        && optStr(data, 'status', 32)
+        && optStr(data, 'position', 120)
+        && optStr(data, 'startDate', 64)
+        && optStr(data, 'endDate', 64)
+        && optStr(data, 'dates', 120)
+        && optStr(data, 'organizer', 160)
+        && optNumOrStr(data, 'teams', 16)
+        && optNumOrStr(data, 'matches', 16)
+        && optNumOrStr(data, 'wins', 16)
+        && optNumOrStr(data, 'losses', 16)
+        && optNumOrStr(data, 'draws', 16)
+        && optStr(data, 'venueName', 240)
+        && optStr(data, 'venue', 240)
+        && optStr(data, 'area', 120)
+        && optStr(data, 'district', 120)
+        && optStr(data, 'state', 120)
+        && optNumOrStr(data, 'latitude', 32)
+        && optNumOrStr(data, 'longitude', 32)
         && optStr(data, 'fixtures', 5000)
-        && optNum(data, 'createdMs');
+        && optNum(data, 'createdMs')
+        && optNum(data, 'updatedMs')
+        && optUpdatedAt(data);
     }
 
     function opponentKeys() {
@@ -269,7 +442,10 @@ service cloud.firestore {
         && optStr(data, 'name', 160)
         && optNumOrStr(data, 'played', 16)
         && optNumOrStr(data, 'won', 16)
-        && optNumOrStr(data, 'lost', 16);
+        && optNumOrStr(data, 'lost', 16)
+        && optNum(data, 'createdMs')
+        && optNum(data, 'updatedMs')
+        && optUpdatedAt(data);
     }
 
     function brandSettingsKeys() {
@@ -286,128 +462,154 @@ service cloud.firestore {
         && optStr(data, 'favicon', 960000)
         && optStr(data, 'appIcon', 960000)
         && optStr(data, 'socialPreview', 960000)
+        && optStr(data, 'brandVersion', 32)
         && optStr(data, 'appVersion', 32)
+        && optNumOrStr(data, 'appVersionCode', 16)
         && optStr(data, 'updateNotes', 2500)
         && optBool(data, 'forceUpdate')
-        && optNumOrStr(data, 'appVersionCode', 16);
+        && optStr(data, 'apkDownloadUrl', 500)
+        && optStr(data, 'apkReleasesUrl', 500)
+        && optNum(data, 'updatedMs')
+        && optUpdatedAt(data);
     }
 
+    // ---------- Collection Rules (All 17 Blueprint Collections) ----------
+
+    // PII Collection: strict owner/admin isolation
     match /Accounts/{uid} {
-      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow get: if isValidId(uid) && isSignedIn() && (request.auth.uid == uid || isAdmin());
       allow list: if isAdmin();
-      allow create, update, delete: if isAdmin();
+      allow create: if isValidId(uid) && isValidAccount(incoming()) && isAdmin();
+      allow update: if isValidId(uid) && isValidAccount(incoming()) && isAdmin() && onlyChanges(accountKeys());
+      allow delete: if isValidId(uid) && isAdmin();
     }
 
     match /TeamPlayers/{id} {
-      allow read: if true;
-      allow create: if isValidId(id) && (isAdmin() || isValidTeamPlayer(request.resource.data));
-      allow update: if isValidId(id) && (isAdmin() || (onlyChanges(teamPlayerKeys()) && optStr(request.resource.data, 'image', 960000) && optStr(request.resource.data, 'bio', 1600)));
-      allow delete: if isValidId(id);
+      allow get: if isValidId(id);
+      allow list: if true;
+      allow create: if isValidId(id) && isValidTeamPlayer(incoming()) && isAdmin();
+      allow update: if isValidId(id) && isValidTeamPlayer(incoming()) && isAdmin() && onlyChanges(teamPlayerKeys()) && createdMsUnchanged();
+      allow delete: if isValidId(id) && isAdmin();
     }
 
     match /PlayerProfiles/{uid} {
-      allow read: if true;
-      allow create: if isValidId(uid) && (isAdmin() || isValidPlayerProfile(request.resource.data));
-      allow update: if isValidId(uid) && (isAdmin() || (onlyChanges(playerProfileKeys()) && optStr(request.resource.data, 'image', 960000) && optStr(request.resource.data, 'bio', 1600)));
-      allow delete: if isValidId(uid);
+      allow get: if isValidId(uid);
+      allow list: if true;
+      allow create: if isValidId(uid) && isValidPlayerProfile(incoming()) && (isAdmin() || (isVerified() && request.auth.uid == uid));
+      allow update: if isValidId(uid) && isValidPlayerProfile(incoming()) && onlyChanges(playerProfileKeys()) && (isAdmin() || (isVerified() && request.auth.uid == uid && (!('playerId' in existing()) || !('playerId' in incoming()) || incoming().playerId == existing().playerId)));
+      allow delete: if isValidId(uid) && isAdmin();
     }
 
     match /Matches/{id} {
-      allow read: if true;
-      allow create: if isValidId(id) && (isAdmin() || isValidMatch(request.resource.data));
-      allow update: if isValidId(id) && (isAdmin() || (onlyChanges(matchKeys()) && optStr(request.resource.data, 'note', 4000) && optStr(request.resource.data, 'batting', 8000) && optStr(request.resource.data, 'bowling', 8000)));
-      allow delete: if isValidId(id);
+      allow get: if isValidId(id);
+      allow list: if true;
+      allow create: if isValidId(id) && isValidMatch(incoming()) && isAdmin();
+      allow update: if isValidId(id) && isValidMatch(incoming()) && isAdmin() && onlyChanges(matchKeys()) && createdMsUnchanged();
+      allow delete: if isValidId(id) && isAdmin();
     }
 
     match /News/{id} {
-      allow read: if true;
-      allow create: if isValidId(id) && (isAdmin() || isValidNews(request.resource.data));
-      allow update: if isValidId(id) && (isAdmin() || (onlyChanges(newsKeys()) && optStr(request.resource.data, 'title', 240) && optStr(request.resource.data, 'text', 12000)));
-      allow delete: if isValidId(id);
+      allow get: if isValidId(id);
+      allow list: if true;
+      allow create: if isValidId(id) && isValidNews(incoming()) && isAdmin();
+      allow update: if isValidId(id) && isValidNews(incoming()) && isAdmin() && onlyChanges(newsKeys()) && createdMsUnchanged();
+      allow delete: if isValidId(id) && isAdmin();
     }
 
     match /Updates/{id} {
-      allow read: if true;
-      allow create: if isValidId(id) && (isAdmin() || isValidUpdate(request.resource.data));
-      allow update: if isValidId(id) && (isAdmin() || (onlyChanges(updateKeys()) && optStr(request.resource.data, 'title', 240) && optStr(request.resource.data, 'text', 12000)));
-      allow delete: if isValidId(id);
+      allow get: if isValidId(id);
+      allow list: if true;
+      allow create: if isValidId(id) && isValidUpdate(incoming()) && isAdmin();
+      allow update: if isValidId(id) && isValidUpdate(incoming()) && isAdmin() && onlyChanges(updateKeys()) && createdMsUnchanged();
+      allow delete: if isValidId(id) && isAdmin();
     }
 
     match /Honours/{id} {
-      allow read: if true;
-      allow create: if isValidId(id) && (isAdmin() || isValidHonour(request.resource.data));
-      allow update: if isValidId(id) && (isAdmin() || (onlyChanges(honourKeys()) && optStr(request.resource.data, 'image', 960000)));
-      allow delete: if isValidId(id);
+      allow get: if isValidId(id);
+      allow list: if true;
+      allow create: if isValidId(id) && isValidHonour(incoming()) && isAdmin();
+      allow update: if isValidId(id) && isValidHonour(incoming()) && isAdmin() && onlyChanges(honourKeys()) && createdMsUnchanged();
+      allow delete: if isValidId(id) && isAdmin();
     }
 
     match /Gallery/{id} {
-      allow read: if true;
-      allow create: if isValidId(id) && (isAdmin() || isValidGallery(request.resource.data));
-      allow update: if isValidId(id) && (isAdmin() || (onlyChanges(galleryKeys()) && optStr(request.resource.data, 'image', 960000)));
-      allow delete: if isValidId(id);
+      allow get: if isValidId(id);
+      allow list: if true;
+      allow create: if isValidId(id) && isValidGallery(incoming()) && isAdmin();
+      allow update: if isValidId(id) && isValidGallery(incoming()) && isAdmin() && onlyChanges(galleryKeys()) && createdMsUnchanged();
+      allow delete: if isValidId(id) && isAdmin();
     }
 
     match /Socials/{id} {
-      allow read: if true;
-      allow create: if isValidId(id) && (isAdmin() || isValidSocial(request.resource.data));
-      allow update: if isValidId(id) && (isAdmin() || (onlyChanges(socialKeys()) && optStr(request.resource.data, 'image', 960000)));
-      allow delete: if isValidId(id);
+      allow get: if isValidId(id);
+      allow list: if true;
+      allow create: if isValidId(id) && isValidSocial(incoming()) && isAdmin();
+      allow update: if isValidId(id) && isValidSocial(incoming()) && isAdmin() && onlyChanges(socialKeys()) && createdMsUnchanged();
+      allow delete: if isValidId(id) && isAdmin();
     }
 
     match /PlayerStats/{id} {
-      allow read: if true;
-      allow create: if isValidId(id) && (isAdmin() || isValidPlayerStats(request.resource.data));
-      allow update: if isValidId(id) && (isAdmin() || onlyChanges(playerStatsKeys()));
-      allow delete: if isValidId(id);
+      allow get: if isValidId(id);
+      allow list: if true;
+      allow create: if isValidId(id) && isValidPlayerStats(incoming()) && isAdmin();
+      allow update: if isValidId(id) && isValidPlayerStats(incoming()) && isAdmin() && onlyChanges(playerStatsKeys());
+      allow delete: if isValidId(id) && isAdmin();
     }
 
     match /Achievements/{id} {
-      allow read: if true;
-      allow create: if isValidId(id) && (isAdmin() || isValidAchievement(request.resource.data));
-      allow update: if isValidId(id) && (isAdmin() || onlyChanges(achievementKeys()));
-      allow delete: if isValidId(id);
+      allow get: if isValidId(id);
+      allow list: if true;
+      allow create: if isValidId(id) && isValidAchievement(incoming()) && isAdmin();
+      allow update: if isValidId(id) && isValidAchievement(incoming()) && isAdmin() && onlyChanges(achievementKeys()) && createdMsUnchanged();
+      allow delete: if isValidId(id) && isAdmin();
     }
 
     match /Availability/{id} {
-      allow read: if true;
-      allow create: if isValidId(id) && (isAdmin() || isValidAvailability(request.resource.data));
-      allow update: if isValidId(id) && (isAdmin() || (onlyChanges(availabilityKeys()) && optStr(request.resource.data, 'playerId', 32)));
-      allow delete: if isValidId(id);
+      allow get: if isValidId(id);
+      allow list: if true;
+      allow create: if isValidId(id) && isValidAvailability(incoming()) && isAdmin();
+      allow update: if isValidId(id) && isValidAvailability(incoming()) && isAdmin() && onlyChanges(availabilityKeys());
+      allow delete: if isValidId(id) && isAdmin();
     }
 
     match /PlayingXI/{id} {
-      allow read: if true;
-      allow create: if isValidId(id) && (isAdmin() || isValidPlayingXI(request.resource.data));
-      allow update: if isValidId(id) && (isAdmin() || onlyChanges(playingXiKeys()));
-      allow delete: if isValidId(id);
+      allow get: if isValidId(id);
+      allow list: if true;
+      allow create: if isValidId(id) && isValidPlayingXI(incoming()) && isAdmin();
+      allow update: if isValidId(id) && isValidPlayingXI(incoming()) && isAdmin() && onlyChanges(playingXiKeys()) && createdMsUnchanged();
+      allow delete: if isValidId(id) && isAdmin();
     }
 
     match /TeamRecords/{id} {
-      allow read: if true;
-      allow create: if isValidId(id) && (isAdmin() || isValidTeamRecord(request.resource.data));
-      allow update: if isValidId(id) && (isAdmin() || onlyChanges(teamRecordKeys()));
-      allow delete: if isValidId(id);
+      allow get: if isValidId(id);
+      allow list: if true;
+      allow create: if isValidId(id) && isValidTeamRecord(incoming()) && isAdmin();
+      allow update: if isValidId(id) && isValidTeamRecord(incoming()) && isAdmin() && onlyChanges(teamRecordKeys()) && createdMsUnchanged();
+      allow delete: if isValidId(id) && isAdmin();
     }
 
     match /Tournaments/{id} {
-      allow read: if true;
-      allow create: if isValidId(id) && (isAdmin() || isValidTournament(request.resource.data));
-      allow update: if isValidId(id) && (isAdmin() || onlyChanges(tournamentKeys()));
-      allow delete: if isValidId(id);
+      allow get: if isValidId(id);
+      allow list: if true;
+      allow create: if isValidId(id) && isValidTournament(incoming()) && isAdmin();
+      allow update: if isValidId(id) && isValidTournament(incoming()) && isAdmin() && onlyChanges(tournamentKeys()) && createdMsUnchanged();
+      allow delete: if isValidId(id) && isAdmin();
     }
 
     match /Opponents/{id} {
-      allow read: if true;
-      allow create: if isValidId(id) && (isAdmin() || isValidOpponent(request.resource.data));
-      allow update: if isValidId(id) && (isAdmin() || onlyChanges(opponentKeys()));
-      allow delete: if isValidId(id);
+      allow get: if isValidId(id);
+      allow list: if true;
+      allow create: if isValidId(id) && isValidOpponent(incoming()) && isAdmin();
+      allow update: if isValidId(id) && isValidOpponent(incoming()) && isAdmin() && onlyChanges(opponentKeys()) && createdMsUnchanged();
+      allow delete: if isValidId(id) && isAdmin();
     }
 
     match /BrandSettings/{id} {
-      allow read: if true;
-      allow create: if isValidId(id) && (isAdmin() || isValidBrandSettings(request.resource.data));
-      allow update: if isValidId(id) && (isAdmin() || (onlyChanges(brandSettingsKeys()) && optStr(request.resource.data, 'logo', 960000)));
-      allow delete: if isValidId(id);
+      allow get: if isValidId(id);
+      allow list: if true;
+      allow create: if isValidId(id) && isValidBrandSettings(incoming()) && isAdmin();
+      allow update: if isValidId(id) && isValidBrandSettings(incoming()) && isAdmin() && onlyChanges(brandSettingsKeys());
+      allow delete: if isValidId(id) && isAdmin();
     }
   }
 }

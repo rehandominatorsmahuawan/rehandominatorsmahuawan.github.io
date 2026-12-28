@@ -565,16 +565,20 @@ export async function downloadPlayerProfileCard({
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, W, 720);
 
-    // Outer Floating Apple Card Shell
+    // Outer Floating Championship Card Shell with metallic brass frame
     ctx.save();
-    ctx.shadowColor = 'rgba(15, 23, 42, 0.14)';
-    ctx.shadowBlur = 42;
+    ctx.shadowColor = 'rgba(15, 23, 42, 0.16)';
+    ctx.shadowBlur = 44;
     ctx.shadowOffsetY = 16;
     drawBox(44, 44, W - 88, H - 88, 44, '#FFFFFF', null);
     ctx.restore();
-    drawBox(44, 44, W - 88, H - 88, 44, null, '#DCDCE3', 2);
+    const outerGold = ctx.createLinearGradient(44, 44, W - 44, H - 44);
+    outerGold.addColorStop(0, '#D4AF37');
+    outerGold.addColorStop(0.5, '#C81E25');
+    outerGold.addColorStop(1, '#D4AF37');
+    drawBox(44, 44, W - 88, H - 88, 44, null, outerGold, 3);
 
-    // 1. Apple Dark Obsidian-Crimson Stadium Hero Banner
+    // 1. Dark Obsidian-Crimson-Gold Stadium Hero Banner
     const heroX = 68;
     const heroY = cardInnerStart;
     const heroW = W - 136;
@@ -583,26 +587,77 @@ export async function downloadPlayerProfileCard({
     ctx.clip();
 
     const heroGrad = ctx.createLinearGradient(heroX, heroY, heroX + heroW, heroY + heroH);
-    heroGrad.addColorStop(0, '#101217');
-    heroGrad.addColorStop(0.55, '#1D0A10');
-    heroGrad.addColorStop(1, '#2D0D16');
+    heroGrad.addColorStop(0, '#090B12');
+    heroGrad.addColorStop(0.52, '#1D0A12');
+    heroGrad.addColorStop(1, '#10162B');
     ctx.fillStyle = heroGrad;
     ctx.fillRect(heroX, heroY, heroW, heroH);
 
-    const portraitGlow = ctx.createRadialGradient(W / 2, heroY + 250, 20, W / 2, heroY + 250, 340);
-    portraitGlow.addColorStop(0, 'rgba(225, 29, 72, 0.28)');
+    // Diagonal gold speed stripes
+    ctx.strokeStyle = 'rgba(245, 200, 105, 0.045)';
+    ctx.lineWidth = 26;
+    for (let i = heroX - 240; i < heroX + heroW + 240; i += 108) {
+      ctx.beginPath();
+      ctx.moveTo(i, heroY + heroH);
+      ctx.lineTo(i + 280, heroY);
+      ctx.stroke();
+    }
+
+    // Subtle micro-dot broadcast grid
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.032)';
+    for (let gx = heroX + 24; gx < heroX + heroW - 12; gx += 28) {
+      for (let gy = heroY + 24; gy < heroY + heroH - 12; gy += 28) {
+        ctx.beginPath();
+        ctx.arc(gx, gy, 1.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    const portraitGlow = ctx.createRadialGradient(W / 2, heroY + 240, 20, W / 2, heroY + 240, 360);
+    portraitGlow.addColorStop(0, 'rgba(245, 200, 105, 0.24)');
+    portraitGlow.addColorStop(0.5, 'rgba(225, 29, 72, 0.26)');
     portraitGlow.addColorStop(1, 'rgba(225, 29, 72, 0)');
     ctx.fillStyle = portraitGlow;
     ctx.fillRect(heroX, heroY, heroW, heroH);
 
-    // Hero Top Bar (Crest + Team Title + Code Pill)
+    // Top specular brass bar
+    const topBrass = ctx.createLinearGradient(heroX + 80, 0, heroX + heroW - 80, 0);
+    topBrass.addColorStop(0, 'rgba(245,200,105,0)');
+    topBrass.addColorStop(0.5, 'rgba(253,230,138,0.92)');
+    topBrass.addColorStop(1, 'rgba(245,200,105,0)');
+    ctx.fillStyle = topBrass;
+    ctx.fillRect(heroX + 80, heroY + 1, heroW - 160, 3.5);
+
+    // Golden broadcast L-corner ticks inside hero
+    ctx.save();
+    ctx.strokeStyle = 'rgba(253, 230, 138, 0.58)';
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    const tl = 22;
+    const ox = heroX + 18;
+    const oy = heroY + 18;
+    const ow = heroW - 36;
+    const oh = heroH - 36;
+    ctx.beginPath();
+    ctx.moveTo(ox, oy + tl); ctx.lineTo(ox, oy); ctx.lineTo(ox + tl, oy);
+    ctx.moveTo(ox + ow - tl, oy); ctx.lineTo(ox + ow, oy); ctx.lineTo(ox + ow, oy + tl);
+    ctx.moveTo(ox, oy + oh - tl); ctx.lineTo(ox, oy + oh); ctx.lineTo(ox + tl, oy + oh);
+    ctx.moveTo(ox + ow - tl, oy + oh); ctx.lineTo(ox + ow, oy + oh); ctx.lineTo(ox + ow, oy + oh - tl);
+    ctx.stroke();
+    ctx.restore();
+
+    // Hero Top Bar (Circular Gold-Ringed Crest + Team Title + Code Pill)
     let logo = null;
     try { logo = await loadImg(brandLogo || CLUB_INFO.logoPath); } catch (_) {
       try { logo = await loadImg(CLUB_INFO.logoPath); } catch (_) {}
     }
     if (logo) {
       ctx.save();
-      ctx.drawImage(logo, heroX + 30, heroY + 26, 60, 60);
+      ctx.beginPath();
+      ctx.arc(heroX + 60, heroY + 56, 26, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(logo, heroX + 34, heroY + 30, 52, 52);
       ctx.restore();
     } else {
       ctx.save();
@@ -616,8 +671,8 @@ export async function downloadPlayerProfileCard({
       ctx.fillText('RDM', heroX + 60, heroY + 62);
       ctx.restore();
     }
-    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#F5C869';
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.arc(heroX + 60, heroY + 56, 28, 0, Math.PI * 2);
     ctx.stroke();
@@ -666,16 +721,23 @@ export async function downloadPlayerProfileCard({
       ctx.fillText(initials, W / 2, avatarY + 24);
     }
     ctx.restore();
-    ctx.strokeStyle = '#E11D48';
+    const dpRing = ctx.createLinearGradient(W / 2 - avatarR, avatarY - avatarR, W / 2 + avatarR, avatarY + avatarR);
+    dpRing.addColorStop(0, '#FDE68A');
+    dpRing.addColorStop(0.5, '#E11D48');
+    dpRing.addColorStop(1, '#F5C869');
+    ctx.strokeStyle = dpRing;
     ctx.lineWidth = 6;
     ctx.beginPath();
     ctx.arc(W / 2, avatarY, avatarR + 5, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-    ctx.lineWidth = 2;
+    ctx.save();
+    ctx.setLineDash([10, 7]);
+    ctx.strokeStyle = 'rgba(253, 230, 138, 0.52)';
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.arc(W / 2, avatarY, avatarR + 13, 0, Math.PI * 2);
+    ctx.arc(W / 2, avatarY, avatarR + 16, 0, Math.PI * 2);
     ctx.stroke();
+    ctx.restore();
 
     // Role Pill just below portrait
     ctx.font = '700 18px "Plus Jakarta Sans", sans-serif';

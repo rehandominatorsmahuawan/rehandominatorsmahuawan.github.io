@@ -13,6 +13,10 @@ import '@fontsource/oswald/600.css';
 import '@fontsource/oswald/700.css';
 import '@fontsource/jetbrains-mono/500.css';
 import '@fontsource/jetbrains-mono/600.css';
+import '@fontsource/bricolage-grotesque/600.css';
+import '@fontsource/bricolage-grotesque/700.css';
+import '@fontsource/bricolage-grotesque/800.css';
+import { initApkDeskDecor } from './ui/desk-decor.js';
 import {
   APP_BUILD_INFO,
   CLUB_INFO,
@@ -403,12 +407,12 @@ function stepBackOne() {
 
 function loadInitialTheme() {
   try {
-    const raw = localStorage.getItem('rdm-app-theme') || 'crimson';
+    const raw = localStorage.getItem('rdm-app-theme') || 'royal';
     const next = migrateThemeId(raw);
     if (next !== raw) localStorage.setItem('rdm-app-theme', next);
     return next;
   } catch {
-    return 'crimson';
+    return 'royal';
   }
 }
 
@@ -420,6 +424,7 @@ function applyTheme(nextTheme) {
   const valid = migrateThemeId(nextTheme);
   ui.theme = valid;
   document.documentElement.setAttribute('data-theme', valid);
+  document.documentElement.classList.toggle('dark', Boolean(getThemeInfo(valid)?.dark));
   try { localStorage.setItem('rdm-app-theme', valid); } catch (_) {}
   syncStatusBarTheme(valid);
   renderApp();
@@ -466,14 +471,17 @@ function drawerIcon(name) {
     gallery: tabIcon('gallery'),
     xi: tabIcon('xi'),
     records: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>',
-    tournaments: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 8.5 15.5 15.5"/><path d="M15.5 8.5 8.5 15.5"/></svg>',
+    tournaments: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>',
     honours: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
     news: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>',
-    updates: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+    updates: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>',
     socials: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
     about: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>',
     alerts: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
-    download: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg>'
+    download: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg>',
+    calc: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="16" y2="18"/></svg>',
+    poster: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>',
+    challenge: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>'
   };
   return icons[name] || '';
 }
@@ -643,7 +651,7 @@ function renderPublicBottomNav() {
     ['squad', 'Squad'],
     ['matches', 'Matches'],
     ['gallery', 'Gallery'],
-    ['xi', 'Playing']
+    ['xi', 'Playing XI']
   ];
   return `
     <nav class="bottomNav" aria-label="Mobile navigation">
@@ -1081,21 +1089,25 @@ function renderApkProShowcaseSections() {
       <section class="apkProSection" aria-label="Quick Matchday Access">
         <div class="apkQuickGrid">
           <button type="button" class="apkQuickTile" data-public-tab="matches">
+            <span class="apkQuickIcon" aria-hidden="true">${tabIcon('matches')}</span>
             <span class="apkQuickKicker">Center</span>
             <strong>Matches</strong>
             <small class="num">${matches.length} Logged</small>
           </button>
           <button type="button" class="apkQuickTile" data-open-subpage="xi">
+            <span class="apkQuickIcon" aria-hidden="true">${tabIcon('xi')}</span>
             <span class="apkQuickKicker">Lineup</span>
             <strong>Playing XI</strong>
             <small>Matchday Squad</small>
           </button>
           <button type="button" class="apkQuickTile" data-open-subpage="records">
+            <span class="apkQuickIcon" aria-hidden="true">${drawerIcon('records')}</span>
             <span class="apkQuickKicker">Archive</span>
             <strong>Records</strong>
             <small>Career Stats</small>
           </button>
           <button type="button" class="apkQuickTile" data-open-subpage="honours">
+            <span class="apkQuickIcon" aria-hidden="true">${drawerIcon('honours')}</span>
             <span class="apkQuickKicker">Legacy</span>
             <strong>Honours</strong>
             <small class="num">${Math.max(3, honours.length)} Trophies</small>
@@ -1160,69 +1172,82 @@ function renderApkProShowcaseSections() {
         </article>
 
         <div class="apkSpotStack">
-          ${spotCard('Batting Leader', getRuns(topBat) > 0 ? String(getRuns(topBat)) : '—', 'Runs', batSub, topBat, 'is-bat')}
-          ${spotCard('Bowling Leader', getWkts(topBowl) > 0 ? String(getWkts(topBowl)) : '—', 'Wkts', bowlSub, topBowl, 'is-bowl')}
-          ${topMvp && topMvp.p?.id !== topBat?.p?.id && topMvp.p?.id !== topBowl?.p?.id
-            ? spotCard('Core Impact', getMvp(topMvp) > 0 ? String(getMvp(topMvp)) : '—', 'MVP', mvpSub, topMvp, 'is-mvp')
-            : ''}
+          ${(() => {
+            const hasBat = getRuns(topBat) > 0;
+            const hasBowl = getWkts(topBowl) > 0;
+            const hasMvp = getMvp(topMvp) > 0;
+            if (!hasBat && !hasBowl && !hasMvp) {
+              return spotCard('Team Captain · Lead', `${players.length}`, 'Squad', batSub, topBat, 'is-bat');
+            }
+            const out = [];
+            out.push(spotCard('Batting Leader', hasBat ? String(getRuns(topBat)) : '—', 'Runs', batSub, topBat, 'is-bat'));
+            if (hasBowl || topBowl?.p?.id !== topBat?.p?.id) {
+              out.push(spotCard('Bowling Leader', hasBowl ? String(getWkts(topBowl)) : '—', 'Wkts', bowlSub, topBowl, 'is-bowl'));
+            }
+            if (topMvp && topMvp.p?.id !== topBat?.p?.id && topMvp.p?.id !== topBowl?.p?.id && hasMvp) {
+              out.push(spotCard('Core Impact', String(getMvp(topMvp)), 'MVP', mvpSub, topMvp, 'is-mvp'));
+            }
+            return out.join('');
+          })()}
         </div>
       </section>
 
-      <section class="apkProSection">
-        <div class="sectionHeader" style="margin-bottom:12px;">
-          <div>
-            <span class="sectionKicker">Silverware Archive</span>
-            <h2 class="sectionTitle">Trophy Cabinet</h2>
+      <section class="apkProSection apkTrophySectionBg">
+        <img class="apkSecBgImg" src="src/assets/images/rdm_trophy_hall_banner_1798126949759.jpg" alt="" aria-hidden="true" loading="lazy" referrerPolicy="no-referrer" onerror="this.style.display='none'">
+        <span class="apkSecBgScrim" aria-hidden="true"></span>
+        <div class="apkSecBgBody">
+          <div class="sectionHeader" style="margin-bottom:8px;">
+            <div>
+              <span class="sectionKicker">Silverware</span>
+              <h2 class="sectionTitle">Trophy Cabinet</h2>
+            </div>
+            <button type="button" class="btnGhost btnSm" data-open-subpage="honours">All Honours ›</button>
           </div>
-          <button type="button" class="btnGhost btnSm" data-open-subpage="honours">All Honours ›</button>
-        </div>
-        <div class="apkTrophyRow">
-          ${trophies.map((t, i) => `
-            <button type="button" class="apkTrophyCard ${i === 1 ? 'is-featured' : ''}" data-open-subpage="honours">
-              <span class="apkTrophyYear num">${escHtml(t.year)}</span>
-              <div class="apkTrophyStage">
-                <img src="${escHtml(t.img)}" alt="${escHtml(t.year + ' ' + t.title)}" loading="lazy" referrerPolicy="no-referrer" onerror="this.onerror=null;this.src='${CLUB_INFO.logoPath}'">
-              </div>
-              <strong>${escHtml(formatTextCase(t.title))}</strong>
-            </button>
-          `).join('')}
+          <div class="apkTrophyRow">
+            ${trophies.map((t, i) => `
+              <button type="button" class="apkTrophyCard ${i === 1 ? 'is-featured' : ''}" data-open-subpage="honours">
+                <span class="apkTrophyYear num">${escHtml(t.year)}</span>
+                <div class="apkTrophyStage">
+                  <img src="${escHtml(t.img)}" alt="${escHtml(t.year + ' ' + t.title)}" loading="lazy" referrerPolicy="no-referrer" onerror="this.onerror=null;this.src='${CLUB_INFO.logoPath}'">
+                </div>
+                <strong>${escHtml(formatTextCase(t.title))}</strong>
+              </button>
+            `).join('')}
+          </div>
         </div>
       </section>
 
-      <section class="apkProSection">
-        <div class="sectionHeader" style="margin-bottom:12px;">
-          <div>
-            <span class="sectionKicker">Team Journey</span>
-            <h2 class="sectionTitle">2024 – 2026 Era</h2>
+      <section class="apkProSection apkEraSectionBg">
+        <img class="apkSecBgImg" src="src/assets/images/rdm_pavilion_tunnel_bg_1798126949131.jpg" alt="" aria-hidden="true" loading="lazy" referrerPolicy="no-referrer" onerror="this.style.display='none'">
+        <span class="apkSecBgScrim is-tunnel" aria-hidden="true"></span>
+        <div class="apkSecBgBody">
+          <div class="sectionHeader" style="margin-bottom:8px;">
+            <div>
+              <span class="sectionKicker">Team Journey</span>
+              <h2 class="sectionTitle">2024 – 2026 Era</h2>
+            </div>
           </div>
-        </div>
-        <div class="apkEraRow">
-          <div class="apkEraCard"><span class="num">2024</span><strong>First Title</strong><small>Founded in Gopalganj &amp; MPL winners</small></div>
-          <div class="apkEraCard"><span class="num">2025</span><strong>Title Defended</strong><small>Back-to-back championship reign</small></div>
-          <div class="apkEraCard is-active"><span class="num">2026</span><strong>Pro Digital Hub</strong><small>Live scoring, analytics &amp; OTA APK</small></div>
+          <div class="apkEraRow">
+            <div class="apkEraCard"><span class="num">2024</span><strong>First Title</strong><small>Founded &amp; MPL win</small></div>
+            <div class="apkEraCard"><span class="num">2025</span><strong>Defended</strong><small>Back-to-back crown</small></div>
+            <div class="apkEraCard is-active"><span class="num">2026</span><strong>Pro Hub</strong><small>Live stats &amp; APK</small></div>
+          </div>
         </div>
       </section>
 
-      <section class="apkProSection">
-        <div class="sectionHeader" style="margin-bottom:12px;">
-          <div>
-            <span class="sectionKicker">Visual Archive</span>
-            <h2 class="sectionTitle">Inside RDM</h2>
-          </div>
-          <button type="button" class="btnGhost btnSm" data-public-tab="gallery">Gallery ›</button>
-        </div>
-        <div class="apkLookbookRow">
-          <button type="button" class="apkLookCard" data-public-tab="squad">
-            <img src="src/assets/images/craft_cricket_gear_editorial_1796305990590.jpg" alt="Matchday Craft" loading="lazy" referrerPolicy="no-referrer" onerror="this.style.opacity='0'">
-            <span class="apkLookScrim"></span>
-            <span class="apkLookText"><small>Matchday Craft</small><strong>${players.length}-Man Squad</strong></span>
-          </button>
-          <button type="button" class="apkLookCard" data-public-tab="gallery">
-            <img src="src/assets/images/club_victory_gallery_scene_1796305990889.jpg" alt="Victory Moments" loading="lazy" referrerPolicy="no-referrer" onerror="this.style.opacity='0'">
-            <span class="apkLookScrim"></span>
-            <span class="apkLookText"><small>Victory Archive</small><strong>Team Gallery</strong></span>
-          </button>
-        </div>
+      <section class="apkProSection apkPosterSectionCompact">
+        <button type="button" class="apkPosterBanner" data-apk-tool="poster">
+          <img src="src/assets/images/rdm_pavilion_tunnel_bg_1798126949131.jpg" alt="Matchday Poster Studio" loading="lazy" referrerPolicy="no-referrer" onerror="this.style.opacity='0'">
+          <span class="apkPosterScrim" aria-hidden="true"></span>
+          <span class="apkPosterContent">
+            <span class="apkPosterCopy">
+              <small>POSTER STUDIO</small>
+              <strong>Matchday Poster Studio</strong>
+              <span>HD 1080×1350 result &amp; fixture posters</span>
+            </span>
+            <span class="apkPosterCta">Create ›</span>
+          </span>
+        </button>
       </section>
     `;
   } catch (err) {
@@ -1329,6 +1354,24 @@ function renderMatchSummaryBlock(m) {
   `;
 }
 
+function renderApkPageBanner({ kicker, title, sub = '', img, actionHtml = '', tone = 'default', titleTag = 'h2' }) {
+  const safeTag = titleTag === 'h1' ? 'h1' : 'h2';
+  return `
+    <div class="apkPageBanner ${tone !== 'default' ? `is-${escHtml(tone)}` : ''}">
+      <img class="apkPageBannerImg" src="${escHtml(img)}" alt="" aria-hidden="true" loading="lazy" referrerPolicy="no-referrer" onerror="this.style.display='none'">
+      <span class="apkPageBannerScrim" aria-hidden="true"></span>
+      <div class="apkPageBannerBody">
+        <div class="apkPageBannerCopy">
+          <span class="sectionKicker">${escHtml(kicker)}</span>
+          <${safeTag} class="sectionTitle">${escHtml(title)}</${safeTag}>
+          ${sub ? `<p class="sectionSub">${sub}</p>` : ''}
+        </div>
+        ${actionHtml ? `<div class="apkPageBannerAction">${actionHtml}</div>` : ''}
+      </div>
+    </div>
+  `;
+}
+
 function renderSquadTab() {
   const query = ui.squadQuery.trim().toLowerCase();
   const filtered = state.players.filter(p => {
@@ -1345,14 +1388,14 @@ function renderSquadTab() {
   });
 
   return `
-    <div class="sectionHeader">
-      <div>
-        <span class="sectionKicker">Official Roster</span>
-        <h2 class="sectionTitle">RDM Squad</h2>
-        <p class="sectionSub"><span class="num">${state.players.length}</span> registered players</p>
-      </div>
-      <button type="button" class="btnSecondary btnSm" data-compare-players="">Compare Players</button>
-    </div>
+    ${renderApkPageBanner({
+      kicker: 'Official Roster',
+      title: 'RDM Squad',
+      sub: `<span class="num">${state.players.length}</span> registered players`,
+      img: 'src/assets/images/rdm_locker_jersey_banner_1798127649227.jpg',
+      actionHtml: '<button type="button" class="btnSecondary btnSm" data-compare-players="">Compare</button>',
+      tone: 'crimson'
+    })}
 
     <div class="searchBoxWrap">
       <svg class="searchBoxIcon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -1361,9 +1404,9 @@ function renderSquadTab() {
 
     <div class="filterRow">
       ${[
-        ['ALL', 'All Players'],
-        ['LEADERS', 'Leadership'],
-        ['ALLROUNDER', 'All-Rounders'],
+        ['ALL', 'All'],
+        ['LEADERS', 'Leaders'],
+        ['ALLROUNDER', 'All-Round'],
         ['BATSMAN', 'Batsmen']
       ].map(([k, label]) => `<button type="button" class="segTab ${ui.squadFilter === k ? 'active' : ''}" data-squad-filter="${k}">${label}</button>`).join('')}
     </div>
@@ -1520,12 +1563,13 @@ function renderMatchesTab() {
   }
 
   return `
-    <div class="sectionHeader">
-      <div>
-        <span class="sectionKicker">Schedule &amp; Results</span>
-        <h2 class="sectionTitle">Matches Centre</h2>
-      </div>
-    </div>
+    ${renderApkPageBanner({
+      kicker: 'Schedule & Results',
+      title: 'Matches Centre',
+      sub: `${state.matches.length} official fixtures &amp; results`,
+      img: 'src/assets/images/rdm_floodlit_pitch_banner_1798127649493.jpg',
+      tone: 'pitch'
+    })}
     <div class="filterRow">
       ${[
         ['fixtures', 'Fixtures'],
@@ -1626,12 +1670,13 @@ function renderGalleryTab() {
   });
 
   return `
-    <div class="sectionHeader">
-      <div>
-        <span class="sectionKicker">Team Memories</span>
-        <h2 class="sectionTitle">Team Gallery</h2>
-      </div>
-    </div>
+    ${renderApkPageBanner({
+      kicker: 'Team Memories',
+      title: 'Team Gallery',
+      sub: `${state.gallery.length} team photos &amp; moments`,
+      img: 'src/assets/images/club_victory_gallery_scene_1796305990889.jpg',
+      tone: 'gold'
+    })}
 
     <div class="filterRow">
       ${albums.map(alb => `<button type="button" class="segTab ${ui.galleryAlbum === alb ? 'active' : ''}" data-gallery-album="${alb}">${escHtml(alb === 'ALL' ? 'All Photos' : formatTextCase(alb))}</button>`).join('')}
@@ -1736,14 +1781,14 @@ function renderOfficialChannelsHtml() {
 
 function renderPlayingXiTab() {
   return `
-    <div class="sectionHeader">
-      <div>
-        <span class="sectionKicker">Matchday Selection</span>
-        <h2 class="sectionTitle">Playing XI</h2>
-        <p class="sectionSub">Official matchday squad &amp; starting eleven lineups.</p>
-      </div>
-      <button type="button" class="btnGhost btnSm" data-public-tab="matches">Matches ›</button>
-    </div>
+    ${renderApkPageBanner({
+      kicker: 'Matchday Selection',
+      title: 'Playing XI',
+      sub: 'Official matchday squad &amp; starting eleven lineups.',
+      img: 'src/assets/images/rdm_floodlit_pitch_banner_1798127649493.jpg',
+      actionHtml: '<button type="button" class="btnGhost btnSm" data-public-tab="matches">Matches ›</button>',
+      tone: 'pitch'
+    })}
     ${renderPlayingXiList()}
   `;
 }
@@ -1788,7 +1833,9 @@ function renderPlayerDetailPage() {
     ${renderTopBar({ title: formatTextCase(player.name), showBack: true, showPublicNav: true })}
     <div class="tabContent fullPageContent">
       <section class="fullProfileHero">
-        <div class="profileBackdropBand" aria-hidden="true"></div>
+        <div class="profileBackdropBand" aria-hidden="true">
+          <img class="profileBackdropImg" src="src/assets/images/rdm_locker_jersey_banner_1798127649227.jpg" alt="" loading="lazy" referrerPolicy="no-referrer" onerror="this.style.display='none'">
+        </div>
         <img class="fullProfileAvatar ${av.cls}" src="${escHtml(av.src)}" alt="${escHtml(player.name)}" referrerPolicy="no-referrer" onerror="this.onerror=null;this.src='${CLUB_INFO.logoPath}'">
         <div class="fullProfileIdentity">
           <span class="metaCode">${escHtml(code)} · ${escHtml(player.id)}${player.jersey ? ' · #' + escHtml(player.jersey) : ''}</span>
@@ -2021,15 +2068,29 @@ function renderTeamSubpage() {
     `;
   }
 
+  const subpageMeta = {
+    news: { kicker: 'Team Desk', sub: 'Announcements, fixtures &amp; match notices', img: 'src/assets/images/rdm_cricket_gear_hero_1798126949714.jpg', tone: 'crimson' },
+    updates: { kicker: 'Official Dispatch', sub: 'Latest website &amp; APK releases', img: 'src/assets/images/hero_cricket_stadium_action_1796305990277.jpg', tone: 'default' },
+    records: { kicker: 'Team Almanac', sub: 'Career leaders, venues &amp; milestones', img: 'src/assets/images/rdm_trophy_hall_banner_1798126949759.jpg', tone: 'gold' },
+    tournaments: { kicker: 'Competitions', sub: 'Season campaigns &amp; head-to-head stats', img: 'src/assets/images/rdm_pavilion_tunnel_bg_1798126949131.jpg', tone: 'default' },
+    xi: { kicker: 'Matchday Selection', sub: 'Starting eleven &amp; substitutes', img: 'src/assets/images/rdm_floodlit_pitch_banner_1798127649493.jpg', tone: 'pitch' },
+    honours: { kicker: 'Silverware Archive', sub: 'Trophy cabinet &amp; titles won', img: 'src/assets/images/rdm_trophy_hall_banner_1798126949759.jpg', tone: 'gold' },
+    socials: { kicker: 'Connect', sub: 'Captain desk &amp; official channels', img: 'src/assets/images/rdm_pavilion_tunnel_bg_1798126949131.jpg', tone: 'crimson' },
+    about: { kicker: `Est. ${CLUB_INFO.founded}`, sub: 'Our journey, home turf &amp; leadership', img: 'src/assets/images/portals_club_pavilion_1796305991604.jpg', tone: 'default' },
+    download: { kicker: 'Android APK &amp; PWA', sub: 'In-app OTA updates &amp; offline access', img: 'src/assets/images/rdm_cricket_gear_hero_1798126949714.jpg', tone: 'gold' }
+  }[ui.morePage] || { kicker: 'Rehan Dominators Mahuawan', sub: '', img: 'src/assets/images/rdm_floodlit_pitch_banner_1798127649493.jpg', tone: 'default' };
+
   return `
     ${renderTopBar({ title: pageTitle, showBack: true, showPublicNav: true })}
     <div class="tabContent fullPageContent">
-      <div class="sectionHeader">
-        <div>
-          <span class="sectionKicker">Rehan Dominators Mahuawan</span>
-          <h1 class="sectionTitle">${escHtml(pageTitle)}</h1>
-        </div>
-      </div>
+      ${renderApkPageBanner({
+        kicker: subpageMeta.kicker,
+        title: pageTitle,
+        sub: subpageMeta.sub,
+        img: subpageMeta.img,
+        tone: subpageMeta.tone,
+        titleTag: 'h1'
+      })}
       ${body}
     </div>
     ${renderWebFooter()}
@@ -2355,6 +2416,13 @@ function renderAdminDashboard() {
   let tabBody = '';
   if (ui.adminTab === 'overview') {
     tabBody = `
+      ${renderApkPageBanner({
+        kicker: 'Command Centre',
+        title: 'Admin Console',
+        sub: `Live sync · v${escHtml(currentAppVersion())}`,
+        img: 'src/assets/images/rdm_pavilion_tunnel_bg_1798126949131.jpg',
+        tone: 'gold'
+      })}
       <div class="kpiStripGrid">
         <div class="factBox"><strong class="num">${state.players.length}</strong><span>Squad Players</span></div>
         <div class="factBox"><strong class="num">${state.matches.length}</strong><span>Matches</span></div>
@@ -5695,37 +5763,8 @@ async function bootstrap() {
       if (isNativeAndroid()) {
         markPermissionPromptSeen();
         await requestAllAppPermissions();
-        return;
       }
-      setTimeout(async () => {
-        if (hasOpenOverlay()) return;
-        const latestPerms = await getAllAppPermissions();
-        if (latestPerms.notifications) {
-          markPermissionPromptSeen();
-          return;
-        }
-        markPermissionPromptSeen();
-        openPermissionsSheet({
-          perms: latestPerms,
-          alerts: getAlertsHistory(),
-          isNative: isNativeAndroid(),
-          onAllowAll: async () => {
-            const updated = await requestAllAppPermissions();
-            return updated;
-          },
-          onOpenAppSettings: () => openAppNotificationSettings(),
-          onOpenInstallSettings: () => openApkInstallPermissionSettings(),
-          onMarkAllRead: () => {
-            markAllAlertsRead();
-            refreshAlertButtonDot();
-          },
-          onClearAlerts: () => {
-            clearAlertsHistory();
-            refreshAlertButtonDot();
-          },
-          onOpenAlertTarget: target => navigateTo(target)
-        });
-      }, 1800);
+      return;
     } catch (_) {}
   };
 
@@ -5842,3 +5881,4 @@ async function bootstrap() {
 }
 
 bootstrap();
+initApkDeskDecor();

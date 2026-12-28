@@ -190,7 +190,7 @@
     ];
 
     const circ = 2 * Math.PI * 38;
-    const dashOffset = circ * (1 - (data.completedCount > 0 ? data.winRate / 100 : 0.72));
+    const dashOffset = circ * (1 - (data.completedCount > 0 ? data.winRate / 100 : 0));
     const displayRate = data.completedCount > 0 ? `${data.winRate}%` : '—';
     const recordSummary = data.completedCount > 0
       ? `${data.wins}W · ${data.losses}L${data.ties ? ` · ${data.ties}T` : ''}`
@@ -274,9 +274,28 @@
       </div>
 
       <div class="rdmProSpotlightRow">
-        ${buildSpotlightCard('Batting Leader', batVal, batUnit, data.topBatter, 'is-bat')}
-        ${buildSpotlightCard('Bowling Leader', bowlVal, bowlUnit, data.topBowler, 'is-bowl')}
-        ${buildSpotlightCard('Core Impact', impMatches, impUnit, data.topImpact, 'is-impact')}
+        ${(() => {
+          const cards = [];
+          const seen = new Set();
+          const candidates = [
+            { label: 'Batting Leader', val: batVal, unit: batUnit, entry: data.topBatter, cls: 'is-bat', hasStat: (data.topBatter?.runs || 0) > 0 },
+            { label: 'Bowling Leader', val: bowlVal, unit: bowlUnit, entry: data.topBowler, cls: 'is-bowl', hasStat: (data.topBowler?.wickets || 0) > 0 },
+            { label: 'Core Impact', val: impMatches, unit: impUnit, entry: data.topImpact, cls: 'is-impact', hasStat: (data.topImpact?.matches || 0) > 0 }
+          ];
+          const anyStats = candidates.some((c) => c.hasStat);
+          candidates.forEach((c) => {
+            const pid = c.entry?.player?.id || '';
+            if (!anyStats) {
+              if (c.cls !== 'is-impact') return;
+              cards.push(buildSpotlightCard('Team Captain · Lead', impMatches, 'Squad Depth · Est. 2024', c.entry, c.cls));
+              return;
+            }
+            if (pid && seen.has(pid) && !c.hasStat) return;
+            if (pid) seen.add(pid);
+            cards.push(buildSpotlightCard(c.label, c.val, c.unit, c.entry, c.cls));
+          });
+          return cards.join('');
+        })()}
       </div>
     `;
   }
@@ -298,8 +317,8 @@
     return `
       <div class="homeDeskHeader">
         <div>
-          <span class="sectionKicker">04. Silverware Archive</span>
-          <h2>Championship Trophy Cabinet</h2>
+          <span class="sectionKicker">04. Silverware</span>
+          <h2>Trophy Cabinet</h2>
         </div>
         <button type="button" class="tinyBtn" data-go="honours">All Honours ›</button>
       </div>
@@ -317,86 +336,6 @@
           </article>
         `).join('')}
       </div>
-    `;
-  }
-
-  function buildLookbookMarkup() {
-    const shots = [
-      {
-        img: 'src/assets/images/craft_cricket_gear_editorial_1796305990590.jpg',
-        kicker: 'Matchday Craft',
-        title: 'Gear, Grit & Discipline',
-        sub: 'Prepared for every over in Gopalganj',
-        action: 'squad'
-      },
-      {
-        img: 'src/assets/images/club_victory_gallery_scene_1796305990889.jpg',
-        kicker: 'Victory Archive',
-        title: 'Moments That Defined RDM',
-        sub: 'Browse match photos & highlight albums',
-        action: 'gallery'
-      },
-      {
-        img: 'src/assets/images/portals_club_pavilion_1796305991604.jpg',
-        kicker: 'Dual Preview',
-        title: 'Website & Android APK Studio',
-        sub: 'Inspect both live experiences side-by-side',
-        href: 'preview.html'
-      }
-    ];
-
-    return `
-      <div class="homeDeskHeader">
-        <div>
-          <span class="sectionKicker">06. Visual Archive</span>
-          <h2>Inside Rehan Dominators Mahuawan</h2>
-        </div>
-        <button type="button" class="tinyBtn" data-go="gallery">Open Gallery ›</button>
-      </div>
-      <div class="rdmLookbookGrid">
-        ${shots.map((s) => `
-          <article class="rdmLookbookCard rdmGlowTrack" role="button" tabindex="0" ${s.href ? `data-href="${s.href}"` : `data-go="${s.action}"`}>
-            <img src="${s.img}" alt="${esc(s.title)}" loading="lazy" decoding="async" referrerPolicy="no-referrer">
-            <div class="rdmLookbookScrim"></div>
-            <div class="rdmLookbookCopy">
-              <span class="rdmLookbookKicker">${esc(s.kicker)}</span>
-              <strong>${esc(s.title)}</strong>
-              <p>${esc(s.sub)}</p>
-            </div>
-          </article>
-        `).join('')}
-      </div>
-    `;
-  }
-
-  function buildQuickStrip() {
-    return `
-      <nav class="rdmProCommandStrip" aria-label="Quick team tools">
-        <button type="button" class="rdmCmdBtn" data-rdm-cmd="compare">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
-          <span>Compare Players</span>
-        </button>
-        <button type="button" class="rdmCmdBtn" data-rdm-cmd="search">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <span>Quick Search</span>
-        </button>
-        <button type="button" class="rdmCmdBtn" data-go="lineup">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          <span>Playing XI</span>
-        </button>
-        <button type="button" class="rdmCmdBtn" data-href="preview.html">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="14" height="12" rx="2"/><rect x="17" y="8" width="5" height="12" rx="1.2"/></svg>
-          <span>Web + APK View</span>
-        </button>
-        <button type="button" class="rdmCmdBtn" data-rdm-cmd="theme">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" fill-opacity="0.22"/></svg>
-          <span>Switch Theme</span>
-        </button>
-        <button type="button" class="rdmCmdBtn" data-rdm-cmd="share">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-          <span>Share Team</span>
-        </button>
-      </nav>
     `;
   }
 
@@ -430,11 +369,8 @@
       document.body.appendChild(htmlToEl('<div id="rdmProProgress" class="rdmProProgress" aria-hidden="true"></div>'));
     }
 
-    const metrics = home.querySelector('.metrics');
-    if (metrics && !document.getElementById('rdmProCommandStripWrap')) {
-      const wrap = htmlToEl(`<div id="rdmProCommandStripWrap" class="rdmReveal">${buildQuickStrip()}</div>`);
-      metrics.insertAdjacentElement('afterend', wrap);
-    }
+    document.getElementById('rdmProCommandStripWrap')?.remove();
+    document.getElementById('rdmProLookbookSection')?.remove();
 
     const data = computeData();
 
@@ -461,20 +397,10 @@
       trophySec = document.createElement('section');
       trophySec.id = 'rdmProTrophySection';
       trophySec.className = 'homeSectionBlock rdmProTrophySection rdmReveal';
-      trophySec.setAttribute('aria-label', 'Championship Trophy Cabinet');
+      trophySec.setAttribute('aria-label', 'Trophy Cabinet');
       chronicle.insertAdjacentElement('beforebegin', trophySec);
     }
     if (trophySec) trophySec.innerHTML = buildTrophyStageMarkup(data);
-
-    const bottomBand = home.querySelector('.clubBottomBand');
-    if (bottomBand && !document.getElementById('rdmProLookbookSection')) {
-      const lookbook = document.createElement('section');
-      lookbook.id = 'rdmProLookbookSection';
-      lookbook.className = 'homeSectionBlock rdmProLookbookSection rdmReveal';
-      lookbook.setAttribute('aria-label', 'Inside Rehan Dominators Mahuawan');
-      lookbook.innerHTML = buildLookbookMarkup();
-      bottomBand.insertAdjacentElement('beforebegin', lookbook);
-    }
 
     const hero = home.querySelector('.clubHero');
     if (hero) hero.classList.add('rdmGlowTrack');

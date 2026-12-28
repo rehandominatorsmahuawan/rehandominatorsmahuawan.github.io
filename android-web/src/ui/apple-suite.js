@@ -78,7 +78,7 @@ function triggerDownloadDataUrl(dataUrl, filename) {
   a.click();
 }
 
-// ---------- #9 APPLE WALLET DIGITAL PLAYER ID CARD PNG (WITH QR) ----------
+// ---------- #9 CHAMPIONSHIP EDITION DIGITAL PLAYER ID CARD PNG (WITH QR) ----------
 export function downloadAppleWalletPlayerCard(playerId) {
   const p = (state.players || []).find(x => x.id === playerId) || (state.players || [])[0];
   if (!p) return;
@@ -89,127 +89,407 @@ export function downloadAppleWalletPlayerCard(playerId) {
   c.height = 680;
   const ctx = c.getContext('2d');
 
-  const bg = ctx.createLinearGradient(0, 0, 1080, 680);
-  bg.addColorStop(0, '#09090d');
-  bg.addColorStop(0.55, '#141522');
-  bg.addColorStop(1, '#0b0d14');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, 1080, 680);
-
-  const glow = ctx.createRadialGradient(900, 110, 10, 900, 110, 460);
-  glow.addColorStop(0, 'rgba(99, 102, 241, 0.28)');
-  glow.addColorStop(1, 'rgba(99, 102, 241, 0)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, 1080, 680);
-
-  roundRect(ctx, 28, 28, 1024, 624, 42);
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  const lineGrad = ctx.createLinearGradient(80, 0, 1000, 0);
-  lineGrad.addColorStop(0, 'rgba(245, 200, 105, 0)');
-  lineGrad.addColorStop(0.5, 'rgba(245, 200, 105, 0.72)');
-  lineGrad.addColorStop(1, 'rgba(245, 200, 105, 0)');
-  ctx.fillStyle = lineGrad;
-  ctx.fillRect(140, 29, 800, 3);
-
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.62)';
-  ctx.font = '600 20px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
-  ctx.fillText('OFFICIAL PLAYER PASS', 72, 86);
-  ctx.fillStyle = '#f5c869';
-  ctx.textAlign = 'right';
-  ctx.font = '700 20px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
-  ctx.fillText('REHAN DOMINATORS MAHUAWAN', 1008, 86);
-  ctx.textAlign = 'left';
-
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.10)';
-  ctx.fillRect(72, 112, 936, 1.5);
-
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.arc(166, 266, 86, 0, Math.PI * 2);
-  ctx.stroke();
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '700 50px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
-  ctx.fillText(String(p.name || 'Player'), 288, 232);
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.74)';
-  ctx.font = '500 24px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
-  ctx.fillText(String(p.role || 'Squad Player'), 288, 272);
-
-  const drawChip = (x, y, text, tint, color) => {
-    ctx.font = '600 18px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
-    const w = ctx.measureText(text).width + 30;
-    roundRect(ctx, x, y, w, 38, 19);
-    ctx.fillStyle = tint;
-    ctx.fill();
-    ctx.fillStyle = color;
-    ctx.fillText(text, x + 15, y + 25);
-    return x + w + 10;
-  };
-  let cx = 288;
-  cx = drawChip(cx, 294, `${p.id} · ${code}`, 'rgba(255,255,255,0.12)', '#f8fafc');
-  if (p.jersey) drawChip(cx, 294, `Jersey #${p.jersey}`, 'rgba(245,200,105,0.18)', '#f5c869');
-
-  const statItems = [
-    ['MATCHES', st.matches],
-    ['RUNS', st.runs],
-    ['STRIKE RATE', st.sr || '—'],
-    ['WICKETS', st.wkts]
-  ];
-  statItems.forEach(([lbl, val], i) => {
-    const bx = 72 + i * 168;
-    const by = 410;
-    roundRect(ctx, bx, by, 154, 128, 22);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.56)';
-    ctx.font = '600 15px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
-    ctx.fillText(lbl, bx + 20, by + 40);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '700 40px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
-    ctx.fillText(String(val), bx + 20, by + 98);
+  const loadImgSafe = (src) => new Promise((resolve) => {
+    if (!src) return resolve(null);
+    const im = new Image();
+    if (!/^data:|^blob:/i.test(src)) im.crossOrigin = 'anonymous';
+    const timer = setTimeout(() => resolve(null), 5000);
+    im.onload = () => { clearTimeout(timer); resolve(im); };
+    im.onerror = () => { clearTimeout(timer); resolve(null); };
+    im.src = src;
   });
 
-  roundRect(ctx, 780, 296, 228, 256, 28);
-  ctx.fillStyle = '#ffffff';
-  ctx.fill();
-  try {
-    drawQrOnCanvas(ctx, `${CLUB_INFO.websiteUrl}#player=${encodeURIComponent(p.id)}`, 804, 314, 180, { fg: '#09090d', bg: '#ffffff', quietModules: 1 });
-  } catch {}
-  ctx.fillStyle = '#334155';
-  ctx.textAlign = 'center';
-  ctx.font = '700 15px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
-  ctx.fillText('SCAN FOR LIVE STATS', 894, 528);
-  ctx.textAlign = 'left';
-
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-  ctx.font = '500 18px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
-  ctx.fillText('Mahuawan · Gopalganj, Bihar · rehandominatorsmahuawan.github.io', 72, 608);
-
-  const finish = () => {
-    triggerDownloadDataUrl(c.toDataURL('image/png'), `RDM-Pass-${p.id}.png`);
-    showToast(`${p.name} Apple-style ID Card downloaded!`);
+  const fitText = (text, maxW, maxPx, minPx, weight, fam) => {
+    let sz = maxPx;
+    while (sz >= minPx) {
+      ctx.font = `${weight} ${sz}px ${fam}`;
+      if (ctx.measureText(text).width <= maxW) return sz;
+      sz -= 2;
+    }
+    ctx.font = `${weight} ${minPx}px ${fam}`;
+    return minPx;
   };
-  const img = new Image();
-  img.crossOrigin = 'anonymous';
-  img.onload = () => {
+
+  const drawCornerTicks = (x, y, w, h, len, color, lw) => {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x, y + len); ctx.lineTo(x, y); ctx.lineTo(x + len, y);
+    ctx.moveTo(x + w - len, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + len);
+    ctx.moveTo(x, y + h - len); ctx.lineTo(x, y + h); ctx.lineTo(x + len, y + h);
+    ctx.moveTo(x + w - len, y + h); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w, y + h - len);
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  const drawCoverCircle = (im, cx, cy, r) => {
     ctx.save();
     ctx.beginPath();
-    ctx.arc(166, 266, 82, 0, Math.PI * 2);
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.closePath();
     ctx.clip();
-    ctx.drawImage(img, 84, 184, 164, 164);
+    const sc = Math.max((r * 2) / im.width, (r * 2) / im.height);
+    const dw = im.width * sc;
+    const dh = im.height * sc;
+    ctx.drawImage(im, cx - dw / 2, cy - dh / 2, dw, dh);
     ctx.restore();
-    finish();
   };
-  img.onerror = finish;
-  img.src = resolvePlayerImage(p.image) || CLUB_INFO.logoPath;
+
+  const photoSrc = resolvePlayerImage(p.image) || CLUB_INFO.logoPath;
+  const crestSrc = CLUB_INFO.logoPath;
+
+  Promise.all([loadImgSafe(photoSrc), loadImgSafe(crestSrc)]).then(([photoImg, crestImg]) => {
+    const sans = '-apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", system-ui, sans-serif';
+    const disp = '"Outfit", -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
+    const mono = '"JetBrains Mono", ui-monospace, SFMono-Regular, monospace';
+
+    const bg = ctx.createLinearGradient(0, 0, 1080, 680);
+    bg.addColorStop(0, '#07090F');
+    bg.addColorStop(0.42, '#160B15');
+    bg.addColorStop(0.75, '#0F1528');
+    bg.addColorStop(1, '#07090E');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1080, 680);
+
+    const glowCrimson = ctx.createRadialGradient(176, 250, 18, 176, 250, 380);
+    glowCrimson.addColorStop(0, 'rgba(225, 29, 72, 0.34)');
+    glowCrimson.addColorStop(1, 'rgba(225, 29, 72, 0)');
+    ctx.fillStyle = glowCrimson;
+    ctx.fillRect(0, 0, 1080, 680);
+
+    const glowGold = ctx.createRadialGradient(910, 110, 16, 910, 110, 460);
+    glowGold.addColorStop(0, 'rgba(245, 200, 105, 0.24)');
+    glowGold.addColorStop(1, 'rgba(245, 200, 105, 0)');
+    ctx.fillStyle = glowGold;
+    ctx.fillRect(0, 0, 1080, 680);
+
+    ctx.save();
+    roundRect(ctx, 26, 26, 1028, 628, 40);
+    ctx.clip();
+
+    ctx.strokeStyle = 'rgba(245, 200, 105, 0.045)';
+    ctx.lineWidth = 24;
+    for (let i = -300; i < 1200; i += 110) {
+      ctx.beginPath();
+      ctx.moveTo(i, 680);
+      ctx.lineTo(i + 340, 0);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.032)';
+    for (let gx = 48; gx < 1040; gx += 26) {
+      for (let gy = 48; gy < 640; gy += 26) {
+        ctx.beginPath();
+        ctx.arc(gx, gy, 1.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    ctx.strokeStyle = 'rgba(245, 200, 105, 0.07)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(1060, 680, 420, Math.PI, Math.PI * 1.5);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(1060, 680, 470, Math.PI, Math.PI * 1.5);
+    ctx.stroke();
+
+    const sheen = ctx.createLinearGradient(0, 0, 560, 420);
+    sheen.addColorStop(0, 'rgba(255, 255, 255, 0.065)');
+    sheen.addColorStop(0.5, 'rgba(255, 255, 255, 0.015)');
+    sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = sheen;
+    ctx.fillRect(0, 0, 1080, 680);
+    ctx.restore();
+
+    const goldBorder = ctx.createLinearGradient(26, 26, 1054, 654);
+    goldBorder.addColorStop(0, '#FDE68A');
+    goldBorder.addColorStop(0.32, 'rgba(212, 175, 55, 0.45)');
+    goldBorder.addColorStop(0.68, 'rgba(225, 29, 72, 0.48)');
+    goldBorder.addColorStop(1, '#F5C869');
+    roundRect(ctx, 26, 26, 1028, 628, 40);
+    ctx.strokeStyle = goldBorder;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    roundRect(ctx, 38, 38, 1004, 604, 30);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.11)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    const lineGrad = ctx.createLinearGradient(120, 0, 960, 0);
+    lineGrad.addColorStop(0, 'rgba(245, 200, 105, 0)');
+    lineGrad.addColorStop(0.5, 'rgba(253, 230, 138, 0.92)');
+    lineGrad.addColorStop(1, 'rgba(245, 200, 105, 0)');
+    ctx.fillStyle = lineGrad;
+    ctx.fillRect(140, 26, 800, 3.5);
+    ctx.fillRect(220, 650.5, 640, 2.5);
+
+    drawCornerTicks(52, 52, 976, 576, 22, 'rgba(253, 230, 138, 0.62)', 2.2);
+
+    if (crestImg) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(96, 88, 26, 0, Math.PI * 2);
+      ctx.fillStyle = '#0F1526';
+      ctx.fill();
+      ctx.restore();
+      drawCoverCircle(crestImg, 96, 88, 23);
+    } else {
+      ctx.beginPath();
+      ctx.arc(96, 88, 24, 0, Math.PI * 2);
+      ctx.fillStyle = '#E11D48';
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center';
+      ctx.font = `800 15px ${disp}`;
+      ctx.fillText('RDM', 96, 94);
+      ctx.textAlign = 'left';
+    }
+    ctx.strokeStyle = '#F5C869';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(96, 88, 26, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = '#F8FAFC';
+    ctx.font = `800 19px ${sans}`;
+    ctx.fillText('OFFICIAL PLAYER PASS', 136, 84);
+    ctx.fillStyle = 'rgba(253, 230, 138, 0.85)';
+    ctx.font = `600 12.5px ${mono}`;
+    ctx.fillText('SEASON 2024–26  ·  2× MPL CHAMPIONS', 136, 105);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#FDE68A';
+    ctx.font = `800 20px ${disp}`;
+    ctx.fillText('REHAN DOMINATORS MAHUAWAN', 1004, 84);
+    ctx.fillStyle = 'rgba(248, 250, 252, 0.62)';
+    ctx.font = `600 12.5px ${mono}`;
+    ctx.fillText('VERIFIED SQUAD MEMBER  ·  BIHAR', 1004, 105);
+    ctx.textAlign = 'left';
+
+    const divGrad = ctx.createLinearGradient(70, 0, 1010, 0);
+    divGrad.addColorStop(0, 'rgba(245, 200, 105, 0.55)');
+    divGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.16)');
+    divGrad.addColorStop(1, 'rgba(245, 200, 105, 0.55)');
+    ctx.fillStyle = divGrad;
+    ctx.fillRect(70, 128, 940, 1.5);
+
+    const px = 168;
+    const py = 262;
+    const pr = 84;
+
+    const halo = ctx.createRadialGradient(px, py, pr - 8, px, py, pr + 44);
+    halo.addColorStop(0, 'rgba(245, 200, 105, 0.42)');
+    halo.addColorStop(0.55, 'rgba(225, 29, 72, 0.22)');
+    halo.addColorStop(1, 'rgba(245, 200, 105, 0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(px, py, pr + 44, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.setLineDash([8, 6]);
+    ctx.strokeStyle = 'rgba(253, 230, 138, 0.48)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(px, py, pr + 15, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    const ringGrad = ctx.createLinearGradient(px - pr, py - pr, px + pr, py + pr);
+    ringGrad.addColorStop(0, '#FDE68A');
+    ringGrad.addColorStop(0.5, '#E11D48');
+    ringGrad.addColorStop(1, '#F5C869');
+    ctx.strokeStyle = ringGrad;
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.arc(px, py, pr + 4, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(px, py, pr, 0, Math.PI * 2);
+    ctx.fillStyle = '#121520';
+    ctx.fill();
+
+    if (photoImg) {
+      drawCoverCircle(photoImg, px, py, pr - 1);
+    } else if (crestImg) {
+      drawCoverCircle(crestImg, px, py, pr - 12);
+    } else {
+      const initials = String(p.name || 'RD').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'RD';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center';
+      ctx.font = `800 54px ${disp}`;
+      ctx.fillText(initials, px, py + 19);
+      ctx.textAlign = 'left';
+    }
+
+    const pidUp = String(p.id || '').toUpperCase();
+    const isCap = pidUp === 'RDM001' || /\bCAPTAIN\b/i.test(String(p.detail || ''));
+    const isVc = pidUp === 'RDM003' || /\bVICE/i.test(String(p.detail || ''));
+    if (isCap || isVc) {
+      const ribLabel = isCap ? '★ CAPTAIN' : '★ VICE-CAPTAIN';
+      ctx.font = `800 12px ${mono}`;
+      const rw = ctx.measureText(ribLabel).width + 26;
+      roundRect(ctx, px - rw / 2, py + pr - 12, rw, 26, 13);
+      const ribGrad = ctx.createLinearGradient(px - rw / 2, 0, px + rw / 2, 0);
+      ribGrad.addColorStop(0, '#B45309');
+      ribGrad.addColorStop(0.5, '#FDE68A');
+      ribGrad.addColorStop(1, '#B45309');
+      ctx.fillStyle = ribGrad;
+      ctx.fill();
+      ctx.fillStyle = '#0B0F19';
+      ctx.textAlign = 'center';
+      ctx.fillText(ribLabel, px, py + pr + 5);
+      ctx.textAlign = 'left';
+    }
+
+    const nameStr = String(p.name || 'Player');
+    fitText(nameStr, 466, 52, 32, '800', disp);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+    ctx.shadowBlur = 14;
+    ctx.fillText(nameStr, 286, 224);
+    ctx.shadowBlur = 0;
+
+    const roleLine = String(p.role || 'Squad Player') + (p.nick ? `  ·  "${p.nick}"` : '');
+    fitText(roleLine, 466, 22, 16, '600', sans);
+    ctx.fillStyle = 'rgba(253, 230, 138, 0.90)';
+    ctx.fillText(roleLine, 286, 260);
+
+    const drawChip = (x, y, text, tint, strokeCol, color) => {
+      ctx.font = `700 16px ${mono}`;
+      const w = ctx.measureText(text).width + 28;
+      roundRect(ctx, x, y, w, 36, 18);
+      ctx.fillStyle = tint;
+      ctx.fill();
+      ctx.strokeStyle = strokeCol;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.fillText(text, x + 14, y + 23.5);
+      return x + w + 10;
+    };
+    let cx = 286;
+    cx = drawChip(cx, 286, `${p.id} · ${code}`, 'rgba(255,255,255,0.09)', 'rgba(255,255,255,0.22)', '#F8FAFC');
+    if (p.jersey) {
+      cx = drawChip(cx, 286, `#${p.jersey}`, 'rgba(245,200,105,0.16)', 'rgba(253,230,138,0.52)', '#FDE68A');
+    }
+    if (cx + 104 < 766) {
+      drawChip(cx, 286, 'EST. 2024', 'rgba(225,29,72,0.16)', 'rgba(251,113,133,0.44)', '#FECDD3');
+    }
+
+    ctx.fillStyle = 'rgba(248, 250, 252, 0.56)';
+    ctx.font = `500 15.5px ${sans}`;
+    ctx.fillText('One Team  ·  One Dream  ·  One Domination', 286, 354);
+
+    const statItems = [
+      ['MATCHES', st.matches, 'CAREER'],
+      ['RUNS', st.runs, st.hs ? `HS ${st.hs}` : 'BATTING'],
+      ['STRIKE RATE', st.sr || '—', 'SCORING'],
+      ['WICKETS', st.wkts, st.econ ? `EC ${st.econ}` : 'BOWLING']
+    ];
+    statItems.forEach(([lbl, val, sub], i) => {
+      const bx = 70 + i * 170;
+      const by = 400;
+      const bw = 156;
+      const bh = 140;
+
+      roundRect(ctx, bx, by, bw, bh, 22);
+      const tileBg = ctx.createLinearGradient(bx, by, bx, by + bh);
+      tileBg.addColorStop(0, 'rgba(255, 255, 255, 0.095)');
+      tileBg.addColorStop(1, 'rgba(255, 255, 255, 0.035)');
+      ctx.fillStyle = tileBg;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(245, 200, 105, 0.24)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      const barG = ctx.createLinearGradient(bx + 24, 0, bx + bw - 24, 0);
+      barG.addColorStop(0, 'rgba(245, 200, 105, 0)');
+      barG.addColorStop(0.5, i === 1 || i === 3 ? 'rgba(253, 230, 138, 0.85)' : 'rgba(244, 63, 94, 0.8)');
+      barG.addColorStop(1, 'rgba(245, 200, 105, 0)');
+      ctx.fillStyle = barG;
+      ctx.fillRect(bx + 24, by + 1, bw - 48, 2.5);
+
+      ctx.fillStyle = 'rgba(248, 250, 252, 0.62)';
+      ctx.font = `700 13px ${mono}`;
+      ctx.fillText(lbl, bx + 18, by + 34);
+
+      ctx.fillStyle = '#FFFFFF';
+      const valStr = String(val);
+      fitText(valStr, bw - 34, 42, 26, '800', disp);
+      ctx.fillText(valStr, bx + 18, by + 90);
+
+      ctx.fillStyle = 'rgba(253, 230, 138, 0.72)';
+      ctx.font = `600 11.5px ${mono}`;
+      ctx.fillText(sub, bx + 18, by + 120);
+    });
+
+    const qx = 774;
+    const qy = 266;
+    const qw = 236;
+    const qh = 274;
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+    ctx.shadowBlur = 24;
+    ctx.shadowOffsetY = 10;
+    roundRect(ctx, qx, qy, qw, qh, 28);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+    ctx.restore();
+
+    roundRect(ctx, qx - 4, qy - 4, qw + 8, qh + 8, 31);
+    ctx.strokeStyle = 'rgba(245, 200, 105, 0.68)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    try {
+      drawQrOnCanvas(ctx, `${CLUB_INFO.websiteUrl}#player=${encodeURIComponent(p.id)}`, qx + 24, qy + 20, 188, { fg: '#09090d', bg: '#ffffff', quietModules: 1 });
+    } catch {}
+
+    roundRect(ctx, qx + 22, qy + 222, qw - 44, 32, 16);
+    ctx.fillStyle = '#0F1526';
+    ctx.fill();
+    ctx.fillStyle = '#FDE68A';
+    ctx.textAlign = 'center';
+    ctx.font = `700 12.5px ${mono}`;
+    ctx.fillText('SCAN FOR LIVE STATS', qx + qw / 2, qy + 242.5);
+    ctx.textAlign = 'left';
+
+    ctx.fillStyle = divGrad;
+    ctx.fillRect(70, 566, 940, 1.2);
+
+    ctx.fillStyle = 'rgba(248, 250, 252, 0.72)';
+    ctx.font = `600 15.5px ${sans}`;
+    ctx.fillText('Mahuawan · Gopalganj, Bihar', 70, 606);
+
+    ctx.fillStyle = 'rgba(253, 230, 138, 0.72)';
+    ctx.font = `600 14px ${mono}`;
+    ctx.fillText('rehandominatorsmahuawan.github.io', 70, 628);
+
+    const seedStr = `${p.id}${code}RDM2026`;
+    let bx = 816;
+    for (let i = 0; i < 34; i++) {
+      const ch = seedStr.charCodeAt(i % seedStr.length);
+      const bw = ((ch + i * 7) % 3) === 0 ? 3.2 : 1.7;
+      ctx.fillStyle = i % 5 === 0 ? 'rgba(253, 230, 138, 0.72)' : 'rgba(255, 255, 255, 0.42)';
+      ctx.fillRect(bx, 584, bw, 28);
+      bx += bw + (((ch + i) % 2) ? 2.4 : 3.6);
+    }
+    ctx.fillStyle = 'rgba(248, 250, 252, 0.56)';
+    ctx.textAlign = 'right';
+    ctx.font = `700 11.5px ${mono}`;
+    ctx.fillText(`AUTH · ${p.id} · ${code}`, 1010, 628);
+    ctx.textAlign = 'left';
+
+    triggerDownloadDataUrl(c.toDataURL('image/png'), `RDM-Pass-${p.id}.png`);
+    showToast(`${p.name} Championship ID Card downloaded!`);
+  });
 }
 
 // ---------- #3 BROADCAST MATCH POSTER PNG (1080×1350) ----------
@@ -1869,7 +2149,12 @@ export function openApkToolSheet(toolId) {
 
 // ---------- UI SNIPPET RENDERERS ----------
 export function renderApkDrawerQuickSection() {
-  const row = (id, lbl) => `<button type="button" class="drawerNavBtn" data-apk-tool="${id}"><span class="drawerNavLeft"><span>${escHtml(lbl)}</span></span><span aria-hidden="true">›</span></button>`;
+  const icons = {
+    calc: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="16" x2="16" y2="16"/></svg>',
+    poster: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>',
+    challenge: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>'
+  };
+  const row = (id, lbl) => `<button type="button" class="drawerNavBtn" data-apk-tool="${id}"><span class="drawerNavLeft"><span class="drawerNavIcon" aria-hidden="true">${icons[id] || ''}</span><span>${escHtml(lbl)}</span></span><span aria-hidden="true">›</span></button>`;
   return `
     <div class="drawerGroupLabel" style="margin-top:12px;">Quick Tools</div>
     ${row('calc', 'RRR Calculator')}

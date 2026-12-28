@@ -5,26 +5,8 @@
   const CLOSE_SVG = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
 
   const THEMES = [
-    { id: 'crimson', label: 'RDM Crimson', desc: 'Mineral Chalk & RDM Crimson', dark: false, swatches: ['#F5F5F7', '#FFFFFF', '#D11924'] },
-    { id: 'floodlight', label: 'Floodlight Carbon', desc: 'Stadium Night & Match Crimson', dark: true, swatches: ['#050608', '#111319', '#E11D2E'] },
-    { id: 'royal', label: 'Royal Cobalt', desc: 'Daylight Frost & Midnight Cobalt', dark: false, swatches: ['#F4F6FB', '#FFFFFF', '#1D4ED8'] },
-    { id: 'emerald', label: 'Pavilion Emerald', desc: 'Turf Mint & Pavilion Green', dark: false, swatches: ['#F4F7F5', '#FFFFFF', '#0F5132'] },
-    { id: 'saffron', label: 'Bharat Saffron', desc: 'Warm Ivory & Championship Saffron', dark: false, swatches: ['#FDF8F3', '#FFFFFF', '#EA580C'] },
-    { id: 'gold', label: 'Trophy Gold', desc: 'Alabaster Cream & Heritage Gold', dark: false, swatches: ['#FAF7EF', '#FFFFFF', '#B45309'] },
-    { id: 'violet', label: 'Imperial Plum', desc: 'Lavender Mist & Royal Violet', dark: false, swatches: ['#F6F4FB', '#FFFFFF', '#6D28D9'] },
-    { id: 'teal', label: 'Coastal Teal', desc: 'Seafoam Pearl & Ocean Teal', dark: false, swatches: ['#F2F8F8', '#FFFFFF', '#0F766E'] },
-    { id: 'rose', label: 'Sunset Rose', desc: 'Blush Porcelain & Match Rose', dark: false, swatches: ['#FDF4F6', '#FFFFFF', '#BE123C'] },
-    { id: 'indigo', label: 'Deccan Indigo', desc: 'Crisp Silver & Deep Indigo', dark: false, swatches: ['#F4F5FA', '#FFFFFF', '#4338CA'] },
-    { id: 'jade', label: 'Outfield Jade', desc: 'Morning Dew & Botanical Jade', dark: false, swatches: ['#F2FAF6', '#FFFFFF', '#047857'] },
-    { id: 'amber', label: 'Pitch Terracotta', desc: 'Warm Clay & Burnt Sienna', dark: false, swatches: ['#FBF5F1', '#FFFFFF', '#C2410C'] },
-    { id: 'cyan', label: 'Glacier Cyan', desc: 'Arctic Frost & Electric Sky', dark: false, swatches: ['#F2F8FC', '#FFFFFF', '#0284C7'] },
-    { id: 'obsidian', label: 'Obsidian Gold', desc: 'Deep Onyx & Championship Gold', dark: true, swatches: ['#08080A', '#141310', '#D97706'] },
-    { id: 'midnight', label: 'Midnight Sapphire', desc: 'Night Sky & Electric Blue', dark: true, swatches: ['#060A14', '#0F172A', '#3B82F6'] },
-    { id: 'turf-night', label: 'Night Outfield', desc: 'Floodlit Turf & Neon Emerald', dark: true, swatches: ['#050C09', '#0C1A13', '#10B981'] },
-    { id: 'amethyst', label: 'Dusk Amethyst', desc: 'Deep Slate & Luminous Violet', dark: true, swatches: ['#090711', '#141022', '#8B5CF6'] },
-    { id: 'ember', label: 'Volcanic Ember', desc: 'Charcoal Ash & Solar Orange', dark: true, swatches: ['#0B0706', '#19110E', '#F97316'] },
-    { id: 'arctic-dark', label: 'Nordic Cyber', desc: 'Dark Graphite & Arctic Cyan', dark: true, swatches: ['#060B0E', '#0F1920', '#06B6D4'] },
-    { id: 'graphite', label: 'Titanium Pro', desc: 'Space Titanium & Pure Silver', dark: true, swatches: ['#090A0D', '#16181F', '#52525B'] }
+    { id: 'light', label: 'Daylight Sapphire', desc: 'Light Canvas · Sapphire & Indigo Accents', dark: false, swatches: ['#F3F6FC', '#FFFFFF', '#2563EB'] },
+    { id: 'dark', label: 'Midnight Multi-Hue', desc: 'Rich Midnight · Luminous Sapphire & Violet', dark: true, swatches: ['#080C15', '#101829', '#3B82F6'] }
   ];
   const THEME_MAP = new Map(THEMES.map(t => [t.id, t]));
   const DARK_RE = /^(dark|floodlight|obsidian|midnight|turf-night|amethyst|ember|arctic-dark|graphite)$/;
@@ -100,26 +82,26 @@
     });
   }
 
-  /* ---------- 20 Apple Themes Modal & Switcher ---------- */
+  /* ---------- Study Web Dual Theme Switcher (Light + Dark) ---------- */
   function currentWebsiteThemeId() {
-    const raw = (localStorage.getItem('rdm-theme') || document.documentElement.dataset.rdmTheme || 'floodlight').trim();
-    if (raw === 'dark') return 'floodlight';
-    if (raw === 'light') return 'crimson';
-    if (raw === 'auto') return matchMedia('(prefers-color-scheme: dark)').matches ? 'floodlight' : 'crimson';
-    return THEME_MAP.has(raw) ? raw : 'crimson';
+    const raw = (localStorage.getItem('rdm-theme') || document.documentElement.dataset.rdmTheme || 'light').trim().toLowerCase();
+    if (raw === 'auto') return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    return DARK_RE.test(raw) ? 'dark' : 'light';
   }
 
   window.rdmApplyTheme = function (themeId) {
-    const info = THEME_MAP.get(themeId) || THEMES[0];
+    const normalized = DARK_RE.test(String(themeId || '').toLowerCase()) ? 'dark' : 'light';
+    const info = THEME_MAP.get(normalized) || THEMES[0];
     localStorage.setItem('rdm-theme', info.id);
     document.documentElement.dataset.rdmThemeMode = info.id;
     document.documentElement.dataset.rdmTheme = info.id;
-    document.documentElement.dataset.rdmScheme = DARK_RE.test(info.id) ? 'dark' : 'light';
+    document.documentElement.dataset.rdmScheme = info.dark ? 'dark' : 'light';
+    document.documentElement.classList.toggle('dark', info.dark);
     if (typeof window.__rdmPaintTheme === 'function') {
       try { window.__rdmPaintTheme(info.id); } catch {}
     }
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute('content', info.swatches[2] || '#D11924');
+    if (metaTheme) metaTheme.setAttribute('content', info.swatches[2] || '#2563EB');
     window.toast?.(`Theme switched to ${info.label}`);
   };
 
@@ -133,8 +115,8 @@
       <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="rdmThemeSheetTitle">
         <button class="close" type="button" aria-label="Close">${CLOSE_SVG}</button>
         <span class="sectionKicker">Appearance</span>
-        <h2 id="rdmThemeSheetTitle">Website Themes</h2>
-        <p class="authModalSub">20 Apple-curated light and stadium-dark palettes synced across all buttons and cards.</p>
+        <h2 id="rdmThemeSheetTitle">Display Theme</h2>
+        <p class="authModalSub">Choose between Vibrant Daylight Sapphire (Light) and Rich Midnight Multi-Hue (Dark).</p>
         <div class="rdmThemeChoiceList">
           ${THEMES.map(t => `
             <button type="button" class="rdmThemeChoiceRow ${cur === t.id ? 'active' : ''}" data-pick-website-theme="${escHtml(t.id)}">
