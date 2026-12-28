@@ -454,11 +454,11 @@ function avatarAttrs(imgUrl) {
 
 function tabIcon(name) {
   const icons = {
-    home: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>',
-    squad: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
-    matches: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
-    gallery: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>',
-    xi: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>'
+    home: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none"><path d="M3 10.6 12 3l9 7.6v8.9a2 2 0 0 1-2 2h-4.5v-6.2a1.5 1.5 0 0 0-1.5-1.5h-2a1.5 1.5 0 0 0-1.5 1.5v6.2H5a2 2 0 0 1-2-2v-8.9Z" fill="currentColor" fill-opacity="0.26" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>',
+    squad: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none"><circle cx="9" cy="8" r="3.5" fill="currentColor"/><path d="M2.5 19a5.5 5.5 0 0 1 11 0 1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1Z" fill="currentColor"/><circle cx="16.6" cy="9" r="2.6" fill="currentColor" fill-opacity="0.72"/><path d="M15.6 13.7a4.6 4.6 0 0 1 5.9 4.4v.9a1 1 0 0 1-1 1h-4.8a6.8 6.8 0 0 0-.1-6.3Z" fill="currentColor" fill-opacity="0.72"/></svg>',
+    matches: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none"><rect x="3" y="5" width="18" height="16" rx="3" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.9"/><path d="M3 9.5h18" stroke="currentColor" stroke-width="1.9"/><rect x="7" y="2.5" width="2.2" height="4" rx="1.1" fill="currentColor"/><rect x="14.8" y="2.5" width="2.2" height="4" rx="1.1" fill="currentColor"/><circle cx="9" cy="14" r="1.4" fill="currentColor"/><circle cx="15" cy="14" r="1.4" fill="currentColor"/><circle cx="12" cy="17.2" r="1.4" fill="currentColor"/></svg>',
+    gallery: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none"><rect x="3" y="4" width="18" height="16" rx="3" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.9"/><circle cx="8.5" cy="9.2" r="1.8" fill="currentColor"/><path d="M4.5 18.5 9.8 13a1.2 1.2 0 0 1 1.7 0l2.2 2.2 1.9-1.9a1.2 1.2 0 0 1 1.7 0l2.8 3.2v1.3a1.2 1.2 0 0 1-1.2 1.2H5.7a1.2 1.2 0 0 1-1.2-1.2v-.3Z" fill="currentColor"/></svg>',
+    xi: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none"><rect x="4" y="4" width="16" height="17" rx="3" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.9"/><rect x="8.5" y="2.2" width="7" height="3.6" rx="1.2" fill="currentColor"/><path d="m8.2 13 2.6 2.6 5.2-5.4" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
   return icons[name] || '';
 }
@@ -470,18 +470,18 @@ function drawerIcon(name) {
     matches: tabIcon('matches'),
     gallery: tabIcon('gallery'),
     xi: tabIcon('xi'),
-    records: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>',
-    tournaments: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>',
-    honours: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
-    news: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>',
-    updates: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>',
-    socials: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
-    about: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>',
-    alerts: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
-    download: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg>',
-    calc: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="16" y2="18"/></svg>',
-    poster: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>',
-    challenge: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>'
+    records: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none"><rect x="3.5" y="12" width="4.2" height="8.5" rx="1.4" fill="currentColor" fill-opacity="0.78"/><rect x="9.9" y="5" width="4.2" height="15.5" rx="1.4" fill="currentColor"/><rect x="16.3" y="9" width="4.2" height="11.5" rx="1.4" fill="currentColor" fill-opacity="0.88"/></svg>',
+    tournaments: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none"><circle cx="12" cy="9" r="6" fill="currentColor"/><path d="M8.4 13.7 7 21.2a.8.8 0 0 0 1.2.8L12 19.7l3.8 2.3a.8.8 0 0 0 1.2-.8l-1.4-7.5a7.2 7.2 0 0 1-7.2 0Z" fill="currentColor" fill-opacity="0.72"/><circle cx="12" cy="9" r="2.3" fill="rgba(255,255,255,0.42)"/></svg>',
+    honours: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none"><path d="M7 3h10v2h3a1 1 0 0 1 1 1v2a4 4 0 0 1-3.3 3.94A5.5 5.5 0 0 1 13 15.9V18h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-2.1a5.5 5.5 0 0 1-4.7-3.96A4 4 0 0 1 3 8V6a1 1 0 0 1 1-1h3V3Zm0 4H5v1a2 2 0 0 0 1.4 1.9A5.6 5.6 0 0 1 7 7Zm10 0a5.6 5.6 0 0 1 .6 2.9A2 2 0 0 0 19 8V7h-2Z" fill="currentColor"/></svg>',
+    news: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none"><path d="M4 21h15a2.5 2.5 0 0 0 2.5-2.5V5.5A2 2 0 0 0 19.5 3.5H8A2 2 0 0 0 6 5.5v13a2.5 2.5 0 0 1-2.5 2.5Z" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.8"/><rect x="9.5" y="7" width="8.5" height="3.2" rx="1" fill="currentColor"/><path d="M9.5 13h8.5M9.5 16.5h5.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
+    updates: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none"><path d="M12 2.4 14.3 8.2 20 10.5l-5.7 2.3L12 18.6l-2.3-5.8L4 10.5l5.7-2.3L12 2.4Z" fill="currentColor"/><path d="M18.6 15.2 19.5 17.6 22 18.5l-2.5.9-.9 2.4-.9-2.4-2.5-.9 2.5-.9.9-2.4Z" fill="currentColor" fill-opacity="0.72"/></svg>',
+    socials: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none"><path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 21l1.9-5.4A8.5 8.5 0 1 1 21 11.5Z" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="8.8" cy="11.5" r="1.2" fill="currentColor"/><circle cx="12.2" cy="11.5" r="1.2" fill="currentColor"/><circle cx="15.6" cy="11.5" r="1.2" fill="currentColor"/></svg>',
+    about: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none"><circle cx="12" cy="12" r="9.5" fill="currentColor" fill-opacity="0.26" stroke="currentColor" stroke-width="1.9"/><path d="M12 11v5.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.3" fill="currentColor"/></svg>',
+    alerts: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none"><path d="M12 3a6 6 0 0 0-6 6v4l-2 2.5h16L18 13V9a6 6 0 0 0-6-6Z" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9.6 18.8a2.5 2.5 0 0 0 4.8 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    download: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none"><rect x="6" y="2.5" width="12" height="19" rx="2.8" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.9"/><path d="M12 7v6.5m0 0-2.6-2.5m2.6 2.5 2.6-2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="17.8" r="1.2" fill="currentColor"/></svg>',
+    calc: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none"><rect x="4" y="2.5" width="16" height="19" rx="3" fill="currentColor" fill-opacity="0.26" stroke="currentColor" stroke-width="1.9"/><rect x="7.5" y="5.8" width="9" height="3.2" rx="1" fill="currentColor"/><circle cx="9" cy="13" r="1.15" fill="currentColor"/><circle cx="12" cy="13" r="1.15" fill="currentColor"/><circle cx="15" cy="13" r="1.15" fill="currentColor"/><circle cx="9" cy="17" r="1.15" fill="currentColor"/><circle cx="12" cy="17" r="1.15" fill="currentColor"/><circle cx="15" cy="17" r="1.15" fill="currentColor"/></svg>',
+    poster: tabIcon('gallery'),
+    challenge: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none"><path d="M13 2 3.5 13.5h7L9.8 22l10.7-12h-7L13 2Z" fill="currentColor"/></svg>'
   };
   return icons[name] || '';
 }
@@ -796,7 +796,6 @@ function renderHomeHighlightsSection() {
           <span class="sectionKicker">Match &amp; Squad Spotlight</span>
           <h2 class="sectionTitle">Best Match &amp; MVP Highlights</h2>
         </div>
-        <button type="button" class="btnGhost btnSm" data-compare-players="">Compare ›</button>
       </div>
       <div id="homePerformanceHighlights" class="homeHighlightsGrid">
         ${renderBestMatchCardHtml(bestMatchInfo, { compact: true })}
@@ -922,38 +921,38 @@ function renderHomeTab() {
     <div class="homeSplitGrid">
       <article class="surfaceCard">
         <div>
-          <div class="sectionHeader" style="margin-bottom:12px;">
+          <div class="sectionHeader" style="margin-bottom:10px;">
             <div>
               <span class="sectionKicker">${liveMatch ? '<span class="liveTagInline"><span class="liveStreamDot"></span>Live Match</span>' : 'Match Centre'}</span>
               <h2 class="sectionTitle">${liveMatch ? 'Live Match &amp; Strategy' : upcoming ? 'Upcoming Fixture' : recent ? 'Recent Match' : 'Match Schedule'}</h2>
             </div>
-            <button type="button" class="btnGhost btnSm" data-public-tab="matches">Matches ›</button>
           </div>
           ${(upcoming || recent)
             ? renderMatchSummaryBlock(upcoming || recent)
-            : '<p class="sectionSub" style="margin-top:6px;">No upcoming match has been scheduled yet. Check back or contact team management.</p>'}
+            : '<p class="sectionSub" style="margin-top:4px;">No upcoming match has been scheduled yet. Check back or contact team management.</p>'}
+        </div>
+        <div class="apkCardBottomAction">
+          <button type="button" class="btnGhost btnSm" data-public-tab="matches">Matches ›</button>
         </div>
       </article>
 
       <article class="surfaceCard">
         <div>
-          <div class="sectionHeader" style="margin-bottom:12px;">
+          <div class="sectionHeader" style="margin-bottom:10px;">
             <div>
               <span class="sectionKicker">Official Dispatch</span>
               <h2 class="sectionTitle">${featuredItem ? escHtml(formatTextCase(featuredItem.title || 'Team Update')) : 'Team Announcements'}</h2>
             </div>
-            <button type="button" class="btnGhost btnSm" data-open-subpage="updates">All Updates ›</button>
           </div>
           ${featuredItem ? `
             <p class="richText" style="margin:0;color:var(--ink-secondary);font-size:0.88rem;">${escHtml(formatTextCase(featuredItem.text || ''))}</p>
             ${featuredItem.date ? `<p class="sectionSub num" style="margin-top:8px;">Published ${escHtml(featuredItem.date)}</p>` : ''}
-          ` : '<p class="sectionSub">Official news, fixtures, and team notices appear here when posted by team management.</p>'}
+          ` : '<p class="sectionSub" style="margin-top:4px;">Official news, fixtures, and team notices appear here when posted by team management.</p>'}
         </div>
-        ${(pinnedUpdate?.url && safeExternalUrl(pinnedUpdate.url)) ? `
-          <div class="equalBtnGrid" style="margin-top:14px;">
-            <button type="button" class="btnSecondary btnSm" data-ext-url="${escHtml(safeExternalUrl(pinnedUpdate.url))}">Open Link</button>
-          </div>
-        ` : ''}
+        <div class="apkCardBottomAction">
+          ${(pinnedUpdate?.url && safeExternalUrl(pinnedUpdate.url)) ? `<button type="button" class="btnSecondary btnSm" data-ext-url="${escHtml(safeExternalUrl(pinnedUpdate.url))}">Open Link</button>` : ''}
+          <button type="button" class="btnGhost btnSm" data-open-subpage="updates">All Updates ›</button>
+        </div>
       </article>
     </div>
 
@@ -963,7 +962,6 @@ function renderHomeTab() {
           <span class="sectionKicker">Team Leadership</span>
           <h2 class="sectionTitle">Leading the Dominators</h2>
         </div>
-        <button type="button" class="btnGhost btnSm" data-public-tab="squad">Full Squad ›</button>
       </div>
       <div class="leaderRow">
         ${leaders.map(p => {
@@ -983,6 +981,9 @@ function renderHomeTab() {
             </button>
           `;
         }).join('')}
+      </div>
+      <div class="apkCardBottomAction">
+        <button type="button" class="btnGhost btnSm" data-public-tab="squad">Full Squad ›</button>
       </div>
     </section>
 
@@ -1121,7 +1122,6 @@ function renderApkProShowcaseSections() {
             <span class="sectionKicker">Team Intelligence</span>
             <h2 class="sectionTitle">Form, Balance &amp; Leaders</h2>
           </div>
-          <button type="button" class="btnGhost btnSm" data-open-subpage="records">Records ›</button>
         </div>
 
         <article class="apkIntelCard">
@@ -1190,29 +1190,35 @@ function renderApkProShowcaseSections() {
             return out.join('');
           })()}
         </div>
+        <div class="apkCardBottomAction">
+          <button type="button" class="btnGhost btnSm" data-open-subpage="records">Records ›</button>
+        </div>
       </section>
 
       <section class="apkProSection apkTrophySectionBg">
-        <img class="apkSecBgImg" src="src/assets/images/rdm_trophy_hall_banner_1798126949759.jpg" alt="" aria-hidden="true" loading="lazy" referrerPolicy="no-referrer" onerror="this.style.display='none'">
-        <span class="apkSecBgScrim" aria-hidden="true"></span>
         <div class="apkSecBgBody">
-          <div class="sectionHeader" style="margin-bottom:8px;">
+          <div class="sectionHeader apkTrophyHead" style="margin-bottom:10px;">
             <div>
               <span class="sectionKicker">Silverware</span>
               <h2 class="sectionTitle">Trophy Cabinet</h2>
             </div>
-            <button type="button" class="btnGhost btnSm" data-open-subpage="honours">All Honours ›</button>
           </div>
-          <div class="apkTrophyRow">
-            ${trophies.map((t, i) => `
-              <button type="button" class="apkTrophyCard ${i === 1 ? 'is-featured' : ''}" data-open-subpage="honours">
-                <span class="apkTrophyYear num">${escHtml(t.year)}</span>
-                <div class="apkTrophyStage">
-                  <img src="${escHtml(t.img)}" alt="${escHtml(t.year + ' ' + t.title)}" loading="lazy" referrerPolicy="no-referrer" onerror="this.onerror=null;this.src='${CLUB_INFO.logoPath}'">
-                </div>
-                <strong>${escHtml(formatTextCase(t.title))}</strong>
-              </button>
-            `).join('')}
+          <div class="apkTrophyShelfWrap">
+            <div class="apkTrophyRow">
+              ${trophies.map((t, i) => `
+                <button type="button" class="apkTrophyCard ${i === 1 ? 'is-featured' : ''}" data-open-subpage="honours">
+                  <span class="apkTrophyYear num">${escHtml(t.year)}</span>
+                  <div class="apkTrophyStage">
+                    <img src="${escHtml(t.img)}" alt="${escHtml(t.year + ' ' + t.title)}" loading="lazy" referrerPolicy="no-referrer" onerror="this.onerror=null;this.src='${CLUB_INFO.logoPath}'">
+                  </div>
+                  <strong class="apkTrophyLabel">${escHtml(formatTextCase(t.title))}</strong>
+                </button>
+              `).join('')}
+            </div>
+            <div class="apkTrophyShelfBar" aria-hidden="true"></div>
+          </div>
+          <div class="apkCardBottomAction is-trophy">
+            <button type="button" class="btnGhost btnSm" data-open-subpage="honours">All Honours ›</button>
           </div>
         </div>
       </section>
@@ -1637,24 +1643,45 @@ function renderRecordsAndTournamentsList() {
   `;
 }
 
+function getHonourMeta(h) {
+  const yr = String(h?.year || '').trim();
+  const title = String(h?.title || '');
+  const isWin = /win|champ/i.test(title);
+  const custom = String(h?.story || h?.detail || h?.note || '').trim();
+  if (yr === '2024' && isWin) {
+    return { status: 'Champion', story: custom || 'Inaugural MPL title triumph in Gopalganj that launched Rehan Dominators Mahuawan’s winning legacy.', chips: ['MPL Season 1', 'First Title'] };
+  }
+  if (yr === '2025' && isWin) {
+    return { status: '2× Champion', story: custom || 'Back-to-back championship defence powered by RDM’s united 17-player squad in Mahuawan Premier League.', chips: ['MPL Season 2', 'Title Defended'] };
+  }
+  if (yr === '2026' && !isWin) {
+    return { status: 'Finalist', story: custom || 'Reached the championship final and secured Runner-Up honours to extend RDM’s silverware streak.', chips: ['2026 Campaign', 'Silver Medal'] };
+  }
+  return { status: isWin ? 'Champion' : 'Honour', story: custom || 'Official team silverware earned by Rehan Dominators Mahuawan in competitive tournament play.', chips: [yr || 'Official', isWin ? 'Title Winner' : 'Podium Finish'] };
+}
+
 function renderHonoursList() {
   return `
     <div class="honoursGrid">
-      ${state.honours.map(h => {
+      ${state.honours.map((h, idx) => {
         const imgSrc = h.image || currentLogo();
         const isCrestImg = !h.image || imgSrc === currentLogo() || imgSrc === CLUB_INFO.logoPath || /rdm-logo/i.test(imgSrc);
+        const isWin = /win|champ/i.test(String(h.title || ''));
+        const meta = getHonourMeta(h);
         return `
-        <article class="honourCard">
+        <article class="honourCard ${isWin ? 'is-winner' : 'is-runner'} ${idx === 1 ? 'is-featured' : ''}">
           <button type="button" class="honourMediaBtn" data-zoom-src="${escHtml(imgSrc)}" data-zoom-cap="${escHtml(`${h.year} · ${h.title} — ${h.sub}`)}">
             <img class="${isCrestImg ? 'is-crest' : ''}" src="${escHtml(imgSrc)}" alt="${escHtml(h.title)}" referrerPolicy="no-referrer" onerror="this.onerror=null;this.src='${CLUB_INFO.logoPath}';this.classList.add('is-crest')">
           </button>
           <div class="honourCardBody">
-            <div class="honourCardTop">
-              <span class="metaCode">${escHtml(h.year)}</span>
-              <span class="honourTapHint">Tap to view full</span>
+            <div class="honourBadgeRow">
+              <span class="honourYearBadge num">${escHtml(h.year)}</span>
+              <span class="honourStatusTag">${escHtml(meta.status)}</span>
             </div>
             <h3 class="honourCardTitle">${escHtml(formatTextCase(h.title))}</h3>
             <p class="honourCardSub">${escHtml(formatTextCase(h.sub))}</p>
+            <p class="honourCardStory">${escHtml(meta.story)}</p>
+            <div class="honourChipRow">${meta.chips.map(c => `<span class="honourMetaChip">${escHtml(c)}</span>`).join('')}</div>
           </div>
         </article>`;
       }).join('')}
@@ -1989,9 +2016,11 @@ function renderTeamSubpage() {
             <span class="sectionKicker">Player Impact</span>
             <h3 class="sectionTitle is-sub">MVP &amp; Player Comparison</h3>
           </div>
-          <button type="button" class="btnPrimary btnSm" data-compare-players="${escHtml(mvp?.p?.id || '')}">Compare Players</button>
         </div>
         ${mvp ? `<p class="sectionSub" style="margin:0;">Current All-Time Leader: <strong>${escHtml(formatTextCase(mvp.p.name))}</strong> · ${mvp.mvpPoints} MVP Pts (${mvp.s.runs} Runs, ${mvp.s.wickets} Wkts, ${mvp.potmCount} POTM)</p>` : '<p class="sectionSub" style="margin:0;">Compare any two squad members side-by-side.</p>'}
+        <div class="apkCardBottomAction">
+          <button type="button" class="btnPrimary btnSm" data-compare-players="${escHtml(mvp?.p?.id || '')}">Compare Players</button>
+        </div>
       </div>
     `;
     const breakdownsHtml = (oppRows.length || groundRows.length) ? `
@@ -2327,24 +2356,25 @@ function renderPlayerPortalScreen() {
       </section>
 
       <section class="surfaceCard">
-        <div class="sectionHeader" style="margin-bottom:10px;">
+        <div class="sectionHeader" style="margin-bottom:8px;">
           <div>
             <span class="sectionKicker">My Profile Control</span>
             <h2 class="sectionTitle is-sub">Personal Info &amp; Bio</h2>
           </div>
-          <button type="button" class="btnPrimary btnSm" id="btnPortalEditProfile">Edit Info</button>
         </div>
         <p style="margin:0 0 6px;font-size:0.86rem;color:var(--ink-secondary);"><strong>Jersey:</strong> ${player.jersey ? '#' + escHtml(player.jersey) : 'Not set'} · <strong>Nickname:</strong> ${player.nick ? escHtml(formatTextCase(player.nick)) : 'Not set'}</p>
         <p class="richText" style="margin:0;font-size:0.88rem;color:var(--ink-secondary);">${player.bio ? escHtml(formatTextCase(player.bio)) : 'No bio added yet.'}</p>
+        <div class="apkCardBottomAction">
+          <button type="button" class="btnPrimary btnSm" id="btnPortalEditProfile">Edit Info</button>
+        </div>
       </section>
 
       <section class="surfaceCard">
-        <div class="sectionHeader" style="margin-bottom:10px;">
+        <div class="sectionHeader" style="margin-bottom:8px;">
           <div>
             <span class="sectionKicker">My Socials (Max 3)</span>
             <h2 class="sectionTitle is-sub">Official Social Links</h2>
           </div>
-          ${socials.length < 3 ? `<button type="button" class="btnPrimary btnSm" id="btnPortalAddSocial">+ Add Social</button>` : ''}
         </div>
         ${socials.length ? socials.map((s, idx) => `
           <div class="listRowItem">
@@ -2358,6 +2388,7 @@ function renderPlayerPortalScreen() {
             </div>
           </div>
         `).join('') : '<p class="sectionSub">No social links added yet.</p>'}
+        ${socials.length < 3 ? `<div class="apkCardBottomAction"><button type="button" class="btnPrimary btnSm" id="btnPortalAddSocial">+ Add Social</button></div>` : ''}
       </section>
 
       <section class="surfaceCard">
@@ -2508,7 +2539,6 @@ function renderAdminDashboard() {
       <div class="surfaceCard">
         <div class="sectionHeader" style="margin-bottom:8px;">
           <div><h3 class="sectionTitle is-sub">Manage Squad (Add, Edit, Stats, Remove)</h3></div>
-          <button type="button" class="btnPrimary btnSm" data-admin-action="addPlayer">+ Add Player</button>
         </div>
         <div>
           ${state.players.map(p => {
@@ -2529,6 +2559,9 @@ function renderAdminDashboard() {
             `;
           }).join('')}
         </div>
+        <div class="apkCardBottomAction">
+          <button type="button" class="btnPrimary btnSm" data-admin-action="addPlayer">+ Add Player</button>
+        </div>
       </div>
     `;
   } else if (ui.adminTab === 'matches') {
@@ -2536,10 +2569,6 @@ function renderAdminDashboard() {
       <div class="surfaceCard">
         <div class="sectionHeader" style="margin-bottom:10px;">
           <h3 class="sectionTitle is-sub">Matches (${state.matches.length})</h3>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="btnPrimary btnSm" data-admin-action="liveScorer">Live Scorer</button>
-            <button type="button" class="btnSecondary btnSm" data-admin-action="addMatch">+ Match</button>
-          </div>
         </div>
         ${state.matches.length ? state.matches.map(m => `
           <div class="listRowItem">
@@ -2554,12 +2583,15 @@ function renderAdminDashboard() {
             </div>
           </div>
         `).join('') : '<p class="sectionSub">No matches yet.</p>'}
+        <div class="apkCardBottomAction">
+          <button type="button" class="btnPrimary btnSm" data-admin-action="liveScorer">Live Scorer</button>
+          <button type="button" class="btnSecondary btnSm" data-admin-action="addMatch">+ Match</button>
+        </div>
       </div>
 
       <div class="surfaceCard">
         <div class="sectionHeader" style="margin-bottom:10px;">
           <h3 class="sectionTitle is-sub">Playing XI (${state.lineups.length})</h3>
-          <button type="button" class="btnPrimary btnSm" data-admin-action="addLineup">+ Lineup</button>
         </div>
         ${state.lineups.length ? state.lineups.map(l => `
           <div class="listRowItem">
@@ -2573,15 +2605,14 @@ function renderAdminDashboard() {
             </div>
           </div>
         `).join('') : '<p class="sectionSub">No lineups yet.</p>'}
+        <div class="apkCardBottomAction">
+          <button type="button" class="btnPrimary btnSm" data-admin-action="addLineup">+ Lineup</button>
+        </div>
       </div>
 
       <div class="surfaceCard">
         <div class="sectionHeader" style="margin-bottom:10px;">
           <h3 class="sectionTitle is-sub">Tournaments &amp; Records (${state.tournaments.length + state.records.length})</h3>
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="btnPrimary btnSm" data-admin-action="addTournament">+ Tournament</button>
-            <button type="button" class="btnSecondary btnSm" data-admin-action="addRecord">+ Record</button>
-          </div>
         </div>
         ${[
           ...state.tournaments.map(t => ({ _col: 'Tournaments', _docId: t._docId, title: t.name || 'Tournament', sub: [t.season, t.status, t.position].filter(Boolean).join(' · ') })),
@@ -2598,6 +2629,10 @@ function renderAdminDashboard() {
             </div>
           </div>
         `).join('') || '<p class="sectionSub">No tournaments or records added yet.</p>'}
+        <div class="apkCardBottomAction">
+          <button type="button" class="btnPrimary btnSm" data-admin-action="addTournament">+ Tournament</button>
+          <button type="button" class="btnSecondary btnSm" data-admin-action="addRecord">+ Record</button>
+        </div>
       </div>
     `;
   } else {
@@ -2605,10 +2640,6 @@ function renderAdminDashboard() {
       <div class="surfaceCard">
         <div class="sectionHeader" style="margin-bottom:10px;">
           <h3 class="sectionTitle is-sub">News &amp; Official Updates</h3>
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="btnPrimary btnSm" data-admin-action="addNews">+ News</button>
-            <button type="button" class="btnSecondary btnSm" data-admin-action="addUpdate">+ Update</button>
-          </div>
         </div>
         ${[...state.news.map(x => ({ ...x, _col: 'News' })), ...state.updates.map(x => ({ ...x, _col: 'Updates' }))].map(item => `
           <div class="listRowItem">
@@ -2623,12 +2654,15 @@ function renderAdminDashboard() {
             </div>
           </div>
         `).join('') || '<p class="sectionSub">No news or updates yet.</p>'}
+        <div class="apkCardBottomAction">
+          <button type="button" class="btnPrimary btnSm" data-admin-action="addNews">+ News</button>
+          <button type="button" class="btnSecondary btnSm" data-admin-action="addUpdate">+ Update</button>
+        </div>
       </div>
 
       <div class="surfaceCard">
         <div class="sectionHeader" style="margin-bottom:10px;">
           <h3 class="sectionTitle is-sub">Team Honours (${state.honours.length})</h3>
-          <button type="button" class="btnPrimary btnSm" data-admin-action="addHonour">+ Honour</button>
         </div>
         ${state.honours.length ? state.honours.map(h => {
           const imgSrc = h.image || currentLogo();
@@ -2648,12 +2682,14 @@ function renderAdminDashboard() {
             </div>
           </div>`;
         }).join('') : '<p class="sectionSub">No honours yet.</p>'}
+        <div class="apkCardBottomAction">
+          <button type="button" class="btnPrimary btnSm" data-admin-action="addHonour">+ Honour</button>
+        </div>
       </div>
 
       <div class="surfaceCard">
         <div class="sectionHeader" style="margin-bottom:10px;">
           <h3 class="sectionTitle is-sub">Gallery Photos (${state.gallery.length})</h3>
-          <button type="button" class="btnPrimary btnSm" data-admin-action="addGallery">+ Photo</button>
         </div>
         ${state.gallery.length ? state.gallery.map(g => `
           <div class="listRowItem">
@@ -2670,12 +2706,14 @@ function renderAdminDashboard() {
             </div>
           </div>
         `).join('') : '<p class="sectionSub">No gallery photos yet.</p>'}
+        <div class="apkCardBottomAction">
+          <button type="button" class="btnPrimary btnSm" data-admin-action="addGallery">+ Photo</button>
+        </div>
       </div>
 
       <div class="surfaceCard">
         <div class="sectionHeader" style="margin-bottom:10px;">
           <h3 class="sectionTitle is-sub">Social Channels</h3>
-          <button type="button" class="btnPrimary btnSm" data-admin-action="addSocial">+ Social</button>
         </div>
         ${state.socials.map(s => `
           <div class="listRowItem">
@@ -2689,6 +2727,9 @@ function renderAdminDashboard() {
             </div>
           </div>
         `).join('')}
+        <div class="apkCardBottomAction">
+          <button type="button" class="btnPrimary btnSm" data-admin-action="addSocial">+ Social</button>
+        </div>
       </div>
 
       <div class="surfaceCard">
@@ -2697,9 +2738,11 @@ function renderAdminDashboard() {
             <h3 class="sectionTitle is-sub">App &amp; APK Update Settings</h3>
             <p class="sectionSub">Latest APK: v${escHtml(currentAppVersion())} (Code ${escHtml(String(state.appVersionCode || APP_BUILD_INFO.versionCode))})</p>
           </div>
-          <button type="button" class="btnPrimary btnSm" data-admin-action="editAppConfig">Edit APK Update</button>
         </div>
         <p style="margin:0;font-size:0.78rem;color:var(--ink-muted);word-break:break-all;">APK URL Configured</p>
+        <div class="apkCardBottomAction">
+          <button type="button" class="btnPrimary btnSm" data-admin-action="editAppConfig">Edit APK Update</button>
+        </div>
       </div>
     `;
   }

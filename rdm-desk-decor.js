@@ -68,11 +68,11 @@
 
   function mountAmbientDecor() {
     let el = document.getElementById('rdmDeskDecor');
-    if (el && el.dataset.v === '4') return;
+    if (el && el.dataset.v === '5') return;
     if (el) el.remove();
     el = document.createElement('div');
     el.id = 'rdmDeskDecor';
-    el.dataset.v = '4';
+    el.dataset.v = '5';
     el.className = 'rdmDeskDecor';
     el.setAttribute('aria-hidden', 'true');
     el.style.cssText = 'position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;user-select:none;';
@@ -170,6 +170,38 @@
         <path d="M0,190 C220,115 440,245 720,175 C1000,105 1210,235 1440,145" fill="none" stroke="url(#rdmWaveLine)" stroke-width="1.6"/>
         <path d="M0,155 C260,225 520,95 790,165 C1050,230 1240,110 1440,160" fill="none" stroke="url(#rdmWaveLine)" stroke-width="1.15" stroke-dasharray="6 8" opacity="0.72"/>
       </svg>
+
+      <!-- Delicate constellation connector web across upper-mid backdrop -->
+      <svg viewBox="0 0 1440 600" preserveAspectRatio="xMidYMin slice" class="rdmConstellationWeb" style="position:absolute;top:0;left:0;right:0;width:100%;height:68vh;pointer-events:none;">
+        <g fill="none" stroke-width="1" stroke-dasharray="4 7">
+          <polyline points="90,140 240,92 420,175 610,118 820,168 1060,96 1280,156 1390,108" stroke="#2563EB" stroke-opacity="0.34"/>
+          <polyline points="150,360 340,295 540,390 770,312 980,382 1210,304 1370,372" stroke="#7C3AED" stroke-opacity="0.30"/>
+          <line x1="240" y1="92" x2="340" y2="295" stroke="#0D9488" stroke-opacity="0.24"/>
+          <line x1="610" y1="118" x2="540" y2="390" stroke="#2563EB" stroke-opacity="0.22"/>
+          <line x1="820" y1="168" x2="770" y2="312" stroke="#D97706" stroke-opacity="0.24"/>
+          <line x1="1060" y1="96" x2="1210" y2="304" stroke="#E11D48" stroke-opacity="0.22"/>
+        </g>
+        <g>
+          <circle cx="90" cy="140" r="3" fill="#2563EB"/>
+          <circle cx="240" cy="92" r="4" fill="#F59E0B"/>
+          <circle cx="420" cy="175" r="2.8" fill="#0D9488"/>
+          <circle cx="610" cy="118" r="3.4" fill="#7C3AED"/>
+          <circle cx="820" cy="168" r="3.6" fill="#2563EB"/>
+          <circle cx="1060" cy="96" r="4" fill="#E11D48"/>
+          <circle cx="1280" cy="156" r="3.2" fill="#0D9488"/>
+          <circle cx="340" cy="295" r="3.2" fill="#7C3AED"/>
+          <circle cx="540" cy="390" r="3.4" fill="#F59E0B"/>
+          <circle cx="770" cy="312" r="3" fill="#0D9488"/>
+          <circle cx="980" cy="382" r="3.6" fill="#2563EB"/>
+          <circle cx="1210" cy="304" r="3.2" fill="#E11D48"/>
+        </g>
+      </svg>
+
+      <!-- Soft floating stadium bokeh halos -->
+      <span class="rdmBokehHalo is-a rdmFloatSlow" style="position:absolute;top:14%;left:11%;width:58px;height:58px;border-radius:9999px;pointer-events:none;"></span>
+      <span class="rdmBokehHalo is-b rdmFloatMid" style="position:absolute;top:24%;right:14%;width:44px;height:44px;border-radius:9999px;pointer-events:none;"></span>
+      <span class="rdmBokehHalo is-c rdmFloatSlow" style="position:absolute;bottom:22%;left:18%;width:52px;height:52px;border-radius:9999px;pointer-events:none;"></span>
+      <span class="rdmBokehHalo is-d rdmFloatMid" style="position:absolute;bottom:28%;right:11%;width:64px;height:64px;border-radius:9999px;pointer-events:none;"></span>
 
       ${shapesHtml}
       ${sparklesHtml}
@@ -274,40 +306,51 @@
     }
   }
 
-  /* ── 3. HOME KPI CARDS: MINI SVG PROGRESS RINGS + RADAR WATERMARKS ── */
+  /* ── 3. HOME KPI CARDS: GLOSSY JEWEL-GRADIENT SQUIRCLE ICON BADGES ── */
   const KPI_SPECS = [
-    { hex: '#2563EB', pct: 86, icon: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>' },
-    { hex: '#0D9488', pct: 92, icon: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>' },
-    { hex: '#D97706', pct: 100, icon: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>' },
-    { hex: '#7C3AED', pct: 78, icon: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>' },
+    {
+      hex: '#2563EB',
+      grad: 'linear-gradient(135deg, #2563EB 0%, #4F46E5 100%)',
+      glow: 'rgba(37, 99, 235, 0.48)',
+      icon: '<path d="M5 3a1 1 0 0 1 1 1v1h11.6a1 1 0 0 1 .8 1.6L16 9.8l2.4 3.2a1 1 0 0 1-.8 1.6H6V20a1 1 0 1 1-2 0V4a1 1 0 0 1 1-1Z" fill="currentColor" fill-opacity="0.95"/>'
+    },
+    {
+      hex: '#0D9488',
+      grad: 'linear-gradient(135deg, #0D9488 0%, #059669 100%)',
+      glow: 'rgba(13, 148, 136, 0.48)',
+      icon: '<path d="M7 3h10v2h3a1 1 0 0 1 1 1v2a4 4 0 0 1-3.3 3.94A5.5 5.5 0 0 1 13 15.9V18h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-2.1a5.5 5.5 0 0 1-4.7-3.96A4 4 0 0 1 3 8V6a1 1 0 0 1 1-1h3V3Zm0 4H5v1a2 2 0 0 0 1.4 1.9A5.6 5.6 0 0 1 7 7Zm10 0a5.6 5.6 0 0 1 .6 2.9A2 2 0 0 0 19 8V7h-2Z" fill="currentColor"/>'
+    },
+    {
+      hex: '#D97706',
+      grad: 'linear-gradient(135deg, #D97706 0%, #F59E0B 100%)',
+      glow: 'rgba(217, 119, 6, 0.48)',
+      icon: '<circle cx="9" cy="8" r="3.5" fill="currentColor"/><path d="M2.5 19a5.5 5.5 0 0 1 11 0 1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1Z" fill="currentColor"/><circle cx="16.5" cy="9" r="2.6" fill="currentColor" fill-opacity="0.72"/><path d="M15.6 13.7a4.6 4.6 0 0 1 5.9 4.4v.9a1 1 0 0 1-1 1h-4.8a6.8 6.8 0 0 0-.1-6.3Z" fill="currentColor" fill-opacity="0.72"/>'
+    },
+    {
+      hex: '#7C3AED',
+      grad: 'linear-gradient(135deg, #7C3AED 0%, #DB2777 100%)',
+      glow: 'rgba(124, 58, 237, 0.48)',
+      icon: '<path d="M12 2.4 14.8 8l6.2.9-4.5 4.4 1 6.2L12 16.6 6.5 19.5l1-6.2L3 8.9 9.2 8 12 2.4Z" fill="currentColor"/>'
+    },
   ];
 
   function enhanceKpiCards() {
     document.querySelectorAll('#home .metricItem').forEach((card, i) => {
-      if (card.dataset.rdmKpiDecor === '3') return;
-      card.querySelectorAll('.rdmKpiHairline,.rdmKpiCornerRing,.rdmKpiMiniRing').forEach((n) => n.remove());
-      card.dataset.rdmKpiDecor = '3';
+      if (card.dataset.rdmKpiDecor === '4') return;
+      card.querySelectorAll('.rdmKpiHairline,.rdmKpiCornerRing,.rdmKpiMiniRing,.rdmKpiJewelBadge').forEach((n) => n.remove());
+      card.dataset.rdmKpiDecor = '4';
       const spec = KPI_SPECS[i % KPI_SPECS.length];
-      const r = 15, c = 2 * Math.PI * r;
-      const offset = (c * (1 - spec.pct / 100)).toFixed(1);
       card.style.setProperty('--kpi-hex', spec.hex);
 
       card.insertAdjacentHTML('beforeend', `
-        <span class="rdmKpiHairline" aria-hidden="true" style="position:absolute;top:0;left:16px;right:16px;height:2.5px;pointer-events:none;"></span>
-        <svg viewBox="0 0 100 100" class="rdmKpiCornerRing" aria-hidden="true" style="position:absolute;right:-20px;bottom:-20px;width:88px;height:88px;opacity:0.13;pointer-events:none;">
+        <span class="rdmKpiHairline" aria-hidden="true" style="position:absolute;top:0;left:14px;right:14px;height:2.5px;pointer-events:none;"></span>
+        <svg viewBox="0 0 100 100" class="rdmKpiCornerRing" aria-hidden="true" style="position:absolute;right:-20px;bottom:-20px;width:82px;height:82px;opacity:0.12;pointer-events:none;">
           <circle cx="62" cy="62" r="34" fill="none" stroke="${spec.hex}" stroke-width="2" stroke-dasharray="5 5"/>
           <circle cx="62" cy="62" r="20" fill="none" stroke="${spec.hex}" stroke-width="1.4"/>
           <circle cx="62" cy="62" r="5" fill="${spec.hex}"/>
         </svg>
-        <span class="rdmKpiMiniRing" aria-hidden="true" style="position:absolute;top:14px;right:14px;width:36px;height:36px;pointer-events:none;">
-          <svg width="36" height="36" viewBox="0 0 36 36" style="display:block;width:36px;height:36px;">
-            <circle cx="18" cy="18" r="${r}" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="3.2"/>
-            <circle cx="18" cy="18" r="${r}" fill="none" stroke="${spec.hex}" stroke-width="3.2" stroke-linecap="round"
-              stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${offset}" transform="rotate(-90 18 18)"/>
-          </svg>
-          <span class="rdmKpiMiniIcon" style="position:absolute;inset:0;width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:${spec.hex};">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${spec.icon}</svg>
-          </span>
+        <span class="rdmKpiJewelBadge" aria-hidden="true" style="position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#FFFFFF;background:${spec.grad};box-shadow:0 8px 18px -5px ${spec.glow},inset 0 1px 0 rgba(255,255,255,0.42);pointer-events:none;">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" style="display:block;width:19px;height:19px;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.18));">${spec.icon}</svg>
         </span>
       `);
     });

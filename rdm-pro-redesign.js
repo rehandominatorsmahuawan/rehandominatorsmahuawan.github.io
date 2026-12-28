@@ -221,7 +221,7 @@
       <div class="rdmProIntelGrid">
         <article class="rdmProFormCard rdmGlowTrack">
           <div class="rdmProFormHead">
-            <span class="rdmProCardKicker">Match Record</span>
+            <span class="rdmProCardKicker" style="display:inline-flex;align-items:center;gap:8px;"><span aria-hidden="true" style="width:26px;height:26px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#2563EB,#4F46E5);box-shadow:0 5px 12px -4px rgba(37,99,235,0.52);flex-shrink:0;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none"><rect x="3.5" y="12" width="4.2" height="8.5" rx="1.4" fill="currentColor" fill-opacity="0.78"/><rect x="9.9" y="5" width="4.2" height="15.5" rx="1.4" fill="currentColor"/><rect x="16.3" y="9" width="4.2" height="11.5" rx="1.4" fill="currentColor" fill-opacity="0.88"/></svg></span><span>Match Record</span></span>
             <span class="rdmProCardMeta">${esc(recordSummary)}</span>
           </div>
           <div class="rdmProFormMain">
@@ -251,7 +251,7 @@
 
         <article class="rdmProRolesCard rdmGlowTrack">
           <div class="rdmProFormHead">
-            <span class="rdmProCardKicker">Squad Balance</span>
+            <span class="rdmProCardKicker" style="display:inline-flex;align-items:center;gap:8px;"><span aria-hidden="true" style="width:26px;height:26px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#7C3AED,#DB2777);box-shadow:0 5px 12px -4px rgba(124,58,237,0.52);flex-shrink:0;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none"><path d="M12 2.5 4.5 5.8v5.6c0 4.6 3.2 8.7 7.5 10 4.3-1.3 7.5-5.4 7.5-10V5.8L12 2.5Z" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.9"/><path d="m8.8 12 2.1 2.2 4.3-4.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Squad Balance</span></span>
             <span class="rdmProCardMeta">${data.players.length || 17} Registered Players</span>
           </div>
           <div class="rdmRoleStack" aria-hidden="true">
@@ -315,26 +315,31 @@
     });
 
     return `
-      <div class="homeDeskHeader">
+      <div class="homeDeskHeader rdmTrophyHead">
         <div>
           <span class="sectionKicker">04. Silverware</span>
           <h2>Trophy Cabinet</h2>
         </div>
         <button type="button" class="tinyBtn" data-go="honours">All Honours ›</button>
       </div>
-      <div class="rdmTrophyPedestalGrid">
-        ${trophies.map((t, idx) => `
-          <article class="rdmTrophyPedestal rdmGlowTrack ${idx === 1 ? 'is-featured' : ''}" role="button" tabindex="0" data-go="honours">
-            <span class="rdmTrophyYear">${esc(t.year)}</span>
-            <div class="rdmTrophyImgStage">
-              <img src="${esc(t.img)}" alt="${esc(t.year + ' ' + t.title)}" loading="lazy" decoding="async" referrerPolicy="no-referrer" onerror="this.style.opacity='0.2'">
-            </div>
-            <div class="rdmTrophyCopy">
-              <strong>${esc(t.title)}</strong>
-              <span>${esc(t.sub)}</span>
-            </div>
-          </article>
-        `).join('')}
+      <div class="rdmTrophyShelfWrap">
+        <div class="rdmTrophyPedestalGrid">
+          ${trophies.map((t, idx) => {
+            const isWin = /win|champ/i.test(String(t.title || ''));
+            return `
+            <article class="rdmTrophyPedestal ${idx === 1 ? 'is-featured' : ''} ${isWin ? 'is-winner' : 'is-runner'}" role="button" tabindex="0" data-go="honours">
+              <span class="rdmTrophyYear">${esc(t.year)}</span>
+              <div class="rdmTrophyImgStage">
+                <img src="${esc(t.img)}" alt="${esc(t.year + ' ' + t.title)}" loading="lazy" decoding="async" referrerPolicy="no-referrer" onerror="this.style.opacity='0.2'">
+              </div>
+              <div class="rdmTrophyCopy">
+                <strong>${esc(t.title)}</strong>
+                <span>${esc(t.sub)}</span>
+              </div>
+            </article>`;
+          }).join('')}
+        </div>
+        <div class="rdmTrophyShelfBar" aria-hidden="true"></div>
       </div>
     `;
   }

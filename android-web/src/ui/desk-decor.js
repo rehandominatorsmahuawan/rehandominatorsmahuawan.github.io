@@ -43,11 +43,11 @@ function pos(item) {
 
 export function mountApkDeskDecor() {
   let el = document.getElementById('rdmApkDeskDecor');
-  if (el && el.dataset.v === '4') return;
+  if (el && el.dataset.v === '5') return;
   if (el) el.remove();
   el = document.createElement('div');
   el.id = 'rdmApkDeskDecor';
-  el.dataset.v = '4';
+  el.dataset.v = '5';
   el.className = 'rdmApkDeskDecor';
   el.setAttribute('aria-hidden', 'true');
   el.style.cssText = 'position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;user-select:none;';
@@ -132,6 +132,28 @@ export function mountApkDeskDecor() {
       <path d="M0,122 C110,72 220,162 340,108 C450,58 530,148 600,92" fill="none" stroke="url(#rdmApkWaveLine)" stroke-width="1.5"/>
       <path d="M0,98 C125,148 250,56 385,112 C480,152 545,76 600,108" fill="none" stroke="url(#rdmApkWaveLine)" stroke-width="1.1" stroke-dasharray="5 7" opacity="0.72"/>
     </svg>
+
+    <!-- Mobile constellation connector web -->
+    <svg viewBox="0 0 420 520" preserveAspectRatio="xMidYMin slice" class="rdmApkConstellationWeb" style="position:absolute;top:0;left:0;right:0;width:100%;height:72vh;pointer-events:none;">
+      <g fill="none" stroke-width="1" stroke-dasharray="4 6">
+        <polyline points="24,110 112,68 232,126 336,78 402,138" stroke="#2563EB" stroke-opacity="0.34"/>
+        <polyline points="30,300 132,248 268,318 392,262" stroke="#7C3AED" stroke-opacity="0.30"/>
+        <line x1="112" y1="68" x2="132" y2="248" stroke="#0D9488" stroke-opacity="0.24"/>
+        <line x1="232" y1="126" x2="268" y2="318" stroke="#D97706" stroke-opacity="0.22"/>
+      </g>
+      <circle cx="24" cy="110" r="2.8" fill="#2563EB"/>
+      <circle cx="112" cy="68" r="3.4" fill="#F59E0B"/>
+      <circle cx="232" cy="126" r="2.8" fill="#0D9488"/>
+      <circle cx="336" cy="78" r="3.4" fill="#E11D48"/>
+      <circle cx="132" cy="248" r="3" fill="#7C3AED"/>
+      <circle cx="268" cy="318" r="3.2" fill="#F59E0B"/>
+      <circle cx="392" cy="262" r="2.8" fill="#0D9488"/>
+    </svg>
+
+    <!-- Soft floating stadium bokeh halos -->
+    <span class="rdmApkBokehHalo is-a rdmFloatSlow" style="position:absolute;top:16%;left:7%;width:42px;height:42px;border-radius:9999px;pointer-events:none;"></span>
+    <span class="rdmApkBokehHalo is-b rdmFloatMid" style="position:absolute;top:36%;right:6%;width:36px;height:36px;border-radius:9999px;pointer-events:none;"></span>
+    <span class="rdmApkBokehHalo is-c rdmFloatSlow" style="position:absolute;bottom:24%;left:11%;width:46px;height:46px;border-radius:9999px;pointer-events:none;"></span>
 
     ${shapes}
     ${sparkles}

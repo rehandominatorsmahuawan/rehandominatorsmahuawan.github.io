@@ -1139,12 +1139,37 @@ render = function () {
     </article>`;
   }).join('');
 
-  q('#honourList').innerHTML = D.honours.map((h, i) => `<article class="honour">
-    <div class="trophy"><img src="${esc(h.image || RDM_FALLBACK_LOGO)}" alt="${esc(mini(h.title))}" onclick="zoom('${esc(h.image || RDM_FALLBACK_LOGO)}')"></div>
-    <h3>${esc(h.year)} · ${esc(mini(h.title))}</h3>
-    <p>${esc(mini(h.sub))}</p>
-    ${rdmAdmin() ? `<div class="honourAdminActions"><button type="button" class="tinyBtn" onclick="editHonour(${i})">Edit</button><button type="button" class="tinyBtn deleteBtn" onclick="removeItem('honours',${i})">Delete</button></div>` : ''}
-  </article>`).join('');
+  q('#honourList').innerHTML = D.honours.map((h, i) => {
+    const yr = String(h.year || '').trim();
+    const isWin = /win|champ/i.test(String(h.title || ''));
+    const safeImg = esc(h.image || RDM_FALLBACK_LOGO);
+    const custom = String(h.story || h.detail || h.note || '').trim();
+    const status = (yr === '2024' && isWin) ? 'Champion' : (yr === '2025' && isWin) ? '2× Champion' : (yr === '2026' && !isWin) ? 'Finalist' : (isWin ? 'Champion' : 'Honour');
+    const story = custom || (
+      (yr === '2024' && isWin) ? 'Inaugural MPL title triumph in Gopalganj that launched Rehan Dominators Mahuawan’s winning legacy.' :
+      (yr === '2025' && isWin) ? 'Back-to-back championship defence powered by RDM’s united 17-player squad in Mahuawan Premier League Season 2.' :
+      (yr === '2026' && !isWin) ? 'Reached the championship final and secured Runner-Up honours to extend RDM’s silverware streak.' :
+      'Official team silverware earned by Rehan Dominators Mahuawan in competitive tournament play.'
+    );
+    const chips = (yr === '2024' && isWin) ? ['MPL Season 1', 'First Title'] :
+      (yr === '2025' && isWin) ? ['MPL Season 2', 'Title Defended'] :
+      (yr === '2026' && !isWin) ? ['2026 Campaign', 'Silver Medal'] :
+      [yr || 'Official', isWin ? 'Title Winner' : 'Podium Finish'];
+    return `<article class="honour ${isWin ? 'is-winner' : 'is-runner'} ${i === 1 ? 'is-featured' : ''}">
+      <div class="trophy" onclick="zoom('${safeImg}')"><img src="${safeImg}" alt="${esc(mini((yr ? yr + ' ' : '') + h.title))}"></div>
+      <div class="honourMeta">
+        <div class="honourBadgeRow">
+          <span class="honourYearPill">${esc(yr)}</span>
+          <span class="honourStatusTag">${esc(status)}</span>
+        </div>
+        <h3>${esc(mini(h.title))}</h3>
+        <p class="honourSub">${esc(mini(h.sub))}</p>
+        <p class="honourStory">${esc(story)}</p>
+        <div class="honourChipRow">${chips.map(c => `<span class="honourMetaChip">${esc(c)}</span>`).join('')}</div>
+        ${rdmAdmin() ? `<div class="honourAdminActions"><button type="button" class="tinyBtn" onclick="editHonour(${i})">Edit</button><button type="button" class="tinyBtn deleteBtn" onclick="removeItem('honours',${i})">Delete</button></div>` : ''}
+      </div>
+    </article>`;
+  }).join('');
 
   q('#matchList').innerHTML = D.matches.length
     ? D.matches.map((m, i) => `<article class="card"><h3>${esc(mini(m.opponent))}</h3><p>${esc(mini(m.date))} · ${esc(mini(m.venue))}</p><p>${esc(mini(m.note))}</p>${rdmAdmin() ? `<button class="tinyBtn deleteBtn" onclick="removeItem('matches',${i})">Delete</button>` : ''}</article>`).join('')
