@@ -426,5 +426,5 @@ setTimeout(() => {
   xload();
   xStartRealtimeSync();
   const hash = location.hash.match(/player=([^&]+)/);
-  if (hash) setTimeout(() => openPlayerProfile(decodeURIComponent(hash[1])), 500);
+  if (hash) setTimeout(() => window.openPlayerProfile?.(decodeURIComponent(hash[1])), 500);
 }, 600);

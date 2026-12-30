@@ -277,7 +277,7 @@ window.deleteUpdate = async id => {
   return run();
 };
 
-document.getElementById('addUpdateBtn')?.addEventListener('click', () => addUpdate());
+document.getElementById('addUpdateBtn')?.addEventListener('click', () => window.addUpdate?.());
 
 let _rdmUpdateAdminState = null;
 function rdmRefreshUpdateAdminActions(force = false) {

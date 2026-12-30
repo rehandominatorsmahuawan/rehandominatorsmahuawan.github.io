@@ -2,7 +2,7 @@
 const V6COL = { records: 'TeamRecords', tournaments: 'Tournaments', opponents: 'Opponents' };
 let V6 = { records: [], tournaments: [], opponents: [] };
 let v6Season = 'ALL';
-let v6RecordType = 'BEST';
+let v6RecordType = 'MATCH';
 let v6CompareA = '';
 let v6CompareB = '';
 let v6RealtimeActive = false;
@@ -705,7 +705,7 @@ function rdmRenderHomeHighlights() {
     <p class="spotlightMeta">Player impact rankings unlock automatically as match stats and POTM awards are logged. Compare squad members anytime.</p>
     <div class="spotlightActions">
       <button type="button" class="primary" onclick="window.openPlayerComparison?.()">Open Player Comparison</button>
-      <button type="button" class="secondary" onclick="v6SetRecordType('BEST');go('records')">Best &amp; MVP Hub</button>
+      <button type="button" class="secondary" onclick="v6SetRecordType('MATCH');go('records')">Best Match</button>
     </div>
   </article>`;
 
@@ -903,7 +903,7 @@ function rdmRenderMatchTrendD3(chartWrap, stats) {
       .attr('x', iw / 2)
       .attr('y', y(50) - 10)
       .attr('text-anchor', 'middle')
-      .text('No completed matches logged in Firestore yet');
+      .text('No completed matches yet');
     return;
   }
 
@@ -1786,58 +1786,130 @@ function v61Admin(force = false) {
       </div>
 
       <div class="adminCategoryGrid" id="adminModulesGrid">
-        <section class="adminModuleCard">
+        <section class="adminModuleCard" data-admin-tone="blue">
           <div class="adminModuleHead">
-            <span class="sectionKicker">01 · Matchday Operations</span>
-            <h3>Fixtures, Playing XI &amp; Availability</h3>
+            <span class="sectionKicker">01 · Match Scoring</span>
+            <h3>Live Scoring &amp; Fixtures</h3>
           </div>
           <div class="adminModuleActions">
             <button type="button" class="primary" onclick="window.rdmOpenLiveScorer?.()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5 14.5 14.5"/><path d="M14.5 9.5 9.5 14.5"/></svg><span>Live Match Scorer</span></button>
             <button type="button" class="primary" data-add="match">+ Upcoming Match</button>
-            <button type="button" class="secondary" onclick="addScorecard()">+ Scorecard / Result</button>
-            <button type="button" class="secondary" onclick="openAdminSectionManager('matches')">Manage Matches</button>
-            <button type="button" class="secondary" onclick="addLineup()">+ Publish Playing XI</button>
-            <button type="button" class="secondary" onclick="openAdminSectionManager('lineup')">Manage XI &amp; Swap</button>
-            <button type="button" class="secondary" onclick="openAdminSectionManager('availability')">Player Availability</button>
+            <button type="button" class="primary is-soft" onclick="addScorecard()">+ Scorecard / Result</button>
+            <button type="button" class="primary is-soft" onclick="openAdminSectionManager('matches')">Manage Matches</button>
           </div>
         </section>
 
-        <section class="adminModuleCard">
+        <section class="adminModuleCard" data-admin-tone="teal">
           <div class="adminModuleHead">
-            <span class="sectionKicker">02 · Squad, Stats &amp; Records</span>
-            <h3>Players, Career Numbers &amp; History</h3>
+            <span class="sectionKicker">02 · Matchday XI</span>
+            <h3>Playing XI &amp; Availability</h3>
+          </div>
+          <div class="adminModuleActions">
+            <button type="button" class="primary" onclick="addLineup()">+ Publish Playing XI</button>
+            <button type="button" class="primary is-soft" onclick="openAdminSectionManager('lineup')">Manage XI &amp; Swap</button>
+            <button type="button" class="primary is-soft" onclick="openAdminSectionManager('availability')">Player Availability</button>
+          </div>
+        </section>
+
+        <section class="adminModuleCard" data-admin-tone="indigo">
+          <div class="adminModuleHead">
+            <span class="sectionKicker">03 · Team Roster</span>
+            <h3>Squad &amp; Player Profiles</h3>
           </div>
           <div class="adminModuleActions">
             <button type="button" class="primary" data-add="player">+ Add Player</button>
-            <button type="button" class="secondary" onclick="openAdminSectionManager('stats')">Edit Player Stats</button>
-            <button type="button" class="secondary" onclick="addAchievement()">+ Award / POTM</button>
-            <button type="button" class="secondary" onclick="openAdminSectionManager('achievements')">Manage Awards</button>
-            <button type="button" class="secondary" onclick="v63AddPlayerRecord()">+ Player Record</button>
-            <button type="button" class="secondary" onclick="v63AddTeamRecord()">+ Team Record</button>
-            <button type="button" class="secondary" onclick="v63AddPartnershipRecord()">+ Partnership</button>
-            <button type="button" class="secondary" onclick="openAdminSectionManager('records')">Manage Records</button>
-            <button type="button" class="secondary" onclick="v6AddTournament()">+ Tournament</button>
-            <button type="button" class="secondary" onclick="openAdminSectionManager('tournaments')">Manage Tournaments</button>
-            <button type="button" class="secondary" onclick="v6AddOpponent()">+ Opponent H2H</button>
-            <button type="button" class="secondary" onclick="openAdminSectionManager('opponents')">Manage Opponents</button>
+            <button type="button" class="primary is-soft" onclick="openAdminSectionManager('stats')">Edit Player Stats</button>
           </div>
         </section>
 
-        <section class="adminModuleCard">
+        <section class="adminModuleCard" data-admin-tone="amber">
           <div class="adminModuleHead">
-            <span class="sectionKicker">03 · Media, News &amp; Team Channels</span>
-            <h3>Announcements, Honours &amp; Branding</h3>
+            <span class="sectionKicker">04 · Recognition</span>
+            <h3>Awards &amp; POTM</h3>
+          </div>
+          <div class="adminModuleActions">
+            <button type="button" class="primary" onclick="addAchievement()">+ Award / POTM</button>
+            <button type="button" class="primary is-soft" onclick="openAdminSectionManager('achievements')">Manage Awards</button>
+          </div>
+        </section>
+
+        <section class="adminModuleCard" data-admin-tone="violet">
+          <div class="adminModuleHead">
+            <span class="sectionKicker">05 · Team Almanac</span>
+            <h3>Records &amp; Partnerships</h3>
+          </div>
+          <div class="adminModuleActions">
+            <button type="button" class="primary" onclick="v63AddPlayerRecord()">+ Player Record</button>
+            <button type="button" class="primary" onclick="v63AddTeamRecord()">+ Team Record</button>
+            <button type="button" class="primary is-soft" onclick="v63AddPartnershipRecord()">+ Partnership</button>
+            <button type="button" class="primary is-soft" onclick="openAdminSectionManager('records')">Manage Records</button>
+          </div>
+        </section>
+
+        <section class="adminModuleCard" data-admin-tone="emerald">
+          <div class="adminModuleHead">
+            <span class="sectionKicker">06 · Competitions</span>
+            <h3>Tournaments</h3>
+          </div>
+          <div class="adminModuleActions">
+            <button type="button" class="primary" onclick="v6AddTournament()">+ Tournament</button>
+            <button type="button" class="primary is-soft" onclick="openAdminSectionManager('tournaments')">Manage Tournaments</button>
+          </div>
+        </section>
+
+        <section class="adminModuleCard" data-admin-tone="sky">
+          <div class="adminModuleHead">
+            <span class="sectionKicker">07 · Rivalries</span>
+            <h3>Opponent Head-to-Head</h3>
+          </div>
+          <div class="adminModuleActions">
+            <button type="button" class="primary" onclick="v6AddOpponent()">+ Opponent H2H</button>
+            <button type="button" class="primary is-soft" onclick="openAdminSectionManager('opponents')">Manage Opponents</button>
+          </div>
+        </section>
+
+        <section class="adminModuleCard" data-admin-tone="rose">
+          <div class="adminModuleHead">
+            <span class="sectionKicker">08 · Announcements</span>
+            <h3>News &amp; Official Updates</h3>
           </div>
           <div class="adminModuleActions">
             <button type="button" class="primary" data-add="news">+ Add Team News</button>
-            <button type="button" class="secondary" onclick="openAdminSectionManager('news')">Manage &amp; Pin News</button>
-            <button type="button" class="secondary manageUpdatesBtn" onclick="openAdminSectionManager('updates')">Manage Updates</button>
-            <button type="button" class="secondary" data-add="gallery">+ Gallery Photo</button>
-            <button type="button" class="secondary" onclick="openAdminSectionManager('gallery')">Manage Gallery</button>
-            <button type="button" class="secondary" data-add="honour">+ Add Honour</button>
-            <button type="button" class="secondary" onclick="openAdminSectionManager('honours')">Manage Honours</button>
-            <button type="button" class="secondary" data-add="social">+ Add Social</button>
-            <button type="button" class="secondary" onclick="openAdminSectionManager('socials')">Manage Socials</button>
+            <button type="button" class="primary is-soft" onclick="openAdminSectionManager('news')">Manage &amp; Pin News</button>
+            <button type="button" class="primary is-soft manageUpdatesBtn" onclick="openAdminSectionManager('updates')">Manage Updates</button>
+          </div>
+        </section>
+
+        <section class="adminModuleCard" data-admin-tone="pink">
+          <div class="adminModuleHead">
+            <span class="sectionKicker">09 · Photo Archive</span>
+            <h3>Team Gallery</h3>
+          </div>
+          <div class="adminModuleActions">
+            <button type="button" class="primary" data-add="gallery">+ Gallery Photo</button>
+            <button type="button" class="primary is-soft" onclick="openAdminSectionManager('gallery')">Manage Gallery</button>
+          </div>
+        </section>
+
+        <section class="adminModuleCard" data-admin-tone="gold">
+          <div class="adminModuleHead">
+            <span class="sectionKicker">10 · Silverware</span>
+            <h3>Honours &amp; Trophies</h3>
+          </div>
+          <div class="adminModuleActions">
+            <button type="button" class="primary" data-add="honour">+ Add Honour</button>
+            <button type="button" class="primary is-soft" onclick="openAdminSectionManager('honours')">Manage Honours</button>
+          </div>
+        </section>
+
+        <section class="adminModuleCard" data-admin-tone="cyan">
+          <div class="adminModuleHead">
+            <span class="sectionKicker">11 · Connect</span>
+            <h3>Social Channels</h3>
+          </div>
+          <div class="adminModuleActions">
+            <button type="button" class="primary" data-add="social">+ Add Social</button>
+            <button type="button" class="primary is-soft" onclick="openAdminSectionManager('socials')">Manage Socials</button>
           </div>
         </section>
       </div>
@@ -2035,16 +2107,19 @@ function v6SetSeason(season) { v6Season = season || 'ALL'; v6Records(); }
 window.v6SetSeason = v6SetSeason;
 
 function v6Records() {
+  if (v6RecordType === 'BEST') v6RecordType = 'MATCH';
   const tabs = [
-    ['BEST', 'Best Match & MVP'],
-    ['COMPARE', 'Compare Players'],
-    ['LEADERBOARD', 'Leaderboard & Stats'],
+    ['MATCH', 'Best Match'],
+    ['MVP', 'MVP Player'],
+    ['COMPARE', 'Compare'],
+    ['LEADERBOARD', 'Leaderboard'],
     ['PLAYER', 'Player Records'],
     ['TEAM', 'Team Records'],
-    ['PARTNERSHIP', 'Partnerships']
+    ['PARTNERSHIP', 'Partnerships'],
+    ['BREAKDOWN', 'Ground & Opp']
   ];
   const rf = document.getElementById('recordTypeFilters');
-  if (rf) rf.innerHTML = tabs.map(([k, lbl]) => `<button type="button" class="tinyBtn recordTypeBtn ${v6RecordType === k ? 'on' : ''}" onclick="v6SetRecordType('${k}')">${lbl}</button>`).join('');
+  if (rf) rf.innerHTML = tabs.map(([k, lbl]) => `<button type="button" class="tinyBtn recordTypeBtn ${v6RecordType === k ? 'on' : ''}" role="tab" aria-selected="${v6RecordType === k ? 'true' : 'false'}" onclick="v6SetRecordType('${k}')">${lbl}</button>`).join('');
   const seasons = [...new Set([...XD.stats.map(s => s.season), ...V6.records.map(r => r.season)].map(s => String(s || '').trim()).filter(Boolean))].sort((a, b) => b.localeCompare(a));
   const sf = document.getElementById('seasonFilters');
   if (sf) {
@@ -2115,21 +2190,22 @@ function v6Records() {
           </div>
           <div class="mvpRankPts"><strong>${r.mvpPoints}</strong><small>Impact Pts</small></div>
         </article>`).join('')}</div>` : ''}
-      ${(() => {
-        if (typeof window.rdmComputeMatchBreakdowns !== 'function') return '';
-        const bd = window.rdmComputeMatchBreakdowns(D.matches || []);
-        const oppRows = bd.byOpponent || [];
-        const gndRows = bd.byGround || [];
-        if (!oppRows.length && !gndRows.length) return '';
-        const renderTable = (title, kicker, rows) => `
-          <div class="rdmBreakdownCard">
-            <span class="rdmBreakdownKicker">${esc(kicker)}</span>
-            <h3>${esc(title)}</h3>
-            ${rows.length ? `<div class="statsTableScroll"><table class="rdmBreakdownTable"><thead><tr><th>Name</th><th class="num">P</th><th class="num">W</th><th class="num">L</th><th class="num">Win%</th></tr></thead><tbody>${rows.map(r => `<tr><td><strong>${esc(mini(r.name))}</strong></td><td class="num">${r.played}</td><td class="num">${r.won}</td><td class="num">${r.lost}</td><td class="num"><strong>${r.winPct}%</strong></td></tr>`).join('')}</tbody></table></div>` : '<p class="rdmMutedHint">No completed matches yet.</p>'}
-          </div>`;
-        return `<div class="sectionHead subHead" style="margin-top:22px;"><div><span>Opposition &amp; Venue Analytics</span><h2>Opponent &amp; Ground Breakdown</h2></div></div><div class="rdmBreakdownGrid">${renderTable('Opponent Breakdown', 'Head-to-Head Summary', oppRows)}${renderTable('Ground Breakdown', 'Venue Form Summary', gndRows)}</div>`;
-      })()}
     `;
+  }
+
+  // Dedicated Ground & Opponent Breakdown Section (one thing per section!)
+  const bdEl = document.getElementById('matchBreakdownShowcase');
+  if (bdEl) {
+    const bd = typeof window.rdmComputeMatchBreakdowns === 'function' ? window.rdmComputeMatchBreakdowns(D.matches || []) : { byOpponent: [], byGround: [] };
+    const oppRows = bd.byOpponent || [];
+    const gndRows = bd.byGround || [];
+    const renderTable = (title, kicker, rows) => `
+      <div class="rdmBreakdownCard">
+        <span class="rdmBreakdownKicker">${esc(kicker)}</span>
+        <h3>${esc(title)}</h3>
+        ${rows.length ? `<div class="statsTableScroll"><table class="rdmBreakdownTable"><thead><tr><th>Name</th><th class="num">P</th><th class="num">W</th><th class="num">L</th><th class="num">Win%</th></tr></thead><tbody>${rows.map(r => `<tr><td><strong>${esc(mini(r.name))}</strong></td><td class="num">${r.played}</td><td class="num">${r.won}</td><td class="num">${r.lost}</td><td class="num"><strong>${r.winPct}%</strong></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">No completed matches logged yet for this breakdown.</div>'}
+      </div>`;
+    bdEl.innerHTML = `<div class="sectionHead subHead"><div><span>Opposition &amp; Venue Analytics</span><h2>Opponent &amp; Ground Breakdown</h2></div></div><div class="rdmBreakdownGrid">${renderTable('Opponent Breakdown', 'Head-to-Head Summary', oppRows)}${renderTable('Ground Breakdown', 'Venue Form Summary', gndRows)}</div>`;
   }
 
   // Interactive Player Comparison Studio
@@ -2265,14 +2341,33 @@ function v6Records() {
   const all = (v6Season === 'ALL' ? V6.records : V6.records.filter(x => String(x.season || '') === String(v6Season))).sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0));
   v63List('teamRecordList', all.filter(x => v63Type(x) === 'TEAM'), 'v63AddTeamRecord', 'No team records added yet');
   v63List('partnershipRecordList', all.filter(x => v63Type(x) === 'PARTNERSHIP'), 'v63AddPartnershipRecord', 'No partnership records added yet');
-  const map = { BEST: 'bestPerformanceSection', COMPARE: 'comparePlayersSection', PLAYER: 'playerRecordSection', TEAM: 'teamRecordSection', PARTNERSHIP: 'partnershipRecordSection', LEADERBOARD: 'leaderboardSection' };
-  Object.entries(map).forEach(([t, id]) => { const el = document.getElementById(id); if (el) el.hidden = v6RecordType !== t; });
+  const map = { MATCH: 'bestMatchSection', MVP: 'bestMvpSection', COMPARE: 'comparePlayersSection', PLAYER: 'playerRecordSection', TEAM: 'teamRecordSection', PARTNERSHIP: 'partnershipRecordSection', LEADERBOARD: 'leaderboardSection', BREAKDOWN: 'breakdownSection' };
+  Object.values(map).forEach(id => { const el = document.getElementById(id); if (el) el.hidden = false; });
 }
 
 function v6SetRecordType(t) {
-  v6RecordType = t;
-  if (t === 'TOURNAMENT') { document.querySelector('[data-page="tournaments"]')?.click(); setTimeout(() => document.getElementById('tournamentList')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); return; }
-  if (t === 'H2H') { document.querySelector('[data-page="tournaments"]')?.click(); setTimeout(() => document.getElementById('opponentList')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); return; }
+  v6RecordType = (t === 'BEST') ? 'MATCH' : t;
+  const pageMap = {
+    TOURNAMENT: 'tournaments',
+    H2H: 'h2h',
+    MATCH: 'bestmatch',
+    MVP: 'mvp',
+    COMPARE: 'compare',
+    PLAYER: 'playerrecords',
+    TEAM: 'teamrecords',
+    PARTNERSHIP: 'partnerships',
+    LEADERBOARD: 'records',
+    BREAKDOWN: 'breakdown'
+  };
+  const targetPage = pageMap[v6RecordType];
+  if (targetPage && typeof window.go === 'function') {
+    window.go(targetPage);
+    return;
+  }
+  if (targetPage) {
+    document.querySelector(`[data-page="${targetPage}"]`)?.click();
+    return;
+  }
   v6Records();
 }
 window.v6SetRecordType = v6SetRecordType;

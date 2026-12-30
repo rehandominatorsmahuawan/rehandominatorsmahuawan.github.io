@@ -1187,9 +1187,9 @@ render = function () {
     o = Array.isArray(o) ? { name: o[0], url: o[1], icon: '' } : o;
     const svg = window.rdmSocialSvg?.(o.name) || '';
     const globeSvg = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
-    const media = (o.image && !/CRICKET_YOUR_TAGLINE_HERE|logo\.jpg/i.test(o.image))
+    const media = svg || ((o.image && !/CRICKET_YOUR_TAGLINE_HERE|logo\.jpg/i.test(o.image))
       ? `<img src="${esc(o.image)}" alt="${esc(o.name)}">`
-      : (svg || globeSvg);
+      : globeSvg);
     const titleText = String(o.displayName || o.name || '').trim();
     const rawName = String(o.name || '').trim();
     const showPlatform = Boolean(rawName && titleText && rawName.toLowerCase() !== titleText.toLowerCase());
@@ -1706,10 +1706,10 @@ window.runProfileEditAction = function (action) {
   closeProfileEditMenu();
   setTimeout(() => {
     if (action === 'all') return window.openFullProfileEdit();
-    if (action === 'photo') return chooseDP();
+    if (action === 'photo') return window.chooseDP?.();
     if (action === 'resetPhoto') return window.resetOwnPhoto?.();
-    if (action === 'socials') return openOwnSocialManager();
-    return selfEdit(action);
+    if (action === 'socials') return window.openOwnSocialManager?.();
+    return window.selfEdit?.(action);
   }, 40);
 };
 window.openFullProfileEdit = async function () {
@@ -1769,9 +1769,9 @@ window.openOwnSocialManager = function () {
   const close = () => m.remove();
   m.querySelector('.close').onclick = close;
   m.onclick = e => { if (e.target === m) close(); };
-  m.querySelector('.socialManagerAdd')?.addEventListener('click', () => { close(); addOwnSocial(); });
-  m.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { const i = +b.dataset.edit; close(); editOwnSocial(i); });
-  m.querySelectorAll('[data-delete]').forEach(b => b.onclick = async () => { const i = +b.dataset.delete; close(); await deleteOwnSocial(i); });
+  m.querySelector('.socialManagerAdd')?.addEventListener('click', () => { close(); window.addOwnSocial?.(); });
+  m.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { const i = +b.dataset.edit; close(); window.editOwnSocial?.(i); });
+  m.querySelectorAll('[data-delete]').forEach(b => b.onclick = async () => { const i = +b.dataset.delete; close(); await window.deleteOwnSocial?.(i); });
 };
 window.addOwnSocial = async () => {
   const p = rdmPlayer();
@@ -2999,7 +2999,7 @@ window.openProfileDownload = function () {
 
 window.toggleProfileEditMenu = function (force) {
   if (force === false) closeProfileEditMenu();
-  else openProfileEditMenu();
+  else window.openProfileEditMenu?.();
 };
 
 /* Squad inline career stats + share + admin quick edit */
@@ -3201,9 +3201,9 @@ window.openSquadEditMenu = function (id) {
   </div>`;
   document.body.appendChild(m);
   const choices = m.querySelectorAll('.squadEditChoice');
-  choices[0].onclick = () => { m.remove(); adminChooseDP(id); };
-  choices[1].onclick = () => { m.remove(); editPlayer(id); };
-  choices[2].onclick = () => { m.remove(); editStats(id); };
+  choices[0].onclick = () => { m.remove(); window.adminChooseDP?.(id); };
+  choices[1].onclick = () => { m.remove(); window.editPlayer?.(id); };
+  choices[2].onclick = () => { m.remove(); window.editStats?.(id); };
   m.querySelector('.close').onclick = () => m.remove();
   m.onclick = e => { if (e.target === m) m.remove(); };
 };

@@ -3640,9 +3640,9 @@ body.keyboard-open .bottomNav {
   grid-column: 1 / -1;
 }
 
-/* Odd button counts > 3 -> keep last item full width */
+/* Odd button counts (including 3) -> keep last item full width */
 .linkRowWrap:has(> :nth-child(odd):last-child):not(:has(> :only-child)):not(:has(> :nth-child(3):last-child)) > :last-child,
-.adminActionGrid:has(> :nth-child(odd):last-child):not(:has(> :only-child)):not(:has(> :nth-child(3):last-child)) > :last-child {
+.adminActionGrid:has(> :nth-child(odd):last-child):not(:has(> :only-child)) > :last-child {
   grid-column: 1 / -1;
 }
 
@@ -12590,3 +12590,702 @@ body .apkCardBottomAction > a:active {
   justify-content: space-between !important;
 }
 
+/* =====================================================================
+   RDM APK v70.0.19 — WHOLE-APP MICRO-DECORATIONS & POLISH
+   Elevates empty states, quick tiles, 2024–2026 era cards, hero match
+   ticket, chips, badges, live scorer edit hints, modals, toasts & footer.
+   ===================================================================== */
+
+/* 1. Decorated Empty States */
+.emptyState {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  padding: 24px 16px !important;
+  border-radius: 18px !important;
+  border: 1.5px dashed rgba(37, 99, 235, 0.24) !important;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.94), rgba(239, 246, 255, 0.74)) !important;
+  color: #475569 !important;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  text-align: center !important;
+}
+.emptyState::before {
+  content: "" !important;
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 13px !important;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563EB' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 8v4l2.5 2.5'/%3E%3C/svg%3E") center/19px no-repeat,
+    linear-gradient(135deg, rgba(37, 99, 235, 0.14), rgba(124, 58, 237, 0.12)) !important;
+  border: 1px solid rgba(37, 99, 235, 0.20) !important;
+}
+html.dark .emptyState {
+  border-color: rgba(96, 165, 250, 0.28) !important;
+  background: linear-gradient(160deg, rgba(15, 23, 42, 0.88), rgba(30, 58, 138, 0.26)) !important;
+  color: #CBD5E1 !important;
+}
+
+/* 2. Quick Access Tiles (Matches, Playing XI, Records, Honours) */
+.apkQuickGrid .apkQuickTile {
+  position: relative !important;
+  overflow: hidden !important;
+  border-radius: 16px !important;
+  border: 1px solid rgba(37, 99, 235, 0.14) !important;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.96), rgba(244, 248, 255, 0.88)) !important;
+  box-shadow: 0 8px 20px -16px rgba(15, 23, 42, 0.26) !important;
+}
+.apkQuickGrid .apkQuickTile::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 0; left: 0; right: 0;
+  height: 2.5px !important;
+  background: linear-gradient(90deg, #2563EB, #60A5FA) !important;
+}
+.apkQuickGrid .apkQuickTile:nth-child(2)::before { background: linear-gradient(90deg, #0D9488, #2DD4BF) !important; }
+.apkQuickGrid .apkQuickTile:nth-child(3)::before { background: linear-gradient(90deg, #7C3AED, #A78BFA) !important; }
+.apkQuickGrid .apkQuickTile:nth-child(4)::before { background: linear-gradient(90deg, #D97706, #FBBF24) !important; }
+html.dark .apkQuickGrid .apkQuickTile {
+  background: linear-gradient(165deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.84)) !important;
+  border-color: rgba(148, 163, 184, 0.18) !important;
+}
+
+/* 3. 2024 – 2026 Era Cards */
+.apkEraRow .apkEraCard {
+  position: relative !important;
+  overflow: hidden !important;
+  border-radius: 15px !important;
+  border: 1px solid rgba(37, 99, 235, 0.16) !important;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.96), rgba(244, 248, 255, 0.90)) !important;
+  box-shadow: 0 6px 18px -14px rgba(15, 23, 42, 0.24) !important;
+}
+.apkEraRow .apkEraCard::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 0; left: 0; right: 0;
+  height: 2.5px !important;
+  background: linear-gradient(90deg, #2563EB, #60A5FA) !important;
+}
+.apkEraRow .apkEraCard:nth-child(2)::before { background: linear-gradient(90deg, #D97706, #FBBF24) !important; }
+.apkEraRow .apkEraCard:nth-child(3)::before { background: linear-gradient(90deg, #0D9488, #2DD4BF) !important; }
+.apkEraRow .apkEraCard span.num {
+  font-family: "JetBrains Mono", monospace !important;
+  font-size: 10.5px !important;
+  font-weight: 800 !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+  background: rgba(37, 99, 235, 0.10) !important;
+  color: #1D4ED8 !important;
+  display: inline-block !important;
+}
+.apkEraRow .apkEraCard:nth-child(2) span.num {
+  background: rgba(217, 119, 6, 0.12) !important;
+  color: #B45309 !important;
+}
+.apkEraRow .apkEraCard:nth-child(3) span.num {
+  background: rgba(13, 148, 136, 0.12) !important;
+  color: #0F766E !important;
+}
+html.dark .apkEraRow .apkEraCard {
+  background: linear-gradient(165deg, rgba(15, 23, 42, 0.90), rgba(30, 41, 59, 0.82)) !important;
+  border-color: rgba(148, 163, 184, 0.20) !important;
+}
+
+/* 4. Live Scorer SVG Edit Hint */
+.kdmEditHint {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  font-weight: 700 !important;
+  font-size: 10px !important;
+}
+
+/* 5. Chips, Meta Codes, Form Badges & Toast */
+.tagChip {
+  border-radius: 999px !important;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  border: 1px solid rgba(37, 99, 235, 0.18) !important;
+  background: rgba(239, 246, 255, 0.90) !important;
+  color: #1D4ED8 !important;
+}
+html.dark .tagChip {
+  background: rgba(30, 58, 138, 0.44) !important;
+  border-color: rgba(96, 165, 250, 0.30) !important;
+  color: #BFDBFE !important;
+}
+.leaderCard .metaCode {
+  font-family: "JetBrains Mono", monospace !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+  background: rgba(37, 99, 235, 0.10) !important;
+  color: #1D4ED8 !important;
+  border: 1px solid rgba(37, 99, 235, 0.18) !important;
+}
+html.dark .leaderCard .metaCode {
+  background: rgba(59, 130, 246, 0.22) !important;
+  color: #BFDBFE !important;
+  border-color: rgba(96, 165, 250, 0.30) !important;
+}
+.apkIntelNums > div {
+  border-radius: 12px !important;
+  border: 1px solid rgba(37, 99, 235, 0.12) !important;
+  background: rgba(244, 248, 255, 0.80) !important;
+  padding: 7px 6px !important;
+}
+html.dark .apkIntelNums > div {
+  background: rgba(15, 23, 42, 0.72) !important;
+  border-color: rgba(148, 163, 184, 0.18) !important;
+}
+.heroMatchTicket {
+  border: 1px solid rgba(253, 230, 138, 0.28) !important;
+  box-shadow: 0 12px 28px -16px rgba(0, 0, 0, 0.55) !important;
+}
+.apkToast {
+  border-radius: 999px !important;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif !important;
+  font-weight: 700 !important;
+  border: 1px solid rgba(96, 165, 250, 0.36) !important;
+  box-shadow: 0 14px 34px -10px rgba(15, 23, 42, 0.52) !important;
+}
+.appFooter {
+  border-radius: 20px 20px 0 0 !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+.appFooter::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 0; left: 0; right: 0;
+  height: 2.5px !important;
+  background: linear-gradient(90deg, #2563EB, #7C3AED, #0D9488, #D97706) !important;
+}
+.appFooter .footerNav button,
+.appFooterLinks button {
+  border-radius: 999px !important;
+  border: 1px solid rgba(37, 99, 235, 0.16) !important;
+  background: rgba(244, 248, 255, 0.88) !important;
+  font-weight: 700 !important;
+  font-size: 11px !important;
+  padding: 5px 11px !important;
+}
+html.dark .appFooter .footerNav button,
+html.dark .appFooterLinks button {
+  background: rgba(30, 41, 59, 0.84) !important;
+  border-color: rgba(148, 163, 184, 0.22) !important;
+  color: #E2E8F0 !important;
+}
+
+/* =====================================================================
+   RDM APK v70.0.20 — BALANCED 10px SIDE MARGINS & SLIMMER 30px BUTTONS
+   Matches Website rhythm with clean left/right gutters and sleek pills.
+   ===================================================================== */
+.tabContent {
+  padding-left: 10px !important;
+  padding-right: 10px !important;
+}
+.topBar {
+  padding-left: 10px !important;
+  padding-right: 10px !important;
+}
+body .apkCardBottomAction > button,
+body .apkCardBottomAction > a,
+body.rdmApkSubtleBtns .apkCardBottomAction > button,
+.appShell .apkCardBottomAction > button,
+body .sectionHeader > button,
+body .sectionHeader > a,
+body .apkPageBannerAction > button,
+body .apkPageBannerAction > a,
+body.rdmApkSubtleBtns .apkPageBannerAction > button,
+.heroPrimaryBtn,
+.heroSecondaryBtn,
+.heroGhostBtn,
+.homeHighlightsGrid button.btnSm,
+.homeHighlightsGrid a.btnSm {
+  min-height: 30px !important;
+  height: 30px !important;
+  padding: 0 13px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  border-radius: 999px !important;
+}
+body .apkCardBottomAction {
+  margin-top: 10px !important;
+}
+.apkEraRow .apkEraCard span.num {
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+}
+
+/* =====================================================================
+   RDM APK v70.0.22 — SEPARATED COLOR-CODED ADMIN CARDS, UNIFORM FILLED
+   BUTTON SYSTEM & FULL DECORATION FOR CALCULATOR / CHANNELS / XI
+   ===================================================================== */
+.apkAdminSplitGrid {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 10px !important;
+  margin: 10px 0 !important;
+}
+.apkAdminCatCard {
+  --am-a: #2563EB;
+  --am-b: #4F46E5;
+  --am-bg: #EEF2FF;
+  --am-ink: #1E3A8A;
+  --am-soft: #DBEAFE;
+  position: relative !important;
+  overflow: hidden !important;
+  border: 1px solid color-mix(in srgb, var(--am-a) 22%, transparent) !important;
+  background: linear-gradient(165deg, #FFFFFF 0%, color-mix(in srgb, var(--am-bg) 72%, #FFFFFF) 100%) !important;
+}
+.apkAdminCatCard::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 0; left: 0; right: 0;
+  height: 3.5px !important;
+  background: linear-gradient(90deg, var(--am-a), var(--am-b)) !important;
+}
+.apkAdminCatCard[data-admin-tone="indigo"] { --am-a: #4F46E5; --am-b: #6366F1; --am-bg: #E0E7FF; --am-ink: #312E81; --am-soft: #C7D2FE; }
+.apkAdminCatCard[data-admin-tone="violet"] { --am-a: #7C3AED; --am-b: #9333EA; --am-bg: #EDE9FE; --am-ink: #4C1D95; --am-soft: #DDD6FE; }
+.apkAdminCatCard[data-admin-tone="rose"]   { --am-a: #E11D48; --am-b: #F43F5E; --am-bg: #FFE4E6; --am-ink: #881337; --am-soft: #FECDD3; }
+.apkAdminCatHead { margin-bottom: 10px !important; }
+.apkAdminCatHead .sectionKicker {
+  background: var(--am-bg) !important;
+  color: var(--am-ink) !important;
+  border: 1px solid color-mix(in srgb, var(--am-a) 22%, transparent) !important;
+}
+.apkAdminCatCard .adminActionGrid button {
+  min-height: 32px !important;
+  height: 32px !important;
+  border-radius: 999px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  border: 0 !important;
+  background: linear-gradient(135deg, var(--am-a) 0%, var(--am-b) 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 5px 12px -6px color-mix(in srgb, var(--am-a) 60%, transparent) !important;
+}
+.apkAdminCatCard .adminActionGrid button.is-soft {
+  background: linear-gradient(135deg, var(--am-soft) 0%, var(--am-bg) 100%) !important;
+  color: var(--am-ink) !important;
+  border: 1px solid color-mix(in srgb, var(--am-a) 26%, transparent) !important;
+  box-shadow: none !important;
+}
+/* Uniform filled pill buttons on APK Home cards */
+body .apkCardBottomAction > button,
+body .apkCardBottomAction > a,
+body.rdmApkSubtleBtns .apkCardBottomAction > button {
+  background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  box-shadow: 0 6px 16px -6px rgba(37, 99, 235, 0.42) !important;
+}
+body .surfaceCard.is-gold .apkCardBottomAction > button,
+body .apkTrophyCabinet .apkCardBottomAction > button {
+  background: linear-gradient(135deg, #D97706 0%, #B45309 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 16px -6px rgba(217, 119, 6, 0.44) !important;
+}
+/* Decorated APK D/L Calculator & tool cards */
+.rdmAppleStatGrid > div {
+  border-radius: 14px !important;
+  background: #EFF6FF !important;
+  border: 1px solid rgba(37, 99, 235, 0.18) !important;
+}
+.rdmAppleStatGrid > div:nth-child(2) { background: #FEF3C7 !important; border-color: rgba(217, 119, 6, 0.22) !important; }
+.rdmAppleStatGrid > div:nth-child(3) { background: #ECFDF5 !important; border-color: rgba(16, 185, 129, 0.22) !important; }
+.rdmAppleStatGrid > div:nth-child(4) { background: #FFE4E6 !important; border-color: rgba(225, 29, 72, 0.22) !important; }
+.rdmAppleStatGrid > div:nth-child(1) strong { color: #1D4ED8 !important; }
+.rdmAppleStatGrid > div:nth-child(2) strong { color: #B45309 !important; }
+.rdmAppleStatGrid > div:nth-child(3) strong { color: #047857 !important; }
+.rdmAppleStatGrid > div:nth-child(4) strong { color: #BE123C !important; }
+.rdmAppleFootNote {
+  background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  font-weight: 700 !important;
+}
+.rdmAppleFootNote b { color: #FDE68A !important; }
+
+/* APK v70.0.25 — Full-wide odd buttons, 5th KPI span & separated color-coded cards */
+.apkAdminCatCard .adminActionGrid > :last-child:nth-child(odd),
+.apkAdminCatCard .adminActionGrid > :only-child,
+#admin .adminActionGrid > :last-child:nth-child(odd) {
+  grid-column: 1 / -1 !important;
+}
+#matchSummary.matchSummaryStrip > .matchSummaryItem:nth-child(5):last-child,
+#matchSummary.matchSummaryStrip > .matchSummaryItem:nth-child(5) {
+  grid-column: 1 / -1 !important;
+}
+.rdmSuiteSeparateStack {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  margin-top: 12px !important;
+}
+.rdmSeparateCard {
+  --rs-a: #2563EB;
+  --rs-b: #4F46E5;
+  --rs-bg: #EEF2FF;
+  --rs-ink: #1E3A8A;
+  position: relative !important;
+  overflow: hidden !important;
+  padding: 15px 14px !important;
+  border-radius: 18px !important;
+  border: 1px solid color-mix(in srgb, var(--rs-a) 22%, transparent) !important;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.96) 0%, color-mix(in srgb, var(--rs-bg) 68%, #FFFFFF) 100%) !important;
+  box-shadow: 0 12px 26px -18px color-mix(in srgb, var(--rs-a) 36%, transparent) !important;
+}
+.rdmSeparateCard::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 0; left: 0; right: 0;
+  height: 3.5px !important;
+  background: linear-gradient(90deg, var(--rs-a), var(--rs-b)) !important;
+}
+.rdmSeparateCard[data-suite-tone="violet"]  { --rs-a: #7C3AED; --rs-b: #9333EA; --rs-bg: #EDE9FE; --rs-ink: #4C1D95; }
+.rdmSeparateCard[data-suite-tone="amber"]   { --rs-a: #D97706; --rs-b: #F59E0B; --rs-bg: #FEF3C7; --rs-ink: #92400E; }
+.rdmSeparateCard[data-suite-tone="emerald"] { --rs-a: #059669; --rs-b: #10B981; --rs-bg: #D1FAE5; --rs-ink: #065F46; }
+.rdmSeparateCard[data-suite-tone="teal"]    { --rs-a: #0D9488; --rs-b: #14B8A6; --rs-bg: #CCFBF1; --rs-ink: #115E59; }
+.rdmSeparateCard[data-suite-tone="indigo"]  { --rs-a: #4F46E5; --rs-b: #6366F1; --rs-bg: #E0E7FF; --rs-ink: #312E81; }
+html.dark .rdmSeparateCard {
+  background: linear-gradient(165deg, rgba(15, 23, 42, 0.94) 0%, rgba(30, 41, 59, 0.88) 100%) !important;
+}
+.rdmSeparateCard .sectionKicker {
+  background: var(--rs-bg) !important;
+  color: var(--rs-ink) !important;
+  border: 1px solid color-mix(in srgb, var(--rs-a) 22%, transparent) !important;
+}
+.rdmSeparateCard .sectionTitle.is-sub {
+  margin: 6px 0 4px !important;
+}
+.rdmSeparateCard .rdmSuiteDesc {
+  font-size: 12px !important;
+  color: var(--ink-muted) !important;
+  margin: 0 0 10px !important;
+}
+/* =====================================================================
+   RDM APK v70.0.29 — 4 CLEAN DECORATED THEMES & GROUPED DRAWER POLISH
+   2 Crisp Light (Daylight Sapphire, Heritage Emerald)
+   2 Rich Dark   (Midnight Slate, Crimson Pitch)
+   ===================================================================== */
+
+/* 1. Daylight Sapphire (Light Default) */
+html[data-theme="royal"] {
+  color-scheme: light !important;
+  --bg-canvas: #F4F7FC !important;
+  --bg-surface: #FFFFFF !important;
+  --bg-subtle: #EDF2FA !important;
+  --bg-nav: rgba(244, 247, 252, 0.90) !important;
+  --border-hairline: rgba(15, 23, 42, 0.08) !important;
+  --border-strong: rgba(37, 99, 235, 0.20) !important;
+  --ink-primary: #0F172A !important;
+  --ink-secondary: #334155 !important;
+  --ink-muted: #64748B !important;
+  --brand-blue: #2563EB !important;
+  --brand-blue-dark: #1D4ED8 !important;
+  --brand-text: #1D4ED8 !important;
+  --brand-brass: #B45309 !important;
+  --brand-soft: rgba(37, 99, 235, 0.09) !important;
+  --brand-shadow: rgba(37, 99, 235, 0.24) !important;
+  --cta-grad: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%) !important;
+  --footer-bg: #EDF2FA !important;
+}
+html[data-theme="royal"] body {
+  background-color: #F4F7FC !important;
+  background-image:
+    radial-gradient(520px 300px at 0% 0%, rgba(37, 99, 235, 0.10) 0%, transparent 62%),
+    radial-gradient(480px 260px at 100% 6%, rgba(14, 165, 233, 0.08) 0%, transparent 60%) !important;
+}
+
+/* 2. Heritage Emerald (Light Trophy Edition) */
+html[data-theme="emerald"] {
+  color-scheme: light !important;
+  --bg-canvas: #F6FAF7 !important;
+  --bg-surface: #FFFFFF !important;
+  --bg-subtle: #EAF3EE !important;
+  --bg-nav: rgba(246, 250, 247, 0.90) !important;
+  --border-hairline: rgba(6, 44, 30, 0.08) !important;
+  --border-strong: rgba(4, 120, 87, 0.20) !important;
+  --ink-primary: #0B1F17 !important;
+  --ink-secondary: #244034 !important;
+  --ink-muted: #4E6B5D !important;
+  --brand-blue: #047857 !important;
+  --brand-blue-dark: #065F46 !important;
+  --brand-text: #047857 !important;
+  --brand-brass: #B45309 !important;
+  --brand-soft: rgba(4, 120, 87, 0.10) !important;
+  --brand-shadow: rgba(4, 120, 87, 0.24) !important;
+  --cta-grad: linear-gradient(135deg, #047857 0%, #0D9488 100%) !important;
+  --footer-bg: #EAF3EE !important;
+  --hero-card-bg: radial-gradient(120% 90% at 92% 10%, rgba(16, 185, 129, 0.30), transparent 56%), linear-gradient(142deg, #062117 0%, #093525 56%, #047857 100%) !important;
+  --hero-photo-scrim: linear-gradient(135deg, rgba(6, 33, 23, 0.90) 0%, rgba(9, 53, 37, 0.80) 55%, rgba(4, 120, 87, 0.84) 100%) !important;
+}
+html[data-theme="emerald"] body,
+html[data-theme="emerald"] .appShell,
+html[data-theme="emerald"] .sheetCard {
+  --brand-blue: #047857 !important;
+  --brand-blue-dark: #065F46 !important;
+  --brand-text: #047857 !important;
+  --brand-soft: rgba(4, 120, 87, 0.10) !important;
+  --cta-grad: linear-gradient(135deg, #047857 0%, #0D9488 100%) !important;
+}
+html[data-theme="emerald"] body {
+  background-color: #F6FAF7 !important;
+  background-image:
+    radial-gradient(540px 300px at 0% 0%, rgba(4, 120, 87, 0.11) 0%, transparent 62%),
+    radial-gradient(460px 260px at 100% 6%, rgba(180, 83, 9, 0.08) 0%, transparent 60%) !important;
+}
+html[data-theme="emerald"] .drawerNavIcon {
+  background: #E6F4EE !important;
+  color: #047857 !important;
+}
+html[data-theme="emerald"] .heroBannerCard,
+html[data-theme="emerald"] .drawerHeader {
+  background: linear-gradient(138deg, #062117 0%, #065F46 56%, #0D9488 100%) !important;
+}
+html[data-theme="emerald"] .heroBannerCard .heroPrimaryBtn {
+  color: #047857 !important;
+}
+html[data-theme="emerald"] .bottomNav {
+  background: rgba(246, 250, 247, 0.94) !important;
+  border-color: rgba(4, 120, 87, 0.16) !important;
+}
+html[data-theme="emerald"] .navTabBtn.active,
+html[data-theme="emerald"] .navTabBtn.active[data-public-tab],
+html[data-theme="emerald"] .bottomNavBtn.is-active,
+html[data-theme="emerald"] .drawerFooter button,
+html[data-theme="emerald"] .drawerFooter .btnPrimary {
+  background: linear-gradient(135deg, #047857 0%, #0D9488 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 8px 18px -6px rgba(4, 120, 87, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.38) !important;
+}
+html[data-theme="emerald"] .navTabBtn:not(.active) {
+  color: #365246 !important;
+}
+
+/* 3. Midnight Slate (Dark Floodlight Edition) */
+html[data-theme="midnight"] {
+  color-scheme: dark !important;
+  --bg-canvas: #080D19 !important;
+  --bg-surface: #111A2E !important;
+  --bg-subtle: #18233C !important;
+  --bg-nav: rgba(8, 13, 25, 0.90) !important;
+  --border-hairline: rgba(148, 163, 184, 0.14) !important;
+  --border-strong: rgba(96, 165, 250, 0.28) !important;
+  --ink-primary: #F8FAFC !important;
+  --ink-secondary: #CBD5E1 !important;
+  --ink-muted: #94A3B8 !important;
+  --brand-blue: #3B82F6 !important;
+  --brand-blue-dark: #2563EB !important;
+  --brand-text: #60A5FA !important;
+  --brand-brass: #FBBF24 !important;
+  --brand-soft: rgba(96, 165, 250, 0.15) !important;
+  --brand-shadow: rgba(59, 130, 246, 0.34) !important;
+  --cta-grad: linear-gradient(135deg, #2563EB 0%, #3B82F6 100%) !important;
+  --footer-bg: #070B16 !important;
+  --success-text: #34D399 !important;
+  --danger-text: #FCA5A5 !important;
+  --danger-bg: rgba(239, 68, 68, 0.18) !important;
+  --danger-border: rgba(248, 113, 113, 0.34) !important;
+  --hero-card-bg: radial-gradient(120% 90% at 92% 10%, rgba(96, 165, 250, 0.30), transparent 56%), linear-gradient(142deg, #070C17 0%, #0F1A30 56%, #1E3A8A 100%) !important;
+  --hero-photo-scrim: linear-gradient(135deg, rgba(7, 12, 23, 0.90) 0%, rgba(15, 26, 48, 0.80) 55%, rgba(30, 58, 138, 0.80) 100%) !important;
+}
+html[data-theme="midnight"] body {
+  background-color: #080D19 !important;
+  background-image:
+    radial-gradient(560px 300px at 0% 0%, rgba(59, 130, 246, 0.16) 0%, transparent 62%),
+    radial-gradient(480px 260px at 100% 6%, rgba(14, 165, 233, 0.10) 0%, transparent 60%) !important;
+}
+html[data-theme="midnight"] .drawerNavIcon {
+  background: rgba(96, 165, 250, 0.16) !important;
+  color: #60A5FA !important;
+}
+html[data-theme="midnight"] .drawerNavBtn {
+  color: var(--ink-primary) !important;
+}
+
+/* 4. Crimson Pitch (TRUE DARK Team Jersey Edition) */
+html[data-theme="crimson"] {
+  color-scheme: dark !important;
+  --bg-canvas: #0F0A0E !important;
+  --bg-surface: #1B1218 !important;
+  --bg-subtle: #261922 !important;
+  --bg-nav: rgba(15, 10, 14, 0.90) !important;
+  --bg-hero-start: #0C070B !important;
+  --bg-hero-end: #5B1028 !important;
+  --hero-card-bg: radial-gradient(120% 90% at 92% 10%, rgba(244, 63, 94, 0.32), transparent 56%), linear-gradient(142deg, #0F0A0E 0%, #240F1A 56%, #881337 100%) !important;
+  --hero-photo-scrim: linear-gradient(135deg, rgba(15, 10, 14, 0.92) 0%, rgba(36, 15, 26, 0.80) 55%, rgba(136, 19, 55, 0.78) 100%) !important;
+  --border-hairline: rgba(255, 255, 255, 0.10) !important;
+  --border-strong: rgba(244, 63, 94, 0.30) !important;
+  --ink-primary: #F8FAFC !important;
+  --ink-secondary: #E2D7DF !important;
+  --ink-muted: #B09AA8 !important;
+  --brand-blue: #F43F5E !important;
+  --brand-blue-dark: #E11D48 !important;
+  --brand-text: #FB7185 !important;
+  --brand-brass: #F59E0B !important;
+  --brand-soft: rgba(244, 63, 94, 0.16) !important;
+  --brand-shadow: rgba(244, 63, 94, 0.36) !important;
+  --btn-primary-ink: #FFFFFF !important;
+  --cta-grad: linear-gradient(135deg, #E11D48 0%, #F43F5E 100%) !important;
+  --footer-bg: #0C070B !important;
+  --success-text: #34D399 !important;
+  --danger-text: #FCA5A5 !important;
+  --danger-bg: rgba(239, 68, 68, 0.18) !important;
+  --danger-border: rgba(248, 113, 113, 0.36) !important;
+  --scrim-overlay: linear-gradient(180deg, rgba(15, 10, 14, 0.82) 0%, rgba(15, 10, 14, 0.94) 52%, #0F0A0E 100%) !important;
+  --brass-soft: rgba(245, 158, 11, 0.16) !important;
+  --win-soft: rgba(52, 211, 153, 0.15) !important;
+}
+html[data-theme="crimson"] body,
+html[data-theme="crimson"] .appShell,
+html[data-theme="crimson"] .sheetCard {
+  --brand-blue: #F43F5E !important;
+  --brand-blue-dark: #E11D48 !important;
+  --brand-text: #FB7185 !important;
+  --brand-soft: rgba(244, 63, 94, 0.16) !important;
+  --cta-grad: linear-gradient(135deg, #E11D48 0%, #F43F5E 100%) !important;
+}
+html[data-theme="crimson"] body {
+  background-color: #0F0A0E !important;
+  background-image:
+    radial-gradient(560px 300px at 0% 0%, rgba(244, 63, 94, 0.15) 0%, transparent 62%),
+    radial-gradient(480px 260px at 100% 6%, rgba(245, 158, 11, 0.10) 0%, transparent 60%) !important;
+  color: #F8FAFC !important;
+}
+html[data-theme="crimson"] .surfaceCard,
+html[data-theme="crimson"] .listRowItem,
+html[data-theme="crimson"] .drawerPanel,
+html[data-theme="crimson"] .sheetCard,
+html[data-theme="crimson"] .rdmSeparateCard {
+  background: var(--bg-surface) !important;
+  border-color: var(--border-hairline) !important;
+  color: var(--ink-primary) !important;
+}
+html[data-theme="crimson"] .topBar,
+html[data-theme="crimson"] .bottomNav {
+  background: var(--bg-nav) !important;
+  border-color: var(--border-hairline) !important;
+  color: var(--ink-primary) !important;
+}
+html[data-theme="crimson"] .heroBannerCard,
+html[data-theme="crimson"] .drawerHeader {
+  background: linear-gradient(138deg, #160A12 0%, #4C0D26 56%, #BE123C 100%) !important;
+}
+html[data-theme="crimson"] .heroBannerCard .heroPrimaryBtn {
+  color: #BE123C !important;
+}
+html[data-theme="crimson"] .navTabBtn.active,
+html[data-theme="crimson"] .navTabBtn.active[data-public-tab],
+html[data-theme="crimson"] .bottomNavBtn.is-active,
+html[data-theme="crimson"] .drawerFooter button,
+html[data-theme="crimson"] .drawerFooter .btnPrimary {
+  background: linear-gradient(135deg, #E11D48 0%, #F43F5E 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 8px 18px -6px rgba(244, 63, 94, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.34) !important;
+}
+html[data-theme="crimson"] .navTabBtn:not(.active),
+html[data-theme="crimson"] .bottomNavBtn:not(.is-active) {
+  color: #CBD5E1 !important;
+}
+html[data-theme="crimson"] .drawerNavIcon {
+  background: rgba(244, 63, 94, 0.16) !important;
+  color: #FB7185 !important;
+}
+html[data-theme="crimson"] .drawerNavBtn {
+  color: var(--ink-primary) !important;
+}
+html[data-theme="crimson"] .themeChoiceRow:not(.active) {
+  background: #261922 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+html[data-theme="crimson"] .tagChip {
+  background: rgba(244, 63, 94, 0.16) !important;
+  color: #FB7185 !important;
+  border-color: rgba(244, 63, 94, 0.28) !important;
+}
+html.dark .rdmSeparateCard {
+  background: linear-gradient(165deg, var(--bg-surface) 0%, var(--bg-subtle) 100%) !important;
+  border-color: var(--border-hairline) !important;
+}
+html.dark .rdmSeparateCard .sectionKicker {
+  background: var(--brand-soft) !important;
+  color: var(--brand-text) !important;
+  border-color: var(--border-strong) !important;
+}
+
+/* 5. Grouped Drawer Section Dividers */
+.drawerGroup {
+  margin-top: 8px !important;
+  padding-top: 8px !important;
+  border-top: 1px solid var(--border-hairline) !important;
+}
+.drawerGroup:first-child {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  border-top: 0 !important;
+}
+.drawerGroupLabel {
+  color: var(--ink-muted) !important;
+  letter-spacing: 0.10em !important;
+  padding: 2px 9px 6px !important;
+}
+
+/* 6. Refined Theme Picker Sheet Rows */
+.themeChoiceRow {
+  border: 1.5px solid var(--border-hairline) !important;
+  border-radius: 16px !important;
+  padding: 13px 14px !important;
+  background: var(--bg-surface) !important;
+}
+.themeChoiceRow.active {
+  border-color: var(--brand-blue) !important;
+  background: var(--brand-soft) !important;
+  box-shadow: 0 0 0 1px var(--brand-blue) !important;
+}
+html[data-theme="emerald"] .themeChoiceRow.active {
+  border-color: #047857 !important;
+  background: rgba(4, 120, 87, 0.10) !important;
+  box-shadow: 0 0 0 1px #047857 !important;
+}
+html[data-theme="crimson"] .themeChoiceRow.active {
+  border-color: #F43F5E !important;
+  background: rgba(244, 63, 94, 0.16) !important;
+  box-shadow: 0 0 0 1px #F43F5E !important;
+}
+.themeSwatchGroup span {
+  width: 22px !important;
+  height: 22px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.65) !important;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.16) !important;
+}
+.themeChoiceCheck {
+  font-size: 0.72rem !important;
+  font-weight: 800 !important;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+  flex-shrink: 0 !important;
+  color: var(--brand-text) !important;
+}
+.themeChoiceRow.active .themeChoiceCheck {
+  background: var(--brand-blue) !important;
+  color: #FFFFFF !important;
+}
+html[data-theme="emerald"] .themeChoiceRow.active .themeChoiceCheck {
+  background: #047857 !important;
+  color: #FFFFFF !important;
+}
+html[data-theme="crimson"] .themeChoiceRow.active .themeChoiceCheck {
+  background: #F43F5E !important;
+  color: #FFFFFF !important;
+}

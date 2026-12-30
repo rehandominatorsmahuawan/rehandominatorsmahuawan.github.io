@@ -89,7 +89,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=70.0.18">
+  <link rel="stylesheet" href="style.css?v=70.0.29">
   <script>(function(){try{if(window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true)document.documentElement.classList.add('rdm-standalone');}catch(e){}})();</script>
 
   <meta property="og:type" content="website">
@@ -155,7 +155,7 @@
     ]
   }
   </script>
-  <script>(function(){try{var m=localStorage.getItem('rdm-theme')||'light';var DARK=/^(dark|floodlight|obsidian|midnight|turf-night|amethyst|ember|arctic-dark|graphite)$/;var OK=/^(auto|light|dark|floodlight|crimson|royal|emerald|saffron|gold|violet|teal|rose|indigo|jade|amber|cyan|obsidian|midnight|turf-night|amethyst|ember|arctic-dark|graphite)$/;if(!OK.test(m))m='light';var d=m==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):m;var isDark=DARK.test(d);document.documentElement.dataset.rdmThemeMode=m;document.documentElement.dataset.rdmTheme=d;document.documentElement.dataset.rdmScheme=isDark?'dark':'light';document.documentElement.classList.toggle('dark',isDark);}catch(e){document.documentElement.dataset.rdmThemeMode='light';document.documentElement.dataset.rdmTheme='light';document.documentElement.dataset.rdmScheme='light';document.documentElement.classList.remove('dark');}})();</script>
+  <script>(function(){try{var raw=(localStorage.getItem('rdm-theme')||'light').trim().toLowerCase();var DARK=/^(dark|floodlight|obsidian|midnight|turf-night|amethyst|ember|arctic-dark|graphite|crimson-night)$/;var m=raw;if(raw==='auto')m='auto';else if(raw==='emerald'||raw==='gold'||raw==='jade')m='emerald';else if(raw==='crimson'||raw==='crimson-night'||raw==='rose'||raw==='ember')m='crimson';else if(DARK.test(raw))m='dark';else m='light';var d=m==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):m;var isDark=(d==='dark'||d==='crimson');document.documentElement.dataset.rdmThemeMode=m;document.documentElement.dataset.rdmTheme=d;document.documentElement.dataset.rdmScheme=isDark?'dark':'light';document.documentElement.classList.toggle('dark',isDark);}catch(e){document.documentElement.dataset.rdmThemeMode='light';document.documentElement.dataset.rdmTheme='light';document.documentElement.dataset.rdmScheme='light';document.documentElement.classList.remove('dark');}})();</script>
 </head>
 <body>
   <header class="top">
@@ -188,8 +188,25 @@
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
         <div class="navMoreMenu" id="navMoreMenu" hidden>
-          <button data-page="tournaments">Tournaments</button>
+          <div class="navGroupHead" role="presentation">Matchday</div>
           <button data-page="lineup">Playing XI</button>
+          <button data-page="availability">Player Availability</button>
+          <button data-page="commentary">Live Commentary</button>
+          <button data-page="calendar">Match Calendar</button>
+          <button data-page="posters">Poster Studio</button>
+          <div class="navGroupHead" role="presentation">Stats &amp; Records</div>
+          <button data-page="leaderboards">Leaderboards</button>
+          <button data-page="points">Points Table</button>
+          <button data-page="bestmatch">Best Match</button>
+          <button data-page="mvp">All-Time MVP</button>
+          <button data-page="compare">Player Compare</button>
+          <button data-page="playerrecords">Player Records</button>
+          <button data-page="teamrecords">Team Records</button>
+          <button data-page="partnerships">Partnerships</button>
+          <button data-page="breakdown">Ground &amp; Opponent</button>
+          <div class="navGroupHead" role="presentation">Competitions &amp; Team</div>
+          <button data-page="tournaments">Tournaments</button>
+          <button data-page="h2h">Head-to-Head</button>
           <button data-page="honours">Honours</button>
           <button data-page="news">News</button>
           <button data-page="updates">Updates</button>
@@ -550,7 +567,7 @@
         </div>
       </div>
       <div id="matchSummary" class="matchSummaryStrip" aria-label="Match statistics summary"></div>
-      <div id="bestMatchSpotlight" aria-label="Best match spotlight"></div>
+      <div id="bestMatchSpotlight" aria-label="Best match spotlight" hidden></div>
       <div id="matchStatusFilters" class="matchFilterBar" role="tablist" aria-label="Filter matches by status"></div>
       <div id="matchList" class="list"></div>
       <div id="matchFilterEmpty" class="empty" hidden>
@@ -566,57 +583,100 @@
       <div class="sectionHead">
         <div>
           <span>03. Team Almanac</span>
-          <h2>Records &amp; Leaderboard</h2>
+          <h2>Season &amp; Career Leaderboard</h2>
         </div>
       </div>
-      <p class="v62Help">Player records and career rankings calculate dynamically from official match statistics. Team milestones and partnership stands are curated separately.</p>
+      <p class="v62Help">Career rankings and season totals for every squad member. Open individual record pages from the Menu.</p>
       <div class="recordsControls">
-        <div id="recordTypeFilters" class="recordTypeFilters"></div>
         <div id="seasonFilters" class="seasonFilters" role="group" aria-label="Filter records by season"></div>
       </div>
-      <div id="bestPerformanceSection" class="recordTypeSection">
-        <div id="bestMatchRecordShowcase"></div>
-        <div id="bestPlayerMvpShowcase"></div>
-      </div>
-      <div id="comparePlayersSection" class="recordTypeSection"></div>
       <div id="leaderboardSection" class="recordTypeSection">
-        <div class="sectionHead subHead leaderboardHead">
-          <div>
-            <span>Leaderboard</span>
-            <h2>Season &amp; Career Leaders</h2>
-          </div>
-        </div>
         <div id="leaderboard" class="list leaderboardSection"></div>
         <div id="squadLeaderboardTableWrap" class="squadLeaderboardSection"></div>
       </div>
-      <div id="playerRecordSection" class="recordTypeSection">
-        <div class="sectionHead subHead">
-          <div>
-            <span>Individual Benchmarks</span>
-            <h2>Player Records</h2>
-          </div>
+    </section>
+
+    <section class="page" id="bestmatch">
+      <div class="sectionHead">
+        <div>
+          <span>Standout Contest</span>
+          <h2>Best Match</h2>
         </div>
+      </div>
+      <div id="bestMatchSection" class="recordTypeSection">
+        <div id="bestMatchRecordShowcase"></div>
+      </div>
+    </section>
+
+    <section class="page" id="mvp">
+      <div class="sectionHead">
+        <div>
+          <span>Impact Leader</span>
+          <h2>All-Time MVP</h2>
+        </div>
+      </div>
+      <div id="bestMvpSection" class="recordTypeSection">
+        <div id="bestPlayerMvpShowcase"></div>
+      </div>
+    </section>
+
+    <section class="page" id="compare">
+      <div class="sectionHead">
+        <div>
+          <span>Side-by-Side</span>
+          <h2>Player Compare</h2>
+        </div>
+      </div>
+      <div id="comparePlayersSection" class="recordTypeSection"></div>
+    </section>
+
+    <section class="page" id="playerrecords">
+      <div class="sectionHead">
+        <div>
+          <span>Individual Benchmarks</span>
+          <h2>Player Records</h2>
+        </div>
+      </div>
+      <div id="playerRecordSection" class="recordTypeSection">
         <div id="playerRecordList" class="list"></div>
       </div>
-      <div id="teamRecordSection" class="recordTypeSection">
-        <div class="sectionHead subHead">
-          <div>
-            <span>Team Milestones</span>
-            <h2>Team Records</h2>
-          </div>
-          <button class="primary adminOnly" onclick="v63AddTeamRecord()">+ Add Team Record</button>
+    </section>
+
+    <section class="page" id="teamrecords">
+      <div class="sectionHead">
+        <div>
+          <span>Team Milestones</span>
+          <h2>Team Records</h2>
         </div>
+        <button class="primary adminOnly" onclick="v63AddTeamRecord()">+ Add Team Record</button>
+      </div>
+      <div id="teamRecordSection" class="recordTypeSection">
         <div id="teamRecordList" class="list"></div>
       </div>
-      <div id="partnershipRecordSection" class="recordTypeSection">
-        <div class="sectionHead subHead">
-          <div>
-            <span>Batting Stands</span>
-            <h2>Partnership Records</h2>
-          </div>
-          <button class="primary adminOnly" onclick="v63AddPartnershipRecord()">+ Add Partnership</button>
+    </section>
+
+    <section class="page" id="partnerships">
+      <div class="sectionHead">
+        <div>
+          <span>Batting Stands</span>
+          <h2>Partnership Records</h2>
         </div>
+        <button class="primary adminOnly" onclick="v63AddPartnershipRecord()">+ Add Partnership</button>
+      </div>
+      <div id="partnershipRecordSection" class="recordTypeSection">
         <div id="partnershipRecordList" class="list"></div>
+      </div>
+    </section>
+
+    <section class="page" id="breakdown">
+      <div class="sectionHead">
+        <div>
+          <span>Form Breakdown</span>
+          <h2>Ground &amp; Opponent Stats</h2>
+        </div>
+      </div>
+      <div id="breakdownSection" class="recordTypeSection">
+        <div id="matchBreakdownShowcase"></div>
       </div>
     </section>
 
@@ -624,32 +684,89 @@
       <div class="sectionHead">
         <div>
           <span>04. Competitions</span>
-          <h2>Tournaments &amp; Opponents</h2>
+          <h2>Tournaments</h2>
         </div>
         <button id="addTournament" class="primary adminOnly">+ Add Tournament</button>
       </div>
-      <p class="v62Help">Follow season campaigns, tournament venues, fixtures, final standings, and head-to-head rivalry records.</p>
+      <p class="v62Help">Follow season campaigns, tournament venues, fixtures, and final standings.</p>
       <div id="tournamentList" class="list"></div>
-      <div class="sectionHead subHead">
+    </section>
+
+    <section class="page" id="h2h">
+      <div class="sectionHead">
         <div>
-          <span>Head to Head</span>
-          <h2>Opponent Teams</h2>
+          <span>Rivalries</span>
+          <h2>Head-to-Head &amp; Opponents</h2>
         </div>
         <button id="addOpponent" class="primary adminOnly">+ Add Opponent</button>
       </div>
+      <p class="v62Help">Historical win/loss records and rivalries against every opponent team.</p>
       <div id="opponentList" class="list"></div>
+    </section>
+
+    <section class="page" id="commentary">
+      <div class="sectionHead">
+        <div>
+          <span>Live Match Feed</span>
+          <h2>Ball-by-Ball Commentary</h2>
+        </div>
+      </div>
+      <div id="rdmCommentaryHost"></div>
+    </section>
+
+    <section class="page" id="calendar">
+      <div class="sectionHead">
+        <div>
+          <span>Schedule</span>
+          <h2>Match Calendar</h2>
+        </div>
+      </div>
+      <div id="rdmCalendarHost"></div>
+    </section>
+
+    <section class="page" id="posters">
+      <div class="sectionHead">
+        <div>
+          <span>Share Graphics</span>
+          <h2>MOTM &amp; Champion Posters</h2>
+        </div>
+      </div>
+      <div id="rdmPostersHost"></div>
+    </section>
+
+    <section class="page" id="leaderboards">
+      <div class="sectionHead">
+        <div>
+          <span>Season Caps</span>
+          <h2>Season Leaderboards</h2>
+        </div>
+      </div>
+      <div id="rdmLeaderboardsHost"></div>
+    </section>
+
+    <section class="page" id="points">
+      <div class="sectionHead">
+        <div>
+          <span>Standings</span>
+          <h2>Points Table</h2>
+        </div>
+      </div>
+      <div id="rdmPointsHost"></div>
     </section>
 
     <section class="page" id="lineup">
       <div class="sectionHead">
         <div>
           <span>05. Matchday Selection</span>
-          <h2>Playing XI &amp; Availability</h2>
+          <h2>Playing XI</h2>
         </div>
         <button id="addLineup" class="primary adminOnly">+ Publish XI</button>
       </div>
       <div id="lineupList" class="list"></div>
-      <div class="sectionHead subHead">
+    </section>
+
+    <section class="page" id="availability">
+      <div class="sectionHead">
         <div>
           <span>Squad Fitness</span>
           <h2>Player Availability</h2>
@@ -793,8 +910,10 @@
             <span id="themeToggleLabel">Theme</span>
           </button>
           <div class="themeMenu" id="themeMenu" hidden>
-            <button type="button" data-theme-mode="dark">Midnight Dark</button>
-            <button type="button" data-theme-mode="light">Daylight</button>
+            <button type="button" data-theme-mode="light">Daylight Sapphire</button>
+            <button type="button" data-theme-mode="emerald">Heritage Emerald</button>
+            <button type="button" data-theme-mode="dark">Midnight Slate</button>
+            <button type="button" data-theme-mode="crimson">Crimson Pitch</button>
             <button type="button" data-theme-mode="auto">Auto</button>
           </div>
         </div>
@@ -846,24 +965,24 @@
   </div>
 
   <div id="toast"></div>
-  <button id="backToTop" class="backToTop" aria-label="Back to top">↑</button>
+  <button id="backToTop" class="backToTop" aria-label="Back to top"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg></button>
 
   <script defer crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
   <script defer crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
   <script defer crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
   <script defer src="firebase-config.js?v=39.0.0"></script>
   <script type="module" src="firebase-modular.js?v=1.0.0"></script>
-  <script defer src="app.js?v=38.0.11"></script>
+  <script defer src="app.js?v=38.0.14"></script>
   <script defer src="firebase-login.js?v=38.0.0"></script>
   <script defer src="access-links.js?v=38.0.0"></script>
   <script defer src="qr-lite.js?v=38.0.0"></script>
-  <script defer src="firebase-backend.js?v=38.0.7"></script>
+  <script defer src="firebase-backend.js?v=38.0.8"></script>
   <script defer src="enhancements.js?v=38.0.0"></script>
   <script defer src="admin-player-manager.js?v=38.0.0"></script>
   <script defer src="admin-auth-email.js?v=38.0.0"></script>
   <script defer src="assets/d3.min.js?v=38.0.0"></script>
   <script defer src="live-score.js?v=38.0.0"></script>
-  <script defer src="v6.js?v=38.0.6"></script>
+  <script defer src="v6.js?v=38.0.11"></script>
   <script defer src="gallery-v686.js?v=38.0.4"></script>
   <script defer src="updates.js?v=38.0.0"></script>
   <script defer src="forms-v6821.js?v=38.9.5"></script>
@@ -872,10 +991,12 @@
     var control=document.getElementById('themeControl'),toggle=document.getElementById('themeToggle'),toggleLabel=document.getElementById('themeToggleLabel'),menu=document.getElementById('themeMenu');
     var mq=window.matchMedia('(prefers-color-scheme: dark)');
     var DARK=/^(dark|floodlight|obsidian|midnight|turf-night|amethyst|ember|arctic-dark|graphite)$/;
-    var labels={auto:'Auto',light:'Light',dark:'Dark'};
+    var labels={auto:'Auto',light:'Sapphire',emerald:'Emerald',dark:'Midnight',crimson:'Crimson'};
     function normalize(m){
       m=String(m||'').trim().toLowerCase();
       if(m==='auto')return 'auto';
+      if(m==='emerald'||m==='gold'||m==='jade')return 'emerald';
+      if(m==='crimson'||m==='crimson-night'||m==='rose'||m==='ember')return 'crimson';
       if(DARK.test(m))return 'dark';
       return 'light';
     }
@@ -885,14 +1006,14 @@
       m=normalize(m);
       try{localStorage.setItem('rdm-theme',m)}catch(e){}
       var d=resolved(m);
-      var isDark=d==='dark';
+      var isDark=(d==='dark'||d==='crimson');
       document.documentElement.dataset.rdmThemeMode=m;
       document.documentElement.dataset.rdmTheme=d;
       document.documentElement.dataset.rdmScheme=isDark?'dark':'light';
       document.documentElement.classList.toggle('dark',isDark);
       if(toggle){
-        if(toggleLabel)toggleLabel.textContent='Theme: '+(labels[m]||'Daylight Sapphire');
-        else toggle.textContent='Theme: '+(labels[m]||'Daylight Sapphire');
+        if(toggleLabel)toggleLabel.textContent='Theme: '+(labels[m]||'Sapphire');
+        else toggle.textContent='Theme: '+(labels[m]||'Sapphire');
         toggle.setAttribute('aria-label','Theme: '+m);
       }
       document.querySelectorAll('[data-theme-mode]').forEach(function(b){
@@ -1020,14 +1141,14 @@
     }
   })();</script>
 
-  <script defer src="rdm-v6901.js?v=39.0.0"></script>
+  <script defer src="rdm-v6901.js?v=39.0.1"></script>
   <script defer src="rdm-v6902.js?v=38.0.0"></script>
   <script defer src="rdm-global-mini.js?v=38.0.0"></script>
   <script defer src="premium-select.js?v=38.0.0"></script>
   <script defer src="rdm-pwa.js?v=38.0.0"></script>
-  <script defer src="rdm-matchday-suite.js?v=38.0.0"></script>
+  <script defer src="rdm-matchday-suite.js?v=38.0.2"></script>
   <script defer src="rdm-apple-suite.js?v=40.0.0"></script>
-  <script defer src="rdm-pro-redesign.js?v=1.8.0"></script>
-  <script defer src="rdm-desk-decor.js?v=3.6.0"></script>
+  <script defer src="rdm-pro-redesign.js?v=1.8.1"></script>
+  <script defer src="rdm-desk-decor.js?v=3.6.2"></script>
 </body>
 </html>

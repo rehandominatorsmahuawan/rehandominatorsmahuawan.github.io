@@ -576,74 +576,36 @@
     window.toast?.('Poster downloaded');
   }
 
-  function renderMatchSuite() {
-    const sec = document.getElementById('matches');
-    if (!sec) return;
-    let host = document.getElementById('rdmMatchdaySuite');
-    if (!host) {
-      host = document.createElement('section');
-      host.id = 'rdmMatchdaySuite';
-      host.className = 'rdmSuiteSection';
-      sec.appendChild(host);
-    }
-    const body =
-      SUITE_STATE.matchTab === 'commentary' ? renderCommentaryPane() :
-      SUITE_STATE.matchTab === 'poll' ? renderAvailabilityPollPane() :
-      SUITE_STATE.matchTab === 'calendar' ? renderCalendarPane() :
-      renderPostersPane();
-
+  function renderSeparateHost(hostId, tone, kicker, title, desc, content) {
+    const host = document.getElementById(hostId);
+    if (!host) return;
     host.innerHTML = `
-      <div class="rdmSuiteHead">
-        <div>
-          <span class="rdmSuiteKicker">Matchday Hub</span>
-          <h3>Live Commentary, Poll, Calendar &amp; Posters</h3>
-          <p>Real-time team updates synced straight from live match scoring and squad records.</p>
+      <div class="rdmSeparateCard" data-suite-tone="${tone}">
+        <div class="rdmSuiteHead">
+          <div>
+            <span class="rdmSuiteKicker">${kicker}</span>
+            <h3>${title}</h3>
+            <p>${desc}</p>
+          </div>
         </div>
+        <div class="rdmSeparateCardBody">${content}</div>
       </div>
-      <div class="rdmSuiteTabs" role="tablist">
-        ${[
-          ['commentary', 'Ball-by-Ball Commentary'],
-          ['poll', 'Availability Poll'],
-          ['calendar', 'Schedule Calendar'],
-          ['posters', 'MOTM & Champion Posters']
-        ].map(([k, l]) => `<button type="button" class="rdmSuiteTab ${SUITE_STATE.matchTab === k ? 'active' : ''}" data-rdm-match-tab="${k}">${l}</button>`).join('')}
-      </div>
-      <div>${body}</div>
     `;
   }
 
-  function renderRecordsSuite() {
-    const sec = document.getElementById('records');
-    if (!sec) return;
-    let host = document.getElementById('rdmRecordsSuite');
-    if (!host) {
-      host = document.createElement('section');
-      host.id = 'rdmRecordsSuite';
-      host.className = 'rdmSuiteSection';
-      sec.appendChild(host);
-    }
-    const body =
-      SUITE_STATE.recordsTab === 'leaderboards' ? renderLeaderboardsPane() :
-      SUITE_STATE.recordsTab === 'h2h' ? renderHeadToHeadPane() :
-      renderPointsTablePane();
+  function renderMatchSuite() {
+    // Clean up legacy stacked container inside #matches
+    document.getElementById('rdmMatchdaySuite')?.remove();
+    renderSeparateHost('rdmCommentaryHost', 'blue', 'Match Commentary', 'Ball-by-Ball Commentary', 'Live over-by-over updates straight from the scorer.', renderCommentaryPane());
+    renderSeparateHost('rdmCalendarHost', 'violet', 'Fixtures Calendar', 'Schedule Calendar', 'Monthly overview of scheduled fixtures and results.', renderCalendarPane());
+    renderSeparateHost('rdmPostersHost', 'amber', 'Broadcast Posters', 'MOTM & Champion Posters', 'Match awards and celebration poster studio.', renderPostersPane());
+  }
 
-    host.innerHTML = `
-      <div class="rdmSuiteHead">
-        <div>
-          <span class="rdmSuiteKicker">Season Analytics</span>
-          <h3>Leaderboards, Head-to-Head &amp; Points Table</h3>
-          <p>Live orange/purple caps, opponent rivalries, and auto-calculated standings.</p>
-        </div>
-      </div>
-      <div class="rdmSuiteTabs" role="tablist">
-        ${[
-          ['leaderboards', 'Season Leaderboards'],
-          ['h2h', 'Head-to-Head'],
-          ['points', 'Points Table']
-        ].map(([k, l]) => `<button type="button" class="rdmSuiteTab ${SUITE_STATE.recordsTab === k ? 'active' : ''}" data-rdm-rec-tab="${k}">${l}</button>`).join('')}
-      </div>
-      <div>${body}</div>
-    `;
+  function renderRecordsSuite() {
+    // Clean up legacy stacked container inside #records
+    document.getElementById('rdmRecordsSuite')?.remove();
+    renderSeparateHost('rdmLeaderboardsHost', 'amber', 'Season Caps', 'Season Leaderboards', 'Orange Cap, Purple Cap, Sixes, MOTM, Strike Rate & Economy.', renderLeaderboardsPane());
+    renderSeparateHost('rdmPointsHost', 'emerald', 'Standings', 'Points Table', 'Auto-calculated tournament & season points table.', renderPointsTablePane());
   }
 
   function renderAll() {

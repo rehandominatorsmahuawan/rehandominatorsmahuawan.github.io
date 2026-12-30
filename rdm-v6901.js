@@ -5,11 +5,20 @@
   const CLOSE_SVG = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
 
   const THEMES = [
-    { id: 'light', label: 'Daylight Sapphire', desc: 'Light Canvas · Sapphire & Indigo Accents', dark: false, swatches: ['#F3F6FC', '#FFFFFF', '#2563EB'] },
-    { id: 'dark', label: 'Midnight Multi-Hue', desc: 'Rich Midnight · Luminous Sapphire & Violet', dark: true, swatches: ['#080C15', '#101829', '#3B82F6'] }
+    { id: 'light',   label: 'Daylight Sapphire', desc: 'Light · Crisp Porcelain & Sapphire', dark: false, swatches: ['#F4F7FC', '#FFFFFF', '#2563EB'] },
+    { id: 'emerald', label: 'Heritage Emerald',  desc: 'Light · Ivory Canvas, Emerald & Gold', dark: false, swatches: ['#F6FAF7', '#FFFFFF', '#047857'] },
+    { id: 'dark',    label: 'Midnight Slate',    desc: 'Dark · Deep Navy & Floodlight Blue', dark: true,  swatches: ['#080D19', '#111A2E', '#60A5FA'] },
+    { id: 'crimson', label: 'Crimson Pitch',     desc: 'Dark · Team Obsidian, Crimson & Gold', dark: true,  swatches: ['#0F0A0E', '#1B1218', '#F43F5E'] }
   ];
   const THEME_MAP = new Map(THEMES.map(t => [t.id, t]));
   const DARK_RE = /^(dark|floodlight|obsidian|midnight|turf-night|amethyst|ember|arctic-dark|graphite)$/;
+  function normalizeThemeKey(raw) {
+    const k = String(raw || '').trim().toLowerCase();
+    if (k === 'emerald' || k === 'gold' || k === 'jade') return 'emerald';
+    if (k === 'crimson' || k === 'crimson-night' || k === 'rose' || k === 'ember') return 'crimson';
+    if (DARK_RE.test(k)) return 'dark';
+    return 'light';
+  }
 
   function escHtml(s) {
     return String(s ?? '').replace(/[&<>"']/g, c => ({
@@ -86,11 +95,11 @@
   function currentWebsiteThemeId() {
     const raw = (localStorage.getItem('rdm-theme') || document.documentElement.dataset.rdmTheme || 'light').trim().toLowerCase();
     if (raw === 'auto') return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    return DARK_RE.test(raw) ? 'dark' : 'light';
+    return normalizeThemeKey(raw);
   }
 
   window.rdmApplyTheme = function (themeId) {
-    const normalized = DARK_RE.test(String(themeId || '').toLowerCase()) ? 'dark' : 'light';
+    const normalized = normalizeThemeKey(themeId);
     const info = THEME_MAP.get(normalized) || THEMES[0];
     localStorage.setItem('rdm-theme', info.id);
     document.documentElement.dataset.rdmThemeMode = info.id;
@@ -116,7 +125,7 @@
         <button class="close" type="button" aria-label="Close">${CLOSE_SVG}</button>
         <span class="sectionKicker">Appearance</span>
         <h2 id="rdmThemeSheetTitle">Display Theme</h2>
-        <p class="authModalSub">Choose between Vibrant Daylight Sapphire (Light) and Rich Midnight Multi-Hue (Dark).</p>
+        <p class="authModalSub">4 clean decorated team palettes — 2 crisp Light and 2 rich Dark stadium editions.</p>
         <div class="rdmThemeChoiceList">
           ${THEMES.map(t => `
             <button type="button" class="rdmThemeChoiceRow ${cur === t.id ? 'active' : ''}" data-pick-website-theme="${escHtml(t.id)}">

@@ -44,7 +44,7 @@
         window.rdmReportWriteError?.(err, 'Move gallery photo');
       }
       m.remove();
-      renderGalleryAlbums();
+      window.renderGalleryAlbums?.();
       window.refreshAdminSectionManager?.();
       if (synced) toast('Photo moved');
     };
@@ -415,19 +415,19 @@
   if (typeof oldRender === 'function') {
     window.render = function () {
       oldRender.apply(this, arguments);
-      setTimeout(() => { try { renderGalleryAlbums(); } catch {} }, 0);
+      setTimeout(() => { try { window.renderGalleryAlbums?.(); } catch {} }, 0);
     };
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-page="gallery"]');
-    if (b) setTimeout(() => { try { renderGalleryAlbums(); } catch (err) { console.error(err); } }, 80);
+    if (b) setTimeout(() => { try { window.renderGalleryAlbums?.(); } catch (err) { console.error(err); } }, 80);
   });
   const galleryPage = document.getElementById('gallery');
   if (galleryPage) {
     new MutationObserver(() => {
-      if (galleryPage.classList.contains('active')) setTimeout(() => { try { renderGalleryAlbums(); } catch {} }, 20);
+      if (galleryPage.classList.contains('active')) setTimeout(() => { try { window.renderGalleryAlbums?.(); } catch {} }, 20);
       else stopCarouselTimer();
     }).observe(galleryPage, { attributes: true, attributeFilter: ['class'] });
   }
-  setTimeout(() => { try { renderGalleryAlbums(); } catch (e) { console.error(e); } }, 500);
+  setTimeout(() => { try { window.renderGalleryAlbums?.(); } catch (e) { console.error(e); } }, 500);
 })();

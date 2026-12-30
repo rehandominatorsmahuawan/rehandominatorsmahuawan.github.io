@@ -320,7 +320,6 @@
           <span class="sectionKicker">04. Silverware</span>
           <h2>Trophy Cabinet</h2>
         </div>
-        <button type="button" class="tinyBtn" data-go="honours">All Honours ›</button>
       </div>
       <div class="rdmTrophyShelfWrap">
         <div class="rdmTrophyPedestalGrid">
@@ -340,6 +339,9 @@
           }).join('')}
         </div>
         <div class="rdmTrophyShelfBar" aria-hidden="true"></div>
+      </div>
+      <div class="rdmCardBottomAction">
+        <button type="button" class="tinyBtn" data-go="honours">All Honours ›</button>
       </div>
     `;
   }

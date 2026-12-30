@@ -222,7 +222,7 @@ export function openThemeSheet({ currentTheme, onSelectTheme }) {
       <div class="sheetHeader">
         <div>
           <h3>App Appearance</h3>
-          <p class="sheetSub">20 curated stadium &amp; editorial palettes</p>
+          <p class="sheetSub">4 clean decorated team palettes — 2 Light &amp; 2 Dark</p>
         </div>
         <button type="button" class="iconCloseBtn" data-close-sheet aria-label="Close"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       </div>
@@ -236,7 +236,7 @@ export function openThemeSheet({ currentTheme, onSelectTheme }) {
               <strong>${escHtml(t.label)}</strong>
               <span>${escHtml(t.desc)}</span>
             </div>
-            <span class="themeChoiceCheck">${currentTheme === t.id ? 'Active' : 'Apply'}</span>
+            <span class="themeChoiceCheck">${currentTheme === t.id ? 'Active' : (t.dark ? 'Dark' : 'Light')}</span>
           </button>
         `).join('')}
       </div>

@@ -1247,6 +1247,8 @@ header.top {
   top: calc(100% + 10px);
   right: 0;
   min-width: 210px;
+  max-height: min(72vh, 520px);
+  overflow-y: auto;
   padding: 6px;
   border-radius: var(--radius-md);
   border: 1px solid var(--line-strong);
@@ -14384,7 +14386,8 @@ main > section.page:not(#home) > .sectionHead .secondary:hover {
   box-shadow: inset 0 1px 0 rgba(254, 243, 199, 0.14);
 }
 #records .v62Help,
-#tournaments .v62Help {
+#tournaments .v62Help,
+#h2h .v62Help {
   padding: 10px 14px;
   border-radius: 12px;
   border: 1px solid color-mix(in srgb, var(--brass) 22%, var(--line-strong));
@@ -14392,6 +14395,7 @@ main > section.page:not(#home) > .sectionHead .secondary:hover {
 }
 #records .list > *,
 #tournaments .list > *,
+#h2h .list > *,
 #lineup .list > *,
 #news .list > *,
 #updates .list > * {
@@ -17641,6 +17645,8 @@ footer,
 #records table,
 #tournaments .v62Help,
 #tournaments .list > *,
+#h2h .v62Help,
+#h2h .list > *,
 #lineup .availSummaryBar,
 #lineup .availabilityList > *,
 #lineup .list > *,
@@ -21699,4 +21705,2082 @@ html {
     justify-content: center !important;
     white-space: nowrap !important;
   }
+}
+
+/* =====================================================================
+   RDM WEBSITE v70.0.19 — WHOLE-APP MICRO-DECORATIONS & POLISH
+   Elevates every small box, fact tile, directory button, empty state,
+   social card, contact bar, download card, portal card, modal, toast,
+   filter chip, back-to-top button, and footer across light & dark modes.
+   ===================================================================== */
+
+/* 1. Decorated Empty States */
+.empty {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  padding: 26px 18px !important;
+  border-radius: 18px !important;
+  border: 1.5px dashed rgba(37, 99, 235, 0.24) !important;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.94), rgba(239, 246, 255, 0.72)) !important;
+  color: #475569 !important;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  text-align: center !important;
+  box-shadow: 0 8px 24px -18px rgba(37, 99, 235, 0.26) !important;
+}
+.empty::before {
+  content: "" !important;
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 14px !important;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563EB' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 8v4l2.5 2.5'/%3E%3C/svg%3E") center/20px no-repeat,
+    linear-gradient(135deg, rgba(37, 99, 235, 0.14), rgba(124, 58, 237, 0.12)) !important;
+  border: 1px solid rgba(37, 99, 235, 0.20) !important;
+  display: block !important;
+}
+html.dark .empty {
+  border-color: rgba(96, 165, 250, 0.28) !important;
+  background: linear-gradient(160deg, rgba(15, 23, 42, 0.88), rgba(30, 58, 138, 0.28)) !important;
+  color: #CBD5E1 !important;
+}
+
+/* 2. Team Identity Facts Micro Cards */
+.clubFactsList {
+  gap: 8px !important;
+}
+.clubFactsList > div {
+  position: relative !important;
+  padding: 11px 13px !important;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.90) !important;
+  border: 1px solid rgba(37, 99, 235, 0.14) !important;
+  box-shadow: 0 6px 18px -14px rgba(15, 23, 42, 0.20) !important;
+  overflow: hidden !important;
+}
+.clubFactsList > div::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 0; left: 0; right: 0;
+  height: 2.5px !important;
+  background: linear-gradient(90deg, #2563EB, #60A5FA) !important;
+}
+.clubFactsList > div:nth-child(2)::before { background: linear-gradient(90deg, #0D9488, #2DD4BF) !important; }
+.clubFactsList > div:nth-child(3)::before { background: linear-gradient(90deg, #7C3AED, #A78BFA) !important; }
+.clubFactsList > div:nth-child(4)::before { background: linear-gradient(90deg, #D97706, #FBBF24) !important; }
+.clubFactsList dt {
+  font-family: "Plus Jakarta Sans", sans-serif !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  color: #64748B !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+}
+.clubFactsList dd {
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: #0F172A !important;
+  margin-top: 2px !important;
+}
+html.dark .clubFactsList > div {
+  background: rgba(15, 23, 42, 0.84) !important;
+  border-color: rgba(148, 163, 184, 0.18) !important;
+}
+html.dark .clubFactsList dt { color: #94A3B8 !important; }
+html.dark .clubFactsList dd { color: #F8FAFC !important; }
+
+/* 3. Connect & Mobile App Directory Buttons */
+.clubDirectoryBtn {
+  position: relative !important;
+  border-radius: 15px !important;
+  padding: 12px 42px 12px 14px !important;
+  border: 1px solid rgba(37, 99, 235, 0.14) !important;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.96), rgba(244, 248, 255, 0.86)) !important;
+  box-shadow: 0 6px 18px -14px rgba(37, 99, 235, 0.28) !important;
+  transition: transform 0.16s ease, border-color 0.16s ease !important;
+}
+.clubDirectoryBtn::after {
+  content: "›" !important;
+  position: absolute !important;
+  right: 11px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  color: #1D4ED8 !important;
+  background: rgba(37, 99, 235, 0.10) !important;
+}
+.clubDirectoryBtn:active { transform: scale(0.985) !important; }
+html.dark .clubDirectoryBtn {
+  background: linear-gradient(160deg, rgba(15, 23, 42, 0.90), rgba(30, 41, 59, 0.78)) !important;
+  border-color: rgba(148, 163, 184, 0.18) !important;
+}
+html.dark .clubDirectoryBtn::after {
+  color: #93C5FD !important;
+  background: rgba(59, 130, 246, 0.20) !important;
+}
+.clubAppStrip {
+  border-radius: 18px !important;
+  border: 1px solid rgba(79, 70, 229, 0.24) !important;
+  background: linear-gradient(130deg, #1E3A8A 0%, #3730A3 52%, #0F766E 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 14px 30px -18px rgba(30, 58, 138, 0.62) !important;
+}
+.clubAppStrip .clubAppStripKicker {
+  color: #FDE68A !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+}
+.clubAppStrip strong { color: #FFFFFF !important; }
+.clubAppStrip small { color: rgba(241, 245, 249, 0.84) !important; }
+.clubAppStrip button.primary {
+  background: #FFFFFF !important;
+  color: #1E3A8A !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  font-weight: 800 !important;
+  min-height: 36px !important;
+  padding: 0 16px !important;
+}
+
+/* 4. Direct Team Desk Contact Bar, Download Card & Social Cards */
+.teamContactBar,
+.downloadAppCard {
+  position: relative !important;
+  border-radius: 20px !important;
+  border: 1px solid rgba(37, 99, 235, 0.16) !important;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.96), rgba(244, 248, 255, 0.90)) !important;
+  box-shadow: 0 12px 28px -18px rgba(15, 23, 42, 0.24) !important;
+  overflow: hidden !important;
+}
+.teamContactBar::before,
+.downloadAppCard::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 0; left: 0; right: 0;
+  height: 3px !important;
+  background: linear-gradient(90deg, #2563EB, #7C3AED, #0D9488, #D97706) !important;
+}
+html.dark .teamContactBar,
+html.dark .downloadAppCard {
+  background: linear-gradient(160deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.84)) !important;
+  border-color: rgba(148, 163, 184, 0.20) !important;
+}
+.socialCard {
+  border-radius: 18px !important;
+  border: 1px solid rgba(37, 99, 235, 0.14) !important;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.96), rgba(244, 248, 255, 0.88)) !important;
+  box-shadow: 0 8px 22px -16px rgba(15, 23, 42, 0.22) !important;
+  transition: transform 0.16s ease, border-color 0.16s ease !important;
+}
+.socialCard:active { transform: scale(0.985) !important; }
+.socialCard .socialIcon {
+  border-radius: 14px !important;
+  border: 1px solid rgba(37, 99, 235, 0.18) !important;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.12), rgba(124, 58, 237, 0.10)) !important;
+  color: #1D4ED8 !important;
+}
+html.dark .socialCard {
+  background: linear-gradient(165deg, rgba(15, 23, 42, 0.90), rgba(30, 41, 59, 0.82)) !important;
+  border-color: rgba(148, 163, 184, 0.18) !important;
+}
+html.dark .socialCard .socialIcon {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.24), rgba(139, 92, 246, 0.20)) !important;
+  color: #BFDBFE !important;
+}
+
+/* 5. Portals Hub Micro-Decorations */
+.portalsHero .portalsStatBox {
+  position: relative !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  background: rgba(15, 23, 42, 0.36) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+}
+.portalsHero .portalsStatBox::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 0; left: 0; right: 0;
+  height: 2.5px !important;
+  background: linear-gradient(90deg, #60A5FA, #93C5FD) !important;
+}
+.portalsHero .portalsStatBox:nth-child(2)::before { background: linear-gradient(90deg, #34D399, #2DD4BF) !important; }
+.portalsHero .portalsStatBox:nth-child(3)::before { background: linear-gradient(90deg, #FBBF24, #F59E0B) !important; }
+.portalCard {
+  position: relative !important;
+  border-radius: 18px !important;
+  border: 1px solid rgba(37, 99, 235, 0.14) !important;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.96), rgba(244, 248, 255, 0.88)) !important;
+  box-shadow: 0 10px 24px -18px rgba(15, 23, 42, 0.22) !important;
+  overflow: hidden !important;
+}
+.portalCardFeatured.is-public::before {
+  content: "" !important;
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, #2563EB, #0D9488) !important;
+}
+.portalCardFeatured.is-admin::before {
+  content: "" !important;
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, #DC2626, #D97706) !important;
+}
+.portalCard .portalUrlRow input {
+  font-family: "JetBrains Mono", monospace !important;
+  font-size: 11px !important;
+  border-radius: 10px !important;
+  background: rgba(241, 245, 249, 0.88) !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+}
+.portalLockPill {
+  border-radius: 999px !important;
+  border: 1px solid rgba(217, 119, 6, 0.28) !important;
+  background: rgba(255, 251, 235, 0.92) !important;
+  color: #B45309 !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  padding: 4px 10px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+}
+html.dark .portalCard {
+  background: linear-gradient(160deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.84)) !important;
+  border-color: rgba(148, 163, 184, 0.18) !important;
+}
+html.dark .portalCard .portalUrlRow input {
+  background: rgba(15, 23, 42, 0.86) !important;
+  border-color: rgba(148, 163, 184, 0.20) !important;
+  color: #CBD5E1 !important;
+}
+html.dark .portalLockPill {
+  background: rgba(120, 53, 15, 0.44) !important;
+  border-color: rgba(251, 191, 36, 0.34) !important;
+  color: #FDE68A !important;
+}
+
+/* 6. Filter Chips, Countdown Units, Modals, Toast, Back-to-Top & Footer */
+.squadRoleBtn,
+.matchFilterBar button,
+.recordTypeFilters button,
+.seasonFilters button,
+.albumFilters button {
+  border-radius: 999px !important;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 12px !important;
+  border: 1px solid rgba(37, 99, 235, 0.16) !important;
+  transition: transform 0.14s ease, background 0.14s ease !important;
+}
+.countdownTimer .cdUnit {
+  border-radius: 12px !important;
+  border: 1px solid rgba(37, 99, 235, 0.20) !important;
+  background: rgba(255, 255, 255, 0.90) !important;
+  box-shadow: 0 4px 12px -8px rgba(37, 99, 235, 0.35) !important;
+}
+.countdownTimer .cdUnit strong {
+  font-family: "Bricolage Grotesque", "JetBrains Mono", sans-serif !important;
+  font-variant-numeric: tabular-nums !important;
+}
+html.dark .countdownTimer .cdUnit {
+  background: rgba(15, 23, 42, 0.86) !important;
+  border-color: rgba(96, 165, 250, 0.28) !important;
+}
+.modal .dialog {
+  border-radius: 22px !important;
+  border: 1px solid rgba(37, 99, 235, 0.20) !important;
+  box-shadow: 0 24px 60px -18px rgba(15, 23, 42, 0.45) !important;
+  overflow: hidden !important;
+}
+.modal .dialog .close,
+.modal .light .close {
+  border-radius: 999px !important;
+  width: 34px !important;
+  height: 34px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 1px solid rgba(15, 23, 42, 0.10) !important;
+}
+#toast {
+  border-radius: 999px !important;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  padding: 10px 18px !important;
+  border: 1px solid rgba(96, 165, 250, 0.36) !important;
+  box-shadow: 0 14px 34px -10px rgba(15, 23, 42, 0.48) !important;
+}
+#backToTop.backToTop {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(37, 99, 235, 0.24) !important;
+  background: linear-gradient(135deg, #FFFFFF, #EFF6FF) !important;
+  color: #1D4ED8 !important;
+  box-shadow: 0 10px 26px -10px rgba(37, 99, 235, 0.42) !important;
+}
+html.dark #backToTop.backToTop {
+  background: linear-gradient(135deg, #1E293B, #1E3A8A) !important;
+  color: #BFDBFE !important;
+  border-color: rgba(96, 165, 250, 0.34) !important;
+}
+footer {
+  position: relative !important;
+  border-radius: 20px 20px 0 0 !important;
+  border-top: 1px solid rgba(37, 99, 235, 0.16) !important;
+  overflow: hidden !important;
+}
+footer::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 0; left: 0; right: 0;
+  height: 2.5px !important;
+  background: linear-gradient(90deg, #2563EB, #7C3AED, #0D9488, #D97706) !important;
+}
+footer .footerLinks button,
+footer .footerLinks a {
+  border-radius: 999px !important;
+  border: 1px solid rgba(37, 99, 235, 0.14) !important;
+  padding: 5px 12px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  background: rgba(244, 248, 255, 0.85) !important;
+  color: #1E3A8A !important;
+}
+html.dark footer .footerLinks button,
+html.dark footer .footerLinks a {
+  background: rgba(30, 41, 59, 0.82) !important;
+  border-color: rgba(148, 163, 184, 0.20) !important;
+  color: #E2E8F0 !important;
+}
+
+/* =====================================================================
+   RDM WEBSITE v70.0.20 — CLEAN ORIGIN PILL, ADMIN PANEL POLISH,
+   SLIMMER 30px BUTTONS & BALANCED 10px SIDE MARGINS
+   ===================================================================== */
+
+/* 1. Balanced symmetrical 10px left & right outer margins on mobile */
+@media (max-width: 759px) {
+  main,
+  main.portalsMain {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+  main > section.page,
+  #admin > #adminBody,
+  #profile > #profileBody {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+  header.top {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+}
+
+/* 2. Clean compact title-case Origin / Eyebrow pill (fixes stretched uppercase look) */
+#home .clubHero .clubHeroOrigin,
+.portalsHero .clubHeroOrigin,
+#admin > .sectionHead > div > span,
+#profile > .sectionHead > div > span {
+  display: inline-flex !important;
+  align-items: center !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0.015em !important;
+  text-transform: none !important;
+  padding: 4px 12px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  border: 1px solid rgba(255, 255, 255, 0.26) !important;
+  color: #FFFFFF !important;
+  margin-bottom: 6px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* 3. Fix Admin Panel & Player Gate double-nested white card + margins */
+#admin > .sectionHead,
+#profile > .sectionHead {
+  padding: 14px 14px !important;
+  border-radius: 18px !important;
+  margin-bottom: 10px !important;
+}
+#admin #adminBody > .playerLockGateWrap,
+#profile #profileBody > .playerLockGateWrap {
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+#admin #adminBody .playerLockCard,
+#admin #adminBody .adminLockCard,
+#profile #profileBody .playerLockCard {
+  position: relative !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 16px 14px !important;
+  border-radius: 18px !important;
+  border: 1px solid rgba(37, 99, 235, 0.16) !important;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.98), rgba(244, 248, 255, 0.92)) !important;
+  box-shadow: 0 12px 28px -18px rgba(37, 99, 235, 0.24) !important;
+  overflow: hidden !important;
+}
+#admin #adminBody .playerLockCard::before,
+#profile #profileBody .playerLockCard::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 0; left: 0; right: 0;
+  height: 3px !important;
+  background: linear-gradient(90deg, #2563EB, #4F46E5, #0D9488) !important;
+}
+html.dark #admin #adminBody .playerLockCard,
+html.dark #profile #profileBody .playerLockCard {
+  background: linear-gradient(165deg, rgba(15, 23, 42, 0.94), rgba(30, 41, 59, 0.88)) !important;
+  border-color: rgba(148, 163, 184, 0.20) !important;
+}
+#admin .playerLockHeader,
+#profile .playerLockHeader {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  margin-bottom: 12px !important;
+}
+#admin .playerLockHeader .playerLockAvatar,
+#profile .playerLockHeader .playerLockAvatar {
+  width: 52px !important;
+  height: 52px !important;
+  flex-shrink: 0 !important;
+  border-radius: 50% !important;
+}
+#admin .playerLockHeader h2,
+#profile .playerLockHeader h2 {
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif !important;
+  font-size: 18px !important;
+  line-height: 1.15 !important;
+  margin: 2px 0 3px !important;
+}
+#admin .playerLockHeader .sectionKicker,
+#profile .playerLockHeader .sectionKicker {
+  font-size: 10px !important;
+  text-transform: none !important;
+  letter-spacing: 0.02em !important;
+  padding: 2px 9px !important;
+}
+#admin .playerLockDesc,
+#profile .playerLockDesc {
+  font-size: 12.5px !important;
+  line-height: 1.46 !important;
+  margin: 0 0 12px !important;
+}
+#admin .playerPwInputRow input,
+#profile .playerPwInputRow input {
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 12px !important;
+  font-size: 13px !important;
+  border-radius: 11px !important;
+}
+#admin .playerPwInputRow button,
+#profile .playerPwInputRow button {
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 14px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  border-radius: 999px !important;
+  flex-shrink: 0 !important;
+}
+#admin .playerLockActions,
+#profile .playerLockActions {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 8px !important;
+  margin-top: 12px !important;
+}
+#admin .playerLockActions > button[type="submit"],
+#admin .playerLockActions > button:first-child,
+#profile .playerLockActions > button[type="submit"],
+#profile .playerLockActions > button:first-child {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+}
+#admin .playerLockActions > a,
+#profile .playerLockActions > a {
+  grid-column: auto !important;
+  width: 100% !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+
+/* 4. Sleeker Slimmer Pill Buttons (30px height) across Website, Portals & Admin */
+#home .homeDeskHeader > button,
+#home .homeDeskHeader > a,
+#home .homeDeskHeader .tinyBtn,
+.sectionHead > button,
+.sectionHead > a,
+.sectionHead > .sectionActionRow > button,
+.sectionHead > .sectionActionRow > a,
+#home .heroBtns button,
+#home .heroBtns a,
+.portalActions > button,
+.portalActions > a,
+#admin .playerLockActions > button,
+#admin .playerLockActions > a,
+#profile .playerLockActions > button,
+#profile .playerLockActions > a,
+.clubAppStrip button.primary,
+.teamContactBarActions > a,
+.downloadBtnRow > button,
+.downloadBtnRow > a,
+#home .miniMatch button,
+#home .miniMatch a,
+#homePerformanceHighlights button,
+#homePerformanceHighlights a {
+  min-height: 30px !important;
+  height: 30px !important;
+  padding: 0 13px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  border-radius: 999px !important;
+}
+@media (max-width: 759px) {
+  #home .homeDeskHeader > button,
+  #home .homeDeskHeader > a,
+  #home .homeDeskHeader .tinyBtn,
+  .sectionHead > button,
+  .sectionHead > a {
+    min-height: 30px !important;
+    height: 30px !important;
+    padding: 0 13px !important;
+    font-size: 12px !important;
+  }
+  #home .heroBtns {
+    gap: 6px !important;
+  }
+  #home .heroBtns button,
+  #home .heroBtns a {
+    padding: 0 10px !important;
+    font-size: 11px !important;
+  }
+}
+
+/* =====================================================================
+   RDM WEBSITE v70.0.22 — FULL FIXES: DOWNLOAD APP CONTRAST & LAYOUT,
+   CONTACT BUTTON CLIPPING, RECORDS SINGLE-TOPIC TABS, UNIFORM FILLED
+   BUTTON SYSTEM, 11 SEPARATED COLOR-CODED ADMIN CARDS & FULL DECOR
+   ===================================================================== */
+
+/* 1. FIX Download RDM App (invisible white-on-white text + clipped buttons) */
+#download .downloadAppCard {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  text-align: center !important;
+  gap: 14px !important;
+  padding: 22px 16px !important;
+  border-radius: 22px !important;
+  border: 1px solid rgba(79, 70, 229, 0.18) !important;
+  background: linear-gradient(165deg, #FFFFFF 0%, #EEF2FF 52%, #F5F3FF 100%) !important;
+  box-shadow: 0 16px 36px -22px rgba(67, 56, 202, 0.28) !important;
+  color: #0F172A !important;
+}
+html.dark #download .downloadAppCard {
+  background: linear-gradient(165deg, #0F172A 0%, #1E1B4B 60%, #172554 100%) !important;
+  border-color: rgba(129, 140, 248, 0.28) !important;
+  color: #F8FAFC !important;
+}
+#download .downloadAppCard > img {
+  width: 88px !important;
+  height: 88px !important;
+  flex-shrink: 0 !important;
+  border-radius: 22px !important;
+  box-shadow: 0 10px 26px -10px rgba(37, 99, 235, 0.35) !important;
+}
+#download .downloadAppCopy {
+  width: 100% !important;
+  max-width: 520px !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+#download .downloadAppCard .downloadBadge {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 4px 12px !important;
+  border-radius: 999px !important;
+  background: #EEF2FF !important;
+  border: 1px solid rgba(79, 70, 229, 0.24) !important;
+  color: #4338CA !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  white-space: normal !important;
+}
+html.dark #download .downloadAppCard .downloadBadge {
+  background: rgba(99, 102, 241, 0.22) !important;
+  border-color: rgba(129, 140, 248, 0.34) !important;
+  color: #E0E7FF !important;
+}
+#download .downloadAppCard h2 {
+  color: #0F172A !important;
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif !important;
+  font-size: 21px !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+  margin: 0 !important;
+}
+#download .downloadAppCard p {
+  color: #475569 !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  margin: 0 !important;
+}
+#download .downloadAppCard small {
+  color: #64748B !important;
+  font-size: 11.5px !important;
+  line-height: 1.45 !important;
+  display: block !important;
+  margin-top: 2px !important;
+}
+html.dark #download .downloadAppCard h2 { color: #F8FAFC !important; }
+html.dark #download .downloadAppCard p { color: #CBD5E1 !important; }
+html.dark #download .downloadAppCard small { color: #94A3B8 !important; }
+#download .downloadBtnRow {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 8px !important;
+  width: 100% !important;
+  margin: 4px 0 2px !important;
+}
+#download .downloadBtnRow > a:first-child,
+#download .downloadBtnRow > button:first-child {
+  grid-column: 1 / -1 !important;
+  background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  box-shadow: 0 6px 18px -6px rgba(37, 99, 235, 0.45) !important;
+}
+#download .downloadBtnRow > #downloadApplicationBtn {
+  background: linear-gradient(135deg, #0D9488 0%, #059669 100%) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  box-shadow: 0 6px 16px -6px rgba(5, 150, 105, 0.42) !important;
+}
+#download .downloadBtnRow > #enableRdmNotifications {
+  background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  box-shadow: 0 6px 16px -6px rgba(124, 58, 237, 0.40) !important;
+}
+#download .downloadBtnRow > a,
+#download .downloadBtnRow > button {
+  width: 100% !important;
+  min-height: 34px !important;
+  height: 34px !important;
+  padding: 0 12px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  border-radius: 999px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-decoration: none !important;
+}
+
+/* 2. FIX Official Channels & Contact (unclip Call button + uniform filled buttons + crisp brand SVGs) */
+#socials .teamContactBarActions {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+#socials .teamContactBarActions > a:first-child {
+  grid-column: 1 / -1 !important;
+  background: linear-gradient(135deg, #16A34A 0%, #059669 100%) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  box-shadow: 0 6px 16px -6px rgba(22, 163, 74, 0.42) !important;
+}
+#socials .teamContactBarActions > a:nth-child(2) {
+  background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  box-shadow: 0 6px 16px -6px rgba(37, 99, 235, 0.36) !important;
+}
+#socials .teamContactBarActions > button,
+#socials .teamContactBarActions > a:nth-child(3) {
+  background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  box-shadow: 0 6px 16px -6px rgba(124, 58, 237, 0.36) !important;
+}
+#socials .teamContactBarActions > a,
+#socials .teamContactBarActions > button {
+  width: 100% !important;
+  min-height: 33px !important;
+  height: 33px !important;
+  padding: 0 10px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  white-space: nowrap !important;
+  text-decoration: none !important;
+}
+#socials .socialIcon svg.socialBrandSvg {
+  width: 40px !important;
+  height: 40px !important;
+  display: block !important;
+  border-radius: 12px !important;
+  box-shadow: 0 6px 14px -6px rgba(15, 23, 42, 0.25) !important;
+}
+#socials .socialCard .socialActions > a.primary,
+#socials .socialCard .socialActions > button.primary {
+  background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  min-height: 31px !important;
+  height: 31px !important;
+  padding: 0 16px !important;
+  border-radius: 999px !important;
+  box-shadow: 0 5px 14px -5px rgba(37, 99, 235, 0.38) !important;
+}
+
+/* 3. FIX #records single-topic tabs (no stretched single giant button!) */
+#records .recordsControls {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  margin-bottom: 14px !important;
+}
+#records .recordTypeFilters {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  overflow-x: visible !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  gap: 6px !important;
+  padding: 8px !important;
+  border-radius: 18px !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  border: 1px solid rgba(37, 99, 235, 0.14) !important;
+  box-shadow: 0 10px 24px -16px rgba(37, 99, 235, 0.20) !important;
+}
+html.dark #records .recordTypeFilters {
+  background: rgba(15, 23, 42, 0.88) !important;
+  border-color: rgba(148, 163, 184, 0.18) !important;
+}
+#records .recordTypeFilters .recordTypeBtn,
+#records .recordTypeFilters .tinyBtn.recordTypeBtn {
+  flex: 1 1 calc(25% - 6px) !important;
+  min-width: 78px !important;
+  width: auto !important;
+  min-height: 31px !important;
+  height: 31px !important;
+  padding: 0 8px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  border-radius: 999px !important;
+  white-space: nowrap !important;
+  background: #EEF2FF !important;
+  color: #3730A3 !important;
+  border: 1px solid rgba(79, 70, 229, 0.14) !important;
+}
+@media (max-width: 480px) {
+  #records .recordTypeFilters .recordTypeBtn,
+  #records .recordTypeFilters .tinyBtn.recordTypeBtn {
+    flex: 1 1 calc(50% - 6px) !important;
+    font-size: 11.5px !important;
+  }
+}
+html.dark #records .recordTypeFilters .recordTypeBtn {
+  background: #1E293B !important;
+  color: #E2E8F0 !important;
+  border-color: rgba(148, 163, 184, 0.20) !important;
+}
+#records .recordTypeFilters .recordTypeBtn.on,
+#records .recordTypeFilters .recordTypeBtn.active {
+  background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%) !important;
+  color: #FFFFFF !important;
+  border-color: transparent !important;
+  box-shadow: 0 6px 16px -6px rgba(37, 99, 235, 0.45) !important;
+}
+#records .seasonFilters {
+  width: fit-content !important;
+  max-width: 100% !important;
+  padding: 4px !important;
+  gap: 4px !important;
+}
+#records .seasonFilters .seasonFilterBtn {
+  min-height: 29px !important;
+  height: 29px !important;
+  padding: 0 13px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  border-radius: 999px !important;
+  background: #F1F5F9 !important;
+  color: #334155 !important;
+}
+html.dark #records .seasonFilters .seasonFilterBtn {
+  background: #1E293B !important;
+  color: #CBD5E1 !important;
+}
+#records .seasonFilters .seasonFilterBtn.on,
+#records .seasonFilters .seasonFilterBtn.active {
+  background: linear-gradient(135deg, #0D9488 0%, #059669 100%) !important;
+  color: #FFFFFF !important;
+}
+#records .recordTypeSection .spotlightCard button,
+#records .recordTypeSection .empty + button,
+#records .recordTypeSection .subHead button.secondary {
+  background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  box-shadow: 0 5px 14px -6px rgba(37, 99, 235, 0.40) !important;
+  min-height: 31px !important;
+  height: 31px !important;
+  padding: 0 14px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  border-radius: 999px !important;
+}
+#records .recordTypeSection .rdmBestMatchEmpty button,
+#records .recordTypeSection button.secondary,
+#records .recordTypeSection a.secondary {
+  background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  box-shadow: 0 5px 14px -6px rgba(79, 70, 229, 0.36) !important;
+}
+
+/* 4. UNIFORM FILLED BUTTON SYSTEM on Home Trophy Cabinet & Global Actions */
+#home .clubTrophyCabinet .homeDeskHeader > button,
+#home .clubTrophyCabinet .homeDeskHeader > a,
+#home .rdmTrophyBand .homeDeskHeader > button {
+  background: linear-gradient(135deg, #D97706 0%, #B45309 100%) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  box-shadow: 0 6px 16px -6px rgba(217, 119, 6, 0.48) !important;
+}
+#home .clubHero .heroBtns > button:first-child,
+#home .clubHero .heroBtns > a:first-child {
+  background: #FFFFFF !important;
+  color: #3730A3 !important;
+  border: 0 !important;
+}
+#home .clubHero .heroBtns > button:not(:first-child),
+#home .clubHero .heroBtns > a:not(:first-child) {
+  background: rgba(255, 255, 255, 0.22) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.36) !important;
+}
+#home .clubPortalBar button,
+#home .clubPortalBar a,
+#home .homeDeskHeader > button,
+#home .homeDeskHeader > a {
+  background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  box-shadow: 0 6px 16px -6px rgba(37, 99, 235, 0.40) !important;
+}
+
+/* 5. ADMIN PANEL: Decorated Control Plane + 5 Colorful KPI Tiles + 11 Color-Coded Separate Cards */
+#admin .adminSideCard,
+#admin .adminSidebar {
+  position: relative !important;
+  overflow: hidden !important;
+  border-radius: 20px !important;
+  border: 1px solid rgba(37, 99, 235, 0.16) !important;
+  background: linear-gradient(165deg, #FFFFFF 0%, #F5F7FF 100%) !important;
+  box-shadow: 0 12px 28px -18px rgba(37, 99, 235, 0.22) !important;
+}
+#admin .adminSidebar::before,
+#admin .adminSideCard::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 0; left: 0; right: 0;
+  height: 3.5px !important;
+  background: linear-gradient(90deg, #2563EB, #7C3AED, #0D9488, #D97706) !important;
+}
+html.dark #admin .adminSidebar,
+html.dark #admin .adminSideCard {
+  background: linear-gradient(165deg, #0F172A 0%, #1E293B 100%) !important;
+  border-color: rgba(148, 163, 184, 0.20) !important;
+}
+#admin .adminSideNav button {
+  background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%) !important;
+  color: #312E81 !important;
+  border: 1px solid rgba(79, 70, 229, 0.16) !important;
+  font-weight: 700 !important;
+  border-radius: 999px !important;
+  min-height: 32px !important;
+  height: 32px !important;
+  font-size: 11.5px !important;
+}
+#admin .adminSideNav button.active,
+#admin .adminSideNav button:hover {
+  background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%) !important;
+  color: #FFFFFF !important;
+  border-color: transparent !important;
+}
+html.dark #admin .adminSideNav button {
+  background: #1E293B !important;
+  color: #E2E8F0 !important;
+}
+#admin .adminSideFooter > a,
+#admin .adminSideFooter > button {
+  min-height: 33px !important;
+  height: 33px !important;
+  border-radius: 999px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  border: 0 !important;
+  color: #FFFFFF !important;
+}
+#admin .adminSideFooter > a {
+  background: linear-gradient(135deg, #0D9488 0%, #059669 100%) !important;
+  box-shadow: 0 6px 14px -6px rgba(5, 150, 105, 0.42) !important;
+}
+#admin .adminSideFooter > button.primary {
+  background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%) !important;
+  box-shadow: 0 6px 14px -6px rgba(37, 99, 235, 0.42) !important;
+}
+#admin .adminSessionBar {
+  position: relative !important;
+  overflow: hidden !important;
+  border-radius: 20px !important;
+  border: 1px solid rgba(79, 70, 229, 0.16) !important;
+  background: linear-gradient(160deg, #FFFFFF 0%, #EEF2FF 100%) !important;
+}
+#admin .adminSessionBar::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 0; left: 0; right: 0;
+  height: 3.5px !important;
+  background: linear-gradient(90deg, #4F46E5, #2563EB, #06B6D4) !important;
+}
+html.dark #admin .adminSessionBar {
+  background: linear-gradient(160deg, #0F172A 0%, #1E1B4B 100%) !important;
+}
+#admin .adminSessionActions a,
+#admin .adminSessionActions button {
+  min-height: 32px !important;
+  height: 32px !important;
+  border-radius: 999px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  border: 0 !important;
+  color: #FFFFFF !important;
+  padding: 0 14px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-decoration: none !important;
+}
+#admin #adminSessionAuthSlot a,
+#admin #adminSessionAuthSlot button {
+  background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%) !important;
+  box-shadow: 0 6px 14px -6px rgba(37, 99, 235, 0.38) !important;
+}
+#admin .adminSessionActions .dangerBtn {
+  background: linear-gradient(135deg, #E11D48 0%, #BE123C 100%) !important;
+  box-shadow: 0 6px 14px -6px rgba(225, 29, 72, 0.40) !important;
+}
+
+/* Colorful 5 KPI tiles in Admin Overview */
+#admin .adminKpiCard {
+  position: relative !important;
+  overflow: hidden !important;
+  border-radius: 16px !important;
+  border: 1px solid rgba(37, 99, 235, 0.14) !important;
+  background: linear-gradient(165deg, #FFFFFF 0%, #F4F8FF 100%) !important;
+  box-shadow: 0 8px 20px -14px rgba(15, 23, 42, 0.22) !important;
+}
+#admin .adminKpiCard::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 0; left: 0; right: 0;
+  height: 3.5px !important;
+  background: linear-gradient(90deg, #2563EB, #4F46E5) !important;
+}
+#admin .adminKpiCard:nth-child(2)::before { background: linear-gradient(90deg, #0D9488, #10B981) !important; }
+#admin .adminKpiCard:nth-child(3)::before { background: linear-gradient(90deg, #D97706, #F59E0B) !important; }
+#admin .adminKpiCard:nth-child(4)::before { background: linear-gradient(90deg, #7C3AED, #A855F7) !important; }
+#admin .adminKpiCard:nth-child(5)::before { background: linear-gradient(90deg, #E11D48, #F43F5E) !important; }
+#admin .adminKpiCard strong { color: #1D4ED8 !important; font-family: "Bricolage Grotesque", sans-serif !important; }
+#admin .adminKpiCard:nth-child(2) strong { color: #059669 !important; }
+#admin .adminKpiCard:nth-child(3) strong { color: #D97706 !important; }
+#admin .adminKpiCard:nth-child(4) strong { color: #7C3AED !important; }
+#admin .adminKpiCard:nth-child(5) strong { color: #E11D48 !important; }
+html.dark #admin .adminKpiCard {
+  background: linear-gradient(165deg, #0F172A 0%, #1E293B 100%) !important;
+}
+
+/* 11 Separated Color-Coded Admin Module Cards + Uniform Filled Action Buttons */
+#admin .adminCategoryGrid {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 12px !important;
+}
+@media (min-width: 780px) {
+  #admin .adminCategoryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+#admin .adminModuleCard {
+  --am-a: #2563EB;
+  --am-b: #4F46E5;
+  --am-bg: #EEF2FF;
+  --am-ink: #1E3A8A;
+  --am-soft: #DBEAFE;
+  position: relative !important;
+  overflow: hidden !important;
+  padding: 14px !important;
+  border-radius: 18px !important;
+  border: 1px solid color-mix(in srgb, var(--am-a) 22%, transparent) !important;
+  background: linear-gradient(165deg, #FFFFFF 0%, color-mix(in srgb, var(--am-bg) 72%, #FFFFFF) 100%) !important;
+  box-shadow: 0 10px 24px -18px color-mix(in srgb, var(--am-a) 45%, transparent) !important;
+}
+#admin .adminModuleCard::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 0; left: 0; right: 0;
+  height: 3.5px !important;
+  background: linear-gradient(90deg, var(--am-a), var(--am-b)) !important;
+}
+html.dark #admin .adminModuleCard {
+  background: linear-gradient(165deg, #0F172A 0%, #1E293B 100%) !important;
+  border-color: color-mix(in srgb, var(--am-a) 35%, transparent) !important;
+}
+#admin .adminModuleCard[data-admin-tone="teal"]    { --am-a: #0D9488; --am-b: #10B981; --am-bg: #CCFBF1; --am-ink: #115E59; --am-soft: #99F6E4; }
+#admin .adminModuleCard[data-admin-tone="indigo"]  { --am-a: #4F46E5; --am-b: #6366F1; --am-bg: #E0E7FF; --am-ink: #312E81; --am-soft: #C7D2FE; }
+#admin .adminModuleCard[data-admin-tone="amber"]   { --am-a: #D97706; --am-b: #F59E0B; --am-bg: #FEF3C7; --am-ink: #92400E; --am-soft: #FDE68A; }
+#admin .adminModuleCard[data-admin-tone="violet"]  { --am-a: #7C3AED; --am-b: #9333EA; --am-bg: #EDE9FE; --am-ink: #4C1D95; --am-soft: #DDD6FE; }
+#admin .adminModuleCard[data-admin-tone="emerald"] { --am-a: #059669; --am-b: #16A34A; --am-bg: #D1FAE5; --am-ink: #065F46; --am-soft: #A7F3D0; }
+#admin .adminModuleCard[data-admin-tone="sky"]     { --am-a: #0284C7; --am-b: #0EA5E9; --am-bg: #E0F2FE; --am-ink: #075985; --am-soft: #BAE6FD; }
+#admin .adminModuleCard[data-admin-tone="rose"]    { --am-a: #E11D48; --am-b: #F43F5E; --am-bg: #FFE4E6; --am-ink: #881337; --am-soft: #FECDD3; }
+#admin .adminModuleCard[data-admin-tone="pink"]    { --am-a: #DB2777; --am-b: #EC4899; --am-bg: #FCE7F3; --am-ink: #831843; --am-soft: #FBCFE8; }
+#admin .adminModuleCard[data-admin-tone="gold"]    { --am-a: #B45309; --am-b: #D97706; --am-bg: #FEF3C7; --am-ink: #78350F; --am-soft: #FDE68A; }
+#admin .adminModuleCard[data-admin-tone="cyan"]    { --am-a: #0891B2; --am-b: #06B6D4; --am-bg: #CFFAFE; --am-ink: #155E75; --am-soft: #A5F3FC; }
+
+#admin .adminModuleCard .sectionKicker {
+  background: var(--am-bg) !important;
+  color: var(--am-ink) !important;
+  border: 1px solid color-mix(in srgb, var(--am-a) 22%, transparent) !important;
+  padding: 2px 10px !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  border-radius: 999px !important;
+}
+#admin .adminModuleCard .adminModuleHead h3 {
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  margin: 6px 0 0 !important;
+}
+#admin .adminModuleActions {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 7px !important;
+  margin-top: 10px !important;
+}
+#admin .adminModuleActions > button {
+  min-height: 32px !important;
+  height: 32px !important;
+  padding: 0 10px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  border-radius: 999px !important;
+  border: 0 !important;
+  background: linear-gradient(135deg, var(--am-a) 0%, var(--am-b) 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 5px 12px -6px color-mix(in srgb, var(--am-a) 62%, transparent) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+#admin .adminModuleActions > button.is-soft {
+  background: linear-gradient(135deg, var(--am-soft) 0%, var(--am-bg) 100%) !important;
+  color: var(--am-ink) !important;
+  border: 1px solid color-mix(in srgb, var(--am-a) 26%, transparent) !important;
+  box-shadow: none !important;
+}
+html.dark #admin .adminModuleActions > button.is-soft {
+  background: color-mix(in srgb, var(--am-a) 26%, #0F172A) !important;
+  color: #F8FAFC !important;
+}
+
+/* 6. DECORATE Playing XI & Availability (status pills + accented header) */
+#lineup .sectionHead.subHead {
+  position: relative !important;
+  overflow: hidden !important;
+  border-radius: 18px !important;
+  border: 1px solid rgba(16, 185, 129, 0.22) !important;
+  background: linear-gradient(160deg, #FFFFFF 0%, #ECFDF5 100%) !important;
+  padding: 12px 14px !important;
+}
+#lineup .sectionHead.subHead::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 0; left: 0; right: 0;
+  height: 3px !important;
+  background: linear-gradient(90deg, #0D9488, #10B981) !important;
+}
+#lineup .availSummaryStat {
+  border-radius: 16px !important;
+  box-shadow: 0 8px 20px -14px rgba(15, 23, 42, 0.22) !important;
+}
+#lineup .availabilityRow {
+  border-radius: 14px !important;
+  border: 1px solid rgba(37, 99, 235, 0.12) !important;
+  padding: 10px 12px !important;
+  box-shadow: 0 4px 12px -10px rgba(15, 23, 42, 0.20) !important;
+}
+#lineup .availabilityRow > b {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 78px !important;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  background: #FEF3C7 !important;
+  color: #92400E !important;
+  border: 1px solid rgba(217, 119, 6, 0.22) !important;
+}
+#lineup .availabilityRow > b.available {
+  background: #DCFCE7 !important;
+  color: #166534 !important;
+  border-color: rgba(22, 163, 74, 0.25) !important;
+}
+#lineup .availabilityRow > b.unavailable {
+  background: #FFE4E6 !important;
+  color: #9F1239 !important;
+  border-color: rgba(225, 29, 72, 0.24) !important;
+}
+#lineup .availabilityRow > button.tinyBtn {
+  background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  padding: 0 11px !important;
+  min-height: 27px !important;
+  height: 27px !important;
+  font-size: 11px !important;
+}
+
+/* 7. DECORATE Team Gallery Carousel + D/L Calculator + Challenge RDM + Poster Studio */
+#gallery .rdmGalleryCarousel {
+  position: relative !important;
+  overflow: hidden !important;
+  border-radius: 20px !important;
+  border: 1px solid rgba(219, 39, 119, 0.18) !important;
+  box-shadow: 0 12px 28px -18px rgba(219, 39, 119, 0.28) !important;
+}
+#gallery .rdmGalleryCarousel::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 0; left: 0; right: 0;
+  height: 3.5px !important;
+  background: linear-gradient(90deg, #EC4899, #8B5CF6, #3B82F6) !important;
+  z-index: 2 !important;
+}
+.rdmFsBody .rdmAppleCard {
+  position: relative !important;
+  overflow: hidden !important;
+  border-radius: 20px !important;
+  border: 1px solid rgba(37, 99, 235, 0.16) !important;
+  background: linear-gradient(165deg, #FFFFFF 0%, #F5F7FF 100%) !important;
+  box-shadow: 0 12px 28px -18px rgba(37, 99, 235, 0.24) !important;
+}
+.rdmFsBody .rdmAppleCard::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 0; left: 0; right: 0;
+  height: 3.5px !important;
+  background: linear-gradient(90deg, #2563EB, #7C3AED, #0D9488) !important;
+}
+html.dark .rdmFsBody .rdmAppleCard {
+  background: linear-gradient(165deg, #0F172A 0%, #1E293B 100%) !important;
+}
+.rdmFsBody .rdmAppleStatGrid > div {
+  position: relative !important;
+  overflow: hidden !important;
+  border-radius: 14px !important;
+  background: #EFF6FF !important;
+  border: 1px solid rgba(37, 99, 235, 0.18) !important;
+}
+.rdmFsBody .rdmAppleStatGrid > div:nth-child(2) { background: #FEF3C7 !important; border-color: rgba(217, 119, 6, 0.22) !important; }
+.rdmFsBody .rdmAppleStatGrid > div:nth-child(3) { background: #ECFDF5 !important; border-color: rgba(16, 185, 129, 0.22) !important; }
+.rdmFsBody .rdmAppleStatGrid > div:nth-child(4) { background: #FFE4E6 !important; border-color: rgba(225, 29, 72, 0.22) !important; }
+.rdmFsBody .rdmAppleStatGrid > div:nth-child(1) strong { color: #1D4ED8 !important; }
+.rdmFsBody .rdmAppleStatGrid > div:nth-child(2) strong { color: #B45309 !important; }
+.rdmFsBody .rdmAppleStatGrid > div:nth-child(3) strong { color: #047857 !important; }
+.rdmFsBody .rdmAppleStatGrid > div:nth-child(4) strong { color: #BE123C !important; }
+.rdmFsBody .rdmAppleFootNote {
+  background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 8px 18px -8px rgba(37, 99, 235, 0.45) !important;
+}
+.rdmFsBody .rdmAppleFootNote b { color: #FDE68A !important; }
+.rdmPosterLogoUploadBtn {
+  background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  padding: 6px 14px !important;
+  font-weight: 700 !important;
+}
+.rdmPosterEditBox {
+  border-radius: 16px !important;
+  border: 1px solid rgba(37, 99, 235, 0.16) !important;
+  background: #F8FAFC !important;
+}
+html.dark .rdmPosterEditBox {
+  background: #0F172A !important;
+  border-color: rgba(148, 163, 184, 0.22) !important;
+}
+
+/* v70.0.23 final precision overrides: Challenge RDM violet fill, Open Portals fill, Playing XI empty card */
+main #socials .teamContactBarActions > button:not(:first-child),
+main #socials .teamContactBarActions > a:nth-child(3) {
+  background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  box-shadow: 0 6px 16px -6px rgba(124, 58, 237, 0.42) !important;
+}
+main #home .sectionHead > a.tinyBtn,
+main #home .homeDeskHeader > a.tinyBtn,
+main #home .homeDeskHeader > button.tinyBtn,
+main #home a[href="portals.html"].tinyBtn {
+  background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  box-shadow: 0 6px 16px -6px rgba(37, 99, 235, 0.42) !important;
+}
+main #home .clubTrophyCabinet a.tinyBtn,
+main #home .clubTrophyCabinet button.tinyBtn,
+main #home .rdmTrophyBand button.tinyBtn,
+main #home .rdmTrophyBand a.tinyBtn {
+  background: linear-gradient(135deg, #D97706 0%, #B45309 100%) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  box-shadow: 0 6px 16px -6px rgba(217, 119, 6, 0.44) !important;
+}
+main #lineup #lineupList > .empty {
+  background: linear-gradient(160deg, #F0FDFA 0%, #EFF6FF 100%) !important;
+  border: 1.5px dashed rgba(13, 148, 136, 0.36) !important;
+  border-radius: 18px !important;
+  color: #0F766E !important;
+  font-weight: 700 !important;
+  padding: 24px 16px !important;
+}
+html.dark main #lineup #lineupList > .empty {
+  background: rgba(15, 23, 42, 0.72) !important;
+  border-color: rgba(45, 212, 191, 0.32) !important;
+  color: #99F6E4 !important;
+}
+
+/* =====================================================================
+   RDM WEBSITE v70.0.24 — ZERO ADMIN BUTTONS ON PUBLIC SITE, NO OUTER
+   WHITE WRAPPERS, [hidden] FIX, SYMMETRICAL 5-KPI GRIDS, BOTTOM TROPHY
+   CABINET BUTTON & SEPARATED COLOR-CODED CARDS (ZERO DUPLICATES)
+   ===================================================================== */
+
+/* 1. CRITICAL: Respect [hidden] everywhere (fixes duplicate Match empty box!) */
+[hidden],
+#matches #matchFilterEmpty[hidden],
+#matches #bestMatchSpotlight[hidden],
+.empty[hidden] {
+  display: none !important;
+}
+
+/* 2. CRITICAL: Hide ALL admin-only / add / Live Scorer buttons on Public Website */
+html body:not(.admin) .adminOnly,
+html body:not(.admin) [data-add],
+html body:not(.admin) #openLiveScorerBtn,
+html body:not(.admin) #addScorecard,
+html body:not(.admin) #addTournament,
+html body:not(.admin) #addOpponent,
+html body:not(.admin) #addLineup,
+html body:not(.admin) #addUpdateBtn,
+html body:not(.admin) main > section.page > .sectionHead button.adminOnly,
+html body:not(.admin) main > section.page > .sectionHead > .sectionActionRow {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+/* 3. Remove giant outer WHITE background wrapper boxes so cards float on tinted wallpaper */
+#admin #adminBody,
+#admin #adminBody > .adminWorkspace,
+#admin #adminBody > .adminWorkspaceShell,
+#admin #adminBody > div:not(.adminKpiCard),
+#admin .adminWorkspace,
+#admin .adminWorkspaceShell,
+#admin .adminWorkspaceMain,
+#admin .adminKpiGrid,
+#admin .adminCategoryGrid,
+#admin .adminPanelShell,
+#profile #profileBody,
+#profile #profileBody > div,
+#records .recordTypeSection,
+#records #rdmRecordsSuite,
+#matches #rdmMatchdaySuite,
+.rdmSuiteSeparateStack {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+/* 4. Symmetrical 5-card KPI grids (5th card spans full width — zero orphan box!) */
+#admin .adminKpiGrid,
+#matches #matchSummary.matchSummaryStrip {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  margin-bottom: 12px !important;
+}
+#admin .adminKpiGrid > .adminKpiCard:nth-child(5):last-child,
+#matches #matchSummary.matchSummaryStrip > *:nth-child(5):last-child {
+  grid-column: 1 / -1 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 12px 16px !important;
+  gap: 10px !important;
+}
+
+/* 5. Trophy Cabinet bottom full-width button (moved from top header) */
+.rdmCardBottomAction {
+  width: 100% !important;
+  margin-top: 12px !important;
+  padding-top: 10px !important;
+  border-top: 1px solid rgba(217, 119, 6, 0.16) !important;
+  display: flex !important;
+}
+.rdmCardBottomAction > button,
+.rdmCardBottomAction > a,
+main #home .rdmCardBottomAction > button.tinyBtn {
+  width: 100% !important;
+  min-height: 34px !important;
+  height: 34px !important;
+  padding: 0 16px !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  border-radius: 999px !important;
+  border: 0 !important;
+  background: linear-gradient(135deg, #D97706 0%, #B45309 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 16px -6px rgba(217, 119, 6, 0.45) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* 6. Separated Color-Coded Cards for Matchday Suite & Records Suite (NO tabs!) */
+.rdmSuiteSeparateStack {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+  margin-top: 16px !important;
+}
+.rdmSeparateCard {
+  --rs-a: #2563EB;
+  --rs-b: #4F46E5;
+  --rs-bg: #EEF2FF;
+  --rs-ink: #1E3A8A;
+  position: relative !important;
+  overflow: hidden !important;
+  padding: 16px 14px !important;
+  border-radius: 20px !important;
+  border: 1px solid color-mix(in srgb, var(--rs-a) 22%, transparent) !important;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.96) 0%, color-mix(in srgb, var(--rs-bg) 68%, #FFFFFF) 100%) !important;
+  box-shadow: 0 12px 28px -18px color-mix(in srgb, var(--rs-a) 38%, transparent) !important;
+}
+.rdmSeparateCard::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 0; left: 0; right: 0;
+  height: 3.5px !important;
+  background: linear-gradient(90deg, var(--rs-a), var(--rs-b)) !important;
+}
+.rdmSeparateCard[data-suite-tone="violet"]  { --rs-a: #7C3AED; --rs-b: #9333EA; --rs-bg: #EDE9FE; --rs-ink: #4C1D95; }
+.rdmSeparateCard[data-suite-tone="amber"]   { --rs-a: #D97706; --rs-b: #F59E0B; --rs-bg: #FEF3C7; --rs-ink: #92400E; }
+.rdmSeparateCard[data-suite-tone="emerald"] { --rs-a: #059669; --rs-b: #10B981; --rs-bg: #D1FAE5; --rs-ink: #065F46; }
+.rdmSeparateCard[data-suite-tone="teal"]    { --rs-a: #0D9488; --rs-b: #14B8A6; --rs-bg: #CCFBF1; --rs-ink: #115E59; }
+.rdmSeparateCard[data-suite-tone="indigo"]  { --rs-a: #4F46E5; --rs-b: #6366F1; --rs-bg: #E0E7FF; --rs-ink: #312E81; }
+html.dark .rdmSeparateCard {
+  background: linear-gradient(165deg, rgba(15, 23, 42, 0.94) 0%, rgba(30, 41, 59, 0.88) 100%) !important;
+}
+.rdmSeparateCard .rdmSuiteKicker {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 2px 10px !important;
+  border-radius: 999px !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  background: var(--rs-bg) !important;
+  color: var(--rs-ink) !important;
+  border: 1px solid color-mix(in srgb, var(--rs-a) 22%, transparent) !important;
+}
+.rdmSeparateCard .rdmSuiteHead h3 {
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif !important;
+  font-size: 17px !important;
+  font-weight: 800 !important;
+  margin: 6px 0 3px !important;
+}
+.rdmSeparateCard .rdmSuiteHead p {
+  font-size: 12px !important;
+  margin: 0 0 10px !important;
+  opacity: 0.78 !important;
+}
+
+/* 7. Clean breathing room between all visible separated sections in #records */
+#records .recordTypeSection {
+  margin-top: 16px !important;
+}
+#records .recordTypeSection > .sectionHead.subHead {
+  margin-top: 6px !important;
+  margin-bottom: 10px !important;
+}
+
+/* =====================================================================
+   RDM WEBSITE v70.0.25 — SCROLL-TO-TOP VISIBILITY, NO .adminShell WHITE
+   WRAPPER, FULL-WIDE ODD BUTTONS & STRICT PUBLIC-MODE LOCK
+   ===================================================================== */
+
+/* 1. CRITICAL: Hide Scroll-to-Top button when at the top of the page */
+#backToTop,
+#backToTop.backToTop,
+.backToTop {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transform: translateY(10px) scale(0.92) !important;
+}
+#backToTop.show,
+#backToTop.backToTop.show,
+.backToTop.show {
+  display: inline-flex !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transform: translateY(0) scale(1) !important;
+}
+
+/* 2. CRITICAL: Strip outer WHITE background wrapper on #admin .adminShell */
+#admin #adminBody > .adminShell,
+#admin .adminShell,
+#admin .adminWorkspaceMain,
+#admin .adminWorkspaceMain > .adminKpiGrid,
+#admin .adminWorkspaceMain > .adminCategoryGrid,
+#admin #adminBody > div:not(.adminKpiCard):not(.adminSessionBar):not(.playerLockCard):not(.adminLockCard),
+#admin #adminBody > section {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+#admin #adminBody > .adminShell {
+  gap: 12px !important;
+}
+#admin .adminWorkspaceMain {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+}
+
+/* 3. Full-wide rule for ALL odd last buttons inside Admin module cards */
+#admin .adminModuleActions > :last-child:nth-child(odd),
+#admin .adminModuleActions > :only-child {
+  grid-column: 1 / -1 !important;
+}
+
+/* 4. Extra guard: never leak Add Photo / Add Match / Live Scorer / Admin buttons in public mode */
+html body:not(.admin) #gallery .sectionHead button,
+html body:not(.admin) #gallery .heroBanner button,
+html body:not(.admin) .sectionHead button[onclick*="add"],
+html body:not(.admin) .sectionHead button[onclick*="Add"],
+html body:not(.admin) .sectionHead button[onclick*="openAdmin"],
+html body:not(.admin) button[data-add],
+html body:not(.admin) a[data-add] {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+/* 5. Fix #matches 5th KPI card (Highest Team Score) full-width when 6th child is Win/Loss Trend */
+#matches #matchSummary.matchSummaryStrip > *:nth-child(5),
+#matches #matchSummary.matchSummaryStrip > .matchSummaryItem:nth-child(5) {
+  grid-column: 1 / -1 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  padding: 12px 16px !important;
+  gap: 8px !important;
+}
+#matches #matchSummary.matchSummaryStrip > .matchSummaryItem:nth-child(5) > strong {
+  margin: 0 !important;
+}
+#matches .matchTrendChartWrap svg.matchTrendSvg {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  display: block !important;
+}
+
+/* 6. Fix Schedule Calendar nav header so ‹ Prev, Month Year, and Next › stay cleanly aligned */
+.rdmCalNav,
+#matches .rdmCalNav {
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+  margin: 0 0 12px 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+.rdmCalNav > button,
+#matches .rdmCalNav > button {
+  display: inline-flex !important;
+  visibility: visible !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 68px !important;
+  width: auto !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 12px !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  position: static !important;
+  transform: none !important;
+}
+.rdmCalNav > strong,
+#matches .rdmCalNav > strong {
+  text-align: center !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* =====================================================================
+   RDM v70.0.29 — GROUPED DRAWER, 4 CLEAN DECORATED THEMES & SEPARATED PAGES
+   2 Crisp Light (Daylight Sapphire, Heritage Emerald)
+   2 Rich Dark   (Midnight Slate, Crimson Pitch)
+   ===================================================================== */
+
+/* 1. Subtle editorial group headers inside Desktop dropdown & Mobile Drawer */
+.navMoreMenu .navGroupHead,
+#navMoreMenu .navGroupHead {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+  grid-column: 1 / -1 !important;
+  margin: 10px 0 4px !important;
+  padding: 8px 10px 4px !important;
+  border-top: 1px solid var(--line, rgba(15, 23, 42, 0.08)) !important;
+  background: transparent !important;
+  font-size: 10.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.11em !important;
+  text-transform: uppercase !important;
+  color: var(--muted, #64748B) !important;
+  line-height: 1.2 !important;
+  pointer-events: none !important;
+  user-select: none !important;
+}
+.navMoreMenu .navGroupHead:first-child,
+#navMoreMenu .navGroupHead:first-child {
+  margin-top: 2px !important;
+  padding-top: 4px !important;
+  border-top: 0 !important;
+}
+html.dark .navMoreMenu .navGroupHead,
+html.dark #navMoreMenu .navGroupHead,
+html[data-rdm-theme="crimson"] .navMoreMenu .navGroupHead,
+html[data-rdm-theme="crimson"] #navMoreMenu .navGroupHead {
+  color: #94A3B8 !important;
+  border-top-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* 2. Curated Theme 1 — Daylight Sapphire (Light Default) */
+html[data-rdm-theme="light"],
+html[data-rdm-theme="light"] body,
+html[data-rdm-theme="royal"],
+html[data-rdm-theme="royal"] body {
+  color-scheme: light !important;
+  --bg: #F4F7FC !important;
+  --surface: #FFFFFF !important;
+  --surface-alt: #EDF2FA !important;
+  --subtle: #E2EAF6 !important;
+  --line: rgba(15, 23, 42, 0.08) !important;
+  --line-strong: rgba(37, 99, 235, 0.18) !important;
+  --ink: #0F172A !important;
+  --ink-2: #334155 !important;
+  --muted: #64748B !important;
+  --accent: #2563EB !important;
+  --accent-text: #1D4ED8 !important;
+  --accent-hover: #1D4ED8 !important;
+  --accent-ink: #FFFFFF !important;
+  --accent-soft: rgba(37, 99, 235, 0.09) !important;
+  --accent-glow: rgba(37, 99, 235, 0.24) !important;
+  --brass: #B45309 !important;
+  --brass-soft: rgba(180, 83, 9, 0.10) !important;
+  --cta-grad: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%) !important;
+  --cta-shadow: 0 6px 18px rgba(37, 99, 235, 0.26) !important;
+  --header-bg: rgba(244, 247, 252, 0.88) !important;
+  --hero-surface: #0A1633 !important;
+  --hero-scrim:
+    radial-gradient(circle at 88% 16%, rgba(59, 130, 246, 0.34) 0%, transparent 52%),
+    linear-gradient(130deg, rgba(10, 22, 51, 0.94) 0%, rgba(19, 41, 92, 0.84) 56%, rgba(29, 78, 216, 0.86) 100%) !important;
+  --pavilion-bg: #EDF2FA !important;
+  --pavilion-surface: #FFFFFF !important;
+  --pavilion-ink: #0F172A !important;
+  --pavilion-muted: #64748B !important;
+  --trophy-stage: #EDF2FA !important;
+}
+html[data-rdm-theme="light"] body,
+html[data-rdm-theme="royal"] body {
+  background-color: #F4F7FC !important;
+  background-image:
+    radial-gradient(720px 360px at 8% 0%, rgba(37, 99, 235, 0.09) 0%, transparent 62%),
+    radial-gradient(640px 340px at 94% 6%, rgba(14, 165, 233, 0.08) 0%, transparent 60%),
+    radial-gradient(780px 380px at 50% 100%, rgba(180, 83, 9, 0.04) 0%, transparent 68%) !important;
+  background-attachment: fixed !important;
+}
+
+/* 3. Curated Theme 2 — Heritage Emerald (Light Trophy Edition) */
+html[data-rdm-theme="emerald"],
+html[data-rdm-theme="emerald"] body {
+  color-scheme: light !important;
+  --bg: #F6FAF7 !important;
+  --surface: #FFFFFF !important;
+  --surface-alt: #EAF3EE !important;
+  --subtle: #DCEBE2 !important;
+  --line: rgba(6, 44, 30, 0.08) !important;
+  --line-strong: rgba(4, 120, 87, 0.20) !important;
+  --ink: #0B1F17 !important;
+  --ink-2: #244034 !important;
+  --muted: #4E6B5D !important;
+  --accent: #047857 !important;
+  --accent-text: #047857 !important;
+  --accent-hover: #065F46 !important;
+  --accent-ink: #FFFFFF !important;
+  --accent-soft: rgba(4, 120, 87, 0.10) !important;
+  --accent-glow: rgba(4, 120, 87, 0.24) !important;
+  --purple: #047857 !important;
+  --purple-soft: rgba(4, 120, 87, 0.10) !important;
+  --brass: #B45309 !important;
+  --brass-soft: rgba(180, 83, 9, 0.11) !important;
+  --cta-grad: linear-gradient(135deg, #047857 0%, #0D9488 100%) !important;
+  --cta-shadow: 0 6px 18px rgba(4, 120, 87, 0.25) !important;
+  --header-bg: rgba(246, 250, 247, 0.88) !important;
+  --hero-surface: #062117 !important;
+  --hero-scrim:
+    radial-gradient(circle at 86% 14%, rgba(16, 185, 129, 0.30) 0%, transparent 52%),
+    radial-gradient(circle at 12% 88%, rgba(217, 119, 6, 0.18) 0%, transparent 50%),
+    linear-gradient(130deg, rgba(6, 33, 23, 0.94) 0%, rgba(9, 53, 37, 0.84) 56%, rgba(4, 120, 87, 0.82) 100%) !important;
+  --pavilion-bg: #EAF3EE !important;
+  --pavilion-surface: #FFFFFF !important;
+  --pavilion-ink: #0B1F17 !important;
+  --pavilion-muted: #4E6B5D !important;
+  --trophy-stage: #EAF3EE !important;
+}
+html[data-rdm-theme="emerald"] body {
+  background-color: #F6FAF7 !important;
+  background-image:
+    radial-gradient(740px 380px at 6% 0%, rgba(4, 120, 87, 0.10) 0%, transparent 62%),
+    radial-gradient(620px 340px at 94% 4%, rgba(180, 83, 9, 0.08) 0%, transparent 60%),
+    radial-gradient(780px 380px at 50% 100%, rgba(13, 148, 136, 0.05) 0%, transparent 68%) !important;
+  background-attachment: fixed !important;
+}
+
+/* 4. Curated Theme 3 — Midnight Slate (Dark Floodlight Edition) */
+html[data-rdm-theme="dark"],
+html[data-rdm-theme="dark"] body,
+html[data-rdm-theme="midnight"],
+html[data-rdm-theme="midnight"] body,
+html[data-rdm-theme="floodlight"],
+html[data-rdm-theme="floodlight"] body {
+  color-scheme: dark !important;
+  --bg: #080D19 !important;
+  --surface: #111A2E !important;
+  --surface-alt: #18233C !important;
+  --subtle: #1F2D4B !important;
+  --line: rgba(148, 163, 184, 0.14) !important;
+  --line-strong: rgba(96, 165, 250, 0.28) !important;
+  --ink: #F8FAFC !important;
+  --ink-2: #CBD5E1 !important;
+  --muted: #94A3B8 !important;
+  --accent: #3B82F6 !important;
+  --accent-text: #60A5FA !important;
+  --accent-hover: #2563EB !important;
+  --accent-ink: #FFFFFF !important;
+  --accent-soft: rgba(96, 165, 250, 0.14) !important;
+  --accent-glow: rgba(59, 130, 246, 0.34) !important;
+  --purple: #60A5FA !important;
+  --purple-soft: rgba(96, 165, 250, 0.14) !important;
+  --brass: #FBBF24 !important;
+  --brass-soft: rgba(251, 191, 36, 0.15) !important;
+  --win: #34D399 !important;
+  --win-soft: rgba(52, 211, 153, 0.15) !important;
+  --cta-grad: linear-gradient(135deg, #2563EB 0%, #3B82F6 100%) !important;
+  --cta-shadow: 0 8px 22px rgba(37, 99, 235, 0.34) !important;
+  --header-bg: rgba(8, 13, 25, 0.88) !important;
+  --hero-surface: #070C17 !important;
+  --hero-scrim:
+    radial-gradient(circle at 86% 12%, rgba(96, 165, 250, 0.28) 0%, transparent 52%),
+    linear-gradient(130deg, rgba(7, 12, 23, 0.96) 0%, rgba(15, 26, 48, 0.86) 58%, rgba(30, 58, 138, 0.78) 100%) !important;
+  --pavilion-bg: #18233C !important;
+  --pavilion-surface: #111A2E !important;
+  --pavilion-ink: #F8FAFC !important;
+  --pavilion-muted: #94A3B8 !important;
+  --trophy-stage: #18233C !important;
+}
+html[data-rdm-theme="dark"] body,
+html[data-rdm-theme="midnight"] body {
+  background-color: #080D19 !important;
+  background-image:
+    radial-gradient(760px 380px at 10% 0%, rgba(59, 130, 246, 0.16) 0%, transparent 62%),
+    radial-gradient(640px 340px at 92% 4%, rgba(14, 165, 233, 0.10) 0%, transparent 60%),
+    radial-gradient(720px 360px at 50% 100%, rgba(251, 191, 36, 0.06) 0%, transparent 68%) !important;
+  background-attachment: fixed !important;
+}
+
+/* 5. Curated Theme 4 — Crimson Pitch (TRUE DARK Team Jersey Edition) */
+html[data-rdm-theme="crimson"],
+html[data-rdm-theme="crimson"] body {
+  color-scheme: dark !important;
+  --bg: #0F0A0E !important;
+  --surface: #1B1218 !important;
+  --surface-alt: #261922 !important;
+  --subtle: #31202B !important;
+  --line: rgba(255, 255, 255, 0.10) !important;
+  --line-strong: rgba(244, 63, 94, 0.30) !important;
+  --ink: #F8FAFC !important;
+  --ink-2: #E2D7DF !important;
+  --muted: #B09AA8 !important;
+  --accent: #F43F5E !important;
+  --accent-text: #FB7185 !important;
+  --accent-hover: #E11D48 !important;
+  --accent-ink: #FFFFFF !important;
+  --accent-soft: rgba(244, 63, 94, 0.15) !important;
+  --accent-glow: rgba(244, 63, 94, 0.34) !important;
+  --purple: #FB7185 !important;
+  --purple-soft: rgba(244, 63, 94, 0.15) !important;
+  --brass: #F59E0B !important;
+  --brass-soft: rgba(245, 158, 11, 0.16) !important;
+  --win: #34D399 !important;
+  --win-soft: rgba(52, 211, 153, 0.14) !important;
+  --indigo: #FB7185 !important;
+  --indigo-soft: rgba(244, 63, 94, 0.15) !important;
+  --danger: #FCA5A5 !important;
+  --danger-soft: rgba(239, 68, 68, 0.18) !important;
+  --cta-grad: linear-gradient(135deg, #E11D48 0%, #F43F5E 100%) !important;
+  --cta-shadow: 0 8px 22px rgba(225, 29, 72, 0.36) !important;
+  --header-bg: rgba(15, 10, 14, 0.88) !important;
+  --hero-surface: #0C070B !important;
+  --hero-ink: #F8FAFC !important;
+  --hero-ink-2: #E2D7DF !important;
+  --hero-muted: #B09AA8 !important;
+  --hero-scrim:
+    radial-gradient(circle at 86% 12%, rgba(244, 63, 94, 0.30) 0%, transparent 52%),
+    radial-gradient(circle at 12% 88%, rgba(245, 158, 11, 0.16) 0%, transparent 50%),
+    linear-gradient(130deg, rgba(15, 10, 14, 0.96) 0%, rgba(36, 15, 26, 0.86) 58%, rgba(136, 19, 55, 0.72) 100%) !important;
+  --pavilion-bg: #261922 !important;
+  --pavilion-surface: #1B1218 !important;
+  --pavilion-ink: #F8FAFC !important;
+  --pavilion-muted: #B09AA8 !important;
+  --trophy-stage: #261922 !important;
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.48) !important;
+  --shadow-md: 0 14px 32px rgba(0, 0, 0, 0.56) !important;
+  --shadow-lg: 0 26px 56px rgba(0, 0, 0, 0.72) !important;
+}
+html[data-rdm-theme="crimson"] body {
+  background-color: #0F0A0E !important;
+  background-image:
+    radial-gradient(760px 380px at 8% 0%, rgba(244, 63, 94, 0.15) 0%, transparent 62%),
+    radial-gradient(620px 340px at 94% 6%, rgba(245, 158, 11, 0.10) 0%, transparent 60%),
+    radial-gradient(720px 360px at 50% 100%, rgba(190, 18, 60, 0.08) 0%, transparent 68%) !important;
+  background-attachment: fixed !important;
+  color: #F8FAFC !important;
+}
+
+/* Dark theme high-contrast safety net for surfaces, drawers, modals, cards & text */
+html.dark .surfaceCard,
+html.dark .card,
+html.dark .box,
+html.dark .rdmSuitePanel,
+html.dark .recordHighlightCard,
+html.dark .recordCard,
+html.dark .playerCard,
+html.dark .matchCard,
+html.dark .modal .modalBox,
+html[data-rdm-theme="crimson"] .surfaceCard,
+html[data-rdm-theme="crimson"] .card,
+html[data-rdm-theme="crimson"] .box,
+html[data-rdm-theme="crimson"] .rdmSuitePanel,
+html[data-rdm-theme="crimson"] .recordHighlightCard,
+html[data-rdm-theme="crimson"] .recordCard,
+html[data-rdm-theme="crimson"] .playerCard,
+html[data-rdm-theme="crimson"] .matchCard,
+html[data-rdm-theme="crimson"] .modal .modalBox {
+  background: var(--surface) !important;
+  border-color: var(--line) !important;
+  color: var(--ink) !important;
+}
+html.dark header,
+html.dark .topbar,
+html.dark .navMoreMenu,
+html.dark .siteFooter,
+html[data-rdm-theme="crimson"] header,
+html[data-rdm-theme="crimson"] .topbar,
+html[data-rdm-theme="crimson"] .navMoreMenu,
+html[data-rdm-theme="crimson"] .siteFooter {
+  background: var(--header-bg) !important;
+  border-color: var(--line) !important;
+  color: var(--ink) !important;
+}
+html[data-rdm-theme="crimson"] .navMoreMenu a,
+html[data-rdm-theme="crimson"] .navMoreMenu button,
+html.dark .navMoreMenu a,
+html.dark .navMoreMenu button {
+  color: var(--ink) !important;
+}
+html[data-rdm-theme="crimson"] h1,
+html[data-rdm-theme="crimson"] h2,
+html[data-rdm-theme="crimson"] h3,
+html[data-rdm-theme="crimson"] h4,
+html[data-rdm-theme="crimson"] strong,
+html[data-rdm-theme="crimson"] .recordVal,
+html[data-rdm-theme="crimson"] .v62Help,
+html.dark .v62Help {
+  color: var(--ink) !important;
+}
+html.dark .v62Help,
+html[data-rdm-theme="crimson"] .v62Help {
+  background: var(--surface) !important;
+  border-color: var(--line) !important;
+}
+
+/* 6. Refined Theme Picker Modal Rows */
+.rdmThemeChoiceRow {
+  padding: 13px 14px !important;
+  border-radius: 16px !important;
+  border: 1.5px solid var(--line) !important;
+  background: var(--surface) !important;
+  box-shadow: 0 6px 18px -14px rgba(15, 23, 42, 0.25) !important;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.12s ease !important;
+}
+.rdmThemeChoiceRow:hover {
+  border-color: var(--line-strong) !important;
+  transform: translateY(-1px);
+}
+.rdmThemeChoiceRow.active {
+  border-color: var(--accent) !important;
+  background: var(--accent-soft) !important;
+  box-shadow: 0 0 0 1px var(--accent), 0 10px 24px -16px var(--accent-glow) !important;
+}
+.rdmThemeSwatchGroup span {
+  width: 20px !important;
+  height: 20px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.55) !important;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.16) !important;
+}
+.rdmThemeChoiceCopy strong {
+  font-size: 0.94rem !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.01em !important;
+}
+.rdmThemeChoiceCopy span {
+  font-size: 0.77rem !important;
+  margin-top: 2px !important;
+}
+
+/* 7. Clean Decorated Styling for Newly Separated Standalone Pages */
+#bestmatch .card,
+#mvp .card,
+#compare .card,
+#playerrecords .card,
+#teamrecords .card,
+#partnerships .card,
+#breakdown .card,
+#availability .card {
+  position: relative !important;
+  overflow: hidden !important;
+  border-radius: 18px !important;
+  border: 1px solid var(--line) !important;
+  background: var(--surface) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+#bestmatch .card::before,
+#mvp .card::before,
+#compare .card::before,
+#playerrecords .card::before,
+#teamrecords .card::before,
+#partnerships .card::before,
+#breakdown .card::before,
+#availability .card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--cta-grad, linear-gradient(90deg, var(--accent), var(--brass)));
+  opacity: 0.9;
+}
+#bestmatch #bestMatchRecordShowcase,
+#mvp #bestPlayerMvpShowcase,
+#compare #comparePlayersSection,
+#playerrecords #playerRecordList,
+#teamrecords #teamRecordList,
+#partnerships #partnershipRecordList,
+#breakdown #matchBreakdownShowcase,
+#availability #availabilityList {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+#availability #availabilitySummary {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)) !important;
+  gap: 10px !important;
+  margin-bottom: 12px !important;
+}
+#compare select,
+#compare .rdmSelect {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+/* 8. Unify Hero, Primary CTAs, Active Nav, Drawer, Footer & Theme Modal per Theme */
+html[data-rdm-theme="emerald"] #home > section:first-of-type,
+html[data-rdm-theme="emerald"] #home .hero {
+  background: linear-gradient(140deg, #062117 0%, #065F46 56%, #0D9488 100%) !important;
+}
+html[data-rdm-theme="emerald"] #home .homeActions .primary {
+  color: #047857 !important;
+}
+html[data-rdm-theme="emerald"] #nav .active,
+html[data-rdm-theme="emerald"] #navMoreMenu button.active,
+html[data-rdm-theme="emerald"] .rdmDrawerPortalLink,
+html[data-rdm-theme="emerald"] .rdmThemeChoiceRow.active .rdmThemeChoiceCheck,
+html[data-rdm-theme="emerald"] header.top .nav button[data-page].active {
+  background: linear-gradient(135deg, #047857 0%, #0D9488 100%) !important;
+  border-color: #047857 !important;
+  color: #FFFFFF !important;
+}
+html[data-rdm-theme="emerald"] .rdmThemeChoiceRow.active {
+  border-color: #047857 !important;
+  background: rgba(4, 120, 87, 0.10) !important;
+  box-shadow: 0 0 0 1px #047857 !important;
+}
+
+html[data-rdm-theme="crimson"] #home > section:first-of-type,
+html[data-rdm-theme="crimson"] #home .hero {
+  background: linear-gradient(140deg, #160A12 0%, #4C0D26 56%, #BE123C 100%) !important;
+}
+html[data-rdm-theme="crimson"] #home .homeActions .primary {
+  color: #BE123C !important;
+}
+html[data-rdm-theme="crimson"] #nav .active,
+html[data-rdm-theme="crimson"] #navMoreMenu button.active,
+html[data-rdm-theme="crimson"] .rdmDrawerPortalLink,
+html[data-rdm-theme="crimson"] .rdmThemeChoiceRow.active .rdmThemeChoiceCheck,
+html[data-rdm-theme="crimson"] header.top .nav button[data-page].active {
+  background: linear-gradient(135deg, #E11D48 0%, #F43F5E 100%) !important;
+  border-color: #F43F5E !important;
+  color: #FFFFFF !important;
+}
+html[data-rdm-theme="crimson"] .rdmThemeChoiceRow.active {
+  border-color: #F43F5E !important;
+  background: rgba(244, 63, 94, 0.15) !important;
+  box-shadow: 0 0 0 1px #F43F5E !important;
+}
+html[data-rdm-theme="crimson"] .modal .dialog,
+html[data-rdm-theme="crimson"] .rdmDrawer {
+  background: #1B1218 !important;
+  border-color: rgba(244, 63, 94, 0.22) !important;
+  color: #F8FAFC !important;
+}
+html[data-rdm-theme="crimson"] .rdmThemeChoiceRow {
+  background: #261922 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+html[data-rdm-theme="crimson"] .rdmThemeChoiceCheck {
+  background: #31202B !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #F8FAFC !important;
+}
+html[data-rdm-theme="light"] .siteFooter,
+html[data-rdm-theme="emerald"] .siteFooter {
+  background: var(--surface-alt) !important;
+  border-top: 1px solid var(--line) !important;
+}
+html[data-rdm-theme="dark"] .siteFooter,
+html[data-rdm-theme="crimson"] .siteFooter {
+  background: var(--surface) !important;
+  border-top: 1px solid var(--line) !important;
 }

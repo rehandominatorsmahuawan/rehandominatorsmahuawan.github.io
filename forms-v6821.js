@@ -517,7 +517,7 @@
   };
 
   setTimeout(() => {
-    [['addAchievement', addAchievement], ['addLineup', addLineup], ['addTournament', () => window.v6AddTournament()], ['addOpponent', () => window.v6AddOpponent()], ['addScorecard', window.addScorecard]].forEach(([id, fn]) => {
+    [['addAchievement', () => window.addAchievement?.()], ['addLineup', () => window.addLineup?.()], ['addTournament', () => window.v6AddTournament()], ['addOpponent', () => window.v6AddOpponent()], ['addScorecard', window.addScorecard]].forEach(([id, fn]) => {
       const b = document.getElementById(id);
       if (b) b.onclick = e => { e.stopPropagation(); fn(); };
     });
