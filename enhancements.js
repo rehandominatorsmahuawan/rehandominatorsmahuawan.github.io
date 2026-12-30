@@ -53,6 +53,29 @@ function xSaveOverride(key, arr, pending = true) {
 window.xSaveOverride = xSaveOverride;
 window.xClearOverride = xClearOverride;
 
+function xMergePending(key, remoteDocs) {
+  const ov = window.rdmGetOverrides?.();
+  if (!ov?.xdPending?.[key] || !Array.isArray(ov?.xd?.[key])) {
+    xClearOverride(key, true);
+    return remoteDocs;
+  }
+  if (key === 'stats' || key === 'availability') {
+    const map = new Map(remoteDocs.map(d => [String(d.playerId || d._docId || ''), d]));
+    ov.xd[key].forEach(it => {
+      const k = String(it?.playerId || it?._docId || '');
+      if (k) map.set(k, it);
+    });
+    return Array.from(map.values());
+  }
+  const pendingArr = ov.xd[key].filter(it => it && String(it._docId || '').startsWith('loc_'));
+  if (!pendingArr.length) {
+    xClearOverride(key, true);
+    return remoteDocs;
+  }
+  const seen = new Set(remoteDocs.map(d => d._docId));
+  return [...pendingArr.filter(p => !seen.has(p._docId)), ...remoteDocs];
+}
+
 async function xload() {
   if (typeof rdmDB === 'undefined') return;
   try {
@@ -62,14 +85,10 @@ async function xload() {
       rdmDB.collection(XCOL.availability).get(),
       rdmDB.collection(XCOL.lineups).get()
     ]);
-    XD.stats = s.docs.map(xdoc);
-    xClearOverride('stats', true);
-    XD.achievements = a.docs.map(xdoc).sort((x, y) => (y.createdMs || 0) - (x.createdMs || 0));
-    xClearOverride('achievements', true);
-    XD.availability = v.docs.map(xdoc);
-    xClearOverride('availability', true);
-    XD.lineups = l.docs.map(xdoc).sort((x, y) => (y.createdMs || 0) - (x.createdMs || 0));
-    xClearOverride('lineups', true);
+    XD.stats = xMergePending('stats', s.docs.map(xdoc));
+    XD.achievements = xMergePending('achievements', a.docs.map(xdoc)).sort((x, y) => (y.createdMs || 0) - (x.createdMs || 0));
+    XD.availability = xMergePending('availability', v.docs.map(xdoc));
+    XD.lineups = xMergePending('lineups', l.docs.map(xdoc)).sort((x, y) => (y.createdMs || 0) - (x.createdMs || 0));
   } catch (e) {
     console.warn('Local fallback for enhancements', e?.code || e);
     xHydrateLocal();
@@ -85,9 +104,8 @@ function xStartRealtimeSync() {
   const watch = (col, key, sorter) => {
     try {
       rdmDB.collection(col).onSnapshot(snap => {
-        const docs = snap.docs.map(xdoc);
+        const docs = xMergePending(key, snap.docs.map(xdoc));
         XD[key] = sorter ? docs.sort(sorter) : docs;
-        xClearOverride(key, true);
         xrender();
         window.v6render?.();
         if (session?.mode === 'player') window.renderProfile?.();

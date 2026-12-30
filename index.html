@@ -89,7 +89,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=70.0.29">
+  <link rel="stylesheet" href="style.css?v=70.0.30">
   <script>(function(){try{if(window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true)document.documentElement.classList.add('rdm-standalone');}catch(e){}})();</script>
 
   <meta property="og:type" content="website">
@@ -195,7 +195,7 @@
           <button data-page="calendar">Match Calendar</button>
           <button data-page="posters">Poster Studio</button>
           <div class="navGroupHead" role="presentation">Stats &amp; Records</div>
-          <button data-page="leaderboards">Leaderboards</button>
+          <button data-page="squadstats">Squad Career Stats</button>
           <button data-page="points">Points Table</button>
           <button data-page="bestmatch">Best Match</button>
           <button data-page="mvp">All-Time MVP</button>
@@ -203,7 +203,6 @@
           <button data-page="playerrecords">Player Records</button>
           <button data-page="teamrecords">Team Records</button>
           <button data-page="partnerships">Partnerships</button>
-          <button data-page="breakdown">Ground &amp; Opponent</button>
           <div class="navGroupHead" role="presentation">Competitions &amp; Team</div>
           <button data-page="tournaments">Tournaments</button>
           <button data-page="h2h">Head-to-Head</button>
@@ -583,15 +582,30 @@
       <div class="sectionHead">
         <div>
           <span>03. Team Almanac</span>
-          <h2>Season &amp; Career Leaderboard</h2>
+          <h2>Season Leaderboards</h2>
         </div>
       </div>
-      <p class="v62Help">Career rankings and season totals for every squad member. Open individual record pages from the Menu.</p>
+      <p class="v62Help">Orange Cap, Purple Cap, Sixes, Fours, POTM, Strike Rate &amp; Economy leaders. Filter by season or open full Squad Career Stats from the Menu.</p>
       <div class="recordsControls">
         <div id="seasonFilters" class="seasonFilters" role="group" aria-label="Filter records by season"></div>
       </div>
       <div id="leaderboardSection" class="recordTypeSection">
         <div id="leaderboard" class="list leaderboardSection"></div>
+      </div>
+    </section>
+
+    <section class="page" id="squadstats">
+      <div class="sectionHead">
+        <div>
+          <span>All 17 Players</span>
+          <h2>Squad Career Stats</h2>
+        </div>
+      </div>
+      <p class="v62Help">Full player-by-player batting, bowling &amp; MVP table synced with your selected season. Tap any player row for their full profile.</p>
+      <div class="recordsControls">
+        <div id="squadSeasonFilters" class="seasonFilters" role="group" aria-label="Filter squad career stats by season"></div>
+      </div>
+      <div id="squadStatsSection" class="recordTypeSection">
         <div id="squadLeaderboardTableWrap" class="squadLeaderboardSection"></div>
       </div>
     </section>
@@ -668,18 +682,6 @@
       </div>
     </section>
 
-    <section class="page" id="breakdown">
-      <div class="sectionHead">
-        <div>
-          <span>Form Breakdown</span>
-          <h2>Ground &amp; Opponent Stats</h2>
-        </div>
-      </div>
-      <div id="breakdownSection" class="recordTypeSection">
-        <div id="matchBreakdownShowcase"></div>
-      </div>
-    </section>
-
     <section class="page" id="tournaments">
       <div class="sectionHead">
         <div>
@@ -695,13 +697,16 @@
     <section class="page" id="h2h">
       <div class="sectionHead">
         <div>
-          <span>Rivalries</span>
-          <h2>Head-to-Head &amp; Opponents</h2>
+          <span>Rivalries &amp; Venues</span>
+          <h2>Head-to-Head &amp; Grounds</h2>
         </div>
         <button id="addOpponent" class="primary adminOnly">+ Add Opponent</button>
       </div>
-      <p class="v62Help">Historical win/loss records and rivalries against every opponent team.</p>
+      <p class="v62Help">Manual rivalry records plus auto-calculated opponent and ground win/loss breakdowns.</p>
       <div id="opponentList" class="list"></div>
+      <div id="breakdownSection" class="recordTypeSection" style="margin-top:16px;">
+        <div id="matchBreakdownShowcase"></div>
+      </div>
     </section>
 
     <section class="page" id="commentary">
@@ -732,16 +737,6 @@
         </div>
       </div>
       <div id="rdmPostersHost"></div>
-    </section>
-
-    <section class="page" id="leaderboards">
-      <div class="sectionHead">
-        <div>
-          <span>Season Caps</span>
-          <h2>Season Leaderboards</h2>
-        </div>
-      </div>
-      <div id="rdmLeaderboardsHost"></div>
     </section>
 
     <section class="page" id="points">
@@ -972,20 +967,20 @@
   <script defer crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
   <script defer src="firebase-config.js?v=39.0.0"></script>
   <script type="module" src="firebase-modular.js?v=1.0.0"></script>
-  <script defer src="app.js?v=38.0.14"></script>
+  <script defer src="app.js?v=38.0.15"></script>
   <script defer src="firebase-login.js?v=38.0.0"></script>
   <script defer src="access-links.js?v=38.0.0"></script>
   <script defer src="qr-lite.js?v=38.0.0"></script>
-  <script defer src="firebase-backend.js?v=38.0.8"></script>
-  <script defer src="enhancements.js?v=38.0.0"></script>
+  <script defer src="firebase-backend.js?v=38.0.9"></script>
+  <script defer src="enhancements.js?v=38.0.1"></script>
   <script defer src="admin-player-manager.js?v=38.0.0"></script>
   <script defer src="admin-auth-email.js?v=38.0.0"></script>
   <script defer src="assets/d3.min.js?v=38.0.0"></script>
   <script defer src="live-score.js?v=38.0.0"></script>
-  <script defer src="v6.js?v=38.0.11"></script>
+  <script defer src="v6.js?v=38.0.12"></script>
   <script defer src="gallery-v686.js?v=38.0.4"></script>
   <script defer src="updates.js?v=38.0.0"></script>
-  <script defer src="forms-v6821.js?v=38.9.5"></script>
+  <script defer src="forms-v6821.js?v=38.9.6"></script>
 
   <script>(function(){
     var control=document.getElementById('themeControl'),toggle=document.getElementById('themeToggle'),toggleLabel=document.getElementById('themeToggleLabel'),menu=document.getElementById('themeMenu');
@@ -1146,9 +1141,9 @@
   <script defer src="rdm-global-mini.js?v=38.0.0"></script>
   <script defer src="premium-select.js?v=38.0.0"></script>
   <script defer src="rdm-pwa.js?v=38.0.0"></script>
-  <script defer src="rdm-matchday-suite.js?v=38.0.2"></script>
+  <script defer src="rdm-matchday-suite.js?v=38.0.3"></script>
   <script defer src="rdm-apple-suite.js?v=40.0.0"></script>
   <script defer src="rdm-pro-redesign.js?v=1.8.1"></script>
-  <script defer src="rdm-desk-decor.js?v=3.6.2"></script>
+  <script defer src="rdm-desk-decor.js?v=3.6.3"></script>
 </body>
 </html>

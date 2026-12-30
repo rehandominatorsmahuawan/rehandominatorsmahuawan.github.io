@@ -249,32 +249,83 @@ export function renderApkPostersCard({ state }) {
   `;
 }
 
-export function renderApkLeaderboardsCard({ state }) {
+function matchYearFromItem(item) {
+  const s = String(item?.season || item?.year || '').trim();
+  const sm = s.match(/\b(20\d{2})\b/);
+  if (sm) return sm[1];
+  const d = String(item?.date || '').trim();
+  const dm = d.match(/\b(20\d{2})\b/);
+  return dm ? dm[1] : '';
+}
+
+export function renderApkLeaderboardsCard({ state, season = 'ALL' }) {
   const players = state.players || [];
-  const stats = state.stats || [];
-  const matches = state.matches || [];
+  const rawStats = state.stats || [];
+  const rawMatches = state.matches || [];
+  const selSeason = String(season || 'ALL').trim().toUpperCase();
+  const isAll = selSeason === 'ALL' || !selSeason;
+  const stats = isAll
+    ? rawStats
+    : rawStats.filter(s => {
+        const y = matchYearFromItem(s);
+        return y === selSeason || (!y && String(s.season || '').trim().toUpperCase() === selSeason);
+      });
+  const matches = isAll
+    ? rawMatches
+    : rawMatches.filter(m => matchYearFromItem(m) === selSeason);
+
   const rows = players.map(p => {
-    const s = stats.find(x => String(x.playerId || '').toUpperCase() === String(p.id || '').toUpperCase()) || {};
-    const runs = Number(s.runs || 0), balls = Number(s.balls || s.ballsFaced || 0), wkts = Number(s.wickets || 0), sixes = Number(s.sixes || 0);
-    const pUp = String(p.name || '').trim().toUpperCase();
-    const motm = matches.filter(m => String(m.potm || '').trim().toUpperCase() === pUp || String(m.potm || '').trim().toUpperCase() === String(p.id || '').toUpperCase()).length;
-    return { name: p.name, runs, wkts, sixes, sr: balls > 0 ? (runs * 100) / balls : 0, motm };
+    const pIdUp = String(p.id || '').toUpperCase();
+    const pNameUp = String(p.name || '').trim().toUpperCase();
+    const pStats = stats.filter(x => String(x.playerId || '').toUpperCase() === pIdUp);
+    const agg = pStats.reduce((a, s) => {
+      const runs = Number(s.runs || 0);
+      const balls = Number(s.balls || s.ballsFaced || 0);
+      const wkts = Number(s.wickets || 0);
+      const sixes = Number(s.sixes || 0);
+      const fours = Number(s.fours || 0);
+      const econ = Number(s.economy || 0);
+      const sr = Number(s.strikeRate || 0);
+      a.runs += runs;
+      a.balls += balls;
+      a.wkts += wkts;
+      a.sixes += sixes;
+      a.fours += fours;
+      if (sr > a.sr) a.sr = sr;
+      if (econ > 0) a.econ = a.econ > 0 ? Math.min(a.econ, econ) : econ;
+      return a;
+    }, { runs: 0, balls: 0, wkts: 0, sixes: 0, fours: 0, sr: 0, econ: 0 });
+    const calcSr = agg.balls > 0 ? (agg.runs * 100) / agg.balls : agg.sr;
+    const motm = matches.filter(m => {
+      const pm = String(m.potm || '').trim().toUpperCase();
+      return pm && (pm === pNameUp || pm === pIdUp);
+    }).length;
+    return { name: p.name, runs: agg.runs, balls: agg.balls, wkts: agg.wkts, sixes: agg.sixes, fours: agg.fours, sr: calcSr, econ: agg.econ, motm };
   });
+
   const board = (title, items, fmt) => `
     <div class="suiteBoardCard" style="margin-bottom:8px;">
       <h4>${escHtml(title)}</h4>
-      ${items.length ? items.map((r, i) => `<div class="suiteLeaderRow"><span>${i + 1}. ${escHtml(r.name)}</span><strong class="num">${escHtml(fmt(r))}</strong></div>`).join('') : '<p class="sectionSub">No data yet</p>'}
+      ${items.length ? items.map((r, i) => `<div class="suiteLeaderRow"><span>${i + 1}. ${escHtml(r.name)}</span><strong class="num">${escHtml(fmt(r))}</strong></div>`).join('') : '<p class="sectionSub">No stats recorded yet</p>'}
     </div>
   `;
+
+  const scopeLabel = isAll ? 'All Seasons' : `Season ${selSeason}`;
+  const srPool = rows.filter(r => (r.balls >= 10 || (r.balls === 0 && r.sr > 0)) && r.sr > 0).sort((a, b) => b.sr - a.sr).slice(0, 5);
+  const econPool = rows.filter(r => r.econ > 0).sort((a, b) => a.econ - b.econ).slice(0, 5);
+
   return `
     <article class="rdmSeparateCard" data-suite-tone="amber">
-      <span class="sectionKicker">Caps &amp; Leaders</span>
+      <span class="sectionKicker">Caps &amp; Leaders · ${escHtml(scopeLabel)}</span>
       <h3 class="sectionTitle is-sub">Season Leaderboards</h3>
-      <p class="rdmSuiteDesc">Auto-updated Orange Cap, Purple Cap, sixes &amp; MOTM rankings.</p>
+      <p class="rdmSuiteDesc">Auto-updated Orange Cap, Purple Cap, boundaries, POTM, strike rate &amp; economy rankings.</p>
       ${board('Orange Cap · Top Runs', rows.filter(r => r.runs > 0).sort((a, b) => b.runs - a.runs).slice(0, 5), r => `${r.runs} R`)}
       ${board('Purple Cap · Top Wickets', rows.filter(r => r.wkts > 0).sort((a, b) => b.wkts - a.wkts).slice(0, 5), r => `${r.wkts} W`)}
       ${board('Most Sixes', rows.filter(r => r.sixes > 0).sort((a, b) => b.sixes - a.sixes).slice(0, 5), r => `${r.sixes} × 6`)}
-      ${board('MOTM Leaders', rows.filter(r => r.motm > 0).sort((a, b) => b.motm - a.motm).slice(0, 5), r => `${r.motm} ★`)}
+      ${board('Most Fours', rows.filter(r => r.fours > 0).sort((a, b) => b.fours - a.fours).slice(0, 5), r => `${r.fours} × 4`)}
+      ${board('Most POTM', rows.filter(r => r.motm > 0).sort((a, b) => b.motm - a.motm).slice(0, 5), r => `${r.motm} ★`)}
+      ${board('Best Strike Rate', srPool, r => r.sr.toFixed(1))}
+      ${board('Best Economy', econPool, r => r.econ.toFixed(2))}
     </article>
   `;
 }

@@ -140,10 +140,12 @@ function rdmSocialSvg(name=''){
   return '';
 }
 window.rdmSocialSvg=rdmSocialSvg;
-const VALID_PUBLIC_PAGES=new Set(['home','squad','matches','commentary','calendar','posters','records','leaderboards','points','bestmatch','mvp','compare','playerrecords','teamrecords','partnerships','breakdown','tournaments','h2h','lineup','availability','honours','socials','gallery','news','updates','download']);
+const VALID_PUBLIC_PAGES=new Set(['home','squad','matches','commentary','calendar','posters','records','squadstats','points','bestmatch','mvp','compare','playerrecords','teamrecords','partnerships','tournaments','h2h','lineup','availability','honours','socials','gallery','news','updates','download']);
 let __rdmCurrentPublicPage='home';
 function go(id,opts={}){
   const role=window.__rdmUrlKeyRole||'public';
+  if(id==='leaderboards')id='records';
+  if(id==='breakdown')id='h2h';
   if(role==='admin'){id='admin';}
   else if(role==='player'){id='profile';}
   else if(id==='admin'||id==='profile'||!VALID_PUBLIC_PAGES.has(id)){id='home';}

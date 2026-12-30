@@ -44,16 +44,26 @@ function v6SaveOverride(key, arr, pending = true) {
 window.v6SaveOverride = v6SaveOverride;
 window.v6ClearOverride = v6ClearOverride;
 
+function v6MergePending(key, remoteDocs) {
+  const ov = window.rdmGetOverrides?.();
+  const pendingArr = (ov?.v6Pending?.[key] && Array.isArray(ov?.v6?.[key]))
+    ? ov.v6[key].filter(it => it && String(it._docId || '').startsWith('loc_'))
+    : [];
+  if (!pendingArr.length) {
+    v6ClearOverride(key, true);
+    return remoteDocs;
+  }
+  const seen = new Set(remoteDocs.map(d => d._docId));
+  return [...pendingArr.filter(p => !seen.has(p._docId)), ...remoteDocs];
+}
+
 async function v6load() {
   if (typeof rdmDB === 'undefined') return;
   try {
     const [r, t, o] = await Promise.all(Object.values(V6COL).map(c => rdmDB.collection(c).get()));
-    V6.records = r.docs.map(v6doc);
-    v6ClearOverride('records', true);
-    V6.tournaments = t.docs.map(v6doc);
-    v6ClearOverride('tournaments', true);
-    V6.opponents = o.docs.map(v6doc);
-    v6ClearOverride('opponents', true);
+    V6.records = v6MergePending('records', r.docs.map(v6doc));
+    V6.tournaments = v6MergePending('tournaments', t.docs.map(v6doc));
+    V6.opponents = v6MergePending('opponents', o.docs.map(v6doc));
   } catch (e) {
     console.warn('Local fallback for v6', e?.code || e);
     v6HydrateLocal();
@@ -68,8 +78,7 @@ function v6StartRealtimeSync() {
   const watch = (col, key) => {
     try {
       rdmDB.collection(col).onSnapshot(snap => {
-        V6[key] = snap.docs.map(v6doc);
-        v6ClearOverride(key, true);
+        V6[key] = v6MergePending(key, snap.docs.map(v6doc));
         v6render();
         window.rdmHardRenderTournaments?.();
         window.refreshAdminSectionManager?.();
@@ -1390,18 +1399,25 @@ async function v6AddOpponent(id) {
   ], async f => {
     const d = { name: String(f.name || '').trim(), played: xnum(f.played), won: xnum(f.won), lost: xnum(f.lost), createdMs: x.createdMs || Date.now() };
     if (!d.name) { toast?.('Opponent name required'); throw Error('VALIDATION'); }
+    const rec = { ...x, ...d, _docId: id || 'loc_' + Date.now() };
+    if (id) Object.assign(x, rec);
+    else V6.opponents.unshift(rec);
     let synced = true;
     try {
       const clean = window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload(V6COL.opponents, d) : { ...v6Strip(d), updatedAt: rdmStamp() };
-      (id && !String(id).startsWith('loc_'))
-        ? await rdmDB.collection(V6COL.opponents).doc(id).set(clean, { merge: true })
-        : await rdmDB.collection(V6COL.opponents).add(clean);
-      v6ClearOverride('opponents', true);
+      if (id && !String(id).startsWith('loc_')) {
+        await rdmDB.collection(V6COL.opponents).doc(id).set(clean, { merge: true });
+      } else {
+        const ref = await rdmDB.collection(V6COL.opponents).add(clean);
+        rec._docId = ref.id;
+      }
+      if (!V6.opponents.some(it => String(it?._docId || '').startsWith('loc_'))) v6ClearOverride('opponents', true);
     } catch (err) {
       synced = false;
+      v6SaveOverride('opponents', V6.opponents, true);
       v6Err(err, 'Opponent sync');
     }
-    await v6load();
+    v6render();
     window.refreshAdminSectionManager?.();
     if (synced) toast?.('Opponent saved & synced');
   });
@@ -1981,7 +1997,7 @@ async function v6AddRecord(id) {
   const x = V6.records.find(z => z._docId === id) || {};
   v62Modal(id ? 'Edit Team Record' : 'Add Team Record', [
     { k: 'category', label: 'Category', type: 'select', options: ['TEAM', 'BATTING', 'BOWLING', 'PARTNERSHIP', 'FIELDING', 'OTHER'] },
-    { k: 'season', label: 'Season / Year', ph: '2027' },
+    { k: 'season', label: 'Season / Year', ph: String(new Date().getFullYear()) },
     { k: 'title', label: 'Record Name', ph: 'Highest Team Score', full: true },
     { k: 'value', label: 'Record Value', ph: '185/6' },
     { k: 'player', label: 'Player / Holder', ph: 'Rehan Akhtar' },
@@ -1990,19 +2006,28 @@ async function v6AddRecord(id) {
     { k: 'note', label: 'Note', type: 'textarea', full: true, ph: 'Optional details' }
   ], x, async d => {
     if (!d.title || !d.value) { toast('Record name & value required'); throw Error('required'); }
+    d.season = String(d.season || new Date().getFullYear()).trim();
     d.createdMs = x.createdMs || Date.now();
+    const rec = { ...x, ...d, _docId: id || 'loc_' + Date.now() };
+    if (id) Object.assign(x, rec);
+    else V6.records.unshift(rec);
     let synced = true;
     try {
       const clean = window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload(V6COL.records, d) : { ...v6Strip(d), updatedAt: rdmStamp() };
-      (id && !String(id).startsWith('loc_'))
-        ? await rdmDB.collection(V6COL.records).doc(id).set(clean, { merge: true })
-        : await rdmDB.collection(V6COL.records).add(clean);
-      v6ClearOverride('records', true);
+      if (id && !String(id).startsWith('loc_')) {
+        await rdmDB.collection(V6COL.records).doc(id).set(clean, { merge: true });
+      } else {
+        const ref = await rdmDB.collection(V6COL.records).add(clean);
+        rec._docId = ref.id;
+      }
+      if (!V6.records.some(it => String(it?._docId || '').startsWith('loc_'))) v6ClearOverride('records', true);
     } catch (err) {
       synced = false;
+      v6SaveOverride('records', V6.records, true);
       v6Err(err, 'Record sync');
     }
-    await v6load();
+    v6render();
+    window.refreshAdminSectionManager?.();
     if (synced) toast('Record saved & synced');
   });
 }
@@ -2038,7 +2063,7 @@ async function v6AddTournament(id) {
   const x = V6.tournaments.find(z => z._docId === id) || {};
   v62Modal(id ? 'Edit Tournament' : 'Add Tournament', [
     { k: 'name', label: 'Tournament Name', ph: 'Mahuawan Premier League 3', full: true },
-    { k: 'season', label: 'Season / Year', ph: '2027' },
+    { k: 'season', label: 'Season / Year', ph: String(new Date().getFullYear()) },
     { k: 'status', label: 'Status', type: 'select', options: ['UPCOMING', 'ONGOING', 'COMPLETED'] },
     { k: 'position', label: 'RDM Position', ph: 'Winner / Runner-Up / Group Stage' },
     { k: 'venue', label: 'Venue', ph: 'Ground / Village' },
@@ -2052,18 +2077,27 @@ async function v6AddTournament(id) {
   ], x, async d => {
     if (!d.name || !d.season) { toast('Name & season required'); throw Error('required'); }
     d.createdMs = x.createdMs || Date.now();
+    const rec = { ...x, ...d, _docId: id || 'loc_' + Date.now() };
+    if (id) Object.assign(x, rec);
+    else V6.tournaments.unshift(rec);
     let synced = true;
     try {
       const clean = window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload(V6COL.tournaments, d) : { ...v6Strip(d), updatedAt: rdmStamp() };
-      (id && !String(id).startsWith('loc_'))
-        ? await rdmDB.collection(V6COL.tournaments).doc(id).set(clean, { merge: true })
-        : await rdmDB.collection(V6COL.tournaments).add(clean);
-      v6ClearOverride('tournaments', true);
+      if (id && !String(id).startsWith('loc_')) {
+        await rdmDB.collection(V6COL.tournaments).doc(id).set(clean, { merge: true });
+      } else {
+        const ref = await rdmDB.collection(V6COL.tournaments).add(clean);
+        rec._docId = ref.id;
+      }
+      if (!V6.tournaments.some(it => String(it?._docId || '').startsWith('loc_'))) v6ClearOverride('tournaments', true);
     } catch (err) {
       synced = false;
+      v6SaveOverride('tournaments', V6.tournaments, true);
       v6Err(err, 'Tournament sync');
     }
-    await v6load();
+    v6render();
+    window.rdmHardRenderTournaments?.();
+    window.refreshAdminSectionManager?.();
     if (synced) toast('Tournament saved & synced');
   });
 }
@@ -2120,13 +2154,32 @@ function v6Records() {
   ];
   const rf = document.getElementById('recordTypeFilters');
   if (rf) rf.innerHTML = tabs.map(([k, lbl]) => `<button type="button" class="tinyBtn recordTypeBtn ${v6RecordType === k ? 'on' : ''}" role="tab" aria-selected="${v6RecordType === k ? 'true' : 'false'}" onclick="v6SetRecordType('${k}')">${lbl}</button>`).join('');
-  const seasons = [...new Set([...XD.stats.map(s => s.season), ...V6.records.map(r => r.season)].map(s => String(s || '').trim()).filter(Boolean))].sort((a, b) => b.localeCompare(a));
-  const sf = document.getElementById('seasonFilters');
-  if (sf) {
-    sf.innerHTML = seasons.length
-      ? [`<button type="button" class="seasonFilterBtn ${v6Season === 'ALL' ? 'on' : ''}" onclick="v6SetSeason('ALL')">All Seasons</button>`, ...seasons.map(y => `<button type="button" class="seasonFilterBtn ${String(v6Season) === y ? 'on' : ''}" onclick="v6SetSeason('${esc(y)}')">${esc(y)}</button>`)].join('')
-      : '';
-  }
+  const baseYears = ['2027', '2026', '2025', '2024'];
+  const matchYears = (D.matches || []).map(m => {
+    const dt = String(m.date || m.matchDate || '').match(/\b(20\d{2})\b/);
+    return dt ? dt[1] : '';
+  });
+  const seasons = [...new Set([
+    ...baseYears,
+    ...XD.stats.map(s => s.season),
+    ...V6.records.map(r => r.season),
+    ...V6.tournaments.map(t => t.season),
+    ...matchYears
+  ].map(s => String(s || '').trim()).filter(Boolean))].sort((a, b) => b.localeCompare(a));
+
+  const renderSeasonSelect = (id, target) => {
+    if (!target) return;
+    target.innerHTML = `<label class="seasonSelectWrap" for="${id}">
+      <span class="seasonSelectLabel">Season</span>
+      <select id="${id}" class="seasonSelect" aria-label="Filter by season or year">
+        <option value="ALL" ${v6Season === 'ALL' ? 'selected' : ''}>All Seasons</option>
+        ${seasons.map(y => `<option value="${esc(y)}" ${String(v6Season) === y ? 'selected' : ''}>Season ${esc(y)}</option>`).join('')}
+      </select>
+    </label>`;
+    target.querySelector('select')?.addEventListener('change', e => v6SetSeason(e.target.value));
+  };
+  renderSeasonSelect('seasonSelect', document.getElementById('seasonFilters'));
+  renderSeasonSelect('squadSeasonSelect', document.getElementById('squadSeasonFilters'));
   const stats = v6Season === 'ALL' ? XD.stats : XD.stats.filter(s => String(s.season || '') === String(v6Season));
   const analytics = rdmComputePlayerAnalytics(D.players || [], stats, D.matches || [], XD.achievements || []);
   const allMatchAnalytics = rdmComputePlayerAnalytics(D.players || [], XD.stats || [], D.matches || [], XD.achievements || []);
@@ -2326,14 +2379,33 @@ function v6Records() {
 
   const lb = document.getElementById('leaderboard');
   if (lb) {
-    const items = [['Top Run Scorer', best('runs'), 'runs'], ['Top Wicket Taker', best('wickets'), 'wickets'], ['Most Sixes', best('sixes'), 'sixes'], ['Most Fours', best('fours'), 'fours']];
-    lb.innerHTML = `<div class="leaderGrid">${items.map(([t, x, k]) => `<div class="leaderCard"><span>${t}</span><b>${x ? mini(x.p.name) + ' · ' + x.s[k] : 'No stats recorded yet'}</b></div>`).join('')}<div class="leaderCard"><span>Most POTM</span><b>${potm ? mini(potm.p.name) + ' · ' + potm.potmCount : 'No POTM awards yet'}</b></div></div>`;
+    const scopeTxt = v6Season === 'ALL' ? 'All Seasons' : `Season ${v6Season}`;
+    const board = (title, kicker, items, fmt, emptyMsg = 'No stats recorded yet') => `
+      <div class="leaderCard">
+        <span>${kicker} · ${title}</span>
+        ${items.length
+          ? items.map((r, i) => `<div class="leaderRankLine"><b>${i + 1}. ${mini(r.p.name)}</b><strong>${esc(fmt(r))}</strong></div>`).join('')
+          : `<b class="leaderEmptyText">${emptyMsg}</b>`}
+      </div>`;
+    const topBy = (k, low = false) => [...ranked].filter(x => Number(x.s[k] || 0) > 0).sort((a, b) => low ? a.s[k] - b.s[k] : b.s[k] - a.s[k]).slice(0, 5);
+    const topPotm = [...ranked].filter(x => x.potmCount > 0).sort((a, b) => b.potmCount - a.potmCount).slice(0, 5);
+    lb.innerHTML = `<div class="leaderGrid">
+      ${board('Top Run Scorer', 'Orange Cap', topBy('runs'), r => `${r.s.runs} R`)}
+      ${board('Top Wicket Taker', 'Purple Cap', topBy('wickets'), r => `${r.s.wickets} W`)}
+      ${board('Most Sixes', 'Power Hitters', topBy('sixes'), r => `${r.s.sixes} × 6`)}
+      ${board('Most Fours', 'Boundary Kings', topBy('fours'), r => `${r.s.fours} × 4`)}
+      ${board('Most POTM', 'Match Winners', topPotm, r => `${r.potmCount} ★`, 'No POTM awards yet')}
+      ${board('Best Strike Rate', 'Batting Tempo', topBy('strikeRate'), r => Number(r.s.strikeRate).toFixed(1))}
+      ${board('Best Economy', 'Bowling Control', topBy('economy', true), r => Number(r.s.economy).toFixed(2))}
+    </div>
+    <p class="leaderScopeFoot">Showing ${esc(scopeTxt)} · For full 17-player stats open <strong>Squad Career Stats</strong> from the Menu.</p>`;
   }
   const tblWrap = document.getElementById('squadLeaderboardTableWrap');
   if (tblWrap) {
     const rows = [...ranked];
     const hasAnyStats = rows.some(r => r.hasPerformance);
-    tblWrap.innerHTML = `<div class="squadLeaderboardTitleRow"><h3>Squad Career Statistics</h3><span>${hasAnyStats ? 'Tap any player row to view full profile' : 'Stats update automatically when player figures are logged'}</span></div><div class="statsTableScroll"><table class="statsLeaderboardTable"><thead><tr><th>#</th><th>Player</th><th>Mat</th><th>Runs</th><th>Balls</th><th>HS</th><th>SR</th><th>4s/6s</th><th>Wkts</th><th>Econ</th><th>MVP Pts</th></tr></thead><tbody>${rows.map((r, idx) => `<tr onclick="openPlayerProfile?.('${esc(r.p.id)}')" title="View ${esc(mini(r.p.name))} profile"><td class="statsRankNum">${idx + 1}</td><td class="statsPlayerCell">${mini(r.p.name)}<small>${mini(r.p.role)}</small></td><td>${r.s.matches}</td><td class="statsHighlightVal">${r.s.runs}</td><td>${r.s.ballsFaced || 0}</td><td>${r.s.highScore}</td><td>${r.s.strikeRate || '—'}</td><td>${r.s.fours}/${r.s.sixes}</td><td class="statsHighlightVal">${r.s.wickets}</td><td>${r.s.economy || '—'}</td><td class="statsHighlightVal">${r.mvpPoints}</td></tr>`).join('')}</tbody></table></div>`;
+    const scopeTxt = v6Season === 'ALL' ? 'All Seasons' : `Season ${v6Season}`;
+    tblWrap.innerHTML = `<div class="squadLeaderboardTitleRow"><h3>Squad Career Statistics · ${esc(scopeTxt)}</h3><span>${hasAnyStats ? 'Swipe horizontally for all columns · Tap any player row for profile' : 'Stats update automatically when player figures are logged'}</span></div><div class="statsTableScroll"><table class="statsLeaderboardTable"><thead><tr><th>#</th><th>Player</th><th>Mat</th><th>Runs</th><th>Balls</th><th>HS</th><th>SR</th><th>4s/6s</th><th>Wkts</th><th>Econ</th><th>MVP</th></tr></thead><tbody>${rows.map((r, idx) => `<tr onclick="openPlayerProfile?.('${esc(r.p.id)}')" title="View ${esc(mini(r.p.name))} profile"><td class="statsRankNum">${idx + 1}</td><td class="statsPlayerCell">${mini(r.p.name)}<small>${mini(r.p.role)}</small></td><td>${r.s.matches}</td><td class="statsHighlightVal">${r.s.runs}</td><td>${r.s.ballsFaced || 0}</td><td>${r.s.highScore}</td><td>${r.s.strikeRate || '—'}</td><td>${r.s.fours}/${r.s.sixes}</td><td class="statsHighlightVal">${r.s.wickets}</td><td>${r.s.economy || '—'}</td><td class="statsHighlightVal">${r.mvpPoints}</td></tr>`).join('')}</tbody></table></div>`;
   }
   const autoDefs = [['Highest Individual Score', 'highScore', ' Runs'], ['Most Runs', 'runs', ' Runs'], ['Most Wickets', 'wickets', ' Wickets'], ['Most Sixes', 'sixes', ' Sixes'], ['Most Fours', 'fours', ' Fours'], ['Most 50s', 'fifties', ''], ['Most 100s', 'hundreds', ''], ['Most Run Outs', 'runOuts', ''], ['Best Strike Rate', 'strikeRate', ''], ['Best Economy', 'economy', '', true]];
   const pr = document.getElementById('playerRecordList');
@@ -2341,7 +2413,7 @@ function v6Records() {
   const all = (v6Season === 'ALL' ? V6.records : V6.records.filter(x => String(x.season || '') === String(v6Season))).sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0));
   v63List('teamRecordList', all.filter(x => v63Type(x) === 'TEAM'), 'v63AddTeamRecord', 'No team records added yet');
   v63List('partnershipRecordList', all.filter(x => v63Type(x) === 'PARTNERSHIP'), 'v63AddPartnershipRecord', 'No partnership records added yet');
-  const map = { MATCH: 'bestMatchSection', MVP: 'bestMvpSection', COMPARE: 'comparePlayersSection', PLAYER: 'playerRecordSection', TEAM: 'teamRecordSection', PARTNERSHIP: 'partnershipRecordSection', LEADERBOARD: 'leaderboardSection', BREAKDOWN: 'breakdownSection' };
+  const map = { MATCH: 'bestMatchSection', MVP: 'bestMvpSection', COMPARE: 'comparePlayersSection', PLAYER: 'playerRecordSection', TEAM: 'teamRecordSection', PARTNERSHIP: 'partnershipRecordSection', LEADERBOARD: 'leaderboardSection', BREAKDOWN: 'breakdownSection', SQUADSTATS: 'squadStatsSection' };
   Object.values(map).forEach(id => { const el = document.getElementById(id); if (el) el.hidden = false; });
 }
 
@@ -2357,7 +2429,8 @@ function v6SetRecordType(t) {
     TEAM: 'teamrecords',
     PARTNERSHIP: 'partnerships',
     LEADERBOARD: 'records',
-    BREAKDOWN: 'breakdown'
+    SQUADSTATS: 'squadstats',
+    BREAKDOWN: 'h2h'
   };
   const targetPage = pageMap[v6RecordType];
   if (targetPage && typeof window.go === 'function') {
@@ -2405,7 +2478,7 @@ function v63AddPlayerRecord(id) {
   const x = V6.records.find(z => z._docId === id) || {};
   v62Modal(id ? 'Edit Player Record' : 'Add Player Record', [
     { k: 'category', label: 'Type', type: 'select', options: ['BATTING', 'BOWLING', 'FIELDING', 'ALL-ROUNDER', 'OTHER'] },
-    { k: 'season', label: 'Season / Year', ph: '2027' },
+    { k: 'season', label: 'Season / Year', ph: String(new Date().getFullYear()) },
     { k: 'player', label: 'Player', ph: 'Rehan Akhtar' },
     { k: 'title', label: 'Record Name', ph: 'Highest Individual Score', full: true },
     { k: 'value', label: 'Record Value', ph: '85 Runs' },
@@ -2420,7 +2493,7 @@ function v63AddTeamRecord(id) {
   const x = V6.records.find(z => z._docId === id) || {};
   v62Modal(id ? 'Edit Team Record' : 'Add Team Record', [
     { k: 'category', label: 'Type', type: 'select', options: ['TEAM', 'CHASE', 'WIN', 'STREAK', 'OTHER'] },
-    { k: 'season', label: 'Season / Year', ph: '2027' },
+    { k: 'season', label: 'Season / Year', ph: String(new Date().getFullYear()) },
     { k: 'title', label: 'Record Name', ph: 'Highest Team Score', full: true },
     { k: 'value', label: 'Record Value', ph: '185/6' },
     { k: 'opponent', label: 'vs Opponent', ph: 'Team name' },
@@ -2433,7 +2506,7 @@ function v63AddPartnershipRecord(id) {
   if (!rdmAdmin()) return;
   const x = V6.records.find(z => z._docId === id) || {};
   v62Modal(id ? 'Edit Partnership' : 'Add Partnership Record', [
-    { k: 'season', label: 'Season / Year', ph: '2027' },
+    { k: 'season', label: 'Season / Year', ph: String(new Date().getFullYear()) },
     { k: 'player', label: 'Player 1', ph: 'Rehan Akhtar' },
     { k: 'player2', label: 'Player 2', ph: 'Saif Ali' },
     { k: 'wicket', label: 'Wicket', ph: '1st Wicket' },

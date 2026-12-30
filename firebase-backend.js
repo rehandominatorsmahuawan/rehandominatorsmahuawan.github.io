@@ -171,9 +171,9 @@ function rdmReportWriteError(err, label = 'Cloud sync') {
     try {
       window.rdmHandleFirestoreError?.(err, window.RDM_OPERATION_TYPE?.WRITE || 'write', label);
     } catch (_) {}
-    toast?.('Saved locally. Publish updated firestore.rules in Firebase Console to enable live multi-device sync.');
+    toast?.('Saved on this device. Sign in with Firebase Admin email (Cloud Sync) to publish live to all devices.');
   } else {
-    toast?.('Saved locally. Will sync when online.');
+    toast?.('Saved locally on this device. Will sync to cloud when online.');
   }
 }
 window.rdmReportWriteError = rdmReportWriteError;
@@ -671,6 +671,19 @@ window.rdmRetryConnection = async function () {
   await window.rdmSyncNow?.();
 };
 
+function rdmMergePendingDocs(key, remoteDocs) {
+  const o = rdmGetOverrides();
+  const pendingArr = (o?.collectionsPending?.[key] && Array.isArray(o?.collections?.[key]))
+    ? o.collections[key].filter(it => it && String(it._docId || '').startsWith('loc_'))
+    : [];
+  if (!pendingArr.length) {
+    rdmClearCollectionOverride(key, true);
+    return remoteDocs;
+  }
+  const seen = new Set(remoteDocs.map(d => d._docId));
+  return [...pendingArr.filter(p => !seen.has(p._docId)), ...remoteDocs];
+}
+
 async function rdmLoadAll() {
   if (rdmLoading || typeof rdmDB === 'undefined') return;
   rdmLoading = true;
@@ -690,21 +703,20 @@ async function rdmLoadAll() {
     rdmProfileDocsCache = profiles.docs.map(rdmDocData);
     rdmMergePlayersAndProfiles(rdmTeamDocsCache, rdmProfileDocsCache);
 
-    D.matches = ms.docs.map(rdmDocData).sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0));
-    rdmClearCollectionOverride('matches', true);
+    D.matches = rdmMergePendingDocs('matches', ms.docs.map(rdmDocData)).sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0));
     window.rdmRefreshOpenLiveModal?.();
 
-    D.news = ns.docs.map(rdmDocData).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.createdMs || 0) - (a.createdMs || 0));
-    rdmClearCollectionOverride('news', true);
+    D.news = rdmMergePendingDocs('news', ns.docs.map(rdmDocData)).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.createdMs || 0) - (a.createdMs || 0));
 
-    if (!hs.empty) D.honours = hs.docs.map(rdmDocData).sort((a, b) => (a.order || 999) - (b.order || 999));
-    rdmClearCollectionOverride('honours', true);
+    D.honours = !hs.empty
+      ? rdmMergePendingDocs('honours', hs.docs.map(rdmDocData)).sort((a, b) => (a.order || 999) - (b.order || 999))
+      : rdmMergePendingDocs('honours', D.honours || []);
 
-    D.gallery = gs.docs.map(rdmDocData).sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0));
-    rdmClearCollectionOverride('gallery', true);
+    D.gallery = rdmMergePendingDocs('gallery', gs.docs.map(rdmDocData)).sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0));
 
-    if (!ss.empty) D.socials = ss.docs.map(rdmDocData).sort((a, b) => (a.order || 999) - (b.order || 999));
-    rdmClearCollectionOverride('socials', true);
+    D.socials = !ss.empty
+      ? rdmMergePendingDocs('socials', ss.docs.map(rdmDocData)).sort((a, b) => (a.order || 999) - (b.order || 999))
+      : rdmMergePendingDocs('socials', D.socials || []);
 
     if (typeof save === 'function') save();
     rdmRemoteReady = true;
@@ -747,25 +759,20 @@ function rdmStartRealtimeSync() {
     rdmMergePlayersAndProfiles(rdmTeamDocsCache, rdmProfileDocsCache);
   });
   watch(RCOL.matches, docs => {
-    D.matches = docs.sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0));
-    rdmClearCollectionOverride('matches', true);
+    D.matches = rdmMergePendingDocs('matches', docs).sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0));
     window.rdmRefreshOpenLiveModal?.();
   });
   watch(RCOL.news, docs => {
-    D.news = docs.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.createdMs || 0) - (a.createdMs || 0));
-    rdmClearCollectionOverride('news', true);
+    D.news = rdmMergePendingDocs('news', docs).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.createdMs || 0) - (a.createdMs || 0));
   });
   watch(RCOL.honours, docs => {
-    if (docs.length) D.honours = docs.sort((a, b) => (a.order || 999) - (b.order || 999));
-    rdmClearCollectionOverride('honours', true);
+    if (docs.length) D.honours = rdmMergePendingDocs('honours', docs).sort((a, b) => (a.order || 999) - (b.order || 999));
   });
   watch(RCOL.gallery, docs => {
-    D.gallery = docs.sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0));
-    rdmClearCollectionOverride('gallery', true);
+    D.gallery = rdmMergePendingDocs('gallery', docs).sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0));
   });
   watch(RCOL.socials, docs => {
-    if (docs.length) D.socials = docs.sort((a, b) => (a.order || 999) - (b.order || 999));
-    rdmClearCollectionOverride('socials', true);
+    if (docs.length) D.socials = rdmMergePendingDocs('socials', docs).sort((a, b) => (a.order || 999) - (b.order || 999));
   });
 }
 

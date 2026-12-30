@@ -79,7 +79,7 @@
     ].map(([name, label]) => ({ name, label, type: 'number', value: s[name] || 0 })).concat([
       { name: 'bestBowling', label: 'Best Bowling', value: s.bestBowling || '' },
       { name: 'last5', label: 'Last 5 Match Form', value: s.last5 || '' },
-      { name: 'season', label: 'Season / Year', value: s.season || '2027' }
+      { name: 'season', label: 'Season / Year', value: s.season || String(new Date().getFullYear()) }
     ]), async d => {
       const payload = {
         playerId: id,
@@ -97,7 +97,7 @@
         ballsFaced: N(d.ballsFaced),
         bestBowling: String(d.bestBowling || '').trim(),
         last5: String(d.last5 || '').trim(),
-        season: String(d.season || '2027').trim()
+        season: String(d.season || new Date().getFullYear()).trim()
       };
       const rec = { ...payload, _docId: id };
       const idx = XD.stats.findIndex(z => z.playerId === id);
@@ -791,19 +791,21 @@ window.rdmConfirmModal = function (title, message, onConfirm) {
       const rec = { ...x, ...d, _docId: id || 'loc_' + Date.now() };
       if (id) Object.assign(x, rec);
       else V6.tournaments.unshift(rec);
+      let synced = true;
       try {
         const clean = window.rdmPrepareFirestorePayload ? window.rdmPrepareFirestorePayload('Tournaments', d) : strip({ ...d, updatedAt: rdmStamp() });
         if (id && !String(id).startsWith('loc_')) await rdmDB.collection('Tournaments').doc(id).set(clean, { merge: true });
         else { const ref = await rdmDB.collection('Tournaments').add(clean); rec._docId = ref.id; }
-        window.v6ClearOverride?.('tournaments', true);
+        if (!V6.tournaments.some(it => String(it?._docId || '').startsWith('loc_'))) window.v6ClearOverride?.('tournaments', true);
       } catch (err) {
-        window.v6SaveOverride?.('tournaments', V6.tournaments);
+        synced = false;
+        window.v6SaveOverride?.('tournaments', V6.tournaments, true);
         reportErr(err, 'Tournament sync');
       }
       window.v6render?.();
       window.rdmHardRenderTournaments?.();
       window.refreshAdminSectionManager?.();
-      toast?.('Tournament saved & synced');
+      if (synced) toast?.('Tournament saved & synced');
     });
   };
 

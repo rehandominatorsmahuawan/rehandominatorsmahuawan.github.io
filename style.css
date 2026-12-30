@@ -23784,3 +23784,143 @@ html[data-rdm-theme="crimson"] .siteFooter {
   background: var(--surface) !important;
   border-top: 1px solid var(--line) !important;
 }
+
+/* 9. v70.0.30 — Clean Theme-Aware Season/Year Select Dropdown, Merged Leaderboards & Separate Squad Stats */
+#records .recordsControls,
+#squadstats .recordsControls {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  margin: 0 0 14px !important;
+}
+#records .seasonFilters,
+#squadstats .seasonFilters {
+  width: 100% !important;
+  max-width: 320px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.seasonSelectWrap {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  width: 100% !important;
+  padding: 6px 8px 6px 14px !important;
+  border-radius: 14px !important;
+  background: var(--surface) !important;
+  border: 1.5px solid var(--line-strong, var(--line)) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+.seasonSelectLabel {
+  font-size: 0.78rem !important;
+  font-weight: 800 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+  color: var(--accent) !important;
+  white-space: nowrap !important;
+}
+.seasonSelect {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  min-height: 36px !important;
+  padding: 6px 32px 6px 12px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--line) !important;
+  background-color: var(--surface-alt) !important;
+  color: var(--ink) !important;
+  font-size: 0.88rem !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  outline: none !important;
+}
+.seasonSelect:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent) !important;
+}
+html[data-rdm-theme="emerald"] .seasonSelectLabel { color: #047857 !important; }
+html[data-rdm-theme="emerald"] .seasonSelect:focus { border-color: #047857 !important; }
+html[data-rdm-theme="crimson"] .seasonSelectLabel { color: #FB7185 !important; }
+html[data-rdm-theme="crimson"] .seasonSelect { background-color: #261922 !important; color: #F8FAFC !important; border-color: rgba(255,255,255,0.14) !important; }
+html[data-rdm-theme="dark"] .seasonSelect { background-color: #1E293B !important; color: #F8FAFC !important; border-color: rgba(148,163,184,0.22) !important; }
+
+/* Merged Season Leaderboards rank rows */
+#records .leaderCard {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+#records .leaderCard > span {
+  font-size: 0.72rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
+  color: var(--accent) !important;
+}
+html[data-rdm-theme="emerald"] #records .leaderCard > span { color: #047857 !important; }
+html[data-rdm-theme="crimson"] #records .leaderCard > span { color: #FB7185 !important; }
+#records .leaderRankLine {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding-top: 6px !important;
+  border-top: 1px dashed var(--line) !important;
+  font-size: 0.88rem !important;
+}
+#records .leaderRankLine b {
+  font-weight: 700 !important;
+  color: var(--ink) !important;
+}
+#records .leaderRankLine strong {
+  font-variant-numeric: tabular-nums !important;
+  font-weight: 800 !important;
+  color: var(--accent) !important;
+}
+#records .leaderEmptyText {
+  font-size: 0.94rem !important;
+  font-weight: 700 !important;
+  color: var(--muted) !important;
+}
+.leaderScopeFoot {
+  margin: 12px 2px 0 !important;
+  font-size: 0.8rem !important;
+  color: var(--muted) !important;
+}
+
+/* Standalone Squad Career Stats table polish */
+#squadstats .squadLeaderboardSection {
+  margin-top: 0 !important;
+}
+#squadstats .statsTableScroll {
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  padding-bottom: 6px !important;
+}
+#squadstats .statsLeaderboardTable th,
+#squadstats .statsLeaderboardTable td {
+  padding: 10px 9px !important;
+  white-space: nowrap !important;
+}
+#squadstats .statsLeaderboardTable td.statsPlayerCell {
+  position: sticky !important;
+  left: 0 !important;
+  z-index: 1 !important;
+  background: var(--surface) !important;
+  min-width: 132px !important;
+  white-space: normal !important;
+}
+#squadstats .statsLeaderboardTable th:nth-child(2) {
+  position: sticky !important;
+  left: 0 !important;
+  z-index: 2 !important;
+  background: var(--surface-alt) !important;
+}
+#h2h #breakdownSection {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+

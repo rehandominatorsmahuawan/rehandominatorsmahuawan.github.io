@@ -602,9 +602,8 @@
   }
 
   function renderRecordsSuite() {
-    // Clean up legacy stacked container inside #records
+    // Clean up legacy stacked container inside #records; Leaderboards merged into #records
     document.getElementById('rdmRecordsSuite')?.remove();
-    renderSeparateHost('rdmLeaderboardsHost', 'amber', 'Season Caps', 'Season Leaderboards', 'Orange Cap, Purple Cap, Sixes, MOTM, Strike Rate & Economy.', renderLeaderboardsPane());
     renderSeparateHost('rdmPointsHost', 'emerald', 'Standings', 'Points Table', 'Auto-calculated tournament & season points table.', renderPointsTablePane());
   }
 
