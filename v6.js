@@ -1772,38 +1772,17 @@ function v61Admin(force = false) {
   const jump = id => `document.getElementById('${id}')?.scrollIntoView({behavior:'smooth',block:'start'})`;
 
   a.innerHTML = `<div class="adminShell">
-    <aside class="adminSidebar" aria-label="Admin workspace navigation">
-      <div class="adminSideBrand">
-        <span class="sectionKicker">Control Plane</span>
+    <aside class="adminSidebar adminUnifiedCommand" aria-label="Admin workspace navigation">
+      <div class="adminSideBrand adminUnifiedHead">
         <strong>RDM Command</strong>
-        <small>Live Web &amp; APK Sync</small>
       </div>
-      <nav class="adminSideNav">
-        <button type="button" onclick="${jump('adminKpiOverview')}">Overview &amp; KPIs</button>
-        <button type="button" onclick="${jump('adminModulesGrid')}">Operations Console</button>
-        <button type="button" id="adminSideNavSquadBtn" onclick="${jump('adminPlayerManager')}">Squad Profiles (${nPlayers})</button>
-        <button type="button" onclick="${jump('adminAccessLinksBox')}">Portals &amp; Keys</button>
-        <button type="button" onclick="document.querySelector('.brandAdminBox')?.scrollIntoView({behavior:'smooth',block:'start'})">Team Branding</button>
-        <button type="button" onclick="${jump('adminFirebaseEmailCard')}">Auth Email SDK</button>
-      </nav>
-      <div class="adminSideFooter">
-        <a class="secondary" href="./portals.html" target="_blank" rel="noopener">Portals Hub</a>
-        <button type="button" class="primary" id="adminInstallAppBtn" data-rdm-install-btn>Install Admin App</button>
+      <div class="adminSideFooter adminUnifiedActions">
+        <div id="adminSessionAuthSlot">${publicSiteBtnHtml}</div>
+        <button type="button" class="secondary dangerBtn" onclick="rdmLockAdmin()">Lock Admin</button>
       </div>
     </aside>
 
     <div class="adminWorkspaceMain" id="adminWorkspaceMain">
-      <div class="adminSessionBar">
-        <div>
-          <span class="sectionKicker">Authenticated Admin Session</span>
-          <strong>RDM Official Command Workspace</strong>
-          <span>Changes published here persist to Firestore and update Website &amp; Android APK live.</span>
-        </div>
-        <div class="adminSessionActions">
-          <div id="adminSessionAuthSlot">${publicSiteBtnHtml}</div>
-          <button type="button" class="secondary dangerBtn" onclick="rdmLockAdmin()">Lock Admin</button>
-        </div>
-      </div>
 
       <div class="adminKpiGrid" id="adminKpiOverview" aria-label="Team overview counts">
         <div class="adminKpiCard"><span>Squad</span><strong data-kpi="players">${nPlayers}</strong><small>Registered Players</small></div>
@@ -1967,7 +1946,14 @@ window.renderAdmin = function (force = false) {
   if (unlocked) setTimeout(() => v61Admin(true), 0);
 };
 if (typeof rdmAuth !== 'undefined' && rdmAuth?.onAuthStateChanged) {
-  rdmAuth.onAuthStateChanged(() => window.refreshAdminWorkspaceKpis?.());
+  rdmAuth.onAuthStateChanged(
+    () => window.refreshAdminWorkspaceKpis?.(),
+    (err) => {
+      if (!window.rdmIsAuthNetworkError?.(err)) {
+        console.warn('Auth KPI listener warning:', err?.message || err);
+      }
+    }
+  );
 }
 setInterval(() => {
   window.rdmRenderHomeMatchHub?.();
@@ -2181,11 +2167,27 @@ function v6Records() {
 
   const renderSeasonSelect = (id, target) => {
     if (!target) return;
-    target.innerHTML = `<select id="${id}" class="seasonSelect seasonSelectSolo" aria-label="Filter by year">
-      <option value="ALL" ${v6Season === 'ALL' ? 'selected' : ''}>All Seasons</option>
-      ${seasons.map(y => `<option value="${esc(y)}" ${String(v6Season) === y ? 'selected' : ''}>${esc(y)}</option>`).join('')}
-    </select>`;
-    target.querySelector('select')?.addEventListener('change', e => v6SetSeason(e.target.value));
+    const desiredValues = ['ALL', ...seasons];
+    let sel = target.querySelector(`#${id}`);
+    const existingValues = sel ? Array.from(sel.options).map(o => o.value) : [];
+    const sameOpts = sel && existingValues.length === desiredValues.length && existingValues.every((v, i) => v === desiredValues[i]);
+    if (!sameOpts) {
+      target.innerHTML = `<select id="${id}" class="seasonSelect seasonSelectSolo" aria-label="Filter by year">
+        <option value="ALL" ${v6Season === 'ALL' ? 'selected' : ''}>All Seasons</option>
+        ${seasons.map(y => `<option value="${esc(y)}" ${String(v6Season) === y ? 'selected' : ''}>${esc(y)}</option>`).join('')}
+      </select>`;
+      sel = target.querySelector(`#${id}`);
+    }
+    if (sel) {
+      const targetVal = String(v6Season || 'ALL');
+      Array.from(sel.options).forEach(opt => { opt.selected = opt.value === targetVal; });
+      if (sel.value !== targetVal) sel.value = targetVal;
+      if (!sel.dataset.rdmSeasonBound) {
+        sel.dataset.rdmSeasonBound = '1';
+        sel.addEventListener('change', e => v6SetSeason(e.target.value));
+      }
+    }
+    window.rdmEnhanceSelects?.(target);
   };
   renderSeasonSelect('seasonSelect', document.getElementById('seasonFilters'));
   renderSeasonSelect('squadSeasonSelect', document.getElementById('squadSeasonFilters'));

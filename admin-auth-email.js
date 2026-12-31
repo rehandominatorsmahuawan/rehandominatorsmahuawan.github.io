@@ -142,7 +142,12 @@
         window.toast?.('Signed in to Firebase Auth');
         renderEmailToolCard();
       } catch (err) {
-        if (resultEl) resultEl.textContent = err?.message || 'Firebase sign-in failed.';
+        const isNet = window.rdmIsAuthNetworkError?.(err) || err?.code === 'auth/network-request-failed';
+        if (resultEl) {
+          resultEl.textContent = isNet
+            ? 'Network error: unable to reach Firebase Auth. Check your internet and try again.'
+            : (err?.message || 'Firebase sign-in failed.');
+        }
       }
     });
 
@@ -213,8 +218,15 @@
   };
   window.addEventListener('rdm-auth-ready', () => setTimeout(renderEmailToolCard, 120));
   if (typeof rdmAuth !== 'undefined' && rdmAuth?.onAuthStateChanged) {
-    rdmAuth.onAuthStateChanged(() => {
-      if (document.getElementById('adminFirebaseEmailCard')) renderEmailToolCard();
-    });
+    rdmAuth.onAuthStateChanged(
+      () => {
+        if (document.getElementById('adminFirebaseEmailCard')) renderEmailToolCard();
+      },
+      (err) => {
+        if (!window.rdmIsAuthNetworkError?.(err)) {
+          console.warn('Admin auth listener warning:', err?.message || err);
+        }
+      }
+    );
   }
 })();

@@ -1,10 +1,12 @@
-/* RDM Colorful Professional Select Dialog System (Public Website & Portals)
-   Upgrades every <select> on the Website into a colorful, icon-enhanced trigger
-   that opens a vibrant centered dialog box (mobile & desktop).
-   Note: The Android APK disables this dialog system and uses styled native dropdowns. */
+/* RDM Colorful Anchored Dropdown System (Public Website & Portals)
+   Swapped with APK per request:
+   - Website now uses the sleek, inline-anchored colorful dropdown popover.
+   - Android APK now uses the centered colorful modal dialog box. */
 (() => {
   const ENHANCED_FLAG = '__rdmSiteSelectAttached';
-  let activeOverlay = null;
+  let activeLayer = null;
+  let activeSelect = null;
+  let activeTrigger = null;
   let globalObserver = null;
   let syncQueued = false;
 
@@ -31,7 +33,8 @@
     mic: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>',
     table: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>',
     sliders: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>',
-    bolt: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>'
+    bolt: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+    check: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
   };
 
   function esc(str) {
@@ -132,7 +135,6 @@
     if (explicit) return explicit.trim();
     const aria = select.getAttribute('aria-label');
     if (aria) return aria.trim();
-
     const label = select.closest('label');
     if (label) {
       const span = label.querySelector(':scope > span, :scope > .proLabel');
@@ -142,7 +144,6 @@
       const txt = clone.textContent.replace(/\*/g, '').replace(/\s+/g, ' ').trim();
       if (txt) return txt;
     }
-
     if (select.id) {
       const assoc = document.querySelector(`label[for="${CSS.escape(select.id)}"]`);
       if (assoc?.textContent) return assoc.textContent.replace(/\*/g, '').trim();
@@ -198,191 +199,162 @@
     }
   }
 
-  function closeActiveOverlay(restoreFocus = true) {
-    if (!activeOverlay) return;
-    const { overlay, trigger, cleanup } = activeOverlay;
-    activeOverlay = null;
-    cleanup?.();
-    overlay.classList.remove('is-open');
-    setTimeout(() => overlay.remove(), 180);
+  function closeActiveDropdown(restoreFocus = false) {
+    if (!activeLayer) return;
+    const layer = activeLayer;
+    const trigger = activeTrigger;
+    activeLayer = null;
+    activeSelect = null;
+    activeTrigger = null;
+    if (trigger) {
+      trigger.setAttribute('aria-expanded', 'false');
+      trigger.classList.remove('is-drop-open');
+    }
+    layer.classList.remove('is-open');
+    setTimeout(() => layer.remove(), 170);
     if (restoreFocus && trigger?.isConnected) {
       try { trigger.focus({ preventScroll: true }); } catch (_) {}
     }
   }
 
-  function openDialog(select) {
+  function positionPopover(popover, anchorRect, optionCount, maxLabelLen = 14) {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const pad = 12;
+    const gap = 8;
+    const estRowH = 48;
+    const desiredH = Math.min(350, optionCount * estRowH + 16);
+
+    const maxAllowedW = vw - pad * 2;
+    const estContentW = Math.min(maxAllowedW, Math.round(maxLabelLen * 9 + 114));
+    const width = Math.min(maxAllowedW, Math.max(anchorRect.width, estContentW, 206));
+
+    let left = anchorRect.left;
+    if (left + width > vw - pad) left = vw - pad - width;
+    if (left < pad) left = pad;
+
+    const bottomSafe = 24;
+    const spaceBelow = vh - bottomSafe - anchorRect.bottom - gap;
+    const spaceAbove = anchorRect.top - 64 - gap;
+
+    let openAbove = false;
+    let maxHeight = Math.max(180, Math.min(360, spaceBelow));
+    if (spaceBelow < Math.min(desiredH, 210) && spaceAbove > spaceBelow) {
+      openAbove = true;
+      maxHeight = Math.max(180, Math.min(360, spaceAbove));
+    }
+
+    popover.style.width = `${Math.round(width)}px`;
+    popover.style.left = `${Math.round(left)}px`;
+    popover.style.maxHeight = `${Math.round(maxHeight)}px`;
+
+    if (openAbove) {
+      popover.style.top = 'auto';
+      popover.style.bottom = `${Math.round(vh - anchorRect.top + gap)}px`;
+      popover.classList.add('is-above');
+    } else {
+      popover.style.bottom = 'auto';
+      popover.style.top = `${Math.round(anchorRect.bottom + gap)}px`;
+      popover.classList.remove('is-above');
+    }
+  }
+
+  function openAnchoredDropdown(select) {
     if (!select || select.disabled || !select.options?.length) return;
-    closeActiveOverlay(false);
+    if (activeSelect === select && activeLayer) {
+      closeActiveDropdown(false);
+      return;
+    }
+    closeActiveDropdown(false);
 
+    const trigger = select._rdmTrigger;
+    if (!trigger) return;
+    const anchorRect = trigger.getBoundingClientRect();
     const title = resolveSelectTitle(select);
-    const kindInfo = resolveSelectKind(select);
     const options = Array.from(select.options);
-    const currentValue = select.value;
     const currentIdx = select.selectedIndex;
-    const searchable = options.length >= 7 || select.getAttribute('data-searchable') === 'true';
+    const currentVal = select.value;
 
-    const overlay = document.createElement('div');
-    overlay.className = 'rdmSelectOverlay';
-    overlay.setAttribute('role', 'presentation');
+    const layer = document.createElement('div');
+    layer.className = 'rdmDropLayer';
 
-    const items = options.map((opt, idx) => {
+    const popover = document.createElement('div');
+    popover.className = 'rdmDropMenu';
+    popover.setAttribute('role', 'listbox');
+    popover.setAttribute('aria-label', title);
+
+    const listHtml = options.map((opt, idx) => {
       const parsed = parseOptionDisplay(opt.textContent, opt);
       const avatarUrl = opt.getAttribute('data-avatar') || resolveAvatar(opt.value);
-      const selected = idx === currentIdx || (currentIdx < 0 && opt.value === currentValue);
+      const selected = idx === currentIdx || (currentIdx < 0 && opt.value === currentVal);
       const palette = OPTION_PALETTES[idx % OPTION_PALETTES.length];
-      return {
-        idx,
-        value: opt.value,
-        disabled: Boolean(opt.disabled),
-        rawText: opt.textContent.trim(),
-        title: parsed.title,
-        sub: parsed.sub,
-        isEntity: parsed.isEntity || Boolean(avatarUrl),
-        initials: parsed.initials,
-        avatarUrl,
-        palette,
-        iconSvg: pickIconSvg(opt.value, parsed.title),
-        selected
-      };
-    });
+      const leadHtml = avatarUrl
+        ? `<span class="rdmDropIcon is-avatar" style="--rdm-opt-ring:${palette.ring}"><img src="${esc(avatarUrl)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()"></span>`
+        : `<span class="rdmDropIcon" style="--rdm-opt-fg:${palette.fg};--rdm-opt-bg:${palette.bg};--rdm-opt-ring:${palette.ring}" aria-hidden="true">${pickIconSvg(opt.value, parsed.title)}</span>`;
 
-    const renderRows = (list) => {
-      if (!list.length) return `<div class="rdmSelectEmpty">No matching option found</div>`;
-      return list.map(item => `
+      return `
         <button
           type="button"
-          class="rdmSelectOption${item.selected ? ' is-selected' : ''}"
+          class="rdmDropOption${selected ? ' is-selected' : ''}"
           role="option"
-          aria-selected="${item.selected ? 'true' : 'false'}"
-          data-opt-idx="${item.idx}"
-          style="--opt-bg:${item.palette.bg};--opt-fg:${item.palette.fg};--opt-ring:${item.palette.ring}"
-          ${item.disabled ? 'disabled' : ''}
+          aria-selected="${selected ? 'true' : 'false'}"
+          data-opt-idx="${idx}"
+          style="--rdm-opt-fg:${palette.fg};--rdm-opt-bg:${palette.bg};--rdm-opt-ring:${palette.ring}"
+          ${opt.disabled ? 'disabled' : ''}
         >
-          ${item.isEntity ? `
-            <span class="rdmSelectAvatar" aria-hidden="true">
-              ${item.avatarUrl ? `<img src="${esc(item.avatarUrl)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
-              <span>${esc(item.initials)}</span>
-            </span>
-          ` : `
-            <span class="rdmSelectOptIcon" aria-hidden="true">${item.iconSvg}</span>
-          `}
-          <span class="rdmSelectOptionText">
-            <span class="rdmSelectOptionTitle">${esc(item.title)}</span>
-            ${item.sub ? `<span class="rdmSelectOptionSub">${esc(item.sub)}</span>` : ''}
+          ${leadHtml}
+          <span class="rdmDropText">
+            <span class="rdmDropLabel">${esc(parsed.title)}</span>
+            ${parsed.sub ? `<span class="rdmDropSub">${esc(parsed.sub)}</span>` : ''}
           </span>
-          <span class="rdmSelectCheck" aria-hidden="true">
-            ${item.selected ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
-          </span>
+          <span class="rdmDropCheck" aria-hidden="true">${selected ? ICONS.check : ''}</span>
         </button>
-      `).join('');
-    };
+      `;
+    }).join('');
 
-    overlay.innerHTML = `
-      <div class="rdmSelectDialog" role="dialog" aria-modal="true" aria-label="${esc(title)}" data-dialog-kind="${esc(kindInfo.kind)}">
-        <div class="rdmSelectHead">
-          <div class="rdmSelectHeadText">
-            <span class="rdmSelectKicker">${esc(kindInfo.kicker)}</span>
-            <h3 class="rdmSelectTitle">${esc(title)}</h3>
-            <span class="rdmSelectCount">${items.length} ${items.length === 1 ? 'option' : 'options'}</span>
-          </div>
-          <button type="button" class="rdmSelectClose" aria-label="Close selector">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-          </button>
-        </div>
-        ${searchable ? `
-          <div class="rdmSelectSearchWrap">
-            <svg class="rdmSelectSearchIcon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input type="search" class="rdmSelectSearchInput" placeholder="Search ${esc(title.toLowerCase())}..." autocomplete="off">
-          </div>
-        ` : ''}
-        <div class="rdmSelectList" role="listbox" aria-label="${esc(title)}">
-          ${renderRows(items)}
-        </div>
-      </div>
-    `;
+    popover.innerHTML = `<div class="rdmDropScroll">${listHtml}</div>`;
+    layer.appendChild(popover);
+    document.body.appendChild(layer);
 
-    document.body.appendChild(overlay);
-    requestAnimationFrame(() => overlay.classList.add('is-open'));
+    const maxLabelLen = options.reduce((m, opt) => Math.max(m, parseOptionDisplay(opt.textContent, opt).title.length), 0);
+    positionPopover(popover, anchorRect, options.length, maxLabelLen);
 
-    const listEl = overlay.querySelector('.rdmSelectList');
-    const searchEl = overlay.querySelector('.rdmSelectSearchInput');
-    const closeBtn = overlay.querySelector('.rdmSelectClose');
-    const trigger = select._rdmTrigger;
-    if (trigger) trigger.setAttribute('aria-expanded', 'true');
+    activeLayer = layer;
+    activeSelect = select;
+    activeTrigger = trigger;
+    trigger.setAttribute('aria-expanded', 'true');
+    trigger.classList.add('is-drop-open');
 
-    const commitChoice = (optIdx) => {
-      const idx = Number(optIdx);
+    requestAnimationFrame(() => {
+      layer.classList.add('is-open');
+      const selEl = popover.querySelector('.rdmDropOption.is-selected');
+      if (selEl) selEl.scrollIntoView({ block: 'nearest' });
+    });
+
+    layer.addEventListener('pointerdown', (e) => {
+      if (e.target === layer) {
+        e.preventDefault();
+        closeActiveDropdown(false);
+      }
+    });
+
+    popover.addEventListener('click', (e) => {
+      const btn = e.target.closest('.rdmDropOption');
+      if (!btn || btn.disabled) return;
+      const idx = Number(btn.dataset.optIdx);
       const chosen = select.options[idx];
       if (!chosen || chosen.disabled) return;
       const changed = select.selectedIndex !== idx || select.value !== chosen.value;
+      Array.from(select.options).forEach((o, i) => { o.selected = i === idx; });
       select.selectedIndex = idx;
       if (select.value !== chosen.value) select.value = chosen.value;
       syncSelect(select);
-      closeActiveOverlay(true);
+      closeActiveDropdown(true);
       if (changed) {
         select.dispatchEvent(new Event('input', { bubbles: true }));
         select.dispatchEvent(new Event('change', { bubbles: true }));
       }
-    };
-
-    listEl.addEventListener('click', (e) => {
-      const btn = e.target.closest('.rdmSelectOption');
-      if (btn && !btn.disabled) commitChoice(btn.dataset.optIdx);
     });
-
-    if (searchEl) {
-      searchEl.addEventListener('input', () => {
-        const q = searchEl.value.trim().toLowerCase();
-        const filtered = q
-          ? items.filter(it => `${it.rawText} ${it.title} ${it.sub} ${it.value}`.toLowerCase().includes(q))
-          : items;
-        listEl.innerHTML = renderRows(filtered);
-      });
-    }
-
-    closeBtn?.addEventListener('click', () => closeActiveOverlay(true));
-    overlay.addEventListener('click', (e) => {
-      if (e.target === overlay) closeActiveOverlay(true);
-    });
-
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopPropagation();
-        closeActiveOverlay(true);
-        return;
-      }
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        const buttons = Array.from(listEl.querySelectorAll('.rdmSelectOption:not([disabled])'));
-        if (!buttons.length) return;
-        e.preventDefault();
-        const activeIdx = buttons.findIndex(b => b === document.activeElement);
-        const nextIdx = e.key === 'ArrowDown'
-          ? (activeIdx < buttons.length - 1 ? activeIdx + 1 : 0)
-          : (activeIdx > 0 ? activeIdx - 1 : buttons.length - 1);
-        buttons[nextIdx]?.focus();
-      }
-    };
-    document.addEventListener('keydown', onKeyDown, true);
-
-    activeOverlay = {
-      overlay,
-      trigger,
-      cleanup: () => {
-        document.removeEventListener('keydown', onKeyDown, true);
-        if (trigger) trigger.setAttribute('aria-expanded', 'false');
-      }
-    };
-
-    setTimeout(() => {
-      const selRow = listEl.querySelector('.rdmSelectOption.is-selected');
-      if (selRow) selRow.scrollIntoView({ block: 'center', behavior: 'instant' });
-      if (searchEl && window.matchMedia?.('(pointer: fine)').matches) {
-        searchEl.focus({ preventScroll: true });
-      } else {
-        (selRow || listEl.querySelector('.rdmSelectOption'))?.focus({ preventScroll: true });
-      }
-    }, 45);
   }
 
   function attachSelect(select) {
@@ -421,13 +393,13 @@
     trigger.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      openDialog(select);
+      openAnchoredDropdown(select);
     });
 
     trigger.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === ' ' || e.key === 'Enter') {
         e.preventDefault();
-        openDialog(select);
+        openAnchoredDropdown(select);
       }
     });
 
@@ -435,7 +407,7 @@
     select.addEventListener('invalid', (e) => {
       e.preventDefault();
       trigger.focus({ preventScroll: false });
-      openDialog(select);
+      openAnchoredDropdown(select);
     });
 
     const form = select.form;
@@ -496,6 +468,21 @@
       }
     });
     globalObserver.observe(document.body, { childList: true, subtree: true });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && activeLayer) {
+        e.preventDefault();
+        closeActiveDropdown(true);
+      }
+    });
+    window.addEventListener('resize', () => {
+      if (activeLayer) closeActiveDropdown(false);
+    });
+    window.addEventListener('scroll', (e) => {
+      if (!activeLayer) return;
+      if (activeLayer.contains(e.target)) return;
+      closeActiveDropdown(false);
+    }, true);
   }
 
   window.rdmEnhanceSelects = enhanceAll;

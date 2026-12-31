@@ -63,14 +63,35 @@ async function testConnection(db) {
   }
 }
 
+function isAuthNetworkError(err) {
+  const code = String(err?.code || '').toLowerCase();
+  const msg = String(err?.message || err || '').toLowerCase();
+  return code === 'auth/network-request-failed' || msg.includes('auth/network-request-failed');
+}
+
 export async function signInWithGoogle() {
   if (!authInstance) await initPromise;
-  return signInWithPopup(authInstance, googleProvider);
+  try {
+    return await signInWithPopup(authInstance, googleProvider);
+  } catch (err) {
+    if (isAuthNetworkError(err)) {
+      throw new Error('Network issue while contacting Firebase Auth. Please check your internet and try again.');
+    }
+    throw err;
+  }
 }
 
 export async function logOut() {
   if (!authInstance) await initPromise;
-  return signOut(authInstance);
+  try {
+    return await signOut(authInstance);
+  } catch (err) {
+    if (isAuthNetworkError(err)) {
+      console.warn('RDM modular signOut skipped while offline.');
+      return null;
+    }
+    throw err;
+  }
 }
 
 async function initModularFirebase() {
@@ -93,20 +114,37 @@ async function initModularFirebase() {
     handleFirestoreError,
     signInWithGoogle,
     logOut,
-    onAuthStateChanged: (cb) => onAuthStateChanged(authInstance, cb),
+    onAuthStateChanged: (cb, errCb) => onAuthStateChanged(authInstance, cb, (err) => {
+      if (isAuthNetworkError(err)) {
+        if (window.rdmModularFirebase) window.rdmModularFirebase.authReady = true;
+        return;
+      }
+      if (typeof errCb === 'function') errCb(err);
+    }),
     authReady: false,
     user: null
   };
 
-  onAuthStateChanged(authInstance, (user) => {
-    if (window.rdmModularFirebase) {
-      window.rdmModularFirebase.authReady = true;
-      window.rdmModularFirebase.user = user || null;
+  onAuthStateChanged(
+    authInstance,
+    (user) => {
+      if (window.rdmModularFirebase) {
+        window.rdmModularFirebase.authReady = true;
+        window.rdmModularFirebase.user = user || null;
+      }
+      window.dispatchEvent(new CustomEvent('rdm-modular-auth-state', { detail: { user: user || null } }));
+    },
+    (err) => {
+      if (window.rdmModularFirebase) {
+        window.rdmModularFirebase.authReady = true;
+      }
+      if (!isAuthNetworkError(err)) {
+        console.warn('RDM modular auth state warning:', err?.message || err);
+      }
     }
-    window.dispatchEvent(new CustomEvent('rdm-modular-auth-state', { detail: { user: user || null } }));
-  });
+  );
 
-  if (typeof window !== 'undefined') {
+  if (typeof window !== 'undefined' && navigator.onLine !== false) {
     await testConnection(dbInstance);
   }
 

@@ -364,11 +364,26 @@
     }
     if (!ALBUMS.includes(window.galleryFilter)) window.galleryFilter = 'ALL';
     bar.classList.add('galleryAlbumSelectWrap');
-    bar.innerHTML = `<select id="galleryAlbumSelect" class="galleryAlbumSelect" aria-label="Filter gallery album">${ALBUMS.map(c => `<option value="${esc(c)}"${window.galleryFilter === c ? ' selected' : ''}>${c === 'ALL' ? 'All Photos' : mini(c)}</option>`).join('')}</select>`;
-    bar.querySelector('#galleryAlbumSelect')?.addEventListener('change', (e) => {
-      window.galleryFilter = e.target.value || 'ALL';
-      window.renderGalleryAlbums();
-    });
+    let albSel = bar.querySelector('#galleryAlbumSelect');
+    const existingVals = albSel ? Array.from(albSel.options).map(o => o.value) : [];
+    const sameAlb = albSel && existingVals.length === ALBUMS.length && existingVals.every((v, i) => v === ALBUMS[i]);
+    if (!sameAlb) {
+      bar.innerHTML = `<select id="galleryAlbumSelect" class="galleryAlbumSelect" aria-label="Filter gallery album">${ALBUMS.map(c => `<option value="${esc(c)}"${window.galleryFilter === c ? ' selected' : ''}>${c === 'ALL' ? 'All Photos' : mini(c)}</option>`).join('')}</select>`;
+      albSel = bar.querySelector('#galleryAlbumSelect');
+    }
+    if (albSel) {
+      const targetVal = window.galleryFilter || 'ALL';
+      Array.from(albSel.options).forEach(opt => { opt.selected = opt.value === targetVal; });
+      if (albSel.value !== targetVal) albSel.value = targetVal;
+      if (!albSel.dataset.rdmAlbBound) {
+        albSel.dataset.rdmAlbBound = '1';
+        albSel.addEventListener('change', (e) => {
+          window.galleryFilter = e.target.value || 'ALL';
+          window.renderGalleryAlbums();
+        });
+      }
+    }
+    window.rdmEnhanceSelects?.(bar);
 
     const all = (D.gallery || []).filter(x => !['MATCHES', 'TROPHIES'].includes((x.album || 'MEMORIES').toUpperCase()));
     const arr = window.galleryFilter === 'ALL'

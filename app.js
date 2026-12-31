@@ -208,6 +208,7 @@ function syncHubSelector(pageId){
   bar.querySelector('#rdmHubSelect')?.addEventListener('change',e=>{
     if(e.target.value)go(e.target.value);
   });
+  window.rdmEnhanceSelects?.(bar);
 }
 
 let __rdmCurrentPublicPage='home';

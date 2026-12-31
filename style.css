@@ -23226,7 +23226,7 @@ html.dark .rdmSeparateCard {
 #admin .adminWorkspaceMain > .adminKpiGrid,
 #admin .adminWorkspaceMain > .adminCategoryGrid,
 #admin #adminBody > div:not(.adminKpiCard):not(.adminSessionBar):not(.playerLockCard):not(.adminLockCard),
-#admin #adminBody > section {
+#admin #adminBody > section:not(#rdmAdminOpsCard) {
   background: transparent !important;
   background-image: none !important;
   border: 0 !important;
@@ -24610,3 +24610,596 @@ footer.rdmMinimalFooter .footerBrand span {
 #rdmHubBar.rdmDualSelectRow .rdmSelectTriggerValue {
   font-size: 0.81rem !important;
 }
+
+/* v70.0.38 — Unified Admin Command Card + Horizontal Row KPI Stack */
+#admin .adminUnifiedCommand {
+  padding: 16px !important;
+  gap: 12px !important;
+}
+#admin .adminUnifiedHead {
+  padding-bottom: 10px !important;
+  border-bottom: 1px solid var(--border-hairline, rgba(15, 23, 42, 0.08)) !important;
+}
+#admin .adminUnifiedHead strong {
+  font-size: 1.22rem !important;
+  font-weight: 800 !important;
+  margin: 0 !important;
+}
+#admin .adminUnifiedNav {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+#admin .adminUnifiedNav button {
+  width: 100% !important;
+  min-height: 40px !important;
+  justify-content: center !important;
+  text-align: center !important;
+  font-size: 0.84rem !important;
+  font-weight: 700 !important;
+  padding: 8px 10px !important;
+}
+#admin .adminUnifiedActions {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  border-top: 0 !important;
+}
+#admin .adminUnifiedActions #adminSessionAuthSlot {
+  display: flex !important;
+  width: 100% !important;
+}
+#admin .adminUnifiedActions #adminSessionAuthSlot a,
+#admin .adminUnifiedActions #adminSessionAuthSlot button,
+#admin .adminUnifiedActions > button,
+#admin .adminModuleActions button,
+#admin .adminModuleActions a,
+#admin .adminWorkspaceMain button.primary,
+#admin .adminWorkspaceMain button.secondary,
+#admin .adminWorkspaceMain a.primary,
+#admin .adminWorkspaceMain a.secondary,
+#admin .adminGrid button,
+#admin .adminGrid a {
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  padding: 0 11px !important;
+  font-size: 0.77rem !important;
+  line-height: 1 !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  box-sizing: border-box !important;
+  font-weight: 700 !important;
+}
+#admin .adminUnifiedActions #adminSessionAuthSlot a,
+#admin .adminUnifiedActions #adminSessionAuthSlot button,
+#admin .adminUnifiedActions > button {
+  width: 100% !important;
+}
+#admin .adminUnifiedActions #adminSessionAuthSlot a {
+  background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  box-shadow: 0 8px 18px -8px rgba(37, 99, 235, 0.52) !important;
+}
+#admin .adminUnifiedActions > button.dangerBtn {
+  background: linear-gradient(135deg, #E11D48 0%, #BE123C 100%) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  box-shadow: 0 8px 18px -8px rgba(225, 29, 72, 0.48) !important;
+}
+
+/* All 5 Admin KPI cards as horizontal full-width rows (matching Archive row style) */
+#admin .adminKpiGrid {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 9px !important;
+  margin-bottom: 14px !important;
+}
+#admin .adminKpiGrid > .adminKpiCard,
+#admin .adminKpiGrid > .adminKpiCard:nth-child(5):last-child {
+  grid-column: 1 / -1 !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 12px 16px !important;
+  border-radius: 18px !important;
+  min-height: 52px !important;
+}
+#admin .adminKpiGrid > .adminKpiCard > span {
+  text-align: left !important;
+  font-size: 0.86rem !important;
+  font-weight: 700 !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+#admin .adminKpiGrid > .adminKpiCard > strong {
+  text-align: center !important;
+  font-size: 1.48rem !important;
+  line-height: 1 !important;
+  margin: 0 !important;
+  min-width: 40px !important;
+}
+#admin .adminKpiGrid > .adminKpiCard > small {
+  text-align: right !important;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* v70.0.40 — Disable accidental text selection on UI chrome (inputs stay selectable) */
+html,
+body,
+body * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+input,
+textarea,
+select,
+[contenteditable="true"],
+[contenteditable=""],
+pre,
+code,
+.allow-select,
+.allow-select * {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+  -webkit-touch-callout: default !important;
+}
+
+/* =====================================================================
+   v70.0.42 — SWAPPED WEBSITE ANCHORED DROPDOWN, SLEEK OPERATIONS DESK
+   & STANDARD MULTI-COLUMN WEBSITE FOOTER
+   ===================================================================== */
+
+/* 1. Inline Anchored Colorful Dropdown Popover (swapped from APK) */
+.rdmDropLayer {
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  background: transparent;
+  pointer-events: auto;
+}
+.rdmDropMenu {
+  position: fixed;
+  z-index: 99991;
+  border-radius: 20px;
+  border: 1.5px solid var(--rdm-trig-border, rgba(37, 99, 235, 0.22));
+  background: var(--surface, #FFFFFF);
+  box-shadow: 0 22px 48px -14px rgba(15, 23, 42, 0.34), 0 8px 20px -8px rgba(37, 99, 235, 0.18);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.985);
+  transform-origin: top center;
+  transition: opacity 150ms cubic-bezier(0.16, 1, 0.3, 1), transform 170ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.rdmDropMenu::before {
+  content: "";
+  display: block;
+  flex-shrink: 0;
+  height: 3.5px;
+  width: 100%;
+  background: var(--rdm-grad-primary, linear-gradient(90deg, #2563EB, #7C3AED));
+}
+.rdmDropMenu.is-above {
+  transform: translateY(6px) scale(0.985);
+  transform-origin: bottom center;
+}
+.rdmDropLayer.is-open .rdmDropMenu {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+html.dark .rdmDropMenu {
+  background: #141B2D;
+  box-shadow: 0 24px 52px -12px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.rdmDropScroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rdmDropOption {
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  background: transparent;
+  color: var(--ink, #0F172A);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, transform 100ms ease;
+}
+html.dark .rdmDropOption {
+  color: #F1F5F9;
+}
+.rdmDropOption:hover:not([disabled]),
+.rdmDropOption:active:not([disabled]) {
+  background: var(--rdm-grad-soft, rgba(37, 99, 235, 0.08));
+  border-color: var(--rdm-opt-ring, rgba(37, 99, 235, 0.28));
+}
+.rdmDropOption.is-selected {
+  background: var(--rdm-opt-bg, rgba(37, 99, 235, 0.1));
+  border-color: var(--rdm-opt-ring, rgba(37, 99, 235, 0.34));
+}
+.rdmDropOption[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.rdmDropIcon {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--rdm-opt-bg, rgba(37, 99, 235, 0.14));
+  color: var(--rdm-opt-fg, #2563EB);
+  border: 1px solid var(--rdm-opt-ring, rgba(37, 99, 235, 0.28));
+  overflow: hidden;
+}
+.rdmDropIcon.is-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rdmDropText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.rdmDropLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.rdmDropSub {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--muted, #64748B);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rdmDropCheck {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: transparent;
+  background: transparent;
+  border: 1.5px solid rgba(100, 116, 139, 0.42);
+  opacity: 0.72;
+}
+.rdmDropOption.is-selected .rdmDropCheck {
+  opacity: 1;
+  border-color: transparent;
+  background: var(--rdm-opt-fg, #2563EB);
+  color: #FFFFFF;
+}
+.rdmSelectTrigger.is-drop-open .rdmSelectChevron {
+  transform: rotate(180deg) !important;
+}
+
+/* 2. Sleek Horizontal Team Operations Desk (matches RDM Command & KPI rows) */
+#admin #adminBody > #rdmAdminOpsCard,
+#admin #rdmAdminOpsCard {
+  position: relative !important;
+  overflow: hidden !important;
+  padding: 17px 15px 15px !important;
+  border-radius: 22px !important;
+  background: var(--surface, #FFFFFF) !important;
+  background-image: none !important;
+  border: 1px solid var(--line, rgba(15, 23, 42, 0.09)) !important;
+  box-shadow: 0 10px 26px -18px rgba(15, 23, 42, 0.25) !important;
+  margin: 0 0 14px !important;
+  gap: 0 !important;
+}
+html.dark #admin #adminBody > #rdmAdminOpsCard,
+html.dark #admin #rdmAdminOpsCard {
+  background: #141B2D !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+#admin #rdmAdminOpsCard::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #10B981, #2563EB, #7C3AED, #F59E0B);
+}
+#admin #rdmAdminOpsCard .rdmAdminOpsHead {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 2px !important;
+  padding-bottom: 10px !important;
+  margin-bottom: 10px !important;
+  border-bottom: 1px solid var(--line, rgba(15, 23, 42, 0.08)) !important;
+}
+#admin #rdmAdminOpsCard .rdmAdminOpsKicker {
+  font-size: 0.65rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: var(--accent, #2563EB) !important;
+  background: transparent !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+#admin #rdmAdminOpsCard .rdmAdminOpsHead strong {
+  font-size: 1.08rem !important;
+  font-weight: 800 !important;
+  color: var(--ink, #0F172A) !important;
+}
+html.dark #admin #rdmAdminOpsCard .rdmAdminOpsHead strong {
+  color: #F8FAFC !important;
+}
+#admin #rdmAdminOpsCard .rdmAdminOpsGrid {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 8px !important;
+}
+#admin #rdmAdminOpsCard .rdmAdminOpsGrid button {
+  --ops-fg: #2563EB;
+  --ops-bg: rgba(37, 99, 235, 0.12);
+  --ops-bd: rgba(37, 99, 235, 0.22);
+  grid-column: 1 / -1 !important;
+  position: relative !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 11px !important;
+  min-height: 48px !important;
+  height: auto !important;
+  max-height: none !important;
+  padding: 8px 34px 8px 10px !important;
+  border-radius: 14px !important;
+  border: 1px solid var(--ops-bd) !important;
+  background: var(--surface, #FFFFFF) !important;
+  color: var(--ink, #0F172A) !important;
+  box-shadow: 0 3px 10px -8px rgba(15, 23, 42, 0.24) !important;
+  text-align: left !important;
+  transition: transform 130ms ease, background-color 140ms ease, border-color 140ms ease !important;
+}
+html.dark #admin #rdmAdminOpsCard .rdmAdminOpsGrid button {
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: #F1F5F9 !important;
+}
+#admin #rdmAdminOpsCard .rdmAdminOpsGrid button::after {
+  content: "›" !important;
+  position: absolute !important;
+  right: 12px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  font-size: 1.2rem !important;
+  font-weight: 600 !important;
+  color: var(--ops-fg) !important;
+}
+#admin #rdmAdminOpsCard .rdmAdminOpsGrid button:active {
+  transform: scale(0.985) !important;
+}
+#admin #rdmAdminOpsCard .rdmAdminOpsGrid button[data-admintool="ledger"]     { --ops-fg: #059669; --ops-bg: rgba(16, 185, 129, 0.14); --ops-bd: rgba(16, 185, 129, 0.26); }
+#admin #rdmAdminOpsCard .rdmAdminOpsGrid button[data-admintool="attendance"] { --ops-fg: #2563EB; --ops-bg: rgba(37, 99, 235, 0.14); --ops-bd: rgba(37, 99, 235, 0.26); }
+#admin #rdmAdminOpsCard .rdmAdminOpsGrid button[data-admintool="kits"]       { --ops-fg: #7C3AED; --ops-bg: rgba(124, 58, 237, 0.14); --ops-bd: rgba(124, 58, 237, 0.26); }
+#admin #rdmAdminOpsCard .rdmAdminOpsGrid button[data-admintool="scouting"]   { --ops-fg: #D97706; --ops-bg: rgba(245, 158, 11, 0.16); --ops-bd: rgba(245, 158, 11, 0.28); }
+#admin #rdmAdminOpsCard .rdmAdminOpsGrid button[data-admintool="reminder"]   { --ops-fg: #16A34A; --ops-bg: rgba(22, 163, 74, 0.14); --ops-bd: rgba(22, 163, 74, 0.26); }
+#admin #rdmAdminOpsCard .rdmOpsIcon {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ops-bg);
+  color: var(--ops-fg);
+}
+#admin #rdmAdminOpsCard .rdmOpsText {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+#admin #rdmAdminOpsCard .rdmAdminOpsGrid button strong {
+  color: var(--ink, #0F172A) !important;
+  font-size: 0.87rem !important;
+  font-weight: 750 !important;
+  line-height: 1.2 !important;
+}
+html.dark #admin #rdmAdminOpsCard .rdmAdminOpsGrid button strong {
+  color: #F8FAFC !important;
+}
+#admin #rdmAdminOpsCard .rdmAdminOpsGrid button small {
+  color: var(--muted, #64748B) !important;
+  font-size: 0.73rem !important;
+  font-weight: 500 !important;
+  line-height: 1.25 !important;
+}
+
+/* 3. Standard Multi-Column Website Footer */
+footer.rdmSiteFooter {
+  position: relative;
+  z-index: 2;
+  margin-top: 28px;
+  padding: 28px 18px 20px;
+  background: var(--surface, #FFFFFF);
+  border-top: 1px solid var(--line, rgba(15, 23, 42, 0.09));
+  color: var(--ink, #0F172A);
+}
+footer.rdmSiteFooter::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #2563EB, #7C3AED, #0D9488, #F59E0B);
+}
+html.dark footer.rdmSiteFooter {
+  background: #0F172A;
+  border-top-color: rgba(255, 255, 255, 0.08);
+  color: #F1F5F9;
+}
+.rdmFooterInner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+.rdmFooterBrand {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.rdmFooterBrand img {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  object-fit: contain;
+  background: var(--bg, #F8FAFC);
+  border: 1px solid var(--line, rgba(15, 23, 42, 0.08));
+  padding: 3px;
+  flex-shrink: 0;
+}
+.rdmFooterBrand b {
+  display: block;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  color: var(--ink, #0F172A);
+}
+html.dark .rdmFooterBrand b {
+  color: #F8FAFC;
+}
+.rdmFooterBrand p {
+  margin: 3px 0 2px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent, #2563EB);
+}
+.rdmFooterBrand small {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--muted, #64748B);
+}
+.rdmFooterCols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.rdmFooterCol {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  min-width: 0;
+}
+.rdmFooterCol h4 {
+  margin: 0 0 3px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink, #0F172A);
+}
+html.dark .rdmFooterCol h4 {
+  color: #E2E8F0;
+}
+.rdmFooterCol button,
+.rdmFooterCol a {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 2px 0 !important;
+  margin: 0 !important;
+  font-family: inherit !important;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+  color: #475569 !important;
+  text-decoration: none !important;
+  text-align: left !important;
+  cursor: pointer !important;
+  line-height: 1.35 !important;
+  box-shadow: none !important;
+  min-height: 0 !important;
+  transition: color 120ms ease;
+}
+html.dark .rdmFooterCol button,
+html.dark .rdmFooterCol a {
+  color: #CBD5E1 !important;
+}
+.rdmFooterCol button:hover,
+.rdmFooterCol a:hover {
+  color: var(--accent, #2563EB);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rdmFooterBottom {
+  max-width: 1120px;
+  margin: 22px auto 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line, rgba(15, 23, 42, 0.08));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  font-size: 0.74rem;
+  color: var(--muted, #64748B);
+}
+html.dark .rdmFooterBottom {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+@media (min-width: 760px) {
+  footer.rdmSiteFooter {
+    padding: 36px 28px 24px;
+  }
+  .rdmFooterInner {
+    grid-template-columns: minmax(240px, 1.3fr) minmax(0, 2fr);
+    align-items: start;
+    gap: 36px;
+  }
+}
+@media (max-width: 420px) {
+  .rdmFooterCols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 14px;
+  }
+}
+

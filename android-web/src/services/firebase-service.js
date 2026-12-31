@@ -1022,6 +1022,23 @@ export function subscribeAuthChanges(onChange) {
       verified: res.ok,
       reason: res.ok ? '' : res.reason
     });
+  }, err => {
+    const code = String(err?.code || '').toLowerCase();
+    state.authChecked = true;
+    if (code === 'auth/network-request-failed') {
+      if (state.apkAdminUnlocked) {
+        state.role = 'admin';
+        onChange({ role: 'admin', verified: true });
+      } else if (state.apkPlayerId) {
+        state.role = 'player';
+        state.playerId = state.apkPlayerId;
+        onChange({ role: 'player', playerId: state.apkPlayerId, verified: true });
+      } else {
+        onChange({ role: 'guest', verified: false });
+      }
+      return;
+    }
+    console.warn('APK auth listener warning:', err?.message || err);
   });
 }
 

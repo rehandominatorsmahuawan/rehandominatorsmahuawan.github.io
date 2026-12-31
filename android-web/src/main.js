@@ -1413,7 +1413,8 @@ function renderSquadTab() {
       <input id="squadSearchInput" class="searchInput" type="search" placeholder="Search player name, role, or jersey..." value="${escHtml(ui.squadQuery)}">
     </div>
 
-    <div class="apkHubSelectWrap">
+    <div class="apkHubSelectWrap has-icon">
+      ${apkSelectIconHtml('squad', ui.squadFilter)}
       <select id="apkSquadRoleSelect" class="apkHubSelect" data-apk-squad-select="1" data-no-premium="1" aria-label="Filter squad by role">
         ${[
           ['ALL', 'All Roles'],
@@ -1539,6 +1540,65 @@ function renderMatchSummaryStripHtml(stats) {
   `;
 }
 
+const APK_SELECT_ICONS = {
+  calendar: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+  trophy: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
+  chart: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>',
+  users: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  flame: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  star: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>',
+  table: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>',
+  image: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>',
+  award: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>',
+  heart: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>'
+};
+
+function apkSelectIconHtml(group, value) {
+  const v = String(value || '').toUpperCase();
+  const map = {
+    squad: {
+      ALL: ['users', '#2563EB', 'rgba(37, 99, 235, 0.14)', 'rgba(37, 99, 235, 0.28)'],
+      LEADERS: ['award', '#D97706', 'rgba(217, 119, 6, 0.14)', 'rgba(217, 119, 6, 0.28)'],
+      ALLROUNDER: ['flame', '#7C3AED', 'rgba(124, 58, 237, 0.14)', 'rgba(124, 58, 237, 0.28)'],
+      BATSMAN: ['star', '#059669', 'rgba(5, 150, 105, 0.14)', 'rgba(5, 150, 105, 0.28)']
+    },
+    matches: {
+      FIXTURES: ['calendar', '#2563EB', 'rgba(37, 99, 235, 0.14)', 'rgba(37, 99, 235, 0.28)'],
+      XI: ['users', '#059669', 'rgba(5, 150, 105, 0.14)', 'rgba(5, 150, 105, 0.28)'],
+      TOURNAMENTS: ['trophy', '#D97706', 'rgba(217, 119, 6, 0.14)', 'rgba(217, 119, 6, 0.28)'],
+      POINTS: ['table', '#4F46E5', 'rgba(79, 70, 229, 0.14)', 'rgba(79, 70, 229, 0.28)'],
+      H2H: ['shield', '#E11D48', 'rgba(225, 29, 72, 0.14)', 'rgba(225, 29, 72, 0.28)'],
+      BESTMATCH: ['star', '#EA580C', 'rgba(234, 88, 12, 0.14)', 'rgba(234, 88, 12, 0.28)'],
+      COMMENTARY: ['mic', '#DC2626', 'rgba(220, 38, 38, 0.14)', 'rgba(220, 38, 38, 0.28)'],
+      CALENDAR: ['calendar', '#0891B2', 'rgba(8, 145, 178, 0.14)', 'rgba(8, 145, 178, 0.28)'],
+      AVAILABILITY: ['users', '#7C3AED', 'rgba(124, 58, 237, 0.14)', 'rgba(124, 58, 237, 0.28)']
+    },
+    records: {
+      LEADERBOARDS: ['chart', '#2563EB', 'rgba(37, 99, 235, 0.14)', 'rgba(37, 99, 235, 0.28)'],
+      SQUADSTATS: ['table', '#7C3AED', 'rgba(124, 58, 237, 0.14)', 'rgba(124, 58, 237, 0.28)'],
+      MVP: ['award', '#D97706', 'rgba(217, 119, 6, 0.14)', 'rgba(217, 119, 6, 0.28)'],
+      COMPARE: ['users', '#059669', 'rgba(5, 150, 105, 0.14)', 'rgba(5, 150, 105, 0.28)'],
+      PLAYERRECORDS: ['star', '#E11D48', 'rgba(225, 29, 72, 0.14)', 'rgba(225, 29, 72, 0.28)'],
+      TEAMRECORDS: ['trophy', '#4F46E5', 'rgba(79, 70, 229, 0.14)', 'rgba(79, 70, 229, 0.28)'],
+      PARTNERSHIPS: ['flame', '#EA580C', 'rgba(234, 88, 12, 0.14)', 'rgba(234, 88, 12, 0.28)']
+    },
+    gallery: {
+      ALL: ['image', '#E11D48', 'rgba(225, 29, 72, 0.14)', 'rgba(225, 29, 72, 0.28)'],
+      'TEAM PHOTOS': ['users', '#2563EB', 'rgba(37, 99, 235, 0.14)', 'rgba(37, 99, 235, 0.28)'],
+      MEMORIES: ['heart', '#7C3AED', 'rgba(124, 58, 237, 0.14)', 'rgba(124, 58, 237, 0.28)'],
+      UPDATES: ['star', '#059669', 'rgba(5, 150, 105, 0.14)', 'rgba(5, 150, 105, 0.28)']
+    },
+    season: {
+      ALL: ['calendar', '#0891B2', 'rgba(8, 145, 178, 0.14)', 'rgba(8, 145, 178, 0.28)']
+    }
+  };
+  const bucket = map[group] || {};
+  const [iconName, fg, bg, ring] = bucket[v] || bucket.ALL || ['chart', '#2563EB', 'rgba(37, 99, 235, 0.14)', 'rgba(37, 99, 235, 0.28)'];
+  return `<span class="apkHubSelectIcon" style="--apk-ico-fg:${fg};--apk-ico-bg:${bg};--apk-ico-ring:${ring}" aria-hidden="true">${APK_SELECT_ICONS[iconName] || APK_SELECT_ICONS.chart}</span>`;
+}
+
 function renderMatchesHubSelectHtml() {
   const opts = [
     ['fixtures', 'Fixtures & Results'],
@@ -1553,7 +1613,8 @@ function renderMatchesHubSelectHtml() {
   ];
   const cur = opts.some(x => x[0] === ui.matchesView) ? ui.matchesView : 'fixtures';
   return `
-    <div class="apkHubSelectWrap">
+    <div class="apkHubSelectWrap has-icon">
+      ${apkSelectIconHtml('matches', cur)}
       <select class="apkHubSelect" id="apkMatchesHubSelect" data-apk-matches-view="1" data-no-premium="1" aria-label="Switch Matches view">
         ${opts.map(([v, lbl]) => `<option value="${v}"${cur === v ? ' selected' : ''}>${lbl}</option>`).join('')}
       </select>
@@ -1755,7 +1816,8 @@ function renderGalleryTab() {
       tone: 'gold'
     })}
 
-    <div class="apkHubSelectWrap">
+    <div class="apkHubSelectWrap has-icon">
+      ${apkSelectIconHtml('gallery', ui.galleryAlbum)}
       <select id="apkGalleryAlbumSelect" class="apkHubSelect" data-apk-gallery-select="1" data-no-premium="1" aria-label="Filter gallery album">
         ${albums.map(alb => `<option value="${alb}"${ui.galleryAlbum === alb ? ' selected' : ''}>${escHtml(alb === 'ALL' ? 'All Photos' : formatTextCase(alb))}</option>`).join('')}
       </select>
@@ -1882,11 +1944,12 @@ function apkItemMatchesSeason(item, season) {
   return raw.toUpperCase() === sel;
 }
 
-function renderApkSeasonSelectHtml(id, selectedSeason) {
+function renderApkSeasonSelectHtml(id, selectedSeason, showIcon = false) {
   const seasons = collectApkSeasons();
   const current = String(selectedSeason || 'ALL').toUpperCase();
   return `
-    <div class="apkHubSelectWrap">
+    <div class="apkHubSelectWrap${showIcon ? ' has-icon' : ''}">
+      ${showIcon ? apkSelectIconHtml('season', current) : ''}
       <select class="apkHubSelect" id="${escHtml(id)}" data-apk-season-select="1" data-no-premium="1" aria-label="Filter by year">
         <option value="ALL"${current === 'ALL' ? ' selected' : ''}>All Seasons</option>
         ${seasons.map(y => `<option value="${escHtml(y)}"${current === y ? ' selected' : ''}>${escHtml(y)}</option>`).join('')}
@@ -1907,7 +1970,8 @@ function renderRecordsHubSelectHtml() {
   ];
   const cur = opts.some(x => x[0] === ui.recordsView) ? ui.recordsView : 'leaderboards';
   return `
-    <div class="apkHubSelectWrap">
+    <div class="apkHubSelectWrap has-icon">
+      ${apkSelectIconHtml('records', cur)}
       <select class="apkHubSelect" id="apkRecordsHubSelect" data-apk-records-view="1" data-no-premium="1" aria-label="Switch Records view">
         ${opts.map(([v, lbl]) => `<option value="${v}"${cur === v ? ' selected' : ''}>${lbl}</option>`).join('')}
       </select>
@@ -2293,7 +2357,7 @@ function renderTeamSubpage() {
   } else if (ui.morePage === 'posters') {
     body = renderApkPostersCard({ state });
   } else if (ui.morePage === 'squadstats') {
-    body = renderApkSeasonSelectHtml('apkSquadSeasonSelect', ui.recordsSeason) + renderApkSquadStatsTableHtml(ui.recordsSeason);
+    body = renderApkSeasonSelectHtml('apkSquadSeasonSelect', ui.recordsSeason, true) + renderApkSquadStatsTableHtml(ui.recordsSeason);
   } else if (ui.morePage === 'points') {
     body = renderApkPointsTableCard({ state });
   } else if (ui.morePage === 'bestmatch') {
@@ -6423,6 +6487,22 @@ async function bootstrap() {
 
   setTimeout(() => hideNativeSplash(), 1200);
 }
+
+window.addEventListener('unhandledrejection', event => {
+  const err = event?.reason;
+  const code = String(err?.code || '').toLowerCase();
+  const msg = String(err?.message || err || '').toLowerCase();
+  if (code === 'auth/network-request-failed' || msg.includes('auth/network-request-failed')) {
+    event.preventDefault();
+  }
+});
+
+document.addEventListener('selectstart', event => {
+  const t = event.target;
+  if (!t || typeof t.closest !== 'function') return;
+  if (t.closest('input, textarea, [contenteditable="true"], [contenteditable=""], .allow-select')) return;
+  event.preventDefault();
+});
 
 bootstrap();
 initApkDeskDecor();

@@ -46,4 +46,23 @@ window.rdmHandleFirestoreError = function rdmHandleFirestoreError(error, operati
 firebase.initializeApp(firebaseConfig);
 const rdmAuth = firebase.auth();
 const rdmDB = firebase.firestore();
+
+window.rdmIsAuthNetworkError = function rdmIsAuthNetworkError(err) {
+  const code = String(err?.code || '').toLowerCase();
+  const msg = String(err?.message || err || '').toLowerCase();
+  return code === 'auth/network-request-failed' || msg.includes('auth/network-request-failed');
+};
+
+if (typeof window !== 'undefined' && !window.__rdmAuthNetworkGuard) {
+  window.__rdmAuthNetworkGuard = true;
+  window.addEventListener('unhandledrejection', function (event) {
+    if (window.rdmIsAuthNetworkError(event?.reason)) {
+      event.preventDefault();
+      if (navigator.onLine !== false) {
+        console.warn('RDM Auth offline/unreachable — retrying automatically when online.');
+      }
+    }
+  });
+}
+
 console.log("RDM Firebase connected");

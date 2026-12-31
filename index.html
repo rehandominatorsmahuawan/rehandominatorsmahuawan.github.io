@@ -89,7 +89,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=70.0.37">
+  <link rel="stylesheet" href="style.css?v=70.0.43">
   <script>(function(){try{if(window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true)document.documentElement.classList.add('rdm-standalone');}catch(e){}})();</script>
 
   <meta property="og:type" content="website">
@@ -873,15 +873,47 @@
     </section>
   </main>
 
-  <footer class="rdmMinimalFooter">
-    <div class="footerMain">
-      <div class="footerBrand">
-        <img src="assets/rdm-logo.png?v=38000" alt="Rehan Dominators Mahuawan Logo" width="48" height="48" loading="lazy" decoding="async" referrerPolicy="no-referrer">
+  <footer class="rdmSiteFooter" aria-label="Rehan Dominators Mahuawan Footer">
+    <div class="rdmFooterInner">
+      <div class="rdmFooterBrand">
+        <img src="assets/rdm-logo.png?v=38000" alt="Rehan Dominators Mahuawan Logo" width="46" height="46" loading="lazy" decoding="async" referrerPolicy="no-referrer">
         <div>
           <b>Rehan Dominators Mahuawan</b>
-          <span>One Team · One Dream · One Domination · Mahuawan, Gopalganj, Bihar</span>
+          <p>One Team · One Dream · One Domination</p>
+          <small>Mahuawan, Gopalganj, Bihar</small>
         </div>
       </div>
+
+      <nav class="rdmFooterCols" aria-label="Footer navigation">
+        <div class="rdmFooterCol">
+          <h4>Explore</h4>
+          <button type="button" onclick="go('home')">Home</button>
+          <button type="button" onclick="go('squad')">Squad</button>
+          <button type="button" onclick="go('matches')">Matches</button>
+          <button type="button" onclick="go('records')">Records</button>
+          <button type="button" onclick="go('gallery')">Gallery</button>
+        </div>
+        <div class="rdmFooterCol">
+          <h4>Match Centre</h4>
+          <button type="button" onclick="go('lineup')">Playing XI</button>
+          <button type="button" onclick="go('tournaments')">Tournaments</button>
+          <button type="button" onclick="go('points')">Points Table</button>
+          <button type="button" onclick="go('h2h')">Head-to-Head</button>
+          <button type="button" onclick="go('compare')">Compare</button>
+        </div>
+        <div class="rdmFooterCol">
+          <h4>More &amp; Access</h4>
+          <button type="button" onclick="go('news')">Team News</button>
+          <button type="button" onclick="go('updates')">Official Updates</button>
+          <button type="button" onclick="go('contact')">Contact</button>
+          <a href="portals.html">Portals Hub</a>
+          <a href="apk/">Android App</a>
+        </div>
+      </nav>
+    </div>
+    <div class="rdmFooterBottom">
+      <span>© 2026 Rehan Dominators Mahuawan</span>
+      <span>Official Team Website</span>
     </div>
   </footer>
 
@@ -918,20 +950,20 @@
   <script defer crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
   <script defer crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
   <script defer crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-  <script defer src="firebase-config.js?v=39.0.0"></script>
-  <script type="module" src="firebase-modular.js?v=1.0.0"></script>
-  <script defer src="app.js?v=38.0.17"></script>
+  <script defer src="firebase-config.js?v=39.0.1"></script>
+  <script type="module" src="firebase-modular.js?v=1.0.1"></script>
+  <script defer src="app.js?v=38.0.18"></script>
   <script defer src="firebase-login.js?v=38.0.0"></script>
   <script defer src="access-links.js?v=38.0.0"></script>
   <script defer src="qr-lite.js?v=38.0.0"></script>
   <script defer src="firebase-backend.js?v=38.0.9"></script>
   <script defer src="enhancements.js?v=38.0.1"></script>
   <script defer src="admin-player-manager.js?v=38.0.0"></script>
-  <script defer src="admin-auth-email.js?v=38.0.0"></script>
+  <script defer src="admin-auth-email.js?v=38.0.1"></script>
   <script defer src="assets/d3.min.js?v=38.0.0"></script>
   <script defer src="live-score.js?v=38.0.0"></script>
-  <script defer src="v6.js?v=38.0.15"></script>
-  <script defer src="gallery-v686.js?v=38.0.5"></script>
+  <script defer src="v6.js?v=38.0.19"></script>
+  <script defer src="gallery-v686.js?v=38.0.6"></script>
   <script defer src="updates.js?v=38.0.0"></script>
   <script defer src="forms-v6821.js?v=38.9.6"></script>
 
@@ -1092,10 +1124,10 @@
   <script defer src="rdm-v6901.js?v=39.0.1"></script>
   <script defer src="rdm-v6902.js?v=38.0.0"></script>
   <script defer src="rdm-global-mini.js?v=38.0.0"></script>
-  <script defer src="premium-select.js?v=38.0.2"></script>
+  <script defer src="premium-select.js?v=38.0.3"></script>
   <script defer src="rdm-pwa.js?v=38.0.0"></script>
   <script defer src="rdm-matchday-suite.js?v=38.0.3"></script>
-  <script defer src="rdm-apple-suite.js?v=40.0.0"></script>
+  <script defer src="rdm-apple-suite.js?v=40.0.1"></script>
   <script defer src="rdm-pro-redesign.js?v=1.8.1"></script>
   <script defer src="rdm-desk-decor.js?v=3.6.3"></script>
 </body>
