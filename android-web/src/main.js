@@ -184,14 +184,16 @@ const ui = {
   portalMode: 'public', // 'public' | 'admin' | 'player'
   portalPlayerId: null,
   publicTab: 'home', // 'home' | 'squad' | 'matches' | 'records' | 'gallery'
-  matchesSubTab: 'fixtures', // 'fixtures' | 'xi' | 'tournaments'
+  matchesView: 'fixtures', // 'fixtures' | 'xi' | 'tournaments' | 'points' | 'h2h' | 'bestmatch' | 'commentary' | 'calendar' | 'availability'
+  recordsView: 'leaderboards', // 'leaderboards' | 'squadstats' | 'mvp' | 'compare' | 'playerrecords' | 'teamrecords' | 'partnerships'
+  matchesSubTab: 'fixtures', // legacy alias
   matchesStatusFilter: 'ALL', // 'ALL' | 'UPCOMING' | 'LIVE' | 'COMPLETED'
   recordsSeason: 'ALL', // 'ALL' | '2027' | '2026' | ...
   galleryAlbum: 'ALL',
   squadQuery: '',
   squadFilter: 'ALL',
   detailPlayerId: null,
-  morePage: 'xi',
+  morePage: 'honours',
   adminTab: 'overview', // 'overview' | 'squad' | 'matches' | 'content'
   playerAuthTab: 'password', // 'password' | 'firebase'
   playerAuthSelectedId: 'RDM001',
@@ -554,34 +556,10 @@ function renderTopBar({ title = 'RDM Official', showBack = false, showPublicNav 
 function renderSideDrawer() {
   const drawerGroups = [
     {
-      label: 'Matchday',
+      label: 'Team Menu',
       items: [
-        ['xi', 'Playing XI'],
-        ['availability', 'Player Availability'],
-        ['commentary', 'Live Commentary'],
-        ['calendar', 'Match Calendar'],
-        ['posters', 'Poster Studio']
-      ]
-    },
-    {
-      label: 'Stats & Records',
-      items: [
-        ['squadstats', 'Squad Career Stats'],
-        ['points', 'Points Table'],
-        ['bestmatch', 'Best Match'],
-        ['mvp', 'All-Time MVP'],
-        ['compare', 'Player Compare'],
-        ['playerrecords', 'Player Records'],
-        ['teamrecords', 'Team Records'],
-        ['partnerships', 'Partnerships']
-      ]
-    },
-    {
-      label: 'Competitions & Team',
-      items: [
-        ['tournaments', 'Tournaments'],
-        ['h2h', 'Head-to-Head'],
         ['honours', 'Honours'],
+        ['posters', 'Poster Studio'],
         ['news', 'Team News'],
         ['updates', 'Official Updates'],
         ['socials', 'Channels & Contact'],
@@ -640,30 +618,15 @@ function renderSideDrawer() {
 }
 
 function renderWebFooter() {
-  const activePlayer = PORTAL_ENABLED ? getVerifiedPlayer() : null;
   return `
-    <footer class="webFooter">
+    <footer class="webFooter webFooterMinimal" aria-label="Rehan Dominators Mahuawan Footer">
       <div class="webFooterInner">
         <div class="webFooterBrand">
-          <img src="${escHtml(currentLogo())}" alt="RDM Logo" referrerPolicy="no-referrer" onerror="this.onerror=null;this.src='${CLUB_INFO.logoPath}'">
+          <img src="${escHtml(currentLogo())}" alt="Rehan Dominators Mahuawan Logo" referrerPolicy="no-referrer" onerror="this.onerror=null;this.src='${CLUB_INFO.logoPath}'">
           <div>
-            <strong>${escHtml(formatTextCase(CLUB_INFO.orgName))}</strong>
-            <span>${escHtml(CLUB_INFO.location)} · Est. ${escHtml(CLUB_INFO.founded)}</span>
+            <strong>Rehan Dominators Mahuawan</strong>
+            <span>One Team · One Dream · One Domination · Mahuawan, Gopalganj, Bihar</span>
           </div>
-        </div>
-        <div class="webFooterLinks">
-          <button type="button" class="webFooterLink" data-public-tab="home">Home</button>
-          <button type="button" class="webFooterLink" data-public-tab="squad">Squad</button>
-          <button type="button" class="webFooterLink" data-public-tab="matches">Matches</button>
-          <button type="button" class="webFooterLink" data-public-tab="records">Records</button>
-          <button type="button" class="webFooterLink" data-public-tab="gallery">Gallery</button>
-          <button type="button" class="webFooterLink" data-open-subpage="xi">Playing XI</button>
-          <button type="button" class="webFooterLink" data-open-subpage="squadstats">Career Stats</button>
-          <button type="button" class="webFooterLink" data-open-subpage="honours">Honours</button>
-          <button type="button" class="webFooterLink" data-open-subpage="download">Get App</button>
-          <button type="button" class="webFooterLink" data-ext-url="${escHtml(CLUB_INFO.captainContactUrl)}">WhatsApp Captain</button>
-          ${PORTAL_ENABLED ? `<button type="button" class="webFooterLink" id="btnFooterPlayerPortal">${activePlayer ? 'My Player Portal' : 'Player Login'}</button>` : ''}
-          ${ADMIN_CONSOLE_ENABLED ? `<button type="button" class="webFooterLink" id="btnFooterAdminPortal">Admin Panel</button>` : ''}
         </div>
       </div>
     </footer>
@@ -672,21 +635,15 @@ function renderWebFooter() {
 
 function renderPortalSingleFooter(mode = 'player') {
   const isAdm = mode === 'admin';
-  const themeSvg = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-15.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2m-15.66 6.34 1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
-  const homeSvg = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>';
   return `
-    <footer class="portalSingleFooter" aria-label="${isAdm ? 'Admin Console Footer' : 'Player Profile Footer'}">
+    <footer class="portalSingleFooter webFooterMinimal" aria-label="${isAdm ? 'Admin Console Footer' : 'Player Profile Footer'}">
       <div class="portalSingleFooterInner">
         <div class="portalSingleFooterBrand">
-          <img src="${escHtml(currentLogo())}" alt="RDM Crest" referrerPolicy="no-referrer" onerror="this.onerror=null;this.src='${CLUB_INFO.logoPath}'">
+          <img src="${escHtml(currentLogo())}" alt="Rehan Dominators Mahuawan Logo" referrerPolicy="no-referrer" onerror="this.onerror=null;this.src='${CLUB_INFO.logoPath}'">
           <div>
-            <strong>${isAdm ? 'RDM Admin Console' : 'RDM Player Profile'}</strong>
-            <span>One Team · One Dream · One Domination</span>
+            <strong>Rehan Dominators Mahuawan</strong>
+            <span>One Team · One Dream · One Domination · Mahuawan, Gopalganj, Bihar</span>
           </div>
-        </div>
-        <div class="portalSingleFooterActions">
-          <button type="button" class="btnSecondary btnSm" data-portal-public="1">${homeSvg}<span>Public View</span></button>
-          <button type="button" class="btnSecondary btnSm" data-pick-theme="1">${themeSvg}<span>Theme</span></button>
         </div>
       </div>
     </footer>
@@ -1456,13 +1413,15 @@ function renderSquadTab() {
       <input id="squadSearchInput" class="searchInput" type="search" placeholder="Search player name, role, or jersey..." value="${escHtml(ui.squadQuery)}">
     </div>
 
-    <div class="filterRow">
-      ${[
-        ['ALL', 'All'],
-        ['LEADERS', 'Leaders'],
-        ['ALLROUNDER', 'All-Round'],
-        ['BATSMAN', 'Batsmen']
-      ].map(([k, label]) => `<button type="button" class="segTab ${ui.squadFilter === k ? 'active' : ''}" data-squad-filter="${k}">${label}</button>`).join('')}
+    <div class="apkHubSelectWrap">
+      <select id="apkSquadRoleSelect" class="apkHubSelect" data-apk-squad-select="1" data-no-premium="1" aria-label="Filter squad by role">
+        ${[
+          ['ALL', 'All Roles'],
+          ['LEADERS', 'Leaders'],
+          ['ALLROUNDER', 'All-Rounder'],
+          ['BATSMAN', 'Batsmen']
+        ].map(([k, label]) => `<option value="${k}"${ui.squadFilter === k ? ' selected' : ''}>${label}</option>`).join('')}
+      </select>
     </div>
 
     ${filtered.length ? `
@@ -1580,37 +1539,69 @@ function renderMatchSummaryStripHtml(stats) {
   `;
 }
 
-function renderMatchesTab() {
-  const matchStats = computeMatchSummaryStats(state.matches);
-  const statusTabs = [
-    ['ALL', 'All', matchStats.totalFixtures],
-    ['UPCOMING', 'Upcoming', matchStats.upcoming],
-    ['LIVE', 'Live', matchStats.live],
-    ['COMPLETED', 'Completed', matchStats.played]
+function renderMatchesHubSelectHtml() {
+  const opts = [
+    ['fixtures', 'Fixtures & Results'],
+    ['xi', 'Playing XI'],
+    ['tournaments', 'Tournaments'],
+    ['points', 'Points Table'],
+    ['h2h', 'Head-to-Head & Grounds'],
+    ['bestmatch', 'Best Match'],
+    ['commentary', 'Live Commentary'],
+    ['calendar', 'Match Calendar'],
+    ['availability', 'Player Availability']
   ];
-  const filteredMatches = state.matches.filter(m => {
-    const st = classifyMatchStatus(m);
-    return ui.matchesStatusFilter === 'ALL' || st === ui.matchesStatusFilter;
-  });
+  const cur = opts.some(x => x[0] === ui.matchesView) ? ui.matchesView : 'fixtures';
+  return `
+    <div class="apkHubSelectWrap">
+      <select class="apkHubSelect" id="apkMatchesHubSelect" data-apk-matches-view="1" data-no-premium="1" aria-label="Switch Matches view">
+        ${opts.map(([v, lbl]) => `<option value="${v}"${cur === v ? ' selected' : ''}>${lbl}</option>`).join('')}
+      </select>
+    </div>
+  `;
+}
+
+function renderMatchesTab() {
+  const view = ui.matchesView || 'fixtures';
+  let body = '';
+
+  if (view === 'fixtures') {
+    const matchStats = computeMatchSummaryStats(state.matches);
+    const statusTabs = [
+      ['ALL', 'All', matchStats.totalFixtures],
+      ['UPCOMING', 'Upcoming', matchStats.upcoming],
+      ['LIVE', 'Live', matchStats.live],
+      ['COMPLETED', 'Completed', matchStats.played]
+    ];
+    const filteredMatches = state.matches.filter(m => {
+      const st = classifyMatchStatus(m);
+      return ui.matchesStatusFilter === 'ALL' || st === ui.matchesStatusFilter;
+    });
+    body = `
+      ${renderMatchSummaryStripHtml(matchStats)}
+      ${state.matches.length ? `
+        <div class="filterRow filterRowFull">
+          ${statusTabs.map(([k, label, cnt]) => `<button type="button" class="segTab ${ui.matchesStatusFilter === k ? 'active' : ''}" data-matches-status-filter="${k}">${label} (${cnt})</button>`).join('')}
+        </div>
+      ` : ''}
+      ${filteredMatches.length
+        ? `<div class="stackList">${filteredMatches.map(m => `<article class="surfaceCard">${renderMatchSummaryBlock(m)}${renderApkSubtleMatchMeta(m)}</article>`).join('')}</div>`
+        : `<div class="emptyState">${state.matches.length ? 'No matches in this category.' : 'No fixtures or match results added yet.'}</div>`}
+    `;
+  } else {
+    body = renderApkHubContent(view);
+  }
 
   return `
     ${renderApkPageBanner({
       kicker: 'Schedule & Results',
       title: 'Matches Centre',
-      sub: `${state.matches.length} official fixtures &amp; results`,
+      sub: `${state.matches.length} official fixtures, tournaments &amp; rivalries`,
       img: 'src/assets/images/rdm_floodlit_pitch_banner_1798127649493.jpg',
       tone: 'pitch'
     })}
-    ${renderMatchSummaryStripHtml(matchStats)}
-    ${renderApkMatchToolsBar()}
-    ${state.matches.length ? `
-      <div class="filterRow filterRowAuto">
-        ${statusTabs.map(([k, label, cnt]) => `<button type="button" class="segTab ${ui.matchesStatusFilter === k ? 'active' : ''}" data-matches-status-filter="${k}">${label} (${cnt})</button>`).join('')}
-      </div>
-    ` : ''}
-    ${filteredMatches.length
-      ? `<div class="stackList">${filteredMatches.map(m => `<article class="surfaceCard">${renderMatchSummaryBlock(m)}${renderApkSubtleMatchMeta(m)}</article>`).join('')}</div>`
-      : `<div class="emptyState">${state.matches.length ? 'No matches in this category.' : 'No fixtures or match results added yet.'}</div>`}
+    ${renderMatchesHubSelectHtml()}
+    ${body}
   `;
 }
 
@@ -1764,8 +1755,10 @@ function renderGalleryTab() {
       tone: 'gold'
     })}
 
-    <div class="filterRow">
-      ${albums.map(alb => `<button type="button" class="segTab ${ui.galleryAlbum === alb ? 'active' : ''}" data-gallery-album="${alb}">${escHtml(alb === 'ALL' ? 'All Photos' : formatTextCase(alb))}</button>`).join('')}
+    <div class="apkHubSelectWrap">
+      <select id="apkGalleryAlbumSelect" class="apkHubSelect" data-apk-gallery-select="1" data-no-premium="1" aria-label="Filter gallery album">
+        ${albums.map(alb => `<option value="${alb}"${ui.galleryAlbum === alb ? ' selected' : ''}>${escHtml(alb === 'ALL' ? 'All Photos' : formatTextCase(alb))}</option>`).join('')}
+      </select>
     </div>
 
     ${items.length ? `
@@ -1893,14 +1886,133 @@ function renderApkSeasonSelectHtml(id, selectedSeason) {
   const seasons = collectApkSeasons();
   const current = String(selectedSeason || 'ALL').toUpperCase();
   return `
-    <div class="apkSeasonSelectWrap">
-      <label class="apkSeasonSelectLabel" for="${escHtml(id)}">Season / Year</label>
-      <select class="apkSeasonSelect" id="${escHtml(id)}" data-apk-season-select="1" data-no-premium="1" aria-label="Filter by season or year">
+    <div class="apkHubSelectWrap">
+      <select class="apkHubSelect" id="${escHtml(id)}" data-apk-season-select="1" data-no-premium="1" aria-label="Filter by year">
         <option value="ALL"${current === 'ALL' ? ' selected' : ''}>All Seasons</option>
         ${seasons.map(y => `<option value="${escHtml(y)}"${current === y ? ' selected' : ''}>${escHtml(y)}</option>`).join('')}
       </select>
     </div>
   `;
+}
+
+function renderRecordsHubSelectHtml() {
+  const opts = [
+    ['leaderboards', 'Season Leaderboards'],
+    ['squadstats', 'Squad Career Stats'],
+    ['mvp', 'All-Time MVP'],
+    ['compare', 'Player Compare'],
+    ['playerrecords', 'Player Records'],
+    ['teamrecords', 'Team Records'],
+    ['partnerships', 'Partnerships']
+  ];
+  const cur = opts.some(x => x[0] === ui.recordsView) ? ui.recordsView : 'leaderboards';
+  return `
+    <div class="apkHubSelectWrap">
+      <select class="apkHubSelect" id="apkRecordsHubSelect" data-apk-records-view="1" data-no-premium="1" aria-label="Switch Records view">
+        ${opts.map(([v, lbl]) => `<option value="${v}"${cur === v ? ' selected' : ''}>${lbl}</option>`).join('')}
+      </select>
+    </div>
+  `;
+}
+
+function renderApkHubContent(view) {
+  const recType = r => String(r?.recordType || r?.category || '').trim().toUpperCase();
+  const renderRecordList = (list, emptyText) => list.length
+    ? `<div class="stackList">${list.map(r => `
+        <article class="surfaceCard">
+          <span class="sectionKicker">${escHtml(formatTextCase(r.season || r.category || 'Record'))}</span>
+          <h3 class="sectionTitle is-sub" style="margin-bottom:4px;">${escHtml(formatTextCase(r.title || 'Record'))}</h3>
+          <p style="margin:0;font-weight:700;color:var(--brand-text);" class="num">${escHtml(formatTextCase(r.value || ''))}${r.player ? ' · ' + escHtml(formatTextCase(r.player)) : ''}${r.player2 ? ' &amp; ' + escHtml(formatTextCase(r.player2)) : ''}</p>
+        </article>
+      `).join('')}</div>`
+    : `<div class="emptyState">${escHtml(emptyText)}</div>`;
+
+  if (view === 'xi') return renderPlayingXiList();
+  if (view === 'availability') return renderApkAvailabilityPollCard({ state });
+  if (view === 'commentary') return renderApkCommentaryCard({ state, parseLiveMatchState });
+  if (view === 'calendar') return renderApkCalendarCard({ state });
+  if (view === 'points') return renderApkPointsTableCard({ state });
+  if (view === 'tournaments') {
+    const tournHtml = state.tournaments.length
+      ? `<div class="stackList">${state.tournaments.map(t => `
+          <div class="listRowItem">
+            <div>
+              <strong style="font-size:0.9rem;">${escHtml(formatTextCase(t.name || 'Tournament'))}</strong>
+              <span style="display:block;font-size:0.76rem;color:var(--ink-muted);" class="num">${[t.season, t.position, t.venueName || t.venue].filter(Boolean).map(formatTextCase).join(' · ')}</span>
+            </div>
+            <span class="tagChip">${escHtml(formatTextCase(t.status || 'Tournament'))}</span>
+          </div>
+        `).join('')}</div>`
+      : '<p class="sectionSub">No tournaments recorded yet.</p>';
+    return `<article class="rdmSeparateCard" data-suite-tone="indigo"><span class="sectionKicker">Competitions</span><h3 class="sectionTitle is-sub">Tournaments</h3><p class="rdmSuiteDesc">Official tournaments &amp; season finishes.</p>${tournHtml}</article>`;
+  }
+  if (view === 'h2h') {
+    const oppHtml = state.opponents.length
+      ? `<div class="stackList">${state.opponents.map(o => `
+          <div class="listRowItem">
+            <div>
+              <strong style="font-size:0.9rem;">RDM vs ${escHtml(formatTextCase(o.name || 'Opponent'))}</strong>
+              <span style="display:block;font-size:0.76rem;color:var(--ink-muted);" class="num">${Number(o.played || 0)} Played · ${Number(o.won || 0)} Won · ${Number(o.lost || 0)} Lost</span>
+            </div>
+            <span class="tagChip num">${Number(o.played || 0) ? Math.round((Number(o.won || 0) / Number(o.played || 1)) * 100) : 0}%</span>
+          </div>
+        `).join('')}</div>`
+      : '<p class="sectionSub">No manual head-to-head rivalries recorded yet.</p>';
+    const oppRows = computeOpponentBreakdown(state.matches);
+    const groundRows = computeGroundBreakdown(state.matches);
+    const renderBreakdownCard = (title, kicker, rows) => `
+      <div class="surfaceCard">
+        <span class="sectionKicker">${escHtml(kicker)}</span>
+        <h3 class="sectionTitle is-sub" style="margin-bottom:8px;">${escHtml(title)}</h3>
+        ${rows.length ? `<div class="rdmBreakdownTableWrap"><table class="rdmBreakdownTable num"><thead><tr><th>Name</th><th class="num">P</th><th class="num">W</th><th class="num">L</th><th class="num">Win%</th></tr></thead><tbody>${rows.map(r => `<tr><td><strong>${escHtml(formatTextCase(r.name))}</strong></td><td class="num">${r.played}</td><td class="num">${r.won}</td><td class="num">${r.lost}</td><td class="num"><strong>${r.winPct}%</strong></td></tr>`).join('')}</tbody></table></div>` : '<p class="sectionSub" style="margin:0;">No completed matches recorded yet.</p>'}
+      </div>
+    `;
+    return `<article class="rdmSeparateCard" data-suite-tone="teal"><span class="sectionKicker">Rivalries</span><h3 class="sectionTitle is-sub">Head-to-Head Records</h3><p class="rdmSuiteDesc">Manual rivalries plus auto-calculated opponent and ground breakdowns.</p>${oppHtml}</article><div class="rdmBreakdownGrid">${renderBreakdownCard('Opponent Breakdown', 'Auto Matchup Summary', oppRows)}${renderBreakdownCard('Ground Breakdown', 'Auto Venue Summary', groundRows)}</div>`;
+  }
+  if (view === 'bestmatch') {
+    const bm = computeBestMatch(state.matches);
+    return bm ? `<article class="rdmSeparateCard" data-suite-tone="amber"><span class="sectionKicker">Standout Contest</span><h3 class="sectionTitle is-sub">RDM vs ${escHtml(formatTextCase(bm.match?.opponent || 'Opponent'))}</h3><p class="rdmSuiteDesc">${escHtml(formatTextCase(bm.reason || 'Top completed team performance'))}</p></article>` : `<article class="rdmSeparateCard" data-suite-tone="amber"><span class="sectionKicker">Standout Contest</span><h3 class="sectionTitle is-sub">Best Match Spotlight</h3><p class="rdmSuiteDesc">No completed match logged yet.</p></article>`;
+  }
+  if (view === 'squadstats') {
+    return renderApkSquadStatsTableHtml(ui.recordsSeason);
+  }
+  if (view === 'mvp') {
+    const analytics = computePlayerAnalytics(state.players, state.stats, state.matches, state.achievements);
+    const mvp = analytics.bestPlayer;
+    return `<article class="rdmSeparateCard" data-suite-tone="violet"><span class="sectionKicker">Impact Leader</span><h3 class="sectionTitle is-sub">All-Time MVP</h3>${mvp ? `<p class="rdmSuiteDesc"><strong>${escHtml(formatTextCase(mvp.p.name))}</strong> · ${mvp.mvpPoints} MVP Pts (${mvp.s.runs} Runs, ${mvp.s.wickets} Wkts, ${mvp.potmCount} POTM)</p>` : '<p class="rdmSuiteDesc">Impact rankings unlock automatically as match stats and POTM awards are logged.</p>'}</article>`;
+  }
+  if (view === 'compare') {
+    const analytics = computePlayerAnalytics(state.players, state.stats, state.matches, state.achievements);
+    const mvp = analytics.bestPlayer;
+    return `<article class="rdmSeparateCard" data-suite-tone="indigo"><span class="sectionKicker">Side-by-Side</span><h3 class="sectionTitle is-sub">Player Compare</h3><p class="rdmSuiteDesc">Compare batting, bowling, POTM, and impact numbers of any two squad members.</p><div class="apkCardBottomAction"><button type="button" class="btnPrimary btnSm btnFull" data-compare-players="${escHtml(mvp?.p?.id || '')}">Compare Two Players</button></div></article>`;
+  }
+  if (view === 'playerrecords') {
+    const analytics = computePlayerAnalytics(state.players, state.stats, state.matches, state.achievements);
+    const pool = analytics.ranked || [];
+    const pickMax = fn => {
+      const top = [...pool].filter(r => fn(r) > 0).sort((a, b) => fn(b) - fn(a))[0];
+      return top ? { name: formatTextCase(top.p.name), val: fn(top) } : null;
+    };
+    const autoItems = [
+      ['Most Runs', pickMax(r => r.s.runs), v => `${v} Runs`],
+      ['Highest Score', pickMax(r => r.s.highScore), v => `${v}*`],
+      ['Most Wickets', pickMax(r => r.s.wickets), v => `${v} Wkts`],
+      ['Most Sixes', pickMax(r => r.s.sixes), v => `${v} × 6`],
+      ['Most Fours', pickMax(r => r.s.fours), v => `${v} × 4`],
+      ['Most 50s', pickMax(r => r.s.fifties), v => `${v} × 50`],
+      ['Most 100s', pickMax(r => r.s.hundreds), v => `${v} × 100`],
+      ['Most POTM', pickMax(r => r.potmCount), v => `${v} Awards`]
+    ];
+    const manualPlayerRecs = (state.records || []).filter(r => recType(r) === 'PLAYER');
+    return `<div class="surfaceCard"><span class="sectionKicker">Auto Milestones</span><h3 class="sectionTitle is-sub" style="margin-bottom:10px;">Individual Player Records</h3><div class="stackList">${autoItems.map(([label, hit, fmt]) => `<div class="listRowItem"><div><strong style="font-size:0.88rem;">${escHtml(label)}</strong><span style="display:block;font-size:0.75rem;color:var(--ink-muted);">${hit ? escHtml(hit.name) : 'Awaiting match stats'}</span></div><span class="tagChip num">${hit ? escHtml(fmt(hit.val)) : '—'}</span></div>`).join('')}</div></div>` + (manualPlayerRecs.length ? renderRecordList(manualPlayerRecs, '') : '');
+  }
+  if (view === 'teamrecords') {
+    return renderRecordList((state.records || []).filter(r => { const t = recType(r); return t !== 'PLAYER' && t !== 'PARTNERSHIP'; }), 'No team records recorded yet.');
+  }
+  if (view === 'partnerships') {
+    return renderRecordList((state.records || []).filter(r => recType(r) === 'PARTNERSHIP'), 'No partnership records recorded yet.');
+  }
+  return '';
 }
 
 function renderApkSquadStatsTableHtml(season) {
@@ -1909,7 +2021,7 @@ function renderApkSquadStatsTableHtml(season) {
   const filteredMatches = isAll ? (state.matches || []) : (state.matches || []).filter(m => apkItemMatchesSeason(m, season));
   const analytics = computePlayerAnalytics(state.players, filteredStats, filteredMatches, isAll ? state.achievements : []);
   const rows = analytics.ranked || [];
-  const scopeLabel = isAll ? 'All Seasons' : `Season ${season}`;
+  const scopeLabel = isAll ? 'All Seasons' : `${season}`;
   return `
     <article class="rdmSeparateCard" data-suite-tone="indigo">
       <div class="apkSquadStatsHead">
@@ -1967,27 +2079,25 @@ function renderApkSquadStatsTableHtml(season) {
 }
 
 function renderRecordsTab() {
+  const view = ui.recordsView || 'leaderboards';
+  const hasSeason = view === 'leaderboards' || view === 'squadstats';
+  const seasonSelectId = view === 'squadstats' ? 'apkSquadSeasonSelect' : 'apkRecordsSeasonSelect';
+  const controlsHtml = hasSeason
+    ? `<div class="apkDualSelectRow">${renderRecordsHubSelectHtml()}${renderApkSeasonSelectHtml(seasonSelectId, ui.recordsSeason)}</div>`
+    : renderRecordsHubSelectHtml();
+  const body = view === 'leaderboards'
+    ? renderApkLeaderboardsCard({ state, season: ui.recordsSeason })
+    : renderApkHubContent(view);
   return `
     ${renderApkPageBanner({
       kicker: '03. Team Almanac',
-      title: 'Season Leaderboards',
-      sub: 'Orange Cap, Purple Cap, boundaries, POTM, strike rate &amp; economy leaders.',
+      title: 'Stats & Records',
+      sub: 'Leaderboards, career table, MVP, compare &amp; team records.',
       img: 'src/assets/images/rdm_trophy_hall_banner_1798126949759.jpg',
-      actionHtml: '<button type="button" class="btnGhost btnSm" data-open-subpage="squadstats">Career Table ›</button>',
       tone: 'gold'
     })}
-    ${renderApkSeasonSelectHtml('apkRecordsSeasonSelect', ui.recordsSeason)}
-    ${renderApkLeaderboardsCard({ state, season: ui.recordsSeason })}
-    <button type="button" class="trophyJumpCard" data-open-subpage="squadstats">
-      <div class="trophyJumpLeft">
-        <span class="moreQuickIcon" aria-hidden="true">${drawerIcon('squadstats')}</span>
-        <div>
-          <strong>Squad Career Stats Table</strong>
-          <span>Full row-by-row stats for all ${state.players.length} squad players ›</span>
-        </div>
-      </div>
-      <span class="chevron" aria-hidden="true">›</span>
-    </button>
+    ${controlsHtml}
+    ${body}
   `;
 }
 
@@ -3592,20 +3702,38 @@ function bindScreenEvents() {
   document.querySelectorAll('[data-open-subpage]').forEach(btn => {
     btn.addEventListener('click', () => {
       const target = btn.dataset.openSubpage;
+      const matchViews = { xi: 'xi', lineup: 'xi', tournaments: 'tournaments', points: 'points', h2h: 'h2h', breakdowns: 'h2h', bestmatch: 'bestmatch', commentary: 'commentary', calendar: 'calendar', availability: 'availability' };
+      const recordViews = { leaderboards: 'leaderboards', squadstats: 'squadstats', mvp: 'mvp', compare: 'compare', playerrecords: 'playerrecords', teamrecords: 'teamrecords', records: 'teamrecords', partnerships: 'partnerships' };
       if (target === 'alerts') {
         setDrawerOpen(false);
         openAlertsSheet();
         return;
       }
-      if (target === 'leaderboards') {
+      if (matchViews[target]) {
+        ui.matchesView = matchViews[target];
+        navigateTo({ screen: 'public', publicTab: 'matches' });
+        return;
+      }
+      if (recordViews[target]) {
+        ui.recordsView = recordViews[target];
         navigateTo({ screen: 'public', publicTab: 'records' });
         return;
       }
-      if (target === 'breakdowns') {
-        navigateTo({ screen: 'subpage', morePage: 'h2h' });
-        return;
-      }
       navigateTo({ screen: 'subpage', morePage: target });
+    });
+  });
+
+  document.querySelectorAll('[data-apk-matches-view]').forEach(sel => {
+    sel.addEventListener('change', () => {
+      ui.matchesView = String(sel.value || 'fixtures');
+      renderApp();
+    });
+  });
+
+  document.querySelectorAll('[data-apk-records-view]').forEach(sel => {
+    sel.addEventListener('change', () => {
+      ui.recordsView = String(sel.value || 'leaderboards');
+      renderApp();
     });
   });
 
@@ -3697,6 +3825,12 @@ function bindScreenEvents() {
       renderApp();
     });
   });
+  document.querySelectorAll('[data-apk-squad-select]').forEach(sel => {
+    sel.addEventListener('change', () => {
+      ui.squadFilter = sel.value || 'ALL';
+      renderApp();
+    });
+  });
   document.querySelectorAll('[data-apk-role]').forEach(btn => {
     btn.addEventListener('click', () => {
       ui.squadFilter = btn.dataset.apkRole || 'ALL';
@@ -3721,6 +3855,12 @@ function bindScreenEvents() {
   document.querySelectorAll('[data-gallery-album]').forEach(btn => {
     btn.addEventListener('click', () => {
       ui.galleryAlbum = btn.dataset.galleryAlbum;
+      renderApp();
+    });
+  });
+  document.querySelectorAll('[data-apk-gallery-select]').forEach(sel => {
+    sel.addEventListener('change', () => {
+      ui.galleryAlbum = sel.value || 'ALL';
       renderApp();
     });
   });

@@ -141,19 +141,90 @@ function rdmSocialSvg(name=''){
 }
 window.rdmSocialSvg=rdmSocialSvg;
 const VALID_PUBLIC_PAGES=new Set(['home','squad','matches','commentary','calendar','posters','records','squadstats','points','bestmatch','mvp','compare','playerrecords','teamrecords','partnerships','tournaments','h2h','lineup','availability','honours','socials','gallery','news','updates','download']);
+const MATCH_HUB_OPTIONS=[
+  ['matches','Fixtures & Results'],
+  ['lineup','Playing XI'],
+  ['tournaments','Tournaments'],
+  ['points','Points Table'],
+  ['h2h','Head-to-Head & Grounds'],
+  ['bestmatch','Best Match'],
+  ['commentary','Live Commentary'],
+  ['calendar','Match Calendar'],
+  ['availability','Player Availability']
+];
+const RECORDS_HUB_OPTIONS=[
+  ['records','Season Leaderboards'],
+  ['squadstats','Squad Career Stats'],
+  ['mvp','All-Time MVP'],
+  ['compare','Player Compare'],
+  ['playerrecords','Player Records'],
+  ['teamrecords','Team Records'],
+  ['partnerships','Partnerships']
+];
+const MATCH_HUB_SET=new Set(MATCH_HUB_OPTIONS.map(x=>x[0]));
+const RECORDS_HUB_SET=new Set(RECORDS_HUB_OPTIONS.map(x=>x[0]));
+
+let __rdmDockedSeason=null;
+function restoreDockedSeason(){
+  if(!__rdmDockedSeason)return;
+  const {el,parent,next}=__rdmDockedSeason;
+  __rdmDockedSeason=null;
+  if(!el||!parent)return;
+  el.classList.remove('rdmHubSeasonSlot');
+  if(next&&next.parentNode===parent)parent.insertBefore(el,next);
+  else parent.appendChild(el);
+}
+
+function syncHubSelector(pageId){
+  const bar=document.getElementById('rdmHubBar');
+  if(!bar)return;
+  restoreDockedSeason();
+  const sec=document.getElementById(pageId);
+  const opts=MATCH_HUB_SET.has(pageId)?MATCH_HUB_OPTIONS:(RECORDS_HUB_SET.has(pageId)?RECORDS_HUB_OPTIONS:null);
+  if(!opts||!sec){
+    bar.hidden=true;
+    bar.classList.remove('rdmDualSelectRow');
+    bar.innerHTML='';
+    return;
+  }
+  bar.hidden=false;
+  const aria=MATCH_HUB_SET.has(pageId)?'Switch Matches view':'Switch Records view';
+  bar.innerHTML=`<div class="rdmHubMainSlot"><select id="rdmHubSelect" class="rdmHubSelect" aria-label="${aria}">${opts.map(([v,lbl])=>`<option value="${v}"${v===pageId?' selected':''}>${lbl}</option>`).join('')}</select></div>`;
+  const seasonEl=pageId==='records'?document.getElementById('seasonFilters'):(pageId==='squadstats'?document.getElementById('squadSeasonFilters'):null);
+  if(seasonEl&&seasonEl.parentNode){
+    __rdmDockedSeason={el:seasonEl,parent:seasonEl.parentNode,next:seasonEl.nextSibling};
+    seasonEl.classList.add('rdmHubSeasonSlot');
+    bar.appendChild(seasonEl);
+    bar.classList.add('rdmDualSelectRow');
+  }else{
+    bar.classList.remove('rdmDualSelectRow');
+  }
+  const head=sec.querySelector(':scope > .sectionHead');
+  if(head&&head.nextSibling!==bar){
+    head.after(bar);
+  }else if(!head&&sec.firstChild!==bar){
+    sec.prepend(bar);
+  }
+  bar.querySelector('#rdmHubSelect')?.addEventListener('change',e=>{
+    if(e.target.value)go(e.target.value);
+  });
+}
+
 let __rdmCurrentPublicPage='home';
 function go(id,opts={}){
   const role=window.__rdmUrlKeyRole||'public';
   if(id==='leaderboards')id='records';
   if(id==='breakdown')id='h2h';
+  if(id==='xi')id='lineup';
   if(role==='admin'){id='admin';}
   else if(role==='player'){id='profile';}
   else if(id==='admin'||id==='profile'||!VALID_PUBLIC_PAGES.has(id)){id='home';}
   const prevPage=__rdmCurrentPublicPage;
   if(role==='public')__rdmCurrentPublicPage=id;
   qa('.page').forEach(x=>x.classList.toggle('active',x.id===id));
+  const navHighlight=MATCH_HUB_SET.has(id)?'matches':(RECORDS_HUB_SET.has(id)?'records':id);
   qa('.nav button').forEach(x=>{
-    const on=x.dataset.page===id;
+    const on=x.dataset.page===id||x.dataset.page===navHighlight;
     x.classList.toggle('active',on);
     if(on){
       x.setAttribute('aria-current','page');
@@ -162,6 +233,7 @@ function go(id,opts={}){
       x.removeAttribute('aria-current');
     }
   });
+  syncHubSelector(id);
   if(role==='public'&&opts.updateHash!==false&&!String(location.hash||'').startsWith('#player=')){
     const targetHash=id==='home'?'':'#'+id;
     const nextUrl=location.pathname+location.search+targetHash;

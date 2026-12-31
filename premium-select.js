@@ -1,12 +1,38 @@
-/* RDM Premium Select Dialog System (Public Website & Portals)
-   Automatically upgrades all <select> dropdowns across Compare Players,
-   Gallery, Updates, Forms, and Live Scorer into an interactive, searchable
-   bottom sheet (mobile) / centered dialog (desktop). */
+/* RDM Colorful Professional Select Dialog System (Public Website & Portals)
+   Upgrades every <select> on the Website into a colorful, icon-enhanced trigger
+   that opens a vibrant centered dialog box (mobile & desktop).
+   Note: The Android APK disables this dialog system and uses styled native dropdowns. */
 (() => {
   const ENHANCED_FLAG = '__rdmSiteSelectAttached';
   let activeOverlay = null;
   let globalObserver = null;
   let syncQueued = false;
+
+  const OPTION_PALETTES = [
+    { bg: 'rgba(37, 99, 235, 0.14)', fg: '#2563EB', ring: 'rgba(37, 99, 235, 0.28)' },
+    { bg: 'rgba(124, 58, 237, 0.14)', fg: '#7C3AED', ring: 'rgba(124, 58, 237, 0.28)' },
+    { bg: 'rgba(5, 150, 105, 0.14)', fg: '#059669', ring: 'rgba(5, 150, 105, 0.28)' },
+    { bg: 'rgba(234, 88, 12, 0.14)', fg: '#EA580C', ring: 'rgba(234, 88, 12, 0.28)' },
+    { bg: 'rgba(225, 29, 72, 0.14)', fg: '#E11D48', ring: 'rgba(225, 29, 72, 0.28)' },
+    { bg: 'rgba(8, 145, 178, 0.14)', fg: '#0891B2', ring: 'rgba(8, 145, 178, 0.28)' },
+    { bg: 'rgba(79, 70, 229, 0.14)', fg: '#4F46E5', ring: 'rgba(79, 70, 229, 0.28)' },
+    { bg: 'rgba(217, 119, 6, 0.14)', fg: '#D97706', ring: 'rgba(217, 119, 6, 0.28)' },
+    { bg: 'rgba(190, 24, 93, 0.14)', fg: '#BE185D', ring: 'rgba(190, 24, 93, 0.28)' }
+  ];
+
+  const ICONS = {
+    calendar: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+    trophy: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
+    chart: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>',
+    users: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    flame: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+    star: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    mic: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>',
+    table: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>',
+    sliders: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>',
+    bolt: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>'
+  };
 
   function esc(str) {
     return String(str ?? '')
@@ -34,6 +60,38 @@
     if (!p?.image) return '';
     if (typeof window.playerPhotoUrl === 'function') return window.playerPhotoUrl(p.image);
     return String(p.image || '');
+  }
+
+  function pickIconSvg(value, label) {
+    const key = `${value} ${label}`.toLowerCase();
+    if (/fixture|match|calendar|schedule/.test(key) && !/best match/.test(key)) return ICONS.calendar;
+    if (/tournament|trophy|honour|cup/.test(key)) return ICONS.trophy;
+    if (/leaderboard|stats|record|career|score|economy|rate/.test(key)) return ICONS.chart;
+    if (/lineup|xi|squad|partner|compare|avail|role|batsman|round|leader/.test(key)) return ICONS.users;
+    if (/keeper|wicket/.test(key)) return ICONS.shield;
+    if (/mvp|star|best match|potm|photo|memor|album|gallery|update/.test(key)) return ICONS.star;
+    if (/commentary|live|mic/.test(key)) return ICONS.mic;
+    if (/point|table|standings/.test(key)) return ICONS.table;
+    if (/h2h|head|ground|rival|shield/.test(key)) return ICONS.shield;
+    if (/all season|20\d\d|year/.test(key)) return ICONS.calendar;
+    if (/six|power|flame|fire/.test(key)) return ICONS.flame;
+    if (/quick|tool|bolt/.test(key)) return ICONS.bolt;
+    return ICONS.sliders;
+  }
+
+  function resolveSelectKind(select) {
+    if (!select) return { kicker: 'Choose Option', kind: 'default' };
+    if (select.id === 'rdmHubSelect') {
+      const aria = (select.getAttribute('aria-label') || '').toLowerCase();
+      if (aria.includes('match')) return { kicker: 'Match Centre', kind: 'matches' };
+      return { kicker: 'Team Almanac', kind: 'records' };
+    }
+    if (select.id === 'squadRoleSelect') return { kicker: 'Squad Filter', kind: 'squad' };
+    if (select.id === 'galleryAlbumSelect') return { kicker: 'Album Filter', kind: 'gallery' };
+    if (select.classList.contains('seasonSelect') || /season|year/i.test(select.id || '') || /year|season/i.test(select.getAttribute('aria-label') || '')) {
+      return { kicker: 'Season Filter', kind: 'season' };
+    }
+    return { kicker: 'Select Option', kind: 'default' };
   }
 
   function parseOptionDisplay(rawLabel, optEl) {
@@ -104,9 +162,14 @@
     const wrap = select._rdmWrap;
     const selectedOpt = getSelectedOption(select);
     const parsed = parseOptionDisplay(selectedOpt ? selectedOpt.textContent.trim() : 'Select…', selectedOpt);
+    const selIdx = Math.max(0, select.selectedIndex);
+    const pal = OPTION_PALETTES[selIdx % OPTION_PALETTES.length];
+    const kindInfo = resolveSelectKind(select);
 
     const valueEl = trigger.querySelector('.rdmSelectTriggerValue');
     const metaEl = trigger.querySelector('.rdmSelectTriggerMeta');
+    const iconEl = trigger.querySelector('.rdmSelectTriggerIcon');
+
     if (valueEl) valueEl.textContent = parsed.title;
     if (metaEl) {
       if (parsed.sub) {
@@ -117,11 +180,20 @@
         metaEl.hidden = true;
       }
     }
+    if (iconEl) {
+      iconEl.innerHTML = pickIconSvg(selectedOpt?.value || '', parsed.title);
+      iconEl.style.setProperty('--rdm-trig-bg', pal.bg);
+      iconEl.style.setProperty('--rdm-trig-fg', pal.fg);
+    }
+
+    trigger.dataset.selectKind = kindInfo.kind;
+    trigger.style.setProperty('--rdm-trig-accent', pal.fg);
 
     const isDisabled = Boolean(select.disabled);
     trigger.disabled = isDisabled;
     if (wrap) {
       wrap.classList.toggle('is-disabled', isDisabled);
+      wrap.dataset.selectKind = kindInfo.kind;
       wrap.hidden = Boolean(select.hidden);
     }
   }
@@ -143,6 +215,7 @@
     closeActiveOverlay(false);
 
     const title = resolveSelectTitle(select);
+    const kindInfo = resolveSelectKind(select);
     const options = Array.from(select.options);
     const currentValue = select.value;
     const currentIdx = select.selectedIndex;
@@ -156,6 +229,7 @@
       const parsed = parseOptionDisplay(opt.textContent, opt);
       const avatarUrl = opt.getAttribute('data-avatar') || resolveAvatar(opt.value);
       const selected = idx === currentIdx || (currentIdx < 0 && opt.value === currentValue);
+      const palette = OPTION_PALETTES[idx % OPTION_PALETTES.length];
       return {
         idx,
         value: opt.value,
@@ -166,6 +240,8 @@
         isEntity: parsed.isEntity || Boolean(avatarUrl),
         initials: parsed.initials,
         avatarUrl,
+        palette,
+        iconSvg: pickIconSvg(opt.value, parsed.title),
         selected
       };
     });
@@ -179,6 +255,7 @@
           role="option"
           aria-selected="${item.selected ? 'true' : 'false'}"
           data-opt-idx="${item.idx}"
+          style="--opt-bg:${item.palette.bg};--opt-fg:${item.palette.fg};--opt-ring:${item.palette.ring}"
           ${item.disabled ? 'disabled' : ''}
         >
           ${item.isEntity ? `
@@ -186,34 +263,35 @@
               ${item.avatarUrl ? `<img src="${esc(item.avatarUrl)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
               <span>${esc(item.initials)}</span>
             </span>
-          ` : ''}
+          ` : `
+            <span class="rdmSelectOptIcon" aria-hidden="true">${item.iconSvg}</span>
+          `}
           <span class="rdmSelectOptionText">
             <span class="rdmSelectOptionTitle">${esc(item.title)}</span>
             ${item.sub ? `<span class="rdmSelectOptionSub">${esc(item.sub)}</span>` : ''}
           </span>
           <span class="rdmSelectCheck" aria-hidden="true">
-            ${item.selected ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+            ${item.selected ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
           </span>
         </button>
       `).join('');
     };
 
     overlay.innerHTML = `
-      <div class="rdmSelectDialog" role="dialog" aria-modal="true" aria-label="${esc(title)}">
-        <div class="rdmSelectHandle" aria-hidden="true"></div>
+      <div class="rdmSelectDialog" role="dialog" aria-modal="true" aria-label="${esc(title)}" data-dialog-kind="${esc(kindInfo.kind)}">
         <div class="rdmSelectHead">
           <div class="rdmSelectHeadText">
-            <span class="rdmSelectKicker">Choose Option</span>
+            <span class="rdmSelectKicker">${esc(kindInfo.kicker)}</span>
             <h3 class="rdmSelectTitle">${esc(title)}</h3>
             <span class="rdmSelectCount">${items.length} ${items.length === 1 ? 'option' : 'options'}</span>
           </div>
           <button type="button" class="rdmSelectClose" aria-label="Close selector">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
           </button>
         </div>
         ${searchable ? `
           <div class="rdmSelectSearchWrap">
-            <svg class="rdmSelectSearchIcon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <svg class="rdmSelectSearchIcon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
             <input type="search" class="rdmSelectSearchInput" placeholder="Search ${esc(title.toLowerCase())}..." autocomplete="off">
           </div>
         ` : ''}
@@ -320,12 +398,13 @@
     trigger.setAttribute('aria-haspopup', 'listbox');
     trigger.setAttribute('aria-expanded', 'false');
     trigger.innerHTML = `
+      <span class="rdmSelectTriggerIcon" aria-hidden="true">${ICONS.sliders}</span>
       <span class="rdmSelectTriggerMain">
         <span class="rdmSelectTriggerValue"></span>
         <span class="rdmSelectTriggerMeta" hidden></span>
       </span>
       <span class="rdmSelectChevron" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
       </span>
     `;
 

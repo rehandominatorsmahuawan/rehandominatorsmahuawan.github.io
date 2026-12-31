@@ -89,7 +89,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=70.0.30">
+  <link rel="stylesheet" href="style.css?v=70.0.37">
   <script>(function(){try{if(window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true)document.documentElement.classList.add('rdm-standalone');}catch(e){}})();</script>
 
   <meta property="og:type" content="website">
@@ -188,25 +188,8 @@
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
         <div class="navMoreMenu" id="navMoreMenu" hidden>
-          <div class="navGroupHead" role="presentation">Matchday</div>
-          <button data-page="lineup">Playing XI</button>
-          <button data-page="availability">Player Availability</button>
-          <button data-page="commentary">Live Commentary</button>
-          <button data-page="calendar">Match Calendar</button>
-          <button data-page="posters">Poster Studio</button>
-          <div class="navGroupHead" role="presentation">Stats &amp; Records</div>
-          <button data-page="squadstats">Squad Career Stats</button>
-          <button data-page="points">Points Table</button>
-          <button data-page="bestmatch">Best Match</button>
-          <button data-page="mvp">All-Time MVP</button>
-          <button data-page="compare">Player Compare</button>
-          <button data-page="playerrecords">Player Records</button>
-          <button data-page="teamrecords">Team Records</button>
-          <button data-page="partnerships">Partnerships</button>
-          <div class="navGroupHead" role="presentation">Competitions &amp; Team</div>
-          <button data-page="tournaments">Tournaments</button>
-          <button data-page="h2h">Head-to-Head</button>
           <button data-page="honours">Honours</button>
+          <button data-page="posters">Poster Studio</button>
           <button data-page="news">News</button>
           <button data-page="updates">Updates</button>
           <button data-page="socials">Socials</button>
@@ -240,6 +223,7 @@
   <div class="rdmDrawerBackdrop" id="rdmDrawerBackdrop" hidden></div>
 
   <main>
+    <div id="rdmHubBar" class="rdmHubBar" hidden></div>
     <section class="page active" id="home">
       <section class="clubHero" aria-label="Rehan Dominators Mahuawan">
         <figure class="clubHeroMedia">
@@ -538,11 +522,13 @@
           <input id="playerSearch" class="searchPlayer" type="search" autocomplete="off" placeholder="Search by player name, role, or RDM ID..." aria-label="Search squad players by name or role">
           <button id="squadSearchClear" class="squadSearchClear" type="button" aria-label="Clear search" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
         </div>
-        <div class="squadRoleFilters" id="squadRoleFilters" role="group" aria-label="Filter players by role">
-          <button type="button" class="squadRoleBtn active" data-role="ALL">All</button>
-          <button type="button" class="squadRoleBtn" data-role="BATSMAN">Batsman</button>
-          <button type="button" class="squadRoleBtn" data-role="ALL-ROUNDER">All-Rounder</button>
-          <button type="button" class="squadRoleBtn" data-role="WICKET-KEEPER">Wicket-Keeper</button>
+        <div class="squadRoleFilters squadRoleSelectWrap" id="squadRoleFilters" role="group" aria-label="Filter players by role">
+          <select id="squadRoleSelect" class="squadRoleSelect" aria-label="Filter squad by role">
+            <option value="ALL">All Roles</option>
+            <option value="BATSMAN">Batsman</option>
+            <option value="ALL-ROUNDER">All-Rounder</option>
+            <option value="WICKET-KEEPER">Wicket-Keeper</option>
+          </select>
         </div>
       </div>
       <p id="squadFilterStatus" class="squadFilterStatus" aria-live="polite"></p>
@@ -585,10 +571,10 @@
           <h2>Season Leaderboards</h2>
         </div>
       </div>
-      <p class="v62Help">Orange Cap, Purple Cap, Sixes, Fours, POTM, Strike Rate &amp; Economy leaders. Filter by season or open full Squad Career Stats from the Menu.</p>
       <div class="recordsControls">
         <div id="seasonFilters" class="seasonFilters" role="group" aria-label="Filter records by season"></div>
       </div>
+      <p class="v62Help">Orange Cap, Purple Cap, Sixes, Fours, POTM, Strike Rate &amp; Economy leaders. Filter by season or switch views from the dropdown above.</p>
       <div id="leaderboardSection" class="recordTypeSection">
         <div id="leaderboard" class="list leaderboardSection"></div>
       </div>
@@ -601,10 +587,10 @@
           <h2>Squad Career Stats</h2>
         </div>
       </div>
-      <p class="v62Help">Full player-by-player batting, bowling &amp; MVP table synced with your selected season. Tap any player row for their full profile.</p>
       <div class="recordsControls">
         <div id="squadSeasonFilters" class="seasonFilters" role="group" aria-label="Filter squad career stats by season"></div>
       </div>
+      <p class="v62Help">Full player-by-player batting, bowling &amp; MVP table synced with your selected season. Tap any player row for their full profile.</p>
       <div id="squadStatsSection" class="recordTypeSection">
         <div id="squadLeaderboardTableWrap" class="squadLeaderboardSection"></div>
       </div>
@@ -887,49 +873,16 @@
     </section>
   </main>
 
-  <footer>
+  <footer class="rdmMinimalFooter">
     <div class="footerMain">
       <div class="footerBrand">
-        <img src="assets/rdm-logo.png?v=38000" alt="Rehan Dominators Mahuawan Logo" width="44" height="44" loading="lazy" decoding="async" referrerPolicy="no-referrer">
+        <img src="assets/rdm-logo.png?v=38000" alt="Rehan Dominators Mahuawan Logo" width="48" height="48" loading="lazy" decoding="async" referrerPolicy="no-referrer">
         <div>
           <b>Rehan Dominators Mahuawan</b>
           <span>One Team · One Dream · One Domination · Mahuawan, Gopalganj, Bihar</span>
         </div>
       </div>
-
-      <div class="footerActionsRow">
-        <a class="tinyBtn footerPortalHomeLink" href="./">Public Website</a>
-        <div class="themeControl" id="themeControl">
-          <button type="button" class="themeToggle" id="themeToggle" aria-label="Theme" aria-expanded="false">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-15.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2m-15.66 6.34 1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-            <span id="themeToggleLabel">Theme</span>
-          </button>
-          <div class="themeMenu" id="themeMenu" hidden>
-            <button type="button" data-theme-mode="light">Daylight Sapphire</button>
-            <button type="button" data-theme-mode="emerald">Heritage Emerald</button>
-            <button type="button" data-theme-mode="dark">Midnight Slate</button>
-            <button type="button" data-theme-mode="crimson">Crimson Pitch</button>
-            <button type="button" data-theme-mode="auto">Auto</button>
-          </div>
-        </div>
-      </div>
     </div>
-
-    <nav class="footerLinks" aria-label="Footer quick links">
-      <button type="button" data-go="home">Home</button>
-      <button type="button" data-go="squad">Squad</button>
-      <button type="button" data-go="matches">Matches</button>
-      <button type="button" data-go="records">Records</button>
-      <button type="button" data-go="tournaments">Tournaments</button>
-      <button type="button" data-go="lineup">Playing XI</button>
-      <button type="button" data-go="honours">Honours</button>
-      <button type="button" data-go="gallery">Gallery</button>
-      <button type="button" data-go="news">News</button>
-      <button type="button" data-go="updates">Updates</button>
-      <button type="button" data-go="socials">Socials</button>
-      <button type="button" data-go="download">Get App</button>
-      <a href="portals.html">Portals Directory</a>
-    </nav>
   </footer>
 
   <div class="modal" id="editor">
@@ -967,7 +920,7 @@
   <script defer crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
   <script defer src="firebase-config.js?v=39.0.0"></script>
   <script type="module" src="firebase-modular.js?v=1.0.0"></script>
-  <script defer src="app.js?v=38.0.15"></script>
+  <script defer src="app.js?v=38.0.17"></script>
   <script defer src="firebase-login.js?v=38.0.0"></script>
   <script defer src="access-links.js?v=38.0.0"></script>
   <script defer src="qr-lite.js?v=38.0.0"></script>
@@ -977,8 +930,8 @@
   <script defer src="admin-auth-email.js?v=38.0.0"></script>
   <script defer src="assets/d3.min.js?v=38.0.0"></script>
   <script defer src="live-score.js?v=38.0.0"></script>
-  <script defer src="v6.js?v=38.0.12"></script>
-  <script defer src="gallery-v686.js?v=38.0.4"></script>
+  <script defer src="v6.js?v=38.0.15"></script>
+  <script defer src="gallery-v686.js?v=38.0.5"></script>
   <script defer src="updates.js?v=38.0.0"></script>
   <script defer src="forms-v6821.js?v=38.9.6"></script>
 
@@ -1139,7 +1092,7 @@
   <script defer src="rdm-v6901.js?v=39.0.1"></script>
   <script defer src="rdm-v6902.js?v=38.0.0"></script>
   <script defer src="rdm-global-mini.js?v=38.0.0"></script>
-  <script defer src="premium-select.js?v=38.0.0"></script>
+  <script defer src="premium-select.js?v=38.0.2"></script>
   <script defer src="rdm-pwa.js?v=38.0.0"></script>
   <script defer src="rdm-matchday-suite.js?v=38.0.3"></script>
   <script defer src="rdm-apple-suite.js?v=40.0.0"></script>

@@ -363,11 +363,12 @@
       g.before(bar);
     }
     if (!ALBUMS.includes(window.galleryFilter)) window.galleryFilter = 'ALL';
-    bar.innerHTML = ALBUMS.map(c => `<button type="button" class="tinyBtn albumTab ${window.galleryFilter === c ? 'on' : ''}" data-album="${esc(c)}">${mini(c)}</button>`).join('');
-    bar.querySelectorAll('[data-album]').forEach(btn => btn.addEventListener('click', () => {
-      window.galleryFilter = btn.dataset.album;
+    bar.classList.add('galleryAlbumSelectWrap');
+    bar.innerHTML = `<select id="galleryAlbumSelect" class="galleryAlbumSelect" aria-label="Filter gallery album">${ALBUMS.map(c => `<option value="${esc(c)}"${window.galleryFilter === c ? ' selected' : ''}>${c === 'ALL' ? 'All Photos' : mini(c)}</option>`).join('')}</select>`;
+    bar.querySelector('#galleryAlbumSelect')?.addEventListener('change', (e) => {
+      window.galleryFilter = e.target.value || 'ALL';
       window.renderGalleryAlbums();
-    }));
+    });
 
     const all = (D.gallery || []).filter(x => !['MATCHES', 'TROPHIES'].includes((x.album || 'MEMORIES').toUpperCase()));
     const arr = window.galleryFilter === 'ALL'

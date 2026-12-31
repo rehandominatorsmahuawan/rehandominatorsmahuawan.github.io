@@ -23785,22 +23785,35 @@ html[data-rdm-theme="crimson"] .siteFooter {
   border-top: 1px solid var(--line) !important;
 }
 
-/* 9. v70.0.30 — Clean Theme-Aware Season/Year Select Dropdown, Merged Leaderboards & Separate Squad Stats */
+/* 9. v70.0.31 — Full-Width Rounded Season Select, Zero Double/Transparent Wrapper Boxes & Clean Leaderboards */
 #records .recordsControls,
 #squadstats .recordsControls {
   display: flex !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+  width: 100% !important;
+  max-width: 100% !important;
   margin: 0 0 14px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
 }
 #records .seasonFilters,
 #squadstats .seasonFilters {
+  display: block !important;
   width: 100% !important;
-  max-width: 320px !important;
+  max-width: 100% !important;
+  margin: 0 !important;
   padding: 0 !important;
   background: transparent !important;
+  background-image: none !important;
   border: 0 !important;
+  border-radius: 0 !important;
   box-shadow: none !important;
+  overflow: visible !important;
 }
 .seasonSelectWrap {
   display: flex !important;
@@ -23808,10 +23821,12 @@ html[data-rdm-theme="crimson"] .siteFooter {
   justify-content: space-between !important;
   gap: 12px !important;
   width: 100% !important;
-  padding: 6px 8px 6px 14px !important;
-  border-radius: 14px !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 9px 12px 9px 16px !important;
+  border-radius: 18px !important;
   background: var(--surface) !important;
-  border: 1.5px solid var(--line-strong, var(--line)) !important;
+  border: 1px solid var(--line-strong, var(--line)) !important;
   box-shadow: var(--shadow-sm) !important;
 }
 .seasonSelectLabel {
@@ -23825,13 +23840,13 @@ html[data-rdm-theme="crimson"] .siteFooter {
 .seasonSelect {
   flex: 1 1 auto !important;
   min-width: 0 !important;
-  min-height: 36px !important;
-  padding: 6px 32px 6px 12px !important;
-  border-radius: 10px !important;
+  min-height: 38px !important;
+  padding: 7px 34px 7px 14px !important;
+  border-radius: 12px !important;
   border: 1px solid var(--line) !important;
   background-color: var(--surface-alt) !important;
   color: var(--ink) !important;
-  font-size: 0.88rem !important;
+  font-size: 0.9rem !important;
   font-weight: 700 !important;
   cursor: pointer !important;
   outline: none !important;
@@ -23846,11 +23861,52 @@ html[data-rdm-theme="crimson"] .seasonSelectLabel { color: #FB7185 !important; }
 html[data-rdm-theme="crimson"] .seasonSelect { background-color: #261922 !important; color: #F8FAFC !important; border-color: rgba(255,255,255,0.14) !important; }
 html[data-rdm-theme="dark"] .seasonSelect { background-color: #1E293B !important; color: #F8FAFC !important; border-color: rgba(148,163,184,0.22) !important; }
 
-/* Merged Season Leaderboards rank rows */
+/* Remove stray warm beige helper box & keep consistent crisp caption text across pages */
+#records .v62Help,
+#squadstats .v62Help,
+#tournaments .v62Help,
+#h2h .v62Help {
+  padding: 0 2px !important;
+  margin: 0 0 12px !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: var(--muted) !important;
+  font-size: 0.88rem !important;
+  line-height: 1.48 !important;
+}
+
+/* Strip outer sharp transparent box/shadow from layout wrappers inside .list */
+#records #leaderboard,
+#records #leaderboard > .leaderGrid,
+#records #leaderboard > .leaderGrid:hover,
+#records .list > .leaderGrid,
+#records .list > .leaderGrid:hover,
+#records .leaderGrid,
+#records .list > .rdmBreakdownGrid,
+#h2h .list > .rdmBreakdownGrid,
+.list > .rdmSuiteSeparateStack {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  transform: none !important;
+}
+#records .leaderGrid {
+  gap: 12px !important;
+}
 #records .leaderCard {
   display: flex !important;
   flex-direction: column !important;
   gap: 8px !important;
+  border-radius: 18px !important;
+  border: 1px solid var(--line) !important;
+  background: var(--surface) !important;
+  box-shadow: var(--card-shadow, var(--shadow-sm)) !important;
+  padding: 15px 16px !important;
 }
 #records .leaderCard > span {
   font-size: 0.72rem !important;
@@ -23884,15 +23940,15 @@ html[data-rdm-theme="crimson"] #records .leaderCard > span { color: #FB7185 !imp
   font-weight: 700 !important;
   color: var(--muted) !important;
 }
-.leaderScopeFoot {
-  margin: 12px 2px 0 !important;
-  font-size: 0.8rem !important;
-  color: var(--muted) !important;
+.leaderScopeFoot,
+#records .list > .leaderScopeFoot {
+  display: none !important;
 }
 
 /* Standalone Squad Career Stats table polish */
 #squadstats .squadLeaderboardSection {
   margin-top: 0 !important;
+  border-radius: 20px !important;
 }
 #squadstats .statsTableScroll {
   overflow-x: auto !important;
@@ -23922,5 +23978,635 @@ html[data-rdm-theme="crimson"] #records .leaderCard > span { color: #FB7185 !imp
   width: 100% !important;
   max-width: 100% !important;
   min-width: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
 }
 
+/* Ensure every rounded card banner and empty card inside sections is clean full-width rounded */
+#lineup .empty,
+#records .empty,
+#squadstats .empty,
+#h2h .empty,
+#tournaments .empty,
+#matches .empty,
+#news .empty,
+#updates .empty,
+#playerrecords .empty,
+#teamrecords .empty,
+#partnerships .empty {
+  width: 100% !important;
+  border-radius: 18px !important;
+}
+
+/* 10. v70.0.32 — Unified Matches & Records Hub Selectors, Label-less Full-Width Season Select & Gallery/Filter Full-Width Spacing */
+.rdmHubBar {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 0 14px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.rdmHubBar[hidden] {
+  display: none !important;
+}
+.rdmHubSelect,
+.seasonSelectSolo,
+.seasonSelect {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  min-height: 46px !important;
+  padding: 10px 42px 10px 16px !important;
+  border-radius: 16px !important;
+  border: 1.5px solid var(--line-strong, var(--line)) !important;
+  background-color: var(--surface) !important;
+  background-image: linear-gradient(45deg, transparent 50%, var(--accent) 50%), linear-gradient(135deg, var(--accent) 50%, transparent 50%) !important;
+  background-position: calc(100% - 21px) calc(50% - 2px), calc(100% - 15px) calc(50% - 2px) !important;
+  background-size: 6px 6px, 6px 6px !important;
+  background-repeat: no-repeat !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  color: var(--ink) !important;
+  font-size: 0.94rem !important;
+  font-weight: 700 !important;
+  box-shadow: var(--shadow-sm) !important;
+  cursor: pointer !important;
+  outline: none !important;
+}
+.rdmHubSelect:focus,
+.seasonSelectSolo:focus,
+.seasonSelect:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent) !important;
+}
+html[data-rdm-theme="emerald"] .rdmHubSelect,
+html[data-rdm-theme="emerald"] .seasonSelectSolo,
+html[data-rdm-theme="emerald"] .seasonSelect {
+  background-image: linear-gradient(45deg, transparent 50%, #047857 50%), linear-gradient(135deg, #047857 50%, transparent 50%) !important;
+}
+html[data-rdm-theme="crimson"] .rdmHubSelect,
+html[data-rdm-theme="crimson"] .seasonSelectSolo,
+html[data-rdm-theme="crimson"] .seasonSelect {
+  background-color: #261922 !important;
+  color: #F8FAFC !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  background-image: linear-gradient(45deg, transparent 50%, #FB7185 50%), linear-gradient(135deg, #FB7185 50%, transparent 50%) !important;
+}
+html[data-rdm-theme="dark"] .rdmHubSelect,
+html[data-rdm-theme="dark"] .seasonSelectSolo,
+html[data-rdm-theme="dark"] .seasonSelect {
+  background-color: #1E293B !important;
+  color: #F8FAFC !important;
+  border-color: rgba(148, 163, 184, 0.22) !important;
+}
+
+/* Hide legacy season prefix label everywhere */
+.seasonSelectLabel {
+  display: none !important;
+}
+
+/* Full-width, rounded, cleanly spaced filter bars (fixes #gallery .albumFilters stuck to Featured Highlights!) */
+#gallery .albumFilters,
+#squad .squadRoleFilters,
+#matches .matchFilterBar {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  gap: 6px !important;
+  padding: 6px !important;
+  margin: 0 0 16px !important;
+  border-radius: 18px !important;
+  border: 1px solid var(--line-strong, var(--line)) !important;
+  background: var(--surface) !important;
+  box-shadow: var(--shadow-sm) !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+}
+#gallery .albumFilters:empty,
+#squad .squadRoleFilters:empty,
+#matches .matchFilterBar:empty {
+  display: none !important;
+}
+#gallery .albumFilters > button,
+#squad .squadRoleFilters > button,
+#matches .matchFilterBar > button {
+  flex: 1 0 auto !important;
+  text-align: center !important;
+  justify-content: center !important;
+  border-radius: 999px !important;
+  white-space: nowrap !important;
+}
+#gallery .rdmGalleryCarousel {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 0 16px !important;
+  border-radius: 20px !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: var(--card-shadow, var(--shadow-sm)) !important;
+}
+#gallery .gallery > * {
+  border-radius: 20px !important;
+}
+#matches .matchSummaryStrip,
+#matches #bestMatchSpotlight {
+  margin-bottom: 16px !important;
+}
+
+/* Full-width clean rounded spacing between hub cards */
+#records .recordsControls,
+#squadstats .recordsControls {
+  margin: 0 0 14px !important;
+}
+#records .v62Help,
+#squadstats .v62Help,
+#tournaments .v62Help,
+#h2h .v62Help {
+  margin: 0 0 14px !important;
+}
+#rdmHubBar + .recordsControls {
+  margin-top: 0 !important;
+}
+
+/* 11. Minimal Colorful Footer + Vibrant Professional Selectors & Centered Dialog (v70.0.34) */
+:root {
+  --rdm-grad-primary: linear-gradient(135deg, #2563EB 0%, #6366F1 55%, #06B6D4 100%);
+  --rdm-grad-warm: linear-gradient(135deg, #2563EB 0%, #7C3AED 55%, #EC4899 100%);
+  --rdm-grad-soft: linear-gradient(135deg, rgba(37, 99, 235, 0.08) 0%, rgba(124, 58, 237, 0.07) 52%, rgba(6, 182, 212, 0.08) 100%);
+  --rdm-trig-border: rgba(37, 99, 235, 0.34);
+  --rdm-trig-shadow: 0 8px 22px -12px rgba(37, 99, 235, 0.38), 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+html[data-rdm-theme="emerald"] {
+  --rdm-grad-primary: linear-gradient(135deg, #059669 0%, #0D9488 55%, #10B981 100%);
+  --rdm-grad-warm: linear-gradient(135deg, #047857 0%, #0D9488 50%, #F59E0B 100%);
+  --rdm-grad-soft: linear-gradient(135deg, rgba(5, 150, 105, 0.09) 0%, rgba(13, 148, 136, 0.08) 55%, rgba(245, 158, 11, 0.08) 100%);
+  --rdm-trig-border: rgba(5, 150, 105, 0.36);
+  --rdm-trig-shadow: 0 8px 22px -12px rgba(5, 150, 105, 0.4), 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+html[data-rdm-theme="crimson"] {
+  --rdm-grad-primary: linear-gradient(135deg, #E11D48 0%, #F43F5E 52%, #F97316 100%);
+  --rdm-grad-warm: linear-gradient(135deg, #F43F5E 0%, #EC4899 55%, #F59E0B 100%);
+  --rdm-grad-soft: linear-gradient(135deg, rgba(225, 29, 72, 0.16) 0%, rgba(249, 115, 22, 0.12) 55%, rgba(236, 72, 153, 0.14) 100%);
+  --rdm-trig-border: rgba(244, 63, 94, 0.44);
+  --rdm-trig-shadow: 0 10px 26px -12px rgba(244, 63, 94, 0.45);
+}
+html[data-rdm-theme="dark"] {
+  --rdm-grad-primary: linear-gradient(135deg, #3B82F6 0%, #8B5CF6 55%, #22D3EE 100%);
+  --rdm-grad-warm: linear-gradient(135deg, #6366F1 0%, #A855F7 55%, #22D3EE 100%);
+  --rdm-grad-soft: linear-gradient(135deg, rgba(59, 130, 246, 0.16) 0%, rgba(139, 92, 246, 0.14) 55%, rgba(34, 211, 238, 0.14) 100%);
+  --rdm-trig-border: rgba(96, 165, 250, 0.4);
+  --rdm-trig-shadow: 0 10px 26px -12px rgba(59, 130, 246, 0.45);
+}
+
+/* Minimal, colorful, centered Footer — logo + name + tagline only */
+footer.rdmMinimalFooter {
+  position: relative !important;
+  margin-top: 28px !important;
+  padding: 24px 18px 28px !important;
+  border-top: 0 !important;
+  background: var(--surface) !important;
+  background-image: var(--rdm-grad-soft) !important;
+  box-shadow: 0 -8px 28px -18px rgba(37, 99, 235, 0.28) !important;
+  overflow: hidden !important;
+}
+footer.rdmMinimalFooter::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3.5px;
+  background: var(--rdm-grad-primary);
+}
+footer.rdmMinimalFooter .footerMain {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  text-align: left !important;
+  max-width: 720px !important;
+  margin: 0 auto !important;
+}
+footer.rdmMinimalFooter .footerBrand {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 14px !important;
+}
+footer.rdmMinimalFooter .footerBrand img {
+  width: 52px !important;
+  height: 52px !important;
+  border-radius: 14px !important;
+  object-fit: contain !important;
+  padding: 3px !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 6px 18px -6px rgba(37, 99, 235, 0.42) !important;
+  border: 2px solid transparent !important;
+  background-image: linear-gradient(#FFFFFF, #FFFFFF), var(--rdm-grad-primary) !important;
+  background-origin: border-box !important;
+  background-clip: content-box, border-box !important;
+}
+footer.rdmMinimalFooter .footerBrand b {
+  font-family: var(--font-display, "Bricolage Grotesque", sans-serif) !important;
+  font-size: 1.18rem !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em !important;
+  background: var(--rdm-grad-primary) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  line-height: 1.2 !important;
+}
+footer.rdmMinimalFooter .footerBrand span {
+  margin-top: 3px !important;
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+  color: var(--ink-2, var(--muted)) !important;
+  line-height: 1.38 !important;
+}
+
+/* Vibrant colorful selector trigger on Website */
+.rdmSelectWrap {
+  width: 100% !important;
+  max-width: 100% !important;
+  position: relative !important;
+}
+.rdmSelectTrigger {
+  width: 100% !important;
+  min-height: 54px !important;
+  padding: 9px 12px 9px 11px !important;
+  border-radius: 18px !important;
+  border: 1.5px solid var(--rdm-trig-border) !important;
+  background: var(--surface) !important;
+  background-image: var(--rdm-grad-soft) !important;
+  box-shadow: var(--rdm-trig-shadow) !important;
+  gap: 12px !important;
+  transition: transform 150ms ease, border-color 180ms ease, box-shadow 180ms ease !important;
+}
+.rdmSelectTrigger:hover {
+  transform: translateY(-1px) !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 12px 26px -12px rgba(37, 99, 235, 0.48), 0 0 0 3px var(--accent-soft) !important;
+}
+.rdmSelectTrigger:focus-visible {
+  outline: none !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3.5px var(--accent-soft), var(--rdm-trig-shadow) !important;
+}
+.rdmSelectTriggerIcon {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--rdm-trig-bg, rgba(37, 99, 235, 0.14));
+  color: var(--rdm-trig-fg, var(--accent-text));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+.rdmSelectTriggerValue {
+  font-size: 0.96rem !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.01em !important;
+  color: var(--ink) !important;
+}
+.rdmSelectChevron {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 11px !important;
+  background: var(--rdm-grad-primary) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 12px -3px rgba(37, 99, 235, 0.5) !important;
+}
+.rdmSelectTrigger[aria-expanded="true"] .rdmSelectChevron {
+  transform: rotate(180deg) !important;
+  background: var(--rdm-grad-warm) !important;
+  color: #FFFFFF !important;
+}
+
+/* Centered colorful rounded Dialog Box on Website (mobile & desktop!) */
+.rdmSelectOverlay {
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 18px !important;
+  background: rgba(9, 13, 28, 0.62) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+}
+.rdmSelectDialog {
+  width: 100% !important;
+  max-width: 440px !important;
+  max-height: min(82dvh, 640px) !important;
+  border-radius: 26px !important;
+  border: 1.5px solid var(--rdm-trig-border) !important;
+  background: var(--surface) !important;
+  box-shadow: 0 28px 64px -18px rgba(15, 23, 42, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.14) !important;
+  padding-bottom: 10px !important;
+  transform: translateY(14px) scale(0.96) !important;
+  overflow: hidden !important;
+}
+.rdmSelectOverlay.is-open .rdmSelectDialog {
+  transform: translateY(0) scale(1) !important;
+}
+.rdmSelectHead {
+  position: relative !important;
+  background: var(--rdm-grad-primary) !important;
+  padding: 18px 18px 16px !important;
+  border-bottom: 0 !important;
+}
+.rdmSelectKicker {
+  display: inline-block !important;
+  padding: 3px 9px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.2) !important;
+  color: #FFFFFF !important;
+  font-size: 0.68rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em !important;
+  margin-bottom: 6px !important;
+}
+.rdmSelectTitle {
+  color: #FFFFFF !important;
+  font-size: 1.2rem !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em !important;
+}
+.rdmSelectCount {
+  color: rgba(255, 255, 255, 0.86) !important;
+  font-weight: 600 !important;
+  font-size: 0.78rem !important;
+}
+.rdmSelectClose {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 13px !important;
+  background: rgba(255, 255, 255, 0.2) !important;
+  border: 1px solid rgba(255, 255, 255, 0.34) !important;
+  color: #FFFFFF !important;
+}
+.rdmSelectClose:hover {
+  background: rgba(255, 255, 255, 0.32) !important;
+  color: #FFFFFF !important;
+}
+.rdmSelectSearchWrap {
+  padding: 12px 14px 6px !important;
+}
+.rdmSelectSearchInput {
+  border-radius: 14px !important;
+  border: 1.5px solid var(--rdm-trig-border) !important;
+  background: var(--bg) !important;
+}
+.rdmSelectList {
+  padding: 10px 12px 12px !important;
+  gap: 7px !important;
+}
+.rdmSelectOption {
+  min-height: 54px !important;
+  border-radius: 16px !important;
+  padding: 10px 12px !important;
+  border: 1.5px solid var(--line) !important;
+  background: var(--surface) !important;
+  transition: transform 120ms ease, border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease !important;
+}
+.rdmSelectOption:hover:not([disabled]) {
+  border-color: var(--opt-fg, var(--accent)) !important;
+  background: var(--opt-bg, var(--accent-soft)) !important;
+  transform: translateX(2px) !important;
+}
+.rdmSelectOption.is-selected {
+  background: var(--opt-bg, var(--accent-soft)) !important;
+  border-color: var(--opt-fg, var(--accent)) !important;
+  box-shadow: 0 6px 16px -8px var(--opt-ring, rgba(37, 99, 235, 0.4)) !important;
+}
+.rdmSelectOptIcon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--opt-bg, rgba(37, 99, 235, 0.14));
+  color: var(--opt-fg, #2563EB);
+}
+.rdmSelectOption.is-selected .rdmSelectOptIcon {
+  background: var(--opt-fg, #2563EB);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px -3px var(--opt-ring, rgba(37, 99, 235, 0.45));
+}
+.rdmSelectOption.is-selected .rdmSelectOptionTitle {
+  color: var(--opt-fg, var(--accent-text)) !important;
+  font-weight: 800 !important;
+}
+.rdmSelectCheck {
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 999px !important;
+  border: 2px solid var(--line-strong) !important;
+}
+.rdmSelectOption.is-selected .rdmSelectCheck {
+  background: var(--opt-fg, var(--accent)) !important;
+  border-color: var(--opt-fg, var(--accent)) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 3px 10px -2px var(--opt-ring, rgba(37, 99, 235, 0.45)) !important;
+}
+
+/* Vibrant colorful filter bars & active pills */
+#gallery .albumFilters,
+#squad .squadRoleFilters,
+#matches .matchFilterBar {
+  border: 1.5px solid var(--rdm-trig-border) !important;
+  background: var(--surface) !important;
+  background-image: var(--rdm-grad-soft) !important;
+  box-shadow: var(--rdm-trig-shadow) !important;
+}
+#gallery .albumFilters > button.active,
+#gallery .albumFilters > button.on,
+#squad .squadRoleFilters > button.active,
+#squad .squadRoleFilters > button.on,
+#matches .matchFilterBar > button.active,
+#matches .matchFilterBar > button.on {
+  background: var(--rdm-grad-primary) !important;
+  color: #FFFFFF !important;
+  border-color: transparent !important;
+  box-shadow: 0 6px 14px -5px rgba(37, 99, 235, 0.55) !important;
+  font-weight: 700 !important;
+}
+
+/* Colorful left accent stripes on Leaderboard cards */
+#records .leaderCard {
+  position: relative !important;
+  overflow: hidden !important;
+  border-radius: 20px !important;
+  border: 1px solid var(--line-strong, var(--line)) !important;
+  box-shadow: 0 8px 22px -14px rgba(15, 23, 42, 0.16) !important;
+  padding-left: 20px !important;
+}
+#records .leaderCard::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: var(--leader-accent, var(--rdm-grad-primary));
+}
+#records .leaderCard:nth-child(1) { --leader-accent: linear-gradient(180deg, #F97316, #F59E0B); }
+#records .leaderCard:nth-child(2) { --leader-accent: linear-gradient(180deg, #7C3AED, #A855F7); }
+#records .leaderCard:nth-child(3) { --leader-accent: linear-gradient(180deg, #E11D48, #F43F5E); }
+#records .leaderCard:nth-child(4) { --leader-accent: linear-gradient(180deg, #2563EB, #06B6D4); }
+#records .leaderCard:nth-child(5) { --leader-accent: linear-gradient(180deg, #D97706, #EAB308); }
+#records .leaderCard:nth-child(6) { --leader-accent: linear-gradient(180deg, #059669, #10B981); }
+#records .leaderCard:nth-child(7) { --leader-accent: linear-gradient(180deg, #4F46E5, #0EA5E9); }
+
+/* Keep #rdmHubBar clean without extra wrapper borders */
+#rdmHubBar {
+  border: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Fix search icon vertical alignment & left text padding inside Website Select Dialog */
+.rdmSelectSearchWrap {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  padding: 12px 14px 6px !important;
+}
+.rdmSelectSearchIcon {
+  position: absolute !important;
+  left: 28px !important;
+  top: calc(50% + 3px) !important;
+  transform: translateY(-50%) !important;
+  width: 16px !important;
+  height: 16px !important;
+  color: var(--accent-text, #2563EB) !important;
+  pointer-events: none !important;
+  z-index: 2 !important;
+}
+.rdmSelectSearchInput {
+  width: 100% !important;
+  min-height: 44px !important;
+  padding: 10px 14px 10px 44px !important;
+  border-radius: 14px !important;
+  border: 1.5px solid var(--rdm-trig-border) !important;
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+  font-size: 0.92rem !important;
+  font-weight: 500 !important;
+}
+
+/* 12. Side-by-side Paired Records Selectors + Squad/Gallery Dropdown Wrappers (v70.0.36) */
+#rdmHubBar.rdmDualSelectRow {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr) !important;
+  gap: 8px !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  margin: 0 0 12px !important;
+  padding: 0 !important;
+}
+#rdmHubBar.rdmDualSelectRow .rdmHubMainSlot,
+#rdmHubBar.rdmDualSelectRow .rdmHubSeasonSlot,
+#rdmHubBar.rdmDualSelectRow .rdmSelectWrap {
+  min-width: 0 !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+#rdmHubBar.rdmDualSelectRow .rdmSelectTrigger {
+  min-height: 48px !important;
+  padding: 6px 8px !important;
+  gap: 7px !important;
+  border-radius: 16px !important;
+}
+#rdmHubBar.rdmDualSelectRow .rdmSelectTriggerIcon {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 9px !important;
+}
+#rdmHubBar.rdmDualSelectRow .rdmSelectTriggerIcon svg {
+  width: 14px !important;
+  height: 14px !important;
+}
+#rdmHubBar.rdmDualSelectRow .rdmSelectTriggerValue {
+  font-size: 0.82rem !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+#rdmHubBar.rdmDualSelectRow .rdmSelectChevron {
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 9px !important;
+}
+#rdmHubBar.rdmDualSelectRow .rdmSelectChevron svg {
+  width: 14px !important;
+  height: 14px !important;
+}
+
+/* Strip extra outer wrapper box on Squad & Gallery when hosting dropdown selectors */
+#squad .squadRoleFilters.squadRoleSelectWrap,
+#gallery .albumFilters.galleryAlbumSelectWrap {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  padding: 0 !important;
+  margin: 0 0 14px !important;
+  border: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  border-radius: 0 !important;
+}
+#records .recordsControls:empty,
+#squadstats .recordsControls:empty {
+  display: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+#records .recordsControls:not(:has(select)):not(:has(.rdmSelectWrap)),
+#squadstats .recordsControls:not(:has(select)):not(:has(.rdmSelectWrap)) {
+  display: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Give both side-by-side Website Records selectors enough room so zero text truncates */
+#rdmHubBar.rdmDualSelectRow {
+  grid-template-columns: minmax(0, 1.36fr) minmax(0, 1fr) !important;
+  gap: 8px !important;
+}
+#rdmHubBar.rdmDualSelectRow .rdmHubSeasonSlot .rdmSelectTriggerIcon {
+  display: none !important;
+}
+#rdmHubBar.rdmDualSelectRow .rdmHubSeasonSlot .rdmSelectTrigger {
+  padding-left: 13px !important;
+}
+#rdmHubBar.rdmDualSelectRow .rdmSelectTriggerIcon {
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 8px !important;
+}
+#rdmHubBar.rdmDualSelectRow .rdmSelectChevron {
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 8px !important;
+}
+#rdmHubBar.rdmDualSelectRow .rdmSelectTriggerValue {
+  font-size: 0.81rem !important;
+}

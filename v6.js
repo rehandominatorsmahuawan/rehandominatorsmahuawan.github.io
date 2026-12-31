@@ -778,6 +778,10 @@ function v6Search() {
       if (visible) shown++;
     });
     if (clearBtn) clearBtn.hidden = !rawQuery;
+    const roleSelectEl = document.getElementById('squadRoleSelect');
+    if (roleSelectEl && roleSelectEl.value !== activeRole) {
+      roleSelectEl.value = activeRole;
+    }
     if (roleBox) {
       roleBox.querySelectorAll('[data-role]').forEach(btn => {
         const on = btn.dataset.role === activeRole;
@@ -808,6 +812,13 @@ function v6Search() {
       inp.focus();
     });
   }
+  const roleSelect = document.getElementById('squadRoleSelect');
+  if (roleSelect) {
+    roleSelect.addEventListener('change', () => {
+      activeRole = roleSelect.value || 'ALL';
+      applySquadFilter();
+    });
+  }
   if (roleBox) {
     roleBox.addEventListener('click', e => {
       const btn = e.target.closest('[data-role]');
@@ -820,6 +831,7 @@ function v6Search() {
     resetBtn.addEventListener('click', () => {
       inp.value = '';
       activeRole = 'ALL';
+      if (roleSelect) roleSelect.value = 'ALL';
       applySquadFilter();
       inp.focus();
     });
@@ -2169,13 +2181,10 @@ function v6Records() {
 
   const renderSeasonSelect = (id, target) => {
     if (!target) return;
-    target.innerHTML = `<label class="seasonSelectWrap" for="${id}">
-      <span class="seasonSelectLabel">Season</span>
-      <select id="${id}" class="seasonSelect" aria-label="Filter by season or year">
-        <option value="ALL" ${v6Season === 'ALL' ? 'selected' : ''}>All Seasons</option>
-        ${seasons.map(y => `<option value="${esc(y)}" ${String(v6Season) === y ? 'selected' : ''}>Season ${esc(y)}</option>`).join('')}
-      </select>
-    </label>`;
+    target.innerHTML = `<select id="${id}" class="seasonSelect seasonSelectSolo" aria-label="Filter by year">
+      <option value="ALL" ${v6Season === 'ALL' ? 'selected' : ''}>All Seasons</option>
+      ${seasons.map(y => `<option value="${esc(y)}" ${String(v6Season) === y ? 'selected' : ''}>${esc(y)}</option>`).join('')}
+    </select>`;
     target.querySelector('select')?.addEventListener('change', e => v6SetSeason(e.target.value));
   };
   renderSeasonSelect('seasonSelect', document.getElementById('seasonFilters'));
@@ -2397,8 +2406,7 @@ function v6Records() {
       ${board('Most POTM', 'Match Winners', topPotm, r => `${r.potmCount} ★`, 'No POTM awards yet')}
       ${board('Best Strike Rate', 'Batting Tempo', topBy('strikeRate'), r => Number(r.s.strikeRate).toFixed(1))}
       ${board('Best Economy', 'Bowling Control', topBy('economy', true), r => Number(r.s.economy).toFixed(2))}
-    </div>
-    <p class="leaderScopeFoot">Showing ${esc(scopeTxt)} · For full 17-player stats open <strong>Squad Career Stats</strong> from the Menu.</p>`;
+    </div>`;
   }
   const tblWrap = document.getElementById('squadLeaderboardTableWrap');
   if (tblWrap) {
