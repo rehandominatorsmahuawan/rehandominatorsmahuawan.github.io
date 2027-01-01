@@ -33,6 +33,17 @@
         document.documentElement.classList.toggle('dark', isDark);
         var meta = document.getElementById('rdmThemeMeta');
         if (meta) meta.content = isDark ? '#080C15' : '#F3F6FC';
+        var _d = new Date(), _y = _d.getFullYear(), _m = _d.getMonth(), _day = _d.getDate();
+        if ((_y === 2026 && _m === 11 && _day === 31) || (_y === 2027 && _m === 0 && _day === 1)) {
+          document.documentElement.dataset.ny27Day = '1';
+        } else {
+          delete document.documentElement.dataset.ny27Day;
+        }
+        window.addEventListener('error', function(ev) {
+          if (ev && ev.message === 'Script error.' && !ev.filename && !ev.lineno) {
+            ev.preventDefault();
+          }
+        }, true);
       } catch (e) {}
       try {
         var host = location.hostname || '';
@@ -92,7 +103,7 @@
   <script crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
   <script crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
   <script src="firebase-config.js"></script>
-  <script>(function(){var s=document.createElement('script');s.type='module';s.src='./firebase-modular.js';document.head.appendChild(s);})();</script>
+  <script>(function(){var s=document.createElement('script');s.type='module';s.crossOrigin='anonymous';s.src='./firebase-modular.js';document.head.appendChild(s);})();</script>
   <script type="module" src="./src/main.js"></script>
 </body>
 </html>

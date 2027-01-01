@@ -43,9 +43,21 @@ window.rdmHandleFirestoreError = function rdmHandleFirestoreError(error, operati
   throw new Error(JSON.stringify(errInfo));
 };
 
-firebase.initializeApp(firebaseConfig);
-const rdmAuth = firebase.auth();
-const rdmDB = firebase.firestore();
+var rdmAuth = null;
+var rdmDB = null;
+
+try {
+  if (typeof firebase !== 'undefined' && firebase && typeof firebase.initializeApp === 'function') {
+    if (!firebase.apps || !firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    rdmAuth = firebase.auth();
+    rdmDB = firebase.firestore();
+    console.log("RDM Firebase connected");
+  }
+} catch (err) {
+  console.warn("RDM Firebase init warning:", err?.message || err);
+}
 
 window.rdmIsAuthNetworkError = function rdmIsAuthNetworkError(err) {
   const code = String(err?.code || '').toLowerCase();
@@ -64,5 +76,3 @@ if (typeof window !== 'undefined' && !window.__rdmAuthNetworkGuard) {
     }
   });
 }
-
-console.log("RDM Firebase connected");

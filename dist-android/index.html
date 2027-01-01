@@ -33,6 +33,17 @@
         document.documentElement.classList.toggle('dark', isDark);
         var meta = document.getElementById('rdmThemeMeta');
         if (meta) meta.content = isDark ? '#080C15' : '#F3F6FC';
+        var _d = new Date(), _y = _d.getFullYear(), _m = _d.getMonth(), _day = _d.getDate();
+        if ((_y === 2026 && _m === 11 && _day === 31) || (_y === 2027 && _m === 0 && _day === 1)) {
+          document.documentElement.dataset.ny27Day = '1';
+        } else {
+          delete document.documentElement.dataset.ny27Day;
+        }
+        window.addEventListener('error', function(ev) {
+          if (ev && ev.message === 'Script error.' && !ev.filename && !ev.lineno) {
+            ev.preventDefault();
+          }
+        }, true);
       } catch (e) {}
       try {
         var host = location.hostname || '';
@@ -63,8 +74,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script type="module" crossorigin src="./assets/index-B4aM2GjL.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DLz4hfF9.css">
+  <script type="module" crossorigin src="./assets/index-iAIOQJDv.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DlWfdJhS.css">
 </head>
 <body>
   <div id="rdmWelcomeSplash" class="welcomeSplash" role="presentation" aria-hidden="true">
@@ -93,6 +104,6 @@
   <script crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
   <script crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
   <script src="firebase-config.js"></script>
-  <script>(function(){var s=document.createElement('script');s.type='module';s.src='./firebase-modular.js';document.head.appendChild(s);})();</script>
+  <script>(function(){var s=document.createElement('script');s.type='module';s.crossOrigin='anonymous';s.src='./firebase-modular.js';document.head.appendChild(s);})();</script>
 </body>
 </html>

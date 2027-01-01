@@ -25203,3 +25203,898 @@ html.dark .rdmFooterBottom {
   }
 }
 
+/* ==========================================================================
+   RDM AUTOMATIC NEW YEAR 2027 — GRAND THOUSANDS EDITION (v2027.3.0)
+   100% automatic, zero extra top banners/garlands/buttons.
+   ========================================================================== */
+@keyframes ny27HairlineShimmer {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+@keyframes ny27BeamSwayLeft {
+  0%, 100% { opacity: 0.44; transform: rotate(-20deg) translateX(0); }
+  50%      { opacity: 0.72; transform: rotate(-12deg) translateX(22px); }
+}
+
+@keyframes ny27BeamSwayRight {
+  0%, 100% { opacity: 0.40; transform: rotate(20deg) translateX(0); }
+  50%      { opacity: 0.68; transform: rotate(12deg) translateX(-22px); }
+}
+
+@keyframes ny27BeamSwayInner {
+  0%, 100% { opacity: 0.28; transform: rotate(-8deg); }
+  50%      { opacity: 0.56; transform: rotate(8deg); }
+}
+
+@keyframes ny27GlowBreath {
+  0%, 100% { opacity: 0.85; transform: scale(1); }
+  50%      { opacity: 1;    transform: scale(1.08); }
+}
+
+@keyframes ny27CornerTwinkle {
+  0%, 100% { opacity: 0.58; transform: scale(1); }
+  50%      { opacity: 0.96; transform: scale(1.03); }
+}
+
+/* Safety hide all removed legacy / manual nodes */
+#rdmDeskDecor,
+.rdmJewelDivider,
+#rdmNY2027Banner,
+#rdmNY2027Reopen,
+#ny27GarlandWrap {
+  display: none !important;
+}
+
+/* Dual click-through full-viewport celebration layers */
+.rdmNY2027Stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.rdmNY2027Overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 380;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.rdmNY2027Stage .ny27Canvas,
+.rdmNY2027Overlay .ny27Canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* Four sweeping diagonal floodlight stadium beams */
+.rdmNY2027Stage .ny27Beam {
+  position: fixed;
+  top: -18vh;
+  width: 30vw;
+  min-width: 220px;
+  max-width: 480px;
+  height: 125vh;
+  pointer-events: none;
+  filter: blur(28px);
+  transform-origin: top center;
+  will-change: transform, opacity;
+}
+
+.rdmNY2027Stage .ny27Beam.is-left {
+  left: -6vw;
+  background: linear-gradient(180deg, rgba(245, 201, 107, 0.28) 0%, rgba(245, 158, 11, 0.10) 44%, transparent 84%);
+  animation: ny27BeamSwayLeft 13s ease-in-out infinite;
+}
+
+.rdmNY2027Stage .ny27Beam.is-left-inner {
+  left: 16vw;
+  width: 22vw;
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.14) 0%, rgba(245, 201, 107, 0.08) 46%, transparent 80%);
+  animation: ny27BeamSwayInner 17s ease-in-out infinite;
+}
+
+.rdmNY2027Stage .ny27Beam.is-right {
+  right: -6vw;
+  background: linear-gradient(180deg, rgba(225, 29, 72, 0.22) 0%, rgba(245, 201, 107, 0.10) 44%, transparent 84%);
+  animation: ny27BeamSwayRight 15s ease-in-out infinite;
+}
+
+.rdmNY2027Stage .ny27Beam.is-right-inner {
+  right: 16vw;
+  width: 22vw;
+  background: linear-gradient(180deg, rgba(192, 132, 252, 0.14) 0%, rgba(251, 113, 133, 0.08) 46%, transparent 80%);
+  animation: ny27BeamSwayInner 19s ease-in-out infinite reverse;
+}
+
+/* Four rich radial ambient halos (tuned for Light & Dark readability) */
+.rdmNY2027Stage .ny27Glow {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(92px);
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: ny27GlowBreath 10s ease-in-out infinite;
+}
+
+.rdmNY2027Stage .ny27Glow.is-gold {
+  top: -130px;
+  right: -90px;
+  width: 480px;
+  height: 480px;
+  background: radial-gradient(circle, rgba(245, 201, 107, 0.34) 0%, rgba(217, 119, 6, 0.14) 46%, transparent 74%);
+}
+
+.rdmNY2027Stage .ny27Glow.is-crimson {
+  bottom: -120px;
+  left: -100px;
+  width: 450px;
+  height: 450px;
+  background: radial-gradient(circle, rgba(225, 29, 72, 0.22) 0%, rgba(245, 158, 11, 0.09) 48%, transparent 74%);
+  animation-delay: -3.2s;
+}
+
+.rdmNY2027Stage .ny27Glow.is-amber {
+  top: 34vh;
+  left: -140px;
+  width: 380px;
+  height: 380px;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.18) 0%, rgba(255, 232, 163, 0.08) 50%, transparent 75%);
+  animation-delay: -6.2s;
+}
+
+.rdmNY2027Stage .ny27Glow.is-rose {
+  bottom: 18vh;
+  right: -130px;
+  width: 380px;
+  height: 380px;
+  background: radial-gradient(circle, rgba(192, 132, 252, 0.16) 0%, rgba(251, 113, 133, 0.09) 50%, transparent 75%);
+  animation-delay: -8s;
+}
+
+/* Four corner gold starburst SVG filigree rings */
+.rdmNY2027Stage .ny27Corner {
+  position: fixed;
+  pointer-events: none;
+  animation: ny27CornerTwinkle 6.5s ease-in-out infinite;
+}
+
+.rdmNY2027Stage .ny27Corner.is-tl {
+  top: 0;
+  left: 0;
+  width: 195px;
+  height: 195px;
+  transform-origin: top left;
+}
+
+.rdmNY2027Stage .ny27Corner.is-tr {
+  top: 0;
+  right: 0;
+  width: 185px;
+  height: 185px;
+  transform-origin: top right;
+  animation-delay: -1.8s;
+}
+
+.rdmNY2027Stage .ny27Corner.is-bl {
+  bottom: 0;
+  left: 0;
+  width: 185px;
+  height: 185px;
+  transform-origin: bottom left;
+  animation-delay: -4.2s;
+}
+
+.rdmNY2027Stage .ny27Corner.is-br {
+  bottom: 0;
+  right: 0;
+  width: 210px;
+  height: 210px;
+  transform-origin: bottom right;
+  animation-delay: -2.8s;
+}
+
+html.dark .rdmNY2027Stage .ny27Corner {
+  filter: drop-shadow(0 0 10px rgba(245, 201, 107, 0.34));
+}
+
+/* Harmonized champagne-gold & crimson shimmering header hairline */
+header.top::after {
+  height: 2.5px !important;
+  background: linear-gradient(
+    90deg,
+    rgba(245, 201, 107, 0.25) 0%,
+    rgba(225, 29, 72, 0.72) 18%,
+    rgba(245, 201, 107, 0.98) 42%,
+    rgba(56, 189, 248, 0.72) 60%,
+    rgba(225, 29, 72, 0.72) 82%,
+    rgba(245, 201, 107, 0.25) 100%
+  ) !important;
+  background-size: 200% 100%;
+  animation: ny27HairlineShimmer 6.5s linear infinite;
+}
+
+header.top .brand img {
+  filter: drop-shadow(0 0 12px rgba(245, 201, 107, 0.44));
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), filter 220ms ease;
+}
+
+header.top .brand:hover img {
+  filter: drop-shadow(0 0 18px rgba(245, 201, 107, 0.78));
+}
+
+/* Rich gold & crimson festive polish on existing Hero card */
+#home .clubHero {
+  position: relative;
+  border-color: rgba(245, 201, 107, 0.48) !important;
+  box-shadow:
+    0 22px 48px -24px rgba(15, 23, 42, 0.42),
+    0 0 0 1px rgba(245, 201, 107, 0.22),
+    0 0 38px -12px rgba(245, 201, 107, 0.24),
+    inset 0 1px 0 rgba(255, 238, 186, 0.52) !important;
+}
+
+html.dark #home .clubHero {
+  border-color: rgba(245, 201, 107, 0.42) !important;
+  box-shadow:
+    0 24px 56px -22px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(245, 201, 107, 0.22),
+    0 0 42px -12px rgba(245, 201, 107, 0.24),
+    inset 0 1px 0 rgba(255, 232, 163, 0.28) !important;
+}
+
+#home .clubHero::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 20px;
+  right: 20px;
+  height: 2.5px;
+  z-index: 4;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, #F5C96B, #FFE8A3, #E11D48, #38BDF8, #F5C96B, transparent);
+  background-size: 200% 100%;
+  animation: ny27HairlineShimmer 7s linear infinite;
+  opacity: 0.96;
+}
+
+#home .clubHeroMedia {
+  border: 1px solid rgba(245, 201, 107, 0.42);
+  box-shadow: 0 16px 36px -16px rgba(15, 23, 42, 0.58), 0 0 24px -10px rgba(245, 201, 107, 0.25);
+}
+
+#home .clubHeroMedia img {
+  object-position: center 42%;
+}
+
+/* Harmonized champagne-gold top hairline on Home KPI cards */
+.ny27KpiHairline {
+  position: absolute;
+  top: 0;
+  left: 12px;
+  right: 12px;
+  height: 2.5px;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(245, 201, 107, 0.15), #F5C96B, #E11D48, #FFE8A3, rgba(245, 201, 107, 0.15));
+  background-size: 200% 100%;
+  animation: ny27HairlineShimmer 8s linear infinite;
+}
+
+#home .metricItem {
+  border-color: rgba(245, 201, 107, 0.34);
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms ease, box-shadow 200ms ease;
+}
+
+#home .metricItem:hover {
+  border-color: rgba(245, 201, 107, 0.68);
+  box-shadow: 0 14px 30px -16px rgba(217, 119, 6, 0.42);
+}
+
+/* Warm festive hover glow on hub tiles & subtle gold accent on section headers */
+.rdmHubTile:hover {
+  border-color: rgba(245, 201, 107, 0.62) !important;
+  box-shadow: 0 14px 30px -14px rgba(217, 119, 6, 0.34) !important;
+}
+
+.sectionHead {
+  position: relative;
+}
+
+.sectionHead::after {
+  content: "";
+  display: block;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 82px;
+  height: 2px;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: linear-gradient(90deg, #F5C96B, #E11D48, #38BDF8, transparent);
+}
+
+@media (max-width: 640px) {
+  .rdmNY2027Stage .ny27Beam {
+    width: 56vw;
+    opacity: 0.72;
+  }
+  .rdmNY2027Stage .ny27Beam.is-left-inner,
+  .rdmNY2027Stage .ny27Beam.is-right-inner {
+    display: none;
+  }
+  .rdmNY2027Stage .ny27Corner {
+    opacity: 0.44;
+  }
+  .rdmNY2027Stage .ny27Corner.is-tl,
+  .rdmNY2027Stage .ny27Corner.is-tr,
+  .rdmNY2027Stage .ny27Corner.is-bl,
+  .rdmNY2027Stage .ny27Corner.is-br {
+    width: 112px;
+    height: 112px;
+  }
+  #home .clubHero::before {
+    left: 16px;
+    right: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rdmNY2027Stage .ny27Beam,
+  .rdmNY2027Stage .ny27Glow,
+  .rdmNY2027Stage .ny27Corner,
+  #home .clubHero,
+  #home .clubHero::before,
+  .ny27KpiHairline,
+  header.top::after,
+  .ny27GalaBgImg {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   TODAY-ONLY FULL COLOR PALETTE — NEW YEAR 2027 GRAND FINALE (Dec 31 / Jan 1)
+   Automatically harmonizes EVERY token, text, button, nav, KPI, tile, input,
+   table & modal via html[data-ny27-day="1"] and reverts on Jan 2, 2027.
+   ========================================================================== */
+@keyframes ny27GalaFloat {
+  0%, 100% { transform: scale(1.02) translate3d(0, 0, 0); }
+  50%      { transform: scale(1.06) translate3d(0, -0.9%, 0); }
+}
+
+@keyframes ny27HeroAura {
+  0%, 100% {
+    box-shadow:
+      0 22px 54px -22px rgba(245, 201, 107, 0.34),
+      0 0 0 1px rgba(245, 201, 107, 0.32),
+      0 14px 36px -20px rgba(225, 29, 72, 0.28);
+  }
+  50% {
+    box-shadow:
+      0 26px 64px -18px rgba(245, 201, 107, 0.56),
+      0 0 0 1px rgba(245, 201, 107, 0.52),
+      0 16px 44px -18px rgba(16, 185, 129, 0.32);
+  }
+}
+
+/* ── A. LIGHT MODE ONE-DAY GRAND FINALE TOKENS (Warm Champagne-Ivory + Royal Gold) ── */
+html[data-ny27-day="1"]:not(.dark),
+html[data-ny27-day="1"]:not(.dark) body {
+  --bg: #070B18 !important;
+  --surface: #FFFBF2 !important;
+  --sidebar: #FDF6E6 !important;
+  --surface-alt: #FBF1DB !important;
+  --surface-hover: #F6E6C4 !important;
+  --subtle: #F2DFB4 !important;
+  --line: rgba(180, 122, 34, 0.22) !important;
+  --line-strong: rgba(180, 122, 34, 0.42) !important;
+  --ink: #1A1308 !important;
+  --ink-2: #4A391E !important;
+  --muted: #78603A !important;
+  --card-inset: rgba(255, 252, 242, 0.92) !important;
+  --card-shadow: 0 14px 32px -16px rgba(180, 122, 34, 0.28), 0 2px 8px rgba(26, 19, 8, 0.08) !important;
+  --card-shadow-hover: 0 20px 40px -14px rgba(180, 122, 34, 0.38), 0 6px 14px rgba(190, 18, 60, 0.10) !important;
+  --glass-bg: rgba(255, 251, 242, 0.88) !important;
+  --glass-border: rgba(217, 155, 42, 0.40) !important;
+  --accent: #B45309 !important;
+  --accent-text: #9A3412 !important;
+  --accent-hover: #92400E !important;
+  --accent-ink: #FFFDF7 !important;
+  --accent-soft: #FEF3C7 !important;
+  --accent-glow: rgba(217, 119, 6, 0.34) !important;
+  --purple: #BE123C !important;
+  --purple-soft: #FFE4E6 !important;
+  --cta-grad: linear-gradient(135deg, #D97706 0%, #B45309 48%, #BE123C 100%) !important;
+  --cta-shadow: 0 8px 22px -4px rgba(180, 83, 9, 0.42) !important;
+  --mh-blue: #B45309; --mh-blue-soft: #FEF3C7;
+  --mh-violet: #BE123C; --mh-violet-soft: #FFE4E6;
+  --mh-teal: #047857; --mh-teal-soft: #D1FAE5;
+  --mh-amber: #C2410C; --mh-amber-soft: #FFEDD5;
+  --mh-rose: #BE123C; --mh-rose-soft: #FFE4E6;
+  --mh-indigo: #92400E; --mh-emerald: #047857; --mh-sky: #0369A1;
+  --brass: #B45309 !important;
+  --win: #047857 !important;
+  --danger: #BE123C !important;
+  --hero-surface: #120D1A !important;
+  --hero-scrim: linear-gradient(132deg, rgba(16, 12, 26, 0.90) 0%, rgba(44, 18, 28, 0.80) 52%, rgba(9, 44, 34, 0.84) 100%) !important;
+  --header-bg: rgba(255, 250, 238, 0.88) !important;
+  --pavilion-bg: #FBF1DB !important;
+  --pavilion-surface: #FFFBF2 !important;
+  --pavilion-ink: #1A1308 !important;
+  --pavilion-muted: #78603A !important;
+  --trophy-stage: #FBF1DB !important;
+}
+
+/* ── B. DARK MODE ONE-DAY GRAND FINALE TOKENS (Midnight Aurora + Champagne Gold) ── */
+html.dark[data-ny27-day="1"],
+html.dark[data-ny27-day="1"] body {
+  --bg: #060916 !important;
+  --surface: #0D1224 !important;
+  --sidebar: #090D1C !important;
+  --surface-alt: #141B33 !important;
+  --surface-hover: #1C2544 !important;
+  --subtle: #242E52 !important;
+  --line: rgba(245, 201, 107, 0.19) !important;
+  --line-strong: rgba(245, 201, 107, 0.38) !important;
+  --ink: #FFF8EA !important;
+  --ink-2: #EADCC2 !important;
+  --muted: #BFA982 !important;
+  --card-inset: rgba(245, 201, 107, 0.12) !important;
+  --card-shadow: 0 16px 36px -16px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(245, 201, 107, 0.14) !important;
+  --card-shadow-hover: 0 22px 44px -14px rgba(245, 201, 107, 0.28), 0 6px 18px rgba(0, 0, 0, 0.56) !important;
+  --glass-bg: rgba(9, 13, 28, 0.78) !important;
+  --glass-border: rgba(245, 201, 107, 0.34) !important;
+  --accent: #F5C96B !important;
+  --accent-text: #FFE49E !important;
+  --accent-hover: #FFD97D !important;
+  --accent-ink: #1A1204 !important;
+  --accent-soft: rgba(245, 201, 107, 0.16) !important;
+  --accent-glow: rgba(245, 201, 107, 0.40) !important;
+  --purple: #FB7185 !important;
+  --purple-soft: rgba(225, 29, 72, 0.18) !important;
+  --cta-grad: linear-gradient(135deg, #FFE49E 0%, #F5C96B 48%, #D97706 100%) !important;
+  --cta-shadow: 0 8px 24px -4px rgba(245, 201, 107, 0.40) !important;
+  --mh-blue: #F5C96B; --mh-blue-soft: rgba(245, 201, 107, 0.16);
+  --mh-violet: #FB7185; --mh-violet-soft: rgba(225, 29, 72, 0.18);
+  --mh-teal: #34D399; --mh-teal-soft: rgba(16, 185, 129, 0.16);
+  --mh-amber: #FBBF24; --mh-amber-soft: rgba(245, 158, 11, 0.18);
+  --mh-rose: #FB7185; --mh-rose-soft: rgba(244, 63, 94, 0.18);
+  --mh-indigo: #FFE49E; --mh-emerald: #34D399; --mh-sky: #38BDF8;
+  --brass: #F5C96B !important;
+  --win: #34D399 !important;
+  --danger: #FDA4AF !important;
+  --hero-surface: #0A0D1C !important;
+  --hero-scrim: linear-gradient(132deg, rgba(10, 13, 28, 0.90) 0%, rgba(40, 14, 28, 0.78) 54%, rgba(6, 40, 32, 0.84) 100%) !important;
+  --header-bg: rgba(7, 11, 24, 0.78) !important;
+  --pavilion-bg: #141B33 !important;
+  --pavilion-surface: #0D1224 !important;
+  --pavilion-ink: #FFF8EA !important;
+  --pavilion-muted: #BFA982 !important;
+  --trophy-stage: #141B33 !important;
+}
+
+/* ── C. WALLPAPER & SCRIM (Light = Bright Champagne-Pearl Gala; Dark = Midnight Fireworks) ── */
+html[data-ny27-day="1"]:not(.dark) body {
+  background: linear-gradient(155deg, #FFFDF7 0%, #FFF4D6 30%, #FCE8EE 60%, #E7F2FF 86%, #FEF6E0 100%) !important;
+  background-attachment: fixed !important;
+  color: var(--ink) !important;
+}
+
+html.dark[data-ny27-day="1"] body {
+  background: #070B18 !important;
+  background-attachment: fixed !important;
+  color: var(--ink) !important;
+}
+
+html[data-ny27-day="1"] ::selection {
+  background: rgba(245, 201, 107, 0.44);
+  color: #1A1204;
+}
+
+/* Light mode: hide dark night photo and render a luminous sunlit champagne-pearl-gold celebration backdrop */
+html[data-ny27-day="1"]:not(.dark) .rdmNY2027Stage .ny27GalaBgImg {
+  opacity: 0 !important;
+}
+
+html[data-ny27-day="1"]:not(.dark) .rdmNY2027Stage .ny27GalaScrim {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 70% 42% at 50% -6%, rgba(251, 191, 36, 0.42) 0%, rgba(245, 201, 107, 0.16) 46%, transparent 76%),
+    radial-gradient(circle at 8% 22%, rgba(251, 113, 133, 0.24) 0%, transparent 38%),
+    radial-gradient(circle at 92% 18%, rgba(56, 189, 248, 0.22) 0%, transparent 38%),
+    radial-gradient(circle at 14% 78%, rgba(16, 185, 129, 0.16) 0%, transparent 40%),
+    radial-gradient(circle at 88% 82%, rgba(245, 158, 11, 0.24) 0%, transparent 40%),
+    radial-gradient(rgba(180, 122, 34, 0.10) 1.1px, transparent 1.1px),
+    linear-gradient(160deg, #FFFDF8 0%, #FFF4D8 30%, #FDECF1 60%, #EBF4FF 85%, #FFF8E6 100%) !important;
+  background-size: auto, auto, auto, auto, auto, 30px 30px, auto !important;
+}
+
+/* Soften foreground light beams & overlay so card text stays 100% razor-sharp */
+html[data-ny27-day="1"]:not(.dark) .rdmNY2027Stage .ny27Beam {
+  opacity: 0.28 !important;
+}
+
+html[data-ny27-day="1"]:not(.dark) .rdmNY2027Overlay {
+  opacity: 0.50 !important;
+}
+
+html.dark[data-ny27-day="1"] .rdmNY2027Overlay {
+  opacity: 0.66 !important;
+}
+
+.rdmNY2027Stage .ny27GalaBgImg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  pointer-events: none;
+  z-index: -2;
+  opacity: 0.96;
+  filter: saturate(1.12) contrast(1.04);
+  transform: scale(1.02);
+  animation: ny27GalaFloat 26s ease-in-out infinite;
+}
+
+html.dark[data-ny27-day="1"] .rdmNY2027Stage .ny27GalaBgImg {
+  opacity: 0.98;
+  filter: saturate(1.16) contrast(1.06);
+}
+
+html.dark[data-ny27-day="1"] .rdmNY2027Stage .ny27GalaScrim {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 66% 56% at 50% 54%, rgba(5, 8, 20, 0.46) 0%, rgba(5, 8, 20, 0.18) 70%, transparent 100%),
+    radial-gradient(ellipse 52% 30% at 50% 0%, rgba(16, 185, 129, 0.12) 0%, rgba(245, 201, 107, 0.12) 46%, transparent 76%),
+    linear-gradient(180deg, rgba(4, 7, 18, 0.16) 0%, rgba(7, 9, 20, 0.28) 56%, rgba(4, 6, 14, 0.52) 100%);
+}
+
+/* ── D. HEADER, NAV, BUTTONS, LINKS & MENUS ── */
+html[data-ny27-day="1"]:not(.dark) header.top {
+  background: rgba(255, 253, 248, 0.90) !important;
+  backdrop-filter: blur(20px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(145%) !important;
+  border-bottom-color: rgba(217, 155, 42, 0.36) !important;
+}
+
+html.dark[data-ny27-day="1"] header.top {
+  background: rgba(7, 11, 24, 0.78) !important;
+  backdrop-filter: blur(20px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(155%) !important;
+  border-bottom-color: rgba(245, 201, 107, 0.38) !important;
+}
+
+html[data-ny27-day="1"] header.top .navLink,
+html[data-ny27-day="1"] header.top .navMoreBtn,
+html[data-ny27-day="1"] header.top .themeToggle {
+  color: var(--ink-2) !important;
+}
+
+html[data-ny27-day="1"] header.top .navLink:hover,
+html[data-ny27-day="1"] header.top .navMoreBtn:hover,
+html[data-ny27-day="1"] header.top .themeToggle:hover {
+  color: var(--accent-text) !important;
+  background: var(--accent-soft) !important;
+}
+
+html[data-ny27-day="1"] header.top .navLink.active {
+  color: var(--accent-ink) !important;
+  background: var(--cta-grad) !important;
+  box-shadow: var(--cta-shadow) !important;
+}
+
+html[data-ny27-day="1"] header.top .navLink::after {
+  background: linear-gradient(90deg, #F5C96B, #E11D48, #34D399) !important;
+}
+
+html[data-ny27-day="1"] .navMoreMenu,
+html[data-ny27-day="1"] .themeMenu,
+html[data-ny27-day="1"] .modalBox {
+  background: var(--surface) !important;
+  border-color: var(--line-strong) !important;
+  color: var(--ink) !important;
+}
+
+/* ── E. GLOBAL TEXT, HEADINGS, .homeDeskHeader & MUTED COPY ── */
+html[data-ny27-day="1"] h1,
+html[data-ny27-day="1"] h2,
+html[data-ny27-day="1"] h3,
+html[data-ny27-day="1"] h4,
+html[data-ny27-day="1"] .statsHighlightVal,
+html[data-ny27-day="1"] .statNums strong {
+  color: var(--ink) !important;
+}
+
+html[data-ny27-day="1"] .homeDeskHeader {
+  padding: 14px 16px !important;
+  border-radius: 18px !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border: 1px solid var(--line-strong) !important;
+  margin-bottom: 14px !important;
+}
+
+html[data-ny27-day="1"]:not(.dark) .homeDeskHeader {
+  background: rgba(255, 253, 248, 0.86) !important;
+  box-shadow: 0 10px 26px -16px rgba(180, 122, 34, 0.28) !important;
+}
+
+html.dark[data-ny27-day="1"] .homeDeskHeader {
+  background: rgba(10, 14, 28, 0.72) !important;
+  box-shadow: 0 12px 28px -16px rgba(0, 0, 0, 0.6) !important;
+}
+
+html[data-ny27-day="1"]:not(.dark) .homeDeskHeader h2,
+html[data-ny27-day="1"]:not(.dark) .sectionHead h2 {
+  color: #1A1308 !important;
+  background: linear-gradient(100deg, #92400E 0%, #B45309 48%, #BE123C 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+html.dark[data-ny27-day="1"] .homeDeskHeader h2,
+html.dark[data-ny27-day="1"] .sectionHead h2 {
+  color: #FFF8EA !important;
+  background: linear-gradient(100deg, #FFF8EA 0%, #FFE49E 42%, #F5C96B 72%, #34D399 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+html[data-ny27-day="1"] .sectionKicker {
+  background: var(--accent-soft) !important;
+  color: var(--accent-text) !important;
+  border-color: var(--line-strong) !important;
+}
+
+html[data-ny27-day="1"] .muted,
+html[data-ny27-day="1"] .mutedMini,
+html[data-ny27-day="1"] .mutedTitle,
+html[data-ny27-day="1"] .subHead,
+html[data-ny27-day="1"] .sectionHead p,
+html[data-ny27-day="1"] .rdmHubTile .rdmHubTileCopy span {
+  color: var(--muted) !important;
+}
+
+html[data-ny27-day="1"] a:not(.navLink):not(.btn):not(.primary):not(.btnPrimary):not(.tinyBtn) {
+  color: var(--accent-text);
+}
+
+/* ── F. CARDS, HERO, METRICS & HUB TILES (HIGH SPECIFICITY!) ── */
+html[data-ny27-day="1"] #home .clubHero {
+  animation: ny27HeroAura 7.5s ease-in-out infinite;
+}
+
+html[data-ny27-day="1"]:not(.dark) .card,
+html[data-ny27-day="1"]:not(.dark) #home .clubHero,
+html[data-ny27-day="1"]:not(.dark) #home .metricItem,
+html[data-ny27-day="1"]:not(.dark) .rdmHubTile {
+  background-color: rgba(255, 253, 248, 0.94) !important;
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(251, 191, 36, 0.06) 44%, transparent 72%) !important;
+  backdrop-filter: blur(14px) saturate(130%);
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+  border-color: rgba(217, 155, 42, 0.36) !important;
+  color: var(--ink) !important;
+  box-shadow: 0 12px 26px -16px rgba(180, 122, 34, 0.24), 0 2px 6px rgba(26, 19, 8, 0.05) !important;
+}
+
+html.dark[data-ny27-day="1"] .card,
+html.dark[data-ny27-day="1"] #home .clubHero,
+html.dark[data-ny27-day="1"] #home .metricItem,
+html.dark[data-ny27-day="1"] .rdmHubTile {
+  background-color: rgba(10, 14, 28, 0.76) !important;
+  background-image: linear-gradient(135deg, rgba(245, 201, 107, 0.14) 0%, rgba(255, 255, 255, 0.05) 30%, transparent 54%) !important;
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border-color: rgba(245, 201, 107, 0.36) !important;
+  color: var(--ink) !important;
+}
+
+html[data-ny27-day="1"] #home .clubHero .clubHeroCopy h1 {
+  color: var(--ink) !important;
+}
+
+html.dark[data-ny27-day="1"] #home .clubHero .clubHeroCopy h1 {
+  background: linear-gradient(100deg, #FFF8EA 0%, #FFE49E 45%, #F5C96B 78%, #FB7185 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+html[data-ny27-day="1"] #home .clubHero .clubHeroLead,
+html[data-ny27-day="1"] #home .clubHero .clubHeroDossierRow,
+html[data-ny27-day="1"] #home .clubHero .clubHeroMedia figcaption {
+  color: var(--ink-2) !important;
+}
+
+html[data-ny27-day="1"] #home .clubHero .clubHeroOrigin,
+html[data-ny27-day="1"] #home .clubHero .clubHeroDossierHead {
+  color: var(--accent-text) !important;
+  border-color: var(--line-strong) !important;
+}
+
+/* Unified festive KPI labels, numbers & sublabels (no stray blue/purple!) */
+html[data-ny27-day="1"]:not(.dark) #home .metrics > div.metricItem:nth-child(4n+1) span,
+html[data-ny27-day="1"]:not(.dark) #home .metrics > div.metricItem:nth-child(4n+1) strong,
+html[data-ny27-day="1"]:not(.dark) #home .metrics > div.metricItem:nth-child(4n+1) small { color: #B45309 !important; }
+html[data-ny27-day="1"]:not(.dark) #home .metrics > div.metricItem:nth-child(4n+2) span,
+html[data-ny27-day="1"]:not(.dark) #home .metrics > div.metricItem:nth-child(4n+2) strong,
+html[data-ny27-day="1"]:not(.dark) #home .metrics > div.metricItem:nth-child(4n+2) small { color: #BE123C !important; }
+html[data-ny27-day="1"]:not(.dark) #home .metrics > div.metricItem:nth-child(4n+3) span,
+html[data-ny27-day="1"]:not(.dark) #home .metrics > div.metricItem:nth-child(4n+3) strong,
+html[data-ny27-day="1"]:not(.dark) #home .metrics > div.metricItem:nth-child(4n+3) small { color: #047857 !important; }
+html[data-ny27-day="1"]:not(.dark) #home .metrics > div.metricItem:nth-child(4n+4) span,
+html[data-ny27-day="1"]:not(.dark) #home .metrics > div.metricItem:nth-child(4n+4) strong,
+html[data-ny27-day="1"]:not(.dark) #home .metrics > div.metricItem:nth-child(4n+4) small { color: #9A3412 !important; }
+
+html.dark[data-ny27-day="1"] #home .metrics > div.metricItem:nth-child(4n+1) span,
+html.dark[data-ny27-day="1"] #home .metrics > div.metricItem:nth-child(4n+1) strong,
+html.dark[data-ny27-day="1"] #home .metrics > div.metricItem:nth-child(4n+1) small { color: #FFE49E !important; }
+html.dark[data-ny27-day="1"] #home .metrics > div.metricItem:nth-child(4n+2) span,
+html.dark[data-ny27-day="1"] #home .metrics > div.metricItem:nth-child(4n+2) strong,
+html.dark[data-ny27-day="1"] #home .metrics > div.metricItem:nth-child(4n+2) small { color: #FDA4AF !important; }
+html.dark[data-ny27-day="1"] #home .metrics > div.metricItem:nth-child(4n+3) span,
+html.dark[data-ny27-day="1"] #home .metrics > div.metricItem:nth-child(4n+3) strong,
+html.dark[data-ny27-day="1"] #home .metrics > div.metricItem:nth-child(4n+3) small { color: #6EE7B7 !important; }
+html.dark[data-ny27-day="1"] #home .metrics > div.metricItem:nth-child(4n+4) span,
+html.dark[data-ny27-day="1"] #home .metrics > div.metricItem:nth-child(4n+4) strong,
+html.dark[data-ny27-day="1"] #home .metrics > div.metricItem:nth-child(4n+4) small { color: #FCD34D !important; }
+
+html[data-ny27-day="1"] #home .metrics > div.metricItem small {
+  opacity: 0.78 !important;
+}
+
+/* Unified festive Hub Tile icon badges (Gold, Emerald, Crimson, Amber — NO cobalt blue/purple!) */
+html[data-ny27-day="1"] #home .rdmPortalHubGrid .rdmHubTile .rdmHubTileCopy strong,
+html[data-ny27-day="1"] .rdmHubTile .rdmHubTileTitle {
+  color: var(--ink) !important;
+}
+
+html[data-ny27-day="1"] #home .rdmPortalHubGrid .rdmHubTile .rdmHubTileCopy span {
+  color: var(--muted) !important;
+}
+
+html[data-ny27-day="1"] #home .rdmPortalHubGrid .rdmHubTile:nth-child(4n+1) .rdmHubTileIcon {
+  background: linear-gradient(135deg, #F59E0B 0%, #B45309 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 8px 18px -6px rgba(180, 83, 9, 0.45) !important;
+}
+
+html[data-ny27-day="1"] #home .rdmPortalHubGrid .rdmHubTile:nth-child(4n+2) .rdmHubTileIcon {
+  background: linear-gradient(135deg, #10B981 0%, #047857 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 8px 18px -6px rgba(4, 120, 87, 0.45) !important;
+}
+
+html[data-ny27-day="1"] #home .rdmPortalHubGrid .rdmHubTile:nth-child(4n+3) .rdmHubTileIcon {
+  background: linear-gradient(135deg, #F43F5E 0%, #BE123C 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 8px 18px -6px rgba(190, 18, 60, 0.45) !important;
+}
+
+html[data-ny27-day="1"] #home .rdmPortalHubGrid .rdmHubTile:nth-child(4n+4) .rdmHubTileIcon {
+  background: linear-gradient(135deg, #D97706 0%, #9A3412 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 8px 18px -6px rgba(154, 52, 18, 0.45) !important;
+}
+
+html[data-ny27-day="1"] #home .rdmPortalHubGrid .rdmHubTile .rdmHubTileIcon svg {
+  color: #FFFFFF !important;
+}
+
+html[data-ny27-day="1"] .sectionHead {
+  padding: 16px 20px !important;
+  border-radius: 16px !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border: 1px solid var(--line-strong) !important;
+}
+
+html[data-ny27-day="1"]:not(.dark) .sectionHead {
+  background-color: rgba(255, 253, 248, 0.92) !important;
+  box-shadow: 0 12px 26px -16px rgba(180, 122, 34, 0.28) !important;
+}
+
+html.dark[data-ny27-day="1"] .sectionHead {
+  background-color: rgba(10, 14, 28, 0.72) !important;
+}
+
+/* ── G. HIGH-SPECIFICITY BUTTONS (incl. Open Portals Directory!), TABS, INPUTS, TABLES & FOOTER ── */
+html[data-ny27-day="1"] button.primary,
+html[data-ny27-day="1"] .primary,
+html[data-ny27-day="1"] .btnPrimary,
+html[data-ny27-day="1"] .tabBtn.active,
+html[data-ny27-day="1"] main #home .sectionHead > a.tinyBtn,
+html[data-ny27-day="1"] main #home .homeDeskHeader > a.tinyBtn,
+html[data-ny27-day="1"] main #home .homeDeskHeader > button.tinyBtn,
+html[data-ny27-day="1"] main #home a[href="portals.html"].tinyBtn,
+html[data-ny27-day="1"] main #home .clubTrophyCabinet a.tinyBtn,
+html[data-ny27-day="1"] main #home .clubTrophyCabinet button.tinyBtn,
+html[data-ny27-day="1"] main #home .rdmTrophyBand button.tinyBtn,
+html[data-ny27-day="1"] main #home .rdmTrophyBand a.tinyBtn {
+  background: var(--cta-grad) !important;
+  color: var(--accent-ink) !important;
+  border: 0 !important;
+  box-shadow: var(--cta-shadow) !important;
+}
+
+html[data-ny27-day="1"] .tabBtn:not(.active),
+html[data-ny27-day="1"] .badge {
+  background: var(--accent-soft) !important;
+  color: var(--accent-text) !important;
+  border-color: var(--line-strong) !important;
+}
+
+html[data-ny27-day="1"] input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+html[data-ny27-day="1"] select,
+html[data-ny27-day="1"] textarea,
+html[data-ny27-day="1"] .rdmHubSelect {
+  background-color: var(--surface-alt) !important;
+  color: var(--ink) !important;
+  border-color: var(--line-strong) !important;
+}
+
+html[data-ny27-day="1"] input:focus,
+html[data-ny27-day="1"] select:focus,
+html[data-ny27-day="1"] textarea:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-glow) !important;
+  outline: none !important;
+}
+
+html[data-ny27-day="1"] table thead th,
+html[data-ny27-day="1"] .statsLeaderboardTable thead th {
+  color: var(--accent-text) !important;
+  border-bottom-color: var(--line-strong) !important;
+  background: var(--accent-soft) !important;
+}
+
+html[data-ny27-day="1"] table tbody td,
+html[data-ny27-day="1"] .statsLeaderboardTable tbody td {
+  color: var(--ink) !important;
+  border-bottom-color: var(--line) !important;
+}
+
+html[data-ny27-day="1"] table tbody tr:hover td,
+html[data-ny27-day="1"] .statsLeaderboardTable tbody tr:hover td {
+  background: var(--surface-hover) !important;
+}
+
+html[data-ny27-day="1"] .statsRankNum {
+  color: var(--accent-text) !important;
+}
+
+html[data-ny27-day="1"]:not(.dark) footer.rdmSiteFooter {
+  background: rgba(255, 253, 248, 0.94) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border-top: 1px solid rgba(217, 155, 42, 0.36) !important;
+  color: var(--ink-2) !important;
+}
+
+html.dark[data-ny27-day="1"] footer.rdmSiteFooter {
+  background: rgba(7, 10, 22, 0.80) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border-top: 1px solid rgba(245, 201, 107, 0.36) !important;
+  color: var(--ink-2) !important;
+}
+
+

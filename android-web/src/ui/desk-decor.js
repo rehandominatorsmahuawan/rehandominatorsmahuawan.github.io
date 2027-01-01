@@ -1,224 +1,448 @@
 /* ==========================================================================
-   RDM ANDROID APK — JEWEL-CRAFT AMBIENT & SECTION DECOR v3.0.0
-   Rich, clean ambient layer (dot-grid, aurora orbs, constellation corner
-   orbits, twinkling diamond stars, bokeh dots) + inline-positioned SVG
-   banner collages + KPI radar watermarks & mini rings + jewel dividers.
-   Zero noisy text clutter behind cards.
+   RDM ANDROID APK — AUTOMATIC 2027 GRAND FINALE EDITION (v2027.4.0)
+   100% automatic, zero extra top card, garland, or manual buttons.
+   - Today-only (Dec 31 2026 / Jan 1 2027) Grand Finale wallpaper framing app
+   - Additive blazing multi-style fireworks, shockwave rings & shooting comets
+   - Glitter rain, starfield, bokeh orbs, lanterns, balloons, embers & streamers
+   - Multi-shape confetti storm + tap-anywhere firework & confetti cannon
+   Respects prefers-reduced-motion & tab visibility automatically.
    ========================================================================== */
 
-const SPARKLES = [
-  { top: '7%',  left: '10%',  size: 13, color: '#F59E0B', delay: '0s' },
-  { top: '14%', right: '9%',  size: 12, color: '#7C3AED', delay: '0.8s' },
-  { top: '26%', left: '5%',   size: 10, color: '#E11D48', delay: '1.6s' },
-  { top: '35%', right: '5%',  size: 11, color: '#0D9488', delay: '1.1s' },
-  { top: '46%', left: '6%',   size: 12, color: '#2563EB', delay: '0.4s' },
-  { top: '57%', right: '7%',  size: 13, color: '#E11D48', delay: '0.5s' },
-  { top: '69%', left: '9%',   size: 11, color: '#F59E0B', delay: '1.9s' },
-  { top: '81%', right: '11%', size: 12, color: '#0D9488', delay: '1.3s' },
-  { top: '90%', left: '16%',  size: 10, color: '#7C3AED', delay: '0.9s' },
+const GALA_BG_IMG = 'src/assets/images/rdm_ny2027_grand_finale_1798770918944.jpg';
+
+const FESTIVE_COLORS = [
+  '#F5C96B', '#FFE8A3', '#F59E0B', '#E11D48', '#FB7185',
+  '#FFFFFF', '#10B981', '#38BDF8', '#C084FC', '#FB923C'
 ];
 
-const DOTS = [
-  { top: '5%',  left: '34%',  size: 5, color: '#2563EB' },
-  { top: '11%', left: '72%',  size: 5, color: '#F59E0B' },
-  { top: '22%', right: '16%', size: 4, color: '#0D9488' },
-  { top: '31%', right: '8%',  size: 5, color: '#E11D48' },
-  { top: '42%', left: '4%',   size: 5, color: '#0D9488' },
-  { top: '52%', left: '18%',  size: 4, color: '#7C3AED' },
-  { top: '63%', right: '5%',  size: 5, color: '#2563EB' },
-  { top: '74%', left: '5%',   size: 5, color: '#D97706' },
-  { top: '84%', right: '22%', size: 4, color: '#E11D48' },
-  { top: '93%', right: '34%', size: 5, color: '#0284C7' },
+const BALLOON_COLORS = [
+  ['#FEF08A', '#D97706'], ['#FDA4AF', '#BE123C'],
+  ['#A7F3D0', '#059669'], ['#BAE6FD', '#0284C7'], ['#F5D0FE', '#9333EA']
 ];
 
-const SHAPES = [
-  { top: '20%', left: '2.5%',  color: '#7C3AED', svg: '<polygon points="12,2 22,12 12,22 2,12" fill="none" stroke="currentColor" stroke-width="1.6"/>', cls: 'rdmFloatMid' },
-  { top: '49%', right: '2.5%', color: '#0D9488', svg: '<polygon points="12,3 22,20 2,20" fill="none" stroke="currentColor" stroke-width="1.6"/>', cls: 'rdmFloatSlow' },
-  { top: '76%', left: '3%',    color: '#F59E0B', svg: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 3"/>', cls: 'rdmFloatMid' },
+const FW_PALETTES = [
+  ['#F5C96B', '#FFE8A3', '#FFFFFF'], ['#E11D48', '#FB7185', '#FFE8A3'],
+  ['#F59E0B', '#FDE68A', '#FFFFFF'], ['#38BDF8', '#BAE6FD', '#F5C96B'],
+  ['#34D399', '#A7F3D0', '#FFE8A3'], ['#E879F9', '#FDE68A', '#FFFFFF']
 ];
 
-function pos(item) {
-  return `top:${item.top};${item.left ? `left:${item.left};` : ''}${item.right ? `right:${item.right};` : ''}`;
+const rand = (min, max) => min + Math.random() * (max - min);
+const pick = (arr) => arr[(Math.random() * arr.length) | 0];
+
+const isCelebrationDay = () => {
+  try {
+    const now = new Date();
+    const y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+    return (y === 2026 && m === 11 && d === 31) || (y === 2027 && m === 0 && d === 1);
+  } catch { return false; }
+};
+
+const prefersReducedMotion = () => {
+  try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
+};
+
+const isDarkTheme = () => {
+  try { return document.documentElement.classList.contains('dark'); } catch { return false; }
+};
+
+let bgCanvas = null, bgCtx = null, fgCanvas = null, fgCtx = null;
+let cw = 0, ch = 0, rafId = 0, lastFrame = 0;
+let nextLaunchAt = 0, nextCometAt = 0, nextCannonAt = 0;
+let reduced = prefersReducedMotion();
+
+const MAX_SPARKS = 900;
+const stars = [], bokeh = [], lanterns = [], balloons = [], embers = [];
+const glitterRain = [], confetti = [], extraConfetti = [], streamers = [];
+const glints = [], comets = [], shockwaves = [], rockets = [], sparks = [];
+
+function removeLegacyApkDecor() {
+  try {
+    ['rdmApkDeskDecor', 'rdmApkNY2027Card'].forEach((id) => {
+      const el = document.getElementById(id); if (el) el.remove();
+    });
+    document.querySelectorAll('.rdmApkBannerCollage,.rdmApkKpiRingBg,.rdmApkSparkDivider,.ny27ApkGarland,.ny27ApkCard').forEach((n) => n.remove());
+  } catch {}
 }
+
+function resizeCanvases() {
+  try {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    cw = Math.max(1, window.innerWidth || 390);
+    ch = Math.max(1, window.innerHeight || 844);
+    [[bgCanvas, bgCtx], [fgCanvas, fgCtx]].forEach(([cv, cx]) => {
+      if (!cv || !cx) return;
+      cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+      cv.style.width = `${cw}px`; cv.style.height = `${ch}px`;
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    });
+  } catch {}
+}
+
+function seedWorld() {
+  stars.length = 0;
+  for (let i = 0; i < 460; i++) {
+    stars.push({
+      x: rand(0, cw), y: rand(0, ch), r: rand(0.55, 1.9),
+      phase: rand(0, Math.PI * 2), speed: rand(0.9, 3.4), diamond: i % 9 === 0,
+      color: i % 11 === 0 ? '#FB7185' : (i % 7 === 0 ? '#34D399' : (i % 4 === 0 ? '#FFF7D6' : '#F5C96B'))
+    });
+  }
+  bokeh.length = 0;
+  for (let i = 0; i < 48; i++) {
+    bokeh.push({
+      x: rand(0, cw), y: rand(0, ch), r: rand(14, 34),
+      vx: rand(-0.15, 0.15), vy: rand(-0.2, 0.12), phase: rand(0, Math.PI * 2), alpha: rand(0.035, 0.09),
+      color: pick(['#F5C96B', '#FFE8A3', '#E11D48', '#34D399', '#38BDF8', '#C084FC'])
+    });
+  }
+  lanterns.length = 0;
+  for (let i = 0; i < 12; i++) {
+    lanterns.push({ x: rand(0, cw), y: rand(0, ch), s: rand(0.65, 1.15), vy: -rand(0.24, 0.56), vx: rand(-0.15, 0.15), sway: rand(0, Math.PI * 2) });
+  }
+  balloons.length = 0;
+  for (let i = 0; i < 9; i++) {
+    const [hi, base] = pick(BALLOON_COLORS);
+    balloons.push({ x: rand(cw * 0.04, cw * 0.96), y: rand(ch * 0.06, ch * 1.15), r: rand(12, 20), vy: -rand(0.28, 0.58), sway: rand(0, Math.PI * 2), hi, base });
+  }
+  embers.length = 0;
+  for (let i = 0; i < 110; i++) {
+    embers.push({
+      x: rand(0, cw), y: rand(0, ch), r: rand(0.9, 2.3),
+      vy: -rand(0.25, 0.85), vx: rand(-0.25, 0.25), phase: rand(0, Math.PI * 2),
+      color: i % 6 === 0 ? '#34D399' : (i % 5 === 0 ? '#FB7185' : '#F5C96B')
+    });
+  }
+  glitterRain.length = 0;
+  for (let i = 0; i < 120; i++) {
+    glitterRain.push({
+      x: rand(0, cw), y: rand(-ch, ch), vy: rand(1.1, 2.6), vx: rand(-0.2, 0.2),
+      r: rand(0.8, 1.8), phase: rand(0, Math.PI * 2), speed: rand(4, 9),
+      color: pick(['#FFE8A3', '#F5C96B', '#FFFFFF', '#FB7185', '#34D399'])
+    });
+  }
+  confetti.length = 0;
+  for (let i = 0; i < 200; i++) {
+    const shape = i % 5 === 0 ? 'circle' : (i % 3 === 0 ? 'diamond' : 'rect');
+    confetti.push({
+      x: rand(0, cw), y: rand(-ch, ch), vy: rand(0.65, 1.95), vx: rand(-0.4, 0.4),
+      w: rand(3.5, 7.8), h: rand(2.2, 4.8), rot: rand(0, Math.PI * 2), vRot: rand(-0.08, 0.08),
+      sway: rand(0, Math.PI * 2), swayFreq: rand(1.4, 3.2), shape, color: pick(FESTIVE_COLORS)
+    });
+  }
+  streamers.length = 0;
+  for (let i = 0; i < 28; i++) {
+    streamers.push({
+      x: rand(0, cw), y: rand(-ch * 0.5, ch), vy: rand(0.7, 1.5), vx: rand(-0.3, 0.3),
+      len: rand(20, 38), amp: rand(4, 8), phase: rand(0, Math.PI * 2), freq: rand(2.2, 4.0),
+      color: pick(['#F5C96B', '#FFE8A3', '#E11D48', '#FB7185', '#38BDF8', '#34D399'])
+    });
+  }
+  glints.length = 0;
+  for (let i = 0; i < 72; i++) {
+    glints.push({
+      x: rand(0, cw), y: rand(0, ch), size: rand(3.2, 7.8),
+      phase: rand(0, Math.PI * 2), speed: rand(1.6, 4.0),
+      color: pick(['#FFE8A3', '#FFFFFF', '#F5C96B', '#34D399', '#FB7185'])
+    });
+  }
+}
+
+function drawDiamond(ctx, x, y, r) {
+  ctx.beginPath();
+  ctx.moveTo(x, y - r); ctx.lineTo(x + r * 0.26, y - r * 0.26); ctx.lineTo(x + r, y);
+  ctx.lineTo(x + r * 0.26, y + r * 0.26); ctx.lineTo(x, y + r); ctx.lineTo(x - r * 0.26, y + r * 0.26);
+  ctx.lineTo(x - r, y); ctx.lineTo(x - r * 0.26, y - r * 0.26); ctx.closePath(); ctx.fill();
+}
+
+function spawnComet() {
+  const fromLeft = Math.random() < 0.6;
+  comets.push({
+    x: fromLeft ? -30 : cw + 30, y: rand(ch * 0.04, ch * 0.26),
+    vx: (fromLeft ? 1 : -1) * rand(7.5, 11.5), vy: rand(2.0, 3.8),
+    len: rand(75, 125), color: pick(['#FFE8A3', '#FFFFFF', '#38BDF8', '#F5C96B']), life: 1.5, age: 0
+  });
+}
+
+function spawnBurst(x, y, scale = 0.92, isSecondary = false) {
+  const pal = pick(FW_PALETTES);
+  const style = isSecondary ? 'crackle' : pick(['peony', 'willow', 'ring', 'star']);
+  const count = Math.round((isSecondary ? 12 : 42) * scale);
+  if (!isSecondary) {
+    if (shockwaves.length > 10) shockwaves.shift();
+    shockwaves.push({ x, y, r: 6, maxR: 92 * scale, color: pal[0], life: 0.56, maxLife: 0.56 });
+  }
+  for (let i = 0; i < count; i++) {
+    if (sparks.length >= MAX_SPARKS) break;
+    const angle = (Math.PI * 2 * i) / count + (style === 'ring' || style === 'star' ? 0 : rand(-0.08, 0.08));
+    let speed = isSecondary ? rand(0.8, 2.1) : rand(1.0, style === 'willow' ? 3.8 : 4.4) * scale;
+    if (style === 'ring') speed = 3.4 * scale;
+    if (style === 'star') speed = 3.8 * (0.56 + 0.58 * Math.abs(Math.cos((angle * 5) / 2))) * scale;
+    const life = isSecondary ? rand(0.3, 0.52) : (style === 'willow' ? rand(1.3, 1.85) : rand(0.92, 1.42));
+    sparks.push({
+      x, y, prevX: x, prevY: y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+      size: isSecondary ? rand(1.1, 1.7) : rand(1.4, 2.6),
+      color: i % 4 === 0 ? pal[2] : (i % 2 === 0 ? pal[0] : pal[1]),
+      alpha: 0.98, life, maxLife: life,
+      drag: style === 'willow' ? 0.956 : 0.966, gravity: style === 'willow' ? 0.065 : 0.046,
+      crackle: !isSecondary && style === 'willow' && i % 14 === 0
+    });
+  }
+}
+
+function spawnConfettiCannon(x, y, amount = 26) {
+  for (let i = 0; i < amount; i++) {
+    if (extraConfetti.length >= 130) extraConfetti.shift();
+    const angle = rand(0, Math.PI * 2), spd = rand(2.2, 7.6);
+    extraConfetti.push({
+      x, y, vx: Math.cos(angle) * spd, vy: Math.sin(angle) * spd - rand(1.4, 3.6),
+      w: rand(4, 7.8), h: rand(2.4, 4.6), rot: rand(0, Math.PI * 2), vRot: rand(-0.18, 0.18),
+      life: rand(1.7, 3.0), age: 0, color: pick(FESTIVE_COLORS)
+    });
+  }
+}
+
+function launchRocket(tx, ty, scale = 0.94) {
+  if (!cw || !ch) return;
+  const gx = tx !== undefined ? tx : rand(cw * 0.08, cw * 0.92);
+  const gy = ty !== undefined ? ty : rand(ch * 0.09, ch * 0.48);
+  rockets.push({
+    x: gx + rand(-26, 26), y: Math.min(ch * 0.92, gy + rand(160, 260)),
+    tx: gx, ty: gy, vy: -rand(6.8, 9.0),
+    color: pick(['#F5C96B', '#FFE8A3', '#FB7185', '#34D399', '#38BDF8']), scale
+  });
+}
+
+function triggerSalvo(times = 3) {
+  if (reduced || document.hidden) return;
+  for (let i = 0; i < times; i++) {
+    setTimeout(() => {
+      if (!document.hidden && !reduced) {
+        launchRocket(rand(cw * 0.14, cw * 0.86), rand(ch * 0.1, ch * 0.4), rand(0.86, 1.12));
+      }
+    }, i * 190);
+  }
+}
+
+function tick(now) {
+  rafId = 0;
+  if (document.hidden || reduced || (!bgCtx && !fgCtx)) return;
+  try {
+    const dt = lastFrame ? Math.min(0.05, (now - lastFrame) / 1000) : 0.016;
+    lastFrame = now;
+    const glowMode = isDarkTheme() || document.documentElement.dataset.ny27Day === '1';
+
+    if (now >= nextLaunchAt) { launchRocket(undefined, undefined, rand(0.82, 1.1)); nextLaunchAt = now + rand(1200, 2200); }
+    if (now >= nextCometAt) { spawnComet(); nextCometAt = now + rand(3200, 5800); }
+    if (now >= nextCannonAt) { spawnConfettiCannon(Math.random() < 0.5 ? cw * 0.12 : cw * 0.88, ch * rand(0.2, 0.5), 20); nextCannonAt = now + rand(3800, 6200); }
+
+    if (bgCtx) {
+      bgCtx.clearRect(0, 0, cw, ch);
+      for (let i = 0; i < bokeh.length; i++) {
+        const b = bokeh[i]; b.phase += dt * 0.9; b.x += b.vx; b.y += b.vy;
+        if (b.x < -b.r) b.x = cw + b.r; if (b.x > cw + b.r) b.x = -b.r;
+        if (b.y < -b.r) b.y = ch + b.r; if (b.y > ch + b.r) b.y = -b.r;
+        bgCtx.globalAlpha = b.alpha * (glowMode ? 1.25 : 0.85) * (0.7 + 0.3 * Math.sin(b.phase));
+        bgCtx.fillStyle = b.color; bgCtx.beginPath(); bgCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2); bgCtx.fill();
+      }
+      for (let i = 0; i < stars.length; i++) {
+        const st = stars[i]; st.phase += dt * st.speed;
+        bgCtx.globalAlpha = (0.24 + 0.76 * (0.5 + 0.5 * Math.sin(st.phase))) * (glowMode ? 0.92 : 0.52);
+        bgCtx.fillStyle = st.color;
+        if (st.diamond) drawDiamond(bgCtx, st.x, st.y, st.r * 2.1);
+        else { bgCtx.beginPath(); bgCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2); bgCtx.fill(); }
+      }
+      for (let i = 0; i < lanterns.length; i++) {
+        const l = lanterns[i]; l.sway += dt * 1.1; l.x += l.vx + Math.sin(l.sway) * 0.35; l.y += l.vy;
+        if (l.y < -28) { l.y = ch + 26; l.x = rand(0, cw); }
+        const w = 11 * l.s, h = 15 * l.s;
+        bgCtx.globalAlpha = 0.22; bgCtx.fillStyle = '#F59E0B';
+        bgCtx.beginPath(); bgCtx.arc(l.x, l.y, w * 1.6, 0, Math.PI * 2); bgCtx.fill();
+        bgCtx.globalAlpha = 0.9; bgCtx.fillStyle = '#F5C96B'; bgCtx.fillRect(l.x - w / 2, l.y - h / 2, w, h);
+        bgCtx.fillStyle = '#FFFBEB'; bgCtx.beginPath(); bgCtx.arc(l.x, l.y + 2, w * 0.24, 0, Math.PI * 2); bgCtx.fill();
+      }
+      for (let i = 0; i < balloons.length; i++) {
+        const b = balloons[i]; b.sway += dt * 1.3; b.x += Math.sin(b.sway) * 0.25; b.y += b.vy;
+        if (b.y < -b.r * 4) { b.y = ch + b.r * 3; b.x = rand(cw * 0.04, cw * 0.96); }
+        bgCtx.globalAlpha = 0.32; bgCtx.strokeStyle = b.hi; bgCtx.lineWidth = 1;
+        bgCtx.beginPath(); bgCtx.moveTo(b.x, b.y + b.r * 1.1); bgCtx.lineTo(b.x, b.y + b.r * 2.8); bgCtx.stroke();
+        bgCtx.globalAlpha = 0.62; bgCtx.fillStyle = b.base;
+        bgCtx.beginPath(); bgCtx.ellipse(b.x, b.y, b.r * 0.86, b.r * 1.04, 0, 0, Math.PI * 2); bgCtx.fill();
+        bgCtx.globalAlpha = 0.54; bgCtx.fillStyle = b.hi;
+        bgCtx.beginPath(); bgCtx.arc(b.x - b.r * 0.26, b.y - b.r * 0.3, b.r * 0.22, 0, Math.PI * 2); bgCtx.fill();
+      }
+      for (let i = 0; i < embers.length; i++) {
+        const e = embers[i]; e.phase += dt * 2.1; e.x += e.vx + Math.sin(e.phase) * 0.22; e.y += e.vy;
+        if (e.y < -10) { e.y = ch + 8; e.x = rand(0, cw); }
+        bgCtx.globalAlpha = (0.35 + 0.6 * (0.5 + 0.5 * Math.sin(e.phase * 1.4))) * (glowMode ? 0.92 : 0.72);
+        bgCtx.fillStyle = e.color; bgCtx.beginPath(); bgCtx.arc(e.x, e.y, e.r, 0, Math.PI * 2); bgCtx.fill();
+      }
+      bgCtx.globalAlpha = 1;
+    }
+
+    if (fgCtx) {
+      fgCtx.clearRect(0, 0, cw, ch);
+      for (let i = 0; i < glitterRain.length; i++) {
+        const g = glitterRain[i]; g.phase += dt * g.speed; g.x += g.vx; g.y += g.vy;
+        if (g.y > ch + 10) { g.y = -10; g.x = rand(0, cw); }
+        if (Math.sin(g.phase) < -0.05) continue;
+        fgCtx.globalAlpha = glowMode ? 0.56 : 0.34; fgCtx.fillStyle = g.color;
+        fgCtx.fillRect(g.x, g.y, g.r, g.r * 1.6);
+      }
+      for (let i = 0; i < streamers.length; i++) {
+        const s = streamers[i]; s.phase += dt * s.freq; s.x += s.vx + Math.sin(s.phase * 0.6) * 0.4; s.y += s.vy;
+        if (s.y > ch + 48) { s.y = -42; s.x = rand(0, cw); }
+        fgCtx.save(); fgCtx.translate(s.x, s.y);
+        fgCtx.globalAlpha = glowMode ? 0.46 : 0.28; fgCtx.strokeStyle = s.color; fgCtx.lineWidth = glowMode ? 1.9 : 1.5; fgCtx.lineCap = 'round';
+        fgCtx.beginPath(); fgCtx.moveTo(0, 0);
+        fgCtx.bezierCurveTo(s.amp * Math.sin(s.phase), s.len * 0.33, -s.amp * Math.cos(s.phase), s.len * 0.66, 0, s.len);
+        fgCtx.stroke(); fgCtx.restore();
+      }
+      const confAlpha = glowMode ? 0.52 : 0.34;
+      const confScale = glowMode ? 0.86 : 0.68;
+      for (let i = 0; i < confetti.length; i++) {
+        const c = confetti[i]; c.sway += dt * c.swayFreq; c.x += c.vx + Math.sin(c.sway) * 0.45; c.y += c.vy; c.rot += c.vRot;
+        if (c.y > ch + 14) { c.y = -14; c.x = rand(0, cw); }
+        const cs = Math.abs(Math.cos(c.sway));
+        const cwDraw = c.w * confScale, chDraw = c.h * confScale;
+        fgCtx.save(); fgCtx.translate(c.x, c.y); fgCtx.rotate(c.rot);
+        fgCtx.globalAlpha = confAlpha; fgCtx.fillStyle = cs > 0.94 ? '#FFFFFF' : c.color;
+        if (c.shape === 'circle') { fgCtx.beginPath(); fgCtx.arc(0, 0, chDraw * 0.6, 0, Math.PI * 2); fgCtx.fill(); }
+        else if (c.shape === 'diamond') drawDiamond(fgCtx, 0, 0, cwDraw * 0.6);
+        else fgCtx.fillRect(-cwDraw / 2, -chDraw / 2, cwDraw, chDraw * (0.35 + 0.65 * cs));
+        fgCtx.restore();
+      }
+      for (let i = extraConfetti.length - 1; i >= 0; i--) {
+        const c = extraConfetti[i]; c.age += dt;
+        if (c.age >= c.life || c.y > ch + 24) { extraConfetti.splice(i, 1); continue; }
+        c.vx *= 0.985; c.vy = c.vy * 0.985 + 0.14; c.x += c.vx; c.y += c.vy; c.rot += c.vRot;
+        fgCtx.save(); fgCtx.translate(c.x, c.y); fgCtx.rotate(c.rot);
+        fgCtx.globalAlpha = Math.min(1, (c.life - c.age) / 0.5) * 0.92; fgCtx.fillStyle = c.color;
+        fgCtx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h * 0.7); fgCtx.restore();
+      }
+
+      if (glowMode) fgCtx.globalCompositeOperation = 'lighter';
+      for (let i = comets.length - 1; i >= 0; i--) {
+        const cm = comets[i]; cm.age += dt; cm.x += cm.vx; cm.y += cm.vy;
+        if (cm.age > cm.life || cm.x < -180 || cm.x > cw + 180) { comets.splice(i, 1); continue; }
+        const mag = Math.hypot(cm.vx, cm.vy) || 1;
+        const fade = Math.min(1, cm.age * 4) * Math.max(0, 1 - cm.age / cm.life);
+        fgCtx.globalAlpha = fade * 0.85; fgCtx.strokeStyle = cm.color; fgCtx.lineWidth = 2.4; fgCtx.lineCap = 'round';
+        fgCtx.beginPath(); fgCtx.moveTo(cm.x - (cm.vx / mag) * cm.len, cm.y - (cm.vy / mag) * cm.len); fgCtx.lineTo(cm.x, cm.y); fgCtx.stroke();
+        fgCtx.fillStyle = '#FFFFFF'; drawDiamond(fgCtx, cm.x, cm.y, 6.5);
+      }
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i]; sw.life -= dt; if (sw.life <= 0) { shockwaves.splice(i, 1); continue; }
+        const p = 1 - sw.life / sw.maxLife;
+        fgCtx.globalAlpha = (1 - p) * (1 - p) * 0.65; fgCtx.strokeStyle = sw.color; fgCtx.lineWidth = 2.2 * (1 - p) + 0.5;
+        fgCtx.beginPath(); fgCtx.arc(sw.x, sw.y, sw.r + (1 - Math.pow(1 - p, 3)) * sw.maxR, 0, Math.PI * 2); fgCtx.stroke();
+      }
+      for (let i = 0; i < glints.length; i++) {
+        const g = glints[i]; g.phase += dt * g.speed;
+        const v = Math.sin(g.phase); if (v <= 0.16) continue;
+        const sc = (v - 0.16) / 0.84;
+        fgCtx.globalAlpha = sc * (glowMode ? 0.9 : 0.64); fgCtx.fillStyle = g.color;
+        drawDiamond(fgCtx, g.x, g.y, g.size * sc);
+      }
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i]; const py = r.y;
+        r.x += (r.tx - r.x) * 0.045; r.y += r.vy; r.vy *= 0.985;
+        fgCtx.globalAlpha = 0.88; fgCtx.strokeStyle = r.color; fgCtx.lineWidth = 2.2;
+        fgCtx.beginPath(); fgCtx.moveTo(r.x, py + 12); fgCtx.lineTo(r.x, r.y); fgCtx.stroke();
+        if (r.y <= r.ty || r.vy > -1.3) { spawnBurst(r.x, r.y, r.scale); rockets.splice(i, 1); }
+      }
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i]; s.prevX = s.x; s.prevY = s.y;
+        s.vx *= s.drag; s.vy = s.vy * s.drag + s.gravity; s.x += s.vx; s.y += s.vy; s.life -= dt;
+        if (s.life <= 0) { if (s.crackle && sparks.length < MAX_SPARKS - 14) spawnBurst(s.x, s.y, 0.34, true); sparks.splice(i, 1); continue; }
+        const ratio = Math.max(0, s.life / s.maxLife);
+        fgCtx.globalAlpha = s.alpha * ratio * ratio; fgCtx.strokeStyle = s.color;
+        fgCtx.lineWidth = s.size * (0.45 + 0.55 * ratio); fgCtx.lineCap = 'round';
+        fgCtx.beginPath(); fgCtx.moveTo(s.prevX, s.prevY); fgCtx.lineTo(s.x, s.y); fgCtx.stroke();
+      }
+      fgCtx.globalCompositeOperation = 'source-over';
+      fgCtx.globalAlpha = 1;
+    }
+  } catch {}
+  rafId = requestAnimationFrame(tick);
+}
+
+function startLoop() { if (!rafId && !document.hidden && !reduced && (bgCtx || fgCtx)) { lastFrame = 0; rafId = requestAnimationFrame(tick); } }
+function stopLoop() { if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } }
 
 export function mountApkDeskDecor() {
-  let el = document.getElementById('rdmApkDeskDecor');
-  if (el && el.dataset.v === '5') return;
-  if (el) el.remove();
-  el = document.createElement('div');
-  el.id = 'rdmApkDeskDecor';
-  el.dataset.v = '5';
-  el.className = 'rdmApkDeskDecor';
-  el.setAttribute('aria-hidden', 'true');
-  el.style.cssText = 'position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;user-select:none;';
+  try {
+    removeLegacyApkDecor();
+    if (!document.body) return;
+    const todayTheme = isCelebrationDay();
+    if (todayTheme) document.documentElement.dataset.ny27Day = '1';
+    else delete document.documentElement.dataset.ny27Day;
 
-  const sparkles = SPARKLES.map((s) =>
-    `<svg viewBox="0 0 24 24" class="rdmApkSparkle rdmTwinkle" style="position:absolute;${pos(s)}width:${s.size}px;height:${s.size}px;color:${s.color};animation-delay:${s.delay};pointer-events:none;"><path fill="currentColor" d="M12 1l2.6 7.4L22 11l-7.4 2.6L12 21l-2.6-7.4L2 11l7.4-2.6L12 1z"/></svg>`
-  ).join('');
-
-  const dots = DOTS.map((d) =>
-    `<span class="rdmApkDot" style="position:absolute;${pos(d)}width:${d.size}px;height:${d.size}px;border-radius:9999px;background:${d.color};pointer-events:none;"></span>`
-  ).join('');
-
-  const shapes = SHAPES.map((sh) =>
-    `<svg viewBox="0 0 24 24" class="rdmApkShape ${sh.cls}" style="position:absolute;${pos(sh)}width:17px;height:17px;color:${sh.color};pointer-events:none;">${sh.svg}</svg>`
-  ).join('');
-
-  el.innerHTML = `
-    <div class="rdmApkDeskGrid" style="position:absolute;inset:0;pointer-events:none;"></div>
-    <div class="rdmApkBlueprintGrid" style="position:absolute;inset:0;pointer-events:none;"></div>
-    <div class="rdmApkFloodBeam is-left" style="position:absolute;pointer-events:none;"></div>
-    <div class="rdmApkFloodBeam is-right" style="position:absolute;pointer-events:none;"></div>
-    <div class="rdmApkOrb is-blue rdmFloatSlow" style="position:absolute;pointer-events:none;"></div>
-    <div class="rdmApkOrb is-teal rdmFloatMid" style="position:absolute;pointer-events:none;"></div>
-    <div class="rdmApkOrb is-violet rdmFloatSlow" style="position:absolute;pointer-events:none;"></div>
-    <div class="rdmApkOrb is-amber rdmFloatMid" style="position:absolute;pointer-events:none;"></div>
-    <div class="rdmApkOrb is-rose rdmFloatSlow" style="position:absolute;pointer-events:none;"></div>
-
-    <!-- Corner spinning constellation orbits -->
-    <svg viewBox="0 0 180 180" class="rdmApkSvgOrbitTL rdmSpinSlow" style="position:absolute;top:-54px;left:-54px;width:190px;height:190px;pointer-events:none;">
-      <circle cx="90" cy="90" r="78" fill="none" stroke="#2563EB" stroke-width="1.3" stroke-dasharray="7 9"/>
-      <circle cx="90" cy="90" r="54" fill="none" stroke="#7C3AED" stroke-width="1.05" stroke-dasharray="4 7"/>
-      <circle cx="90" cy="90" r="32" fill="none" stroke="#0D9488" stroke-width="0.95" stroke-dasharray="2 5"/>
-      <circle cx="168" cy="90" r="4" fill="#2563EB"/>
-      <circle cx="90" cy="36" r="3.4" fill="#F59E0B"/>
-      <circle cx="36" cy="90" r="3" fill="#E11D48"/>
-    </svg>
-    <svg viewBox="0 0 180 180" class="rdmApkSvgOrbitBR rdmSpinSlow" style="position:absolute;bottom:-58px;right:-58px;width:205px;height:205px;pointer-events:none;">
-      <circle cx="90" cy="90" r="78" fill="none" stroke="#4F46E5" stroke-width="1.3" stroke-dasharray="6 8"/>
-      <circle cx="90" cy="90" r="54" fill="none" stroke="#0D9488" stroke-width="1.05" stroke-dasharray="3 6"/>
-      <circle cx="168" cy="90" r="4" fill="#F59E0B"/>
-      <circle cx="12" cy="90" r="3.4" fill="#E11D48"/>
-      <circle cx="90" cy="12" r="3.4" fill="#2563EB"/>
-    </svg>
-
-    <!-- Subtle cricket seam & oval edge watermarks -->
-    <svg viewBox="0 0 160 300" class="rdmApkCricketArc rdmApkCricketArcL rdmFloatSlow" style="position:absolute;top:24%;left:-68px;width:160px;height:300px;pointer-events:none;">
-      <ellipse cx="52" cy="150" rx="84" ry="128" fill="none" stroke="#2563EB" stroke-width="1.3"/>
-      <ellipse cx="52" cy="150" rx="60" ry="96" fill="none" stroke="#0D9488" stroke-width="1.1" stroke-dasharray="6 7"/>
-      <path d="M22 48 C82 110, 82 190, 22 252" fill="none" stroke="#E11D48" stroke-width="1.2" stroke-dasharray="4 5"/>
-      <circle cx="112" cy="150" r="3.5" fill="#F59E0B"/>
-    </svg>
-    <svg viewBox="0 0 160 300" class="rdmApkCricketArc rdmApkCricketArcR rdmFloatMid" style="position:absolute;top:40%;right:-68px;width:160px;height:300px;pointer-events:none;">
-      <ellipse cx="108" cy="150" rx="84" ry="128" fill="none" stroke="#7C3AED" stroke-width="1.3"/>
-      <ellipse cx="108" cy="150" rx="60" ry="96" fill="none" stroke="#2563EB" stroke-width="1.1" stroke-dasharray="5 7"/>
-      <path d="M138 48 C78 110, 78 190, 138 252" fill="none" stroke="#D97706" stroke-width="1.2" stroke-dasharray="4 5"/>
-      <circle cx="48" cy="150" r="3.5" fill="#0D9488"/>
-    </svg>
-
-    <!-- Flowing multi-hue silk wave across lower APK canvas -->
-    <svg viewBox="0 0 600 220" preserveAspectRatio="none" class="rdmApkSilkWave" style="position:absolute;left:0;right:0;bottom:0;width:100%;height:26vh;min-height:170px;pointer-events:none;">
-      <defs>
-        <linearGradient id="rdmApkWaveFill1" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#2563EB" stop-opacity="0.18"/>
-          <stop offset="40%" stop-color="#0D9488" stop-opacity="0.16"/>
-          <stop offset="75%" stop-color="#7C3AED" stop-opacity="0.17"/>
-          <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.14"/>
-        </linearGradient>
-        <linearGradient id="rdmApkWaveFill2" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.12"/>
-          <stop offset="55%" stop-color="#2563EB" stop-opacity="0.14"/>
-          <stop offset="100%" stop-color="#E11D48" stop-opacity="0.12"/>
-        </linearGradient>
-        <linearGradient id="rdmApkWaveLine" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#2563EB" stop-opacity="0.44"/>
-          <stop offset="38%" stop-color="#0D9488" stop-opacity="0.40"/>
-          <stop offset="72%" stop-color="#7C3AED" stop-opacity="0.42"/>
-          <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.40"/>
-        </linearGradient>
-      </defs>
-      <path d="M0,122 C110,72 220,162 340,108 C450,58 530,148 600,92 L600,220 L0,220 Z" fill="url(#rdmApkWaveFill1)"/>
-      <path d="M0,152 C140,102 260,188 400,138 C495,104 555,165 600,128 L600,220 L0,220 Z" fill="url(#rdmApkWaveFill2)"/>
-      <path d="M0,122 C110,72 220,162 340,108 C450,58 530,148 600,92" fill="none" stroke="url(#rdmApkWaveLine)" stroke-width="1.5"/>
-      <path d="M0,98 C125,148 250,56 385,112 C480,152 545,76 600,108" fill="none" stroke="url(#rdmApkWaveLine)" stroke-width="1.1" stroke-dasharray="5 7" opacity="0.72"/>
-    </svg>
-
-    <!-- Mobile constellation connector web -->
-    <svg viewBox="0 0 420 520" preserveAspectRatio="xMidYMin slice" class="rdmApkConstellationWeb" style="position:absolute;top:0;left:0;right:0;width:100%;height:72vh;pointer-events:none;">
-      <g fill="none" stroke-width="1" stroke-dasharray="4 6">
-        <polyline points="24,110 112,68 232,126 336,78 402,138" stroke="#2563EB" stroke-opacity="0.34"/>
-        <polyline points="30,300 132,248 268,318 392,262" stroke="#7C3AED" stroke-opacity="0.30"/>
-        <line x1="112" y1="68" x2="132" y2="248" stroke="#0D9488" stroke-opacity="0.24"/>
-        <line x1="232" y1="126" x2="268" y2="318" stroke="#D97706" stroke-opacity="0.22"/>
-      </g>
-      <circle cx="24" cy="110" r="2.8" fill="#2563EB"/>
-      <circle cx="112" cy="68" r="3.4" fill="#F59E0B"/>
-      <circle cx="232" cy="126" r="2.8" fill="#0D9488"/>
-      <circle cx="336" cy="78" r="3.4" fill="#E11D48"/>
-      <circle cx="132" cy="248" r="3" fill="#7C3AED"/>
-      <circle cx="268" cy="318" r="3.2" fill="#F59E0B"/>
-      <circle cx="392" cy="262" r="2.8" fill="#0D9488"/>
-    </svg>
-
-    <!-- Soft floating stadium bokeh halos -->
-    <span class="rdmApkBokehHalo is-a rdmFloatSlow" style="position:absolute;top:16%;left:7%;width:42px;height:42px;border-radius:9999px;pointer-events:none;"></span>
-    <span class="rdmApkBokehHalo is-b rdmFloatMid" style="position:absolute;top:36%;right:6%;width:36px;height:36px;border-radius:9999px;pointer-events:none;"></span>
-    <span class="rdmApkBokehHalo is-c rdmFloatSlow" style="position:absolute;bottom:24%;left:11%;width:46px;height:46px;border-radius:9999px;pointer-events:none;"></span>
-
-    ${shapes}
-    ${sparkles}
-    ${dots}
-  `;
-  document.body.insertBefore(el, document.body.firstChild);
-}
-
-const KPI_COLORS = ['#2563EB', '#0D9488', '#D97706', '#7C3AED'];
-
-function bannerCollageHtml() {
-  return `<svg aria-hidden="true" class="rdmApkBannerCollage" viewBox="0 0 480 160" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:0.24;">
-    <g fill="none" stroke="white" stroke-width="1.15">
-      <polygon points="36,20 56,32 56,56 36,68 16,56 16,32" stroke-opacity="0.34"/>
-      <path d="M68,132 Q132,76 196,132 T324,132 T452,132" stroke="#99F6E4" stroke-opacity="0.46"/>
-      <circle cx="408" cy="78" r="50" stroke-dasharray="5 6"/>
-      <circle cx="408" cy="78" r="30" stroke-opacity="0.6"/>
-      <ellipse cx="408" cy="78" rx="70" ry="20" transform="rotate(-18 408 78)" stroke-opacity="0.54"/>
-      <ellipse cx="408" cy="78" rx="70" ry="20" transform="rotate(24 408 78)" stroke-opacity="0.38"/>
-      <circle cx="448" cy="118" r="3.4" fill="#FDE68A" stroke="none"/>
-      <circle cx="342" cy="36" r="2.8" fill="#99F6E4" stroke="none"/>
-    </g>
-    <path fill="#FDE68A" fill-opacity="0.88" d="M276 48l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>
-    <path fill="white" fill-opacity="0.84" d="M446 22l1.8 4.4 4.4 1.8-4.4 1.8-1.8 4.4-1.8-4.4-4.4-1.8 4.4-1.8z"/>
-  </svg>`;
+    let stage = document.getElementById('rdmApkNY2027Stage');
+    if (!stage) {
+      stage = document.createElement('div');
+      stage.id = 'rdmApkNY2027Stage'; stage.className = 'rdmApkNY2027Stage'; stage.setAttribute('aria-hidden', 'true');
+      stage.innerHTML = `
+        ${todayTheme ? `<img class="ny27ApkGalaBgImg" src="${GALA_BG_IMG}" alt="" decoding="async" onerror="this.style.display='none'"><div class="ny27ApkGalaScrim"></div>` : ''}
+        <div class="ny27ApkBeam is-left"></div>
+        <div class="ny27ApkBeam is-right"></div>
+        <div class="ny27ApkGlow is-gold"></div>
+        <div class="ny27ApkGlow is-crimson"></div>
+        <canvas id="rdmApkNY2027Canvas" class="ny27ApkCanvas"></canvas>
+      `;
+      document.body.insertBefore(stage, document.body.firstChild);
+    }
+    let overlay = document.getElementById('rdmApkNY2027Overlay');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'rdmApkNY2027Overlay'; overlay.className = 'rdmApkNY2027Overlay'; overlay.setAttribute('aria-hidden', 'true');
+      overlay.innerHTML = `<canvas id="rdmApkNY2027FgCanvas" class="ny27ApkCanvas"></canvas>`;
+      document.body.appendChild(overlay);
+    }
+    bgCanvas = document.getElementById('rdmApkNY2027Canvas');
+    fgCanvas = document.getElementById('rdmApkNY2027FgCanvas');
+    try { bgCtx = bgCanvas ? bgCanvas.getContext('2d') : null; } catch { bgCtx = null; }
+    try { fgCtx = fgCanvas ? fgCanvas.getContext('2d') : null; } catch { fgCtx = null; }
+    resizeCanvases(); seedWorld();
+  } catch {}
 }
 
 export function decorateApkView() {
-  document.querySelectorAll('.heroBannerCard, .apkPosterBanner').forEach((banner) => {
-    if (banner.dataset.rdmBannerDecor === '3') return;
-    banner.querySelectorAll('.rdmApkBannerHairline,.rdmApkBannerCollage').forEach((n) => n.remove());
-    banner.dataset.rdmBannerDecor = '3';
-    banner.insertAdjacentHTML('afterbegin',
-      `<span class="rdmApkBannerHairline" aria-hidden="true" style="position:absolute;top:0;left:20px;right:20px;height:1.5px;pointer-events:none;z-index:2;"></span>${bannerCollageHtml()}`
-    );
-  });
-
-  document.querySelectorAll('.kpiStripGrid > .kpiCardBtn').forEach((card, i) => {
-    if (card.dataset.rdmKpiDecor === '3') return;
-    card.querySelectorAll('.rdmApkKpiHairline,.rdmApkKpiRingBg,.rdmApkMiniRing').forEach((n) => n.remove());
-    card.dataset.rdmKpiDecor = '3';
-    const hex = KPI_COLORS[i % KPI_COLORS.length];
-    card.style.setProperty('--kpi-hex', hex);
-    card.insertAdjacentHTML('beforeend', `
-      <span class="rdmApkKpiHairline" aria-hidden="true" style="position:absolute;top:0;left:12px;right:12px;height:2.5px;pointer-events:none;"></span>
-      <svg viewBox="0 0 90 90" class="rdmApkKpiRingBg" aria-hidden="true" style="position:absolute;right:-16px;bottom:-16px;width:74px;height:74px;opacity:0.13;pointer-events:none;">
-        <circle cx="58" cy="58" r="28" fill="none" stroke="${hex}" stroke-width="2" stroke-dasharray="4 4"/>
-        <circle cx="58" cy="58" r="16" fill="none" stroke="${hex}" stroke-width="1.4"/>
-        <circle cx="58" cy="58" r="4.5" fill="${hex}"/>
-      </svg>
-    `);
-  });
-
-  document.querySelectorAll('.rdmApkSparkDivider').forEach((n) => n.remove());
+  try {
+    removeLegacyApkDecor();
+    document.querySelectorAll('.kpiStripGrid > .kpiCardBtn').forEach((card) => {
+      if (card.dataset.rdmNy27Kpi === '4') return;
+      card.querySelectorAll('.rdmApkKpiHairline,.rdmApkKpiRingBg,.rdmApkMiniRing,.ny27ApkKpiHairline').forEach((n) => n.remove());
+      card.dataset.rdmNy27Kpi = '4';
+      card.insertAdjacentHTML('beforeend', `<span class="ny27ApkKpiHairline" aria-hidden="true"></span>`);
+    });
+  } catch {}
 }
 
 export function initApkDeskDecor() {
-  mountApkDeskDecor();
-  decorateApkView();
-  const root = document.getElementById('appViewport') || document.getElementById('rdmAppRoot');
-  if (root && typeof MutationObserver === 'function') {
-    let t = 0;
-    new MutationObserver(() => {
-      clearTimeout(t);
-      t = setTimeout(decorateApkView, 50);
-    }).observe(root, { childList: true, subtree: true });
-  }
+  try {
+    mountApkDeskDecor(); decorateApkView();
+    if (!reduced) {
+      const now = typeof performance !== 'undefined' ? performance.now() : 0;
+      nextLaunchAt = now + 400; nextCometAt = now + 1400; nextCannonAt = now + 1600; startLoop();
+      setTimeout(() => { triggerSalvo(4); spawnComet(); spawnConfettiCannon(cw * 0.5, ch * 0.24, 32); }, 280);
+    }
+    window.addEventListener('resize', () => { resizeCanvases(); seedWorld(); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopLoop();
+      else if (!reduced) { const now = typeof performance !== 'undefined' ? performance.now() : 0; nextLaunchAt = now + 500; nextCometAt = now + 1600; nextCannonAt = now + 1800; startLoop(); }
+    });
+    document.addEventListener('pointerdown', (e) => {
+      try {
+        if (reduced || !fgCtx) return;
+        if (e.target && e.target.closest && e.target.closest('button,a,input,select,textarea,form,.modal,.dialog')) return;
+        if (typeof e.clientX === 'number' && typeof e.clientY === 'number') {
+          spawnBurst(e.clientX, e.clientY, 1.06); spawnConfettiCannon(e.clientX, e.clientY, 28); startLoop();
+        }
+      } catch {}
+    }, { passive: true });
+    const root = document.getElementById('appViewport') || document.getElementById('rdmAppRoot');
+    if (root && typeof MutationObserver === 'function') {
+      let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(decorateApkView, 60); }).observe(root, { childList: true, subtree: true });
+    }
+  } catch {}
 }

@@ -1,10 +1,10 @@
-const CACHE = 'rdm-v70044';
+const CACHE = 'rdm-v70051';
 const CORE = [
   './',
   'index.html',
   'portals.html',
   'preview.html',
-  'style.css?v=70.0.43',
+  'style.css?v=70.0.50',
   'firebase-applet-config.json',
   'firebase-config.js?v=39.0.1',
   'firebase-modular.js?v=1.0.1',
@@ -30,7 +30,7 @@ const CORE = [
   'rdm-matchday-suite.js?v=38.0.3',
   'rdm-apple-suite.js?v=40.0.1',
   'rdm-pro-redesign.js?v=1.8.1',
-  'rdm-desk-decor.js?v=3.6.3',
+  'rdm-desk-decor.js?v=2027.4.1',
   'site.webmanifest?v=38000',
   'assets/rdm-logo.png?v=38000',
   'assets/trophy-2024.png',
@@ -62,6 +62,9 @@ const CORE = [
   'src/assets/images/rdm_cricket_gear_hero_1798126949714.jpg',
   'src/assets/images/rdm_floodlit_pitch_banner_1798127649493.jpg',
   'src/assets/images/rdm_locker_jersey_banner_1798127649227.jpg',
+  'src/assets/images/rdm_ny2027_stadium_banner_1798754708788.jpg',
+  'src/assets/images/rdm_ny2027_gala_bg_1798770573453.jpg',
+  'src/assets/images/rdm_ny2027_grand_finale_1798770918944.jpg',
   'favicon-32x32.png?v=38000',
   'pwa-192x192.png?v=38000',
   'pwa-512x512.png?v=38000',

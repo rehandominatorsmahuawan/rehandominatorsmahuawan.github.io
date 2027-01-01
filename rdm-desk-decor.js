@@ -1,463 +1,945 @@
 /* ==========================================================================
-   RDM JEWEL-CRAFT DECOR & BANNER ENGINE v3.0.0 (rdm-desk-decor.js)
-   Rich, museum-grade ambient visual polish for "Vibrant Daylight Sapphire
-   & Rich Midnight Multi-Hue" — layered dot-grid, soft multi-hue aurora orbs,
-   constellation corner orbits, twinkling diamond stars, hollow geometric
-   crystals, micro-bokeh dots, luminous top hairlines, SVG orbital banner
-   collages, KPI radar watermarks + mini progress rings, and sleek card arcs.
-   ZERO noisy text behind cards · pointer-events: none · reduced-motion safe.
+   RDM AUTOMATIC NEW YEAR 2027 — GRAND FINALE EDITION (v2027.4.0)
+   100% automatic, zero extra top banners/garlands/buttons, zero click blocking.
+   - Today-only (Dec 31 2026 / Jan 1 2027) full-bleed Grand Finale wallpaper
+     framing the viewport with fireworks, aurora & sky lanterns
+   - Dual high-DPI click-through Canvas layers with additive glow blending
+   - Shooting golden comets, expanding firework shockwave rings & crackle pops
+   - Glitter rain curtain, twinkling starfield, diamond dust & fairy bokeh orbs
+   - Rising sky lanterns, glossy edge balloons, embers & curled foil streamers
+   - Multi-shape confetti storm with metallic specular flashes
+   - Pointer fairy-spark trail + click/tap grand firework + confetti cannon
+   Respects prefers-reduced-motion & tab visibility automatically.
    ========================================================================== */
 (function () {
   'use strict';
 
+  const GALA_BG_IMG = 'src/assets/images/rdm_ny2027_grand_finale_1798770918944.jpg';
+
   const isPortalView = () => {
-    const p = (document.documentElement.dataset.rdmPortal || '').toLowerCase();
-    return p === 'admin' || p === 'player';
-  };
-
-  /* ── 1. RICH AMBIENT JEWEL-CRAFT LAYER (NO TEXT CLUTTER) ── */
-  const SPARKLES = [
-    { top: '6%',  left: '11%', size: 13, color: '#F59E0B', delay: '0s' },
-    { top: '9%',  left: '48%', size: 10, color: '#0D9488', delay: '1.1s' },
-    { top: '11%', right: '12%', size: 14, color: '#7C3AED', delay: '0.7s' },
-    { top: '18%', left: '24%', size: 9,  color: '#E11D48', delay: '1.6s' },
-    { top: '22%', right: '6%', size: 12, color: '#2563EB', delay: '0.4s' },
-    { top: '31%', left: '5%',  size: 11, color: '#D97706', delay: '2.0s' },
-    { top: '37%', right: '16%', size: 10, color: '#0D9488', delay: '1.3s' },
-    { top: '44%', left: '17%', size: 12, color: '#7C3AED', delay: '0.9s' },
-    { top: '52%', right: '5%', size: 13, color: '#E11D48', delay: '0.3s' },
-    { top: '59%', left: '8%',  size: 10, color: '#2563EB', delay: '1.8s' },
-    { top: '66%', right: '13%', size: 12, color: '#F59E0B', delay: '0.6s' },
-    { top: '74%', left: '14%', size: 11, color: '#0284C7', delay: '1.5s' },
-    { top: '81%', right: '7%', size: 13, color: '#7C3AED', delay: '2.2s' },
-    { top: '89%', left: '6%',  size: 12, color: '#0D9488', delay: '0.8s' },
-    { top: '93%', right: '18%', size: 11, color: '#E11D48', delay: '1.2s' },
-  ];
-
-  const DOTS = [
-    { top: '5%',  left: '33%', size: 5, color: '#2563EB' },
-    { top: '8%',  left: '64%', size: 4, color: '#E11D48' },
-    { top: '13%', right: '26%', size: 6, color: '#F59E0B' },
-    { top: '17%', left: '14%', size: 4, color: '#7C3AED' },
-    { top: '24%', right: '3%', size: 6, color: '#0D9488' },
-    { top: '29%', left: '41%', size: 4, color: '#2563EB' },
-    { top: '35%', left: '2%',  size: 5, color: '#059669' },
-    { top: '42%', right: '21%', size: 4, color: '#E11D48' },
-    { top: '49%', left: '26%', size: 5, color: '#0D9488' },
-    { top: '56%', right: '9%', size: 6, color: '#7C3AED' },
-    { top: '63%', left: '3%',  size: 5, color: '#D97706' },
-    { top: '70%', right: '27%', size: 4, color: '#0284C7' },
-    { top: '77%', left: '22%', size: 5, color: '#2563EB' },
-    { top: '84%', right: '4%', size: 6, color: '#E11D48' },
-    { top: '91%', left: '38%', size: 4, color: '#7C3AED' },
-    { top: '95%', right: '34%', size: 5, color: '#0D9488' },
-  ];
-
-  const SHAPES = [
-    { top: '19%', left: '2.5%',  color: '#7C3AED', svg: '<polygon points="12,2 22,12 12,22 2,12" fill="none" stroke="currentColor" stroke-width="1.6"/>', cls: 'rdmFloatMid' },
-    { top: '39%', right: '2.2%', color: '#0D9488', svg: '<polygon points="12,3 22,20 2,20" fill="none" stroke="currentColor" stroke-width="1.6"/>', cls: 'rdmFloatSlow' },
-    { top: '54%', left: '3.2%',  color: '#E11D48', svg: '<rect x="5" y="5" width="14" height="14" rx="3" transform="rotate(45 12 12)" fill="none" stroke="currentColor" stroke-width="1.5"/>', cls: 'rdmFloatSlow' },
-    { top: '68%', left: '2.8%',  color: '#F59E0B', svg: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 3"/>', cls: 'rdmFloatMid' },
-    { top: '76%', right: '2.8%', color: '#2563EB', svg: '<polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="none" stroke="currentColor" stroke-width="1.5"/>', cls: 'rdmFloatSlow' },
-    { top: '26%', right: '3.4%', color: '#D97706', svg: '<circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2" fill="currentColor"/>', cls: 'rdmFloatMid' },
-  ];
-
-  function pos(item) {
-    return `top:${item.top};${item.left ? `left:${item.left};` : ''}${item.right ? `right:${item.right};` : ''}`;
-  }
-
-  function mountAmbientDecor() {
-    let el = document.getElementById('rdmDeskDecor');
-    if (el && el.dataset.v === '5') return;
-    if (el) el.remove();
-    el = document.createElement('div');
-    el.id = 'rdmDeskDecor';
-    el.dataset.v = '5';
-    el.className = 'rdmDeskDecor';
-    el.setAttribute('aria-hidden', 'true');
-    el.style.cssText = 'position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;user-select:none;';
-
-    const sparklesHtml = SPARKLES.map((s) =>
-      `<svg viewBox="0 0 24 24" class="rdmDecorSparkle rdmTwinkle" style="position:absolute;${pos(s)}width:${s.size}px;height:${s.size}px;color:${s.color};animation-delay:${s.delay};pointer-events:none;"><path fill="currentColor" d="M12 1l2.5 7.5L22 11l-7.5 2.5L12 21l-2.5-7.5L2 11l7.5-2.5L12 1z"/></svg>`
-    ).join('');
-
-    const dotsHtml = DOTS.map((d) =>
-      `<span class="rdmDecorDot" style="position:absolute;${pos(d)}width:${d.size}px;height:${d.size}px;border-radius:9999px;background:${d.color};pointer-events:none;"></span>`
-    ).join('');
-
-    const shapesHtml = SHAPES.map((sh) =>
-      `<svg viewBox="0 0 24 24" class="rdmDecorShape ${sh.cls}" style="position:absolute;${pos(sh)}width:20px;height:20px;color:${sh.color};pointer-events:none;">${sh.svg}</svg>`
-    ).join('');
-
-    el.innerHTML = `
-      <div class="rdmDeskGrid" style="position:absolute;inset:0;pointer-events:none;"></div>
-      <div class="rdmBlueprintGrid" style="position:absolute;inset:0;pointer-events:none;"></div>
-      <div class="rdmFloodBeam is-left" style="position:absolute;pointer-events:none;"></div>
-      <div class="rdmFloodBeam is-right" style="position:absolute;pointer-events:none;"></div>
-      <div class="rdmAuroraOrb is-blue rdmFloatSlow" style="position:absolute;pointer-events:none;"></div>
-      <div class="rdmAuroraOrb is-teal rdmFloatMid" style="position:absolute;pointer-events:none;"></div>
-      <div class="rdmAuroraOrb is-violet rdmFloatSlow" style="position:absolute;pointer-events:none;"></div>
-      <div class="rdmAuroraOrb is-amber rdmFloatMid" style="position:absolute;pointer-events:none;"></div>
-      <div class="rdmAuroraOrb is-rose rdmFloatSlow" style="position:absolute;pointer-events:none;"></div>
-      <div class="rdmAuroraStreak is-top" style="position:absolute;pointer-events:none;"></div>
-      <div class="rdmAuroraStreak is-bot" style="position:absolute;pointer-events:none;"></div>
-
-      <!-- Top-left corner spinning constellation -->
-      <svg viewBox="0 0 220 220" class="rdmDecorSvg rdmSvgOrbitTL rdmSpinSlow" style="position:absolute;top:-70px;left:-70px;width:260px;height:260px;pointer-events:none;">
-        <circle cx="110" cy="110" r="96" fill="none" stroke="#2563EB" stroke-width="1.35" stroke-dasharray="7 9"/>
-        <circle cx="110" cy="110" r="70" fill="none" stroke="#7C3AED" stroke-width="1.1" stroke-dasharray="4 7"/>
-        <circle cx="110" cy="110" r="44" fill="none" stroke="#0D9488" stroke-width="1" stroke-dasharray="2 5"/>
-        <circle cx="206" cy="110" r="4.5" fill="#2563EB"/>
-        <circle cx="110" cy="40" r="3.8" fill="#F59E0B"/>
-        <circle cx="40" cy="110" r="3.5" fill="#E11D48"/>
-        <circle cx="154" cy="110" r="3" fill="#0D9488"/>
-      </svg>
-
-      <!-- Bottom-right corner spinning constellation -->
-      <svg viewBox="0 0 220 220" class="rdmDecorSvg rdmSvgOrbitBR rdmSpinSlow" style="position:absolute;bottom:-76px;right:-76px;width:270px;height:270px;pointer-events:none;">
-        <circle cx="110" cy="110" r="96" fill="none" stroke="#4F46E5" stroke-width="1.35" stroke-dasharray="6 8"/>
-        <circle cx="110" cy="110" r="68" fill="none" stroke="#0D9488" stroke-width="1.1" stroke-dasharray="3 6"/>
-        <circle cx="110" cy="110" r="42" fill="none" stroke="#D97706" stroke-width="0.95" stroke-dasharray="2 5"/>
-        <circle cx="206" cy="110" r="4.5" fill="#F59E0B"/>
-        <circle cx="14" cy="110" r="3.8" fill="#E11D48"/>
-        <circle cx="110" cy="14" r="3.8" fill="#2563EB"/>
-      </svg>
-
-      <!-- Left-edge subtle cricket seam & stadium pitch oval watermark -->
-      <svg viewBox="0 0 260 440" class="rdmCricketArc rdmCricketArcL rdmFloatSlow" style="position:absolute;top:24%;left:-96px;width:260px;height:440px;pointer-events:none;">
-        <ellipse cx="90" cy="220" rx="126" ry="188" fill="none" stroke="#2563EB" stroke-width="1.4"/>
-        <ellipse cx="90" cy="220" rx="92" ry="142" fill="none" stroke="#0D9488" stroke-width="1.15" stroke-dasharray="7 8"/>
-        <path d="M40 76 C125 160, 125 280, 40 364" fill="none" stroke="#E11D48" stroke-width="1.3" stroke-dasharray="4 5"/>
-        <path d="M52 76 C137 160, 137 280, 52 364" fill="none" stroke="#E11D48" stroke-width="1.05" stroke-dasharray="2 6"/>
-        <circle cx="90" cy="78" r="3.5" fill="#0D9488"/>
-        <circle cx="90" cy="362" r="3.5" fill="#2563EB"/>
-        <circle cx="182" cy="220" r="4" fill="#F59E0B"/>
-      </svg>
-
-      <!-- Right-edge subtle cricket ball seam & pitch oval watermark -->
-      <svg viewBox="0 0 260 440" class="rdmCricketArc rdmCricketArcR rdmFloatMid" style="position:absolute;top:16%;right:-96px;width:260px;height:440px;pointer-events:none;">
-        <ellipse cx="170" cy="220" rx="126" ry="188" fill="none" stroke="#7C3AED" stroke-width="1.4"/>
-        <ellipse cx="170" cy="220" rx="92" ry="142" fill="none" stroke="#2563EB" stroke-width="1.15" stroke-dasharray="6 8"/>
-        <path d="M220 76 C135 160, 135 280, 220 364" fill="none" stroke="#D97706" stroke-width="1.3" stroke-dasharray="4 5"/>
-        <path d="M208 76 C123 160, 123 280, 208 364" fill="none" stroke="#D97706" stroke-width="1.05" stroke-dasharray="2 6"/>
-        <circle cx="78" cy="220" r="4" fill="#7C3AED"/>
-        <circle cx="170" cy="32" r="3.5" fill="#E11D48"/>
-      </svg>
-
-      <!-- Flowing multi-hue silk horizon wave across lower viewport -->
-      <svg viewBox="0 0 1440 320" preserveAspectRatio="none" class="rdmSilkWave" style="position:absolute;left:0;right:0;bottom:0;width:100%;height:34vh;min-height:220px;pointer-events:none;">
-        <defs>
-          <linearGradient id="rdmWaveFill1" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#2563EB" stop-opacity="0.16"/>
-            <stop offset="38%" stop-color="#0D9488" stop-opacity="0.14"/>
-            <stop offset="72%" stop-color="#7C3AED" stop-opacity="0.15"/>
-            <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.13"/>
-          </linearGradient>
-          <linearGradient id="rdmWaveFill2" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.11"/>
-            <stop offset="50%" stop-color="#2563EB" stop-opacity="0.13"/>
-            <stop offset="100%" stop-color="#E11D48" stop-opacity="0.11"/>
-          </linearGradient>
-          <linearGradient id="rdmWaveLine" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#2563EB" stop-opacity="0.40"/>
-            <stop offset="35%" stop-color="#0D9488" stop-opacity="0.38"/>
-            <stop offset="70%" stop-color="#7C3AED" stop-opacity="0.40"/>
-            <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.38"/>
-          </linearGradient>
-        </defs>
-        <path d="M0,190 C220,115 440,245 720,175 C1000,105 1210,235 1440,145 L1440,320 L0,320 Z" fill="url(#rdmWaveFill1)"/>
-        <path d="M0,225 C280,155 510,275 820,210 C1080,155 1260,250 1440,195 L1440,320 L0,320 Z" fill="url(#rdmWaveFill2)"/>
-        <path d="M0,190 C220,115 440,245 720,175 C1000,105 1210,235 1440,145" fill="none" stroke="url(#rdmWaveLine)" stroke-width="1.6"/>
-        <path d="M0,155 C260,225 520,95 790,165 C1050,230 1240,110 1440,160" fill="none" stroke="url(#rdmWaveLine)" stroke-width="1.15" stroke-dasharray="6 8" opacity="0.72"/>
-      </svg>
-
-      <!-- Delicate constellation connector web across upper-mid backdrop -->
-      <svg viewBox="0 0 1440 600" preserveAspectRatio="xMidYMin slice" class="rdmConstellationWeb" style="position:absolute;top:0;left:0;right:0;width:100%;height:68vh;pointer-events:none;">
-        <g fill="none" stroke-width="1" stroke-dasharray="4 7">
-          <polyline points="90,140 240,92 420,175 610,118 820,168 1060,96 1280,156 1390,108" stroke="#2563EB" stroke-opacity="0.34"/>
-          <polyline points="150,360 340,295 540,390 770,312 980,382 1210,304 1370,372" stroke="#7C3AED" stroke-opacity="0.30"/>
-          <line x1="240" y1="92" x2="340" y2="295" stroke="#0D9488" stroke-opacity="0.24"/>
-          <line x1="610" y1="118" x2="540" y2="390" stroke="#2563EB" stroke-opacity="0.22"/>
-          <line x1="820" y1="168" x2="770" y2="312" stroke="#D97706" stroke-opacity="0.24"/>
-          <line x1="1060" y1="96" x2="1210" y2="304" stroke="#E11D48" stroke-opacity="0.22"/>
-        </g>
-        <g>
-          <circle cx="90" cy="140" r="3" fill="#2563EB"/>
-          <circle cx="240" cy="92" r="4" fill="#F59E0B"/>
-          <circle cx="420" cy="175" r="2.8" fill="#0D9488"/>
-          <circle cx="610" cy="118" r="3.4" fill="#7C3AED"/>
-          <circle cx="820" cy="168" r="3.6" fill="#2563EB"/>
-          <circle cx="1060" cy="96" r="4" fill="#E11D48"/>
-          <circle cx="1280" cy="156" r="3.2" fill="#0D9488"/>
-          <circle cx="340" cy="295" r="3.2" fill="#7C3AED"/>
-          <circle cx="540" cy="390" r="3.4" fill="#F59E0B"/>
-          <circle cx="770" cy="312" r="3" fill="#0D9488"/>
-          <circle cx="980" cy="382" r="3.6" fill="#2563EB"/>
-          <circle cx="1210" cy="304" r="3.2" fill="#E11D48"/>
-        </g>
-      </svg>
-
-      <!-- Soft floating stadium bokeh halos -->
-      <span class="rdmBokehHalo is-a rdmFloatSlow" style="position:absolute;top:14%;left:11%;width:58px;height:58px;border-radius:9999px;pointer-events:none;"></span>
-      <span class="rdmBokehHalo is-b rdmFloatMid" style="position:absolute;top:24%;right:14%;width:44px;height:44px;border-radius:9999px;pointer-events:none;"></span>
-      <span class="rdmBokehHalo is-c rdmFloatSlow" style="position:absolute;bottom:22%;left:18%;width:52px;height:52px;border-radius:9999px;pointer-events:none;"></span>
-      <span class="rdmBokehHalo is-d rdmFloatMid" style="position:absolute;bottom:28%;right:11%;width:64px;height:64px;border-radius:9999px;pointer-events:none;"></span>
-
-      ${shapesHtml}
-      ${sparklesHtml}
-      ${dotsHtml}
-    `;
-    document.body.insertBefore(el, document.body.firstChild);
-  }
-
-  /* ── 2. HERO & SUB-PAGE TOP BANNERS (INLINE-ABS POSITIONED) ── */
-  const PAGE_META = {
-    squad:       { tone: 'blue',    icon: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>' },
-    matches:     { tone: 'teal',    icon: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>' },
-    records:     { tone: 'violet',  icon: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>' },
-    squadstats:  { tone: 'indigo',  icon: '<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="9" x2="9" y2="21"/>' },
-    tournaments:  { tone: 'amber',   icon: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98-.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>' },
-    h2h:          { tone: 'rose',    icon: '<polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/>' },
-    commentary:   { tone: 'indigo',  icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' },
-    calendar:     { tone: 'teal',    icon: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>' },
-    posters:      { tone: 'amber',   icon: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>' },
-    points:       { tone: 'sky',     icon: '<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/>' },
-    bestmatch:    { tone: 'amber',   icon: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>' },
-    mvp:          { tone: 'violet',  icon: '<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>' },
-    compare:      { tone: 'indigo',  icon: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>' },
-    playerrecords:{ tone: 'blue',    icon: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>' },
-    teamrecords:  { tone: 'rose',    icon: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>' },
-    partnerships: { tone: 'emerald', icon: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>' },
-    lineup:       { tone: 'emerald', icon: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>' },
-    availability: { tone: 'teal',    icon: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>' },
-    honours:      { tone: 'amber',   icon: '<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>' },
-    socials:      { tone: 'sky',     icon: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>' },
-    gallery:      { tone: 'rose',    icon: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>' },
-    news:         { tone: 'indigo',  icon: '<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/>' },
-    updates:      { tone: 'teal',    icon: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>' },
-    download:     { tone: 'violet',  icon: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>' },
-    profile:      { tone: 'sky',     icon: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>' },
-    admin:        { tone: 'indigo',  icon: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>' },
-  };
-
-  function bannerCollageSvg(isHero) {
-    const w = isHero ? 760 : 680;
-    const h = isHero ? 220 : 140;
-    const cx = isHero ? 640 : 596;
-    const cy = isHero ? 110 : 70;
-    return `<svg aria-hidden="true" class="rdmBannerCollage" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:0.16;">
-      <g fill="none" stroke="white" stroke-width="1.15">
-        <line x1="0" y1="${cy}" x2="${w}" y2="${cy}" stroke-dasharray="3 9" stroke-opacity="0.22"/>
-        <polygon points="56,22 78,35 78,61 56,74 34,61 34,35" stroke-opacity="0.32"/>
-        <circle cx="56" cy="48" r="10" stroke-dasharray="3 3" stroke-opacity="0.32"/>
-        <path d="M110,${isHero ? 178 : 116} Q185,${isHero ? 110 : 64} 260,${isHero ? 178 : 116} T410,${isHero ? 178 : 116} T560,${isHero ? 178 : 116}" stroke="#99F6E4" stroke-opacity="0.48" stroke-width="1.25"/>
-        <polyline points="175,36 242,18 312,44 388,18 456,48" stroke-dasharray="4 5" stroke-opacity="0.36"/>
-        <circle cx="${cx}" cy="${cy}" r="${isHero ? 68 : 54}" stroke-dasharray="5 6"/>
-        <circle cx="${cx}" cy="${cy}" r="${isHero ? 42 : 33}" stroke-opacity="0.62"/>
-        <ellipse cx="${cx}" cy="${cy}" rx="${isHero ? 96 : 74}" ry="${isHero ? 26 : 20}" transform="rotate(-18 ${cx} ${cy})" stroke-opacity="0.54"/>
-        <ellipse cx="${cx}" cy="${cy}" rx="${isHero ? 96 : 74}" ry="${isHero ? 26 : 20}" transform="rotate(24 ${cx} ${cy})" stroke-opacity="0.40"/>
-        <circle cx="${cx + (isHero ? 72 : 54)}" cy="${cy + (isHero ? 50 : 38)}" r="3.6" fill="#FDE68A" stroke="none"/>
-        <circle cx="${cx - (isHero ? 64 : 48)}" cy="${cy - (isHero ? 44 : 30)}" r="3" fill="#99F6E4" stroke="none"/>
-        <circle cx="242" cy="18" r="2.8" fill="#FDE68A" stroke="none"/>
-        <circle cx="388" cy="18" r="3" fill="#99F6E4" stroke="none"/>
-      </g>
-      <path fill="#FDE68A" fill-opacity="0.88" d="M${cx - 118} ${isHero ? 44 : 30}l2.2 5.4 5.4 2.2-5.4 2.2-2.2 5.4-2.2-5.4-5.4-2.2 5.4-2.2z"/>
-      <path fill="white" fill-opacity="0.86" d="M${cx + (isHero ? 76 : 50)} 22l1.8 4.4 4.4 1.8-4.4 1.8-1.8 4.4-1.8-4.4-4.4-1.8 4.4-1.8z"/>
-      <path fill="#99F6E4" fill-opacity="0.82" d="M126 ${isHero ? 148 : 96}l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8z"/>
-      <path fill="#F9A8D4" fill-opacity="0.82" d="M474 ${isHero ? 36 : 26}l1.6 3.8 3.8 1.6-3.8 1.6-1.6 3.8-1.6-3.8-3.8-1.6 3.8-1.6z"/>
-    </svg>`;
-  }
-
-  function enhanceBanners() {
-    const hero = document.querySelector('#home .clubHero');
-    if (hero && hero.dataset.rdmHeroV !== '3') {
-      hero.dataset.rdmHeroV = '3';
-      hero.querySelectorAll('.rdmBannerHairline,.rdmBannerCollage,.rdmBannerTwinkleA,.rdmBannerTwinkleB').forEach((n) => n.remove());
-      hero.insertAdjacentHTML('beforeend',
-        `<span class="rdmBannerHairline" aria-hidden="true" style="position:absolute;top:0;left:24px;right:24px;height:1.5px;pointer-events:none;z-index:2;"></span>` +
-        bannerCollageSvg(true) +
-        `<svg viewBox="0 0 24 24" class="rdmBannerTwinkleA rdmTwinkle" aria-hidden="true" style="position:absolute;top:14px;right:26%;width:14px;height:14px;pointer-events:none;z-index:3;"><path fill="#FDE68A" d="M12 1l2.4 7.6L22 11l-7.6 2.4L12 21l-2.4-7.6L2 11l7.6-2.4L12 1z"/></svg>` +
-        `<svg viewBox="0 0 24 24" class="rdmBannerTwinkleB rdmSparkDrift" aria-hidden="true" style="position:absolute;bottom:14px;left:42%;width:12px;height:12px;pointer-events:none;z-index:3;"><path fill="rgba(255,255,255,0.88)" d="M12 1l2.4 7.6L22 11l-7.6 2.4L12 21l-2.4-7.6L2 11l7.6-2.4L12 1z"/></svg>`
-      );
+    try {
+      const p = (document.documentElement.dataset.rdmPortal || '').toLowerCase();
+      return p === 'admin' || p === 'player';
+    } catch {
+      return false;
     }
+  };
 
-    document.querySelectorAll('main > section.page:not(#home)').forEach((sec) => {
-      const id = sec.id || '';
-      const meta = PAGE_META[id] || { tone: 'blue', icon: '<circle cx="12" cy="12" r="8"/>' };
-      const head = sec.querySelector(':scope > .sectionHead');
-      if (!head || head.dataset.rdmDecorated === '3') return;
-      head.querySelectorAll('.rdmBannerHairline,.rdmBannerCollage,.rdmBannerOrbitCrest,.rdmBannerTwinkleA,.rdmBannerTwinkleB').forEach((n) => n.remove());
-      head.dataset.rdmDecorated = '3';
-      head.classList.add('rdmToneBanner', `rdmTone-${meta.tone}`);
+  const isCelebrationDay = () => {
+    try {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth();
+      const d = now.getDate();
+      return (y === 2026 && m === 11 && d === 31) || (y === 2027 && m === 0 && d === 1);
+    } catch {
+      return false;
+    }
+  };
 
-      head.insertAdjacentHTML('afterbegin',
-        `<span class="rdmBannerHairline" aria-hidden="true" style="position:absolute;top:0;left:24px;right:24px;height:1.5px;pointer-events:none;z-index:2;"></span>` +
-        bannerCollageSvg(false) +
-        `<svg viewBox="0 0 120 120" class="rdmBannerOrbitCrest rdmSpinSlow" aria-hidden="true" style="position:absolute;right:-24px;top:-24px;width:118px;height:118px;pointer-events:none;z-index:2;opacity:0.18;"><circle cx="60" cy="60" r="46" fill="none" stroke="white" stroke-width="1.2" stroke-dasharray="5 7"/><circle cx="60" cy="14" r="3" fill="#FDE68A"/><circle cx="106" cy="60" r="2.5" fill="#99F6E4"/></svg>`
-      );
-
-      const titleBox = head.querySelector(':scope > div:first-of-type');
-      if (titleBox && !head.querySelector('.rdmBannerIconRing')) {
-        const ring = document.createElement('span');
-        ring.className = 'rdmBannerIconRing';
-        ring.setAttribute('aria-hidden', 'true');
-        ring.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${meta.icon}</svg>`;
-        titleBox.classList.add('rdmBannerTitleWrap');
-        titleBox.insertBefore(ring, titleBox.firstChild);
-      } else if (titleBox) {
-        titleBox.classList.add('rdmBannerTitleWrap');
+  function syncCelebrationDayAttr() {
+    try {
+      if (isCelebrationDay() && !isPortalView()) {
+        document.documentElement.dataset.ny27Day = '1';
+      } else {
+        delete document.documentElement.dataset.ny27Day;
       }
-    });
+    } catch {}
+  }
 
-    const appStrip = document.querySelector('#home .clubAppStrip');
-    if (appStrip && appStrip.dataset.rdmStripV !== '4') {
-      appStrip.dataset.rdmStripV = '4';
-      appStrip.querySelectorAll('.rdmBannerHairline,.rdmBannerCollage,.rdmCardCornerArc').forEach((n) => n.remove());
-      appStrip.insertAdjacentHTML('afterbegin',
-        `<svg viewBox="0 0 110 90" class="rdmCardCornerArc" aria-hidden="true" style="position:absolute;top:-10px;right:-10px;width:110px;height:90px;opacity:0.16;pointer-events:none;z-index:0;"><circle cx="80" cy="24" r="28" fill="none" stroke="#4F46E5" stroke-width="1.5" stroke-dasharray="4 4"/><circle cx="80" cy="24" r="14" fill="none" stroke="#0D9488" stroke-width="1.2"/><circle cx="96" cy="12" r="3" fill="#2563EB"/></svg>`
-      );
+  const prefersReducedMotion = () => {
+    try {
+      return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    } catch {
+      return false;
+    }
+  };
+
+  const isDarkTheme = () => {
+    try {
+      return document.documentElement.classList.contains('dark');
+    } catch {
+      return false;
+    }
+  };
+
+  const FESTIVE_COLORS = [
+    '#F5C96B', // Champagne Gold
+    '#FFE8A3', // Pale Gold
+    '#F59E0B', // Molten Amber
+    '#E11D48', // RDM Crimson
+    '#FB7185', // Rose Gold
+    '#FFFFFF', // Starlight Ivory
+    '#10B981', // Aurora Emerald
+    '#38BDF8', // Ice Diamond
+    '#C084FC', // Royal Amethyst
+    '#FB923C'  // Tangerine Spark
+  ];
+
+  const BALLOON_COLORS = [
+    ['#FEF08A', '#D97706'], // Metallic Gold
+    ['#FDA4AF', '#BE123C'], // Royal Crimson
+    ['#A7F3D0', '#059669'], // Aurora Emerald
+    ['#BAE6FD', '#0284C7'], // Sapphire Ice
+    ['#F5D0FE', '#9333EA'], // Velvet Violet
+    ['#FFFFFF', '#CBD5E1']  // Pearl Ivory
+  ];
+
+  const FW_PALETTES = [
+    ['#F5C96B', '#FFE8A3', '#FFFFFF'],
+    ['#E11D48', '#FB7185', '#FFE8A3'],
+    ['#F59E0B', '#FDE68A', '#FFFFFF'],
+    ['#FFD57E', '#F43F5E', '#FFF7D6'],
+    ['#38BDF8', '#BAE6FD', '#F5C96B'],
+    ['#34D399', '#A7F3D0', '#FFE8A3'],
+    ['#E879F9', '#FDE68A', '#FFFFFF']
+  ];
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pick = (arr) => arr[(Math.random() * arr.length) | 0];
+  const clamp = (v, min, max) => (v < min ? min : v > max ? max : v);
+
+  let bgCanvas = null;
+  let bgCtx = null;
+  let fgCanvas = null;
+  let fgCtx = null;
+  let cw = 0;
+  let ch = 0;
+  let dpr = 1;
+  let rafId = 0;
+  let lastFrame = 0;
+  let nextLaunchAt = 0;
+  let nextCometAt = 0;
+  let nextAutoConfettiAt = 0;
+  let lastTrailAt = 0;
+  let reduced = prefersReducedMotion();
+
+  const MAX_SPARKS = 1600;
+  const MAX_EXTRA_CONFETTI = 220;
+  const MAX_TRAIL = 110;
+
+  // Pooled arrays delivering 3,000+ smooth celebratory elements on desktop
+  const stars = [];
+  const bokeh = [];
+  const lanterns = [];
+  const balloons = [];
+  const embers = [];
+  const glitterRain = [];
+  const confetti = [];
+  const extraConfetti = [];
+  const streamers = [];
+  const glints = [];
+  const comets = [];
+  const shockwaves = [];
+  const trail = [];
+  const rockets = [];
+  const sparks = [];
+
+  /* ── 1. CLEANUP OLD / MANUAL DECOR ── */
+  function removeLegacyNodes() {
+    ['rdmDeskDecor', 'rdmNY2027Banner', 'rdmNY2027Reopen', 'ny27GarlandWrap'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.remove();
+    });
+    document.querySelectorAll(
+      '.rdmBannerCollage,.rdmBannerTwinkleA,.rdmBannerTwinkleB,.rdmBannerOrbitCrest,' +
+      '.rdmTileCornerOrb,.rdmTileSpark,.rdmCardCornerArc,.rdmJewelDivider,.rdmKpiCornerRing'
+    ).forEach((n) => n.remove());
+  }
+
+  /* ── 2. MOUNT DUAL AUTOMATIC LAYERS ── */
+  function mountStage() {
+    if (!document.body) return;
+    syncCelebrationDayAttr();
+    const todayTheme = isCelebrationDay();
+
+    let stage = document.getElementById('rdmNY2027Stage');
+    if (!stage) {
+      stage = document.createElement('div');
+      stage.id = 'rdmNY2027Stage';
+      stage.className = 'rdmNY2027Stage';
+      stage.setAttribute('aria-hidden', 'true');
+      stage.innerHTML = `
+        ${todayTheme ? `<img class="ny27GalaBgImg" src="${GALA_BG_IMG}" alt="" decoding="async" onerror="this.style.display='none'"><div class="ny27GalaScrim"></div>` : ''}
+        <div class="ny27Beam is-left"></div>
+        <div class="ny27Beam is-left-inner"></div>
+        <div class="ny27Beam is-right"></div>
+        <div class="ny27Beam is-right-inner"></div>
+        <div class="ny27Glow is-gold"></div>
+        <div class="ny27Glow is-crimson"></div>
+        <div class="ny27Glow is-amber"></div>
+        <div class="ny27Glow is-rose"></div>
+        <svg class="ny27Corner is-tl" viewBox="0 0 220 220" fill="none" focusable="false">
+          <circle cx="0" cy="0" r="176" stroke="#F5C96B" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="5 9"/>
+          <circle cx="0" cy="0" r="132" stroke="#E11D48" stroke-opacity="0.24" stroke-width="1"/>
+          <circle cx="0" cy="0" r="90" stroke="#34D399" stroke-opacity="0.24" stroke-width="1" stroke-dasharray="3 6"/>
+          <path d="M114 36l3.2 8.8 8.8 3.2-8.8 3.2-3.2 8.8-3.2-8.8-8.8-3.2 8.8-3.2 3.2-8.8Z" fill="#FFE8A3" fill-opacity="0.86"/>
+          <path d="M48 122l2.6 7 7 2.6-7 2.6-2.6 7-2.6-7-7-2.6 7-2.6 2.6-7Z" fill="#F5C96B" fill-opacity="0.80"/>
+        </svg>
+        <svg class="ny27Corner is-tr" viewBox="0 0 220 220" fill="none" focusable="false">
+          <circle cx="220" cy="0" r="168" stroke="#F5C96B" stroke-opacity="0.26" stroke-width="1" stroke-dasharray="6 9"/>
+          <circle cx="220" cy="0" r="118" stroke="#38BDF8" stroke-opacity="0.24" stroke-width="1"/>
+          <path d="M114 44l3 8 8 3-8 3-3 8-3-8-8-3 8-3 3-8Z" fill="#FFE8A3" fill-opacity="0.84"/>
+          <path d="M168 124l2.4 6.5 6.5 2.4-6.5 2.4-2.4 6.5-2.4-6.5-6.5-2.4 6.5-2.4 2.4-6.5Z" fill="#34D399" fill-opacity="0.76"/>
+        </svg>
+        <svg class="ny27Corner is-bl" viewBox="0 0 220 220" fill="none" focusable="false">
+          <circle cx="0" cy="220" r="166" stroke="#F5C96B" stroke-opacity="0.24" stroke-width="1" stroke-dasharray="5 9"/>
+          <circle cx="0" cy="220" r="112" stroke="#E11D48" stroke-opacity="0.24" stroke-width="1"/>
+          <path d="M100 156l3 8 8 3-8 3-3 8-3-8-8-3 8-3 3-8Z" fill="#F5C96B" fill-opacity="0.78"/>
+        </svg>
+        <svg class="ny27Corner is-br" viewBox="0 0 220 220" fill="none" focusable="false">
+          <circle cx="220" cy="220" r="180" stroke="#F5C96B" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="6 9"/>
+          <circle cx="220" cy="220" r="130" stroke="#E11D48" stroke-opacity="0.24" stroke-width="1"/>
+          <circle cx="220" cy="220" r="84" stroke="#38BDF8" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="3 6"/>
+          <path d="M118 164l3.2 8.6 8.6 3.2-8.6 3.2-3.2 8.6-3.2-8.6-8.6-3.2 8.6-3.2 3.2-8.6Z" fill="#FFE8A3" fill-opacity="0.86"/>
+          <path d="M168 96l2.6 6.8 6.8 2.6-6.8 2.6-2.6 6.8-2.6-6.8-6.8-2.6 6.8-2.6 2.6-6.8Z" fill="#FB7185" fill-opacity="0.78"/>
+        </svg>
+        <canvas id="rdmNY2027Canvas" class="ny27Canvas"></canvas>
+      `;
+      document.body.insertBefore(stage, document.body.firstChild);
+    } else if (todayTheme && !stage.querySelector('.ny27GalaBgImg')) {
+      stage.insertAdjacentHTML('afterbegin', `<img class="ny27GalaBgImg" src="${GALA_BG_IMG}" alt="" decoding="async" onerror="this.style.display='none'"><div class="ny27GalaScrim"></div>`);
+    }
+
+    let overlay = document.getElementById('rdmNY2027Overlay');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'rdmNY2027Overlay';
+      overlay.className = 'rdmNY2027Overlay';
+      overlay.setAttribute('aria-hidden', 'true');
+      overlay.innerHTML = `<canvas id="rdmNY2027FgCanvas" class="ny27Canvas"></canvas>`;
+      document.body.appendChild(overlay);
+    }
+
+    bgCanvas = document.getElementById('rdmNY2027Canvas');
+    fgCanvas = document.getElementById('rdmNY2027FgCanvas');
+    try { bgCtx = bgCanvas ? bgCanvas.getContext('2d') : null; } catch { bgCtx = null; }
+    try { fgCtx = fgCanvas ? fgCanvas.getContext('2d') : null; } catch { fgCtx = null; }
+
+    resizeCanvases();
+    seedWorld();
+  }
+
+  function resizeCanvases() {
+    try {
+      dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      cw = Math.max(1, window.innerWidth || 1280);
+      ch = Math.max(1, window.innerHeight || 720);
+
+      [[bgCanvas, bgCtx], [fgCanvas, fgCtx]].forEach(([cv, cx]) => {
+        if (!cv || !cx) return;
+        cv.width = Math.round(cw * dpr);
+        cv.height = Math.round(ch * dpr);
+        cv.style.width = `${cw}px`;
+        cv.style.height = `${ch}px`;
+        cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      });
+    } catch {}
+  }
+
+  /* ── 3. SEED 3,000+ CELEBRATORY ELEMENTS ── */
+  function seedWorld() {
+    const mobile = cw < 700;
+
+    // 1) Twinkling starfield & diamond glitter dust
+    stars.length = 0;
+    const starCount = mobile ? 460 : 1050;
+    for (let i = 0; i < starCount; i++) {
+      stars.push({
+        x: rand(0, cw), y: rand(0, ch), r: rand(0.5, 2.1),
+        phase: rand(0, Math.PI * 2), speed: rand(0.9, 3.6),
+        diamond: i % 8 === 0,
+        color: i % 11 === 0 ? '#FB7185' : (i % 7 === 0 ? '#34D399' : (i % 4 === 0 ? '#FFF7D6' : '#F5C96B'))
+      });
+    }
+
+    // 2) Out-of-focus fairy bokeh orbs
+    bokeh.length = 0;
+    const bokehCount = mobile ? 46 : 120;
+    for (let i = 0; i < bokehCount; i++) {
+      bokeh.push({
+        x: rand(0, cw), y: rand(0, ch), r: rand(12, mobile ? 34 : 56),
+        vx: rand(-0.2, 0.2), vy: rand(-0.24, 0.12),
+        phase: rand(0, Math.PI * 2), alpha: rand(0.035, 0.10),
+        color: pick(['#F5C96B', '#FFE8A3', '#E11D48', '#34D399', '#38BDF8', '#C084FC'])
+      });
+    }
+
+    // 3) Floating golden sky lanterns
+    lanterns.length = 0;
+    const lanternCount = mobile ? 10 : 24;
+    for (let i = 0; i < lanternCount; i++) {
+      lanterns.push({
+        x: rand(0, cw), y: rand(0, ch), s: rand(0.6, 1.35),
+        vy: -rand(0.22, 0.56), vx: rand(-0.18, 0.18),
+        sway: rand(0, Math.PI * 2), swayAmp: rand(0.25, 0.65)
+      });
+    }
+
+    // 4) Glossy celebration balloons along outer sky/edges
+    balloons.length = 0;
+    const balloonCount = mobile ? 8 : 16;
+    for (let i = 0; i < balloonCount; i++) {
+      const left = i % 2 === 0;
+      const x = cw > 920
+        ? (left ? rand(cw * 0.02, cw * 0.2) : rand(cw * 0.8, cw * 0.98))
+        : rand(cw * 0.05, cw * 0.95);
+      const [hi, base] = pick(BALLOON_COLORS);
+      balloons.push({
+        x, y: rand(ch * 0.05, ch * 1.15), r: rand(13, 23),
+        vy: -rand(0.26, 0.58), sway: rand(0, Math.PI * 2), hi, base, left
+      });
+    }
+
+    // 5) Rising golden & aurora firefly embers
+    embers.length = 0;
+    const emberCount = mobile ? 110 : 220;
+    for (let i = 0; i < emberCount; i++) {
+      embers.push({
+        x: rand(0, cw), y: rand(0, ch), r: rand(0.9, 2.7),
+        vy: -rand(0.26, 1.05), vx: rand(-0.32, 0.32), phase: rand(0, Math.PI * 2),
+        color: i % 6 === 0 ? '#34D399' : (i % 5 === 0 ? '#FB7185' : (i % 3 === 0 ? '#FFF0B8' : '#F5C96B'))
+      });
+    }
+
+    // 6) Cascading golden glitter rain curtain (foreground)
+    glitterRain.length = 0;
+    const grCount = mobile ? 110 : 260;
+    for (let i = 0; i < grCount; i++) {
+      glitterRain.push({
+        x: rand(0, cw), y: rand(-ch, ch),
+        vy: rand(1.1, 2.9), vx: rand(-0.25, 0.25),
+        r: rand(0.8, 1.9), phase: rand(0, Math.PI * 2), speed: rand(4, 10),
+        color: pick(['#FFE8A3', '#F5C96B', '#FFFFFF', '#FB7185', '#34D399'])
+      });
+    }
+
+    // 7) Multi-shape foil confetti storm with metallic specular flash
+    confetti.length = 0;
+    const confCount = mobile ? 190 : 400;
+    for (let i = 0; i < confCount; i++) {
+      const shape = i % 5 === 0 ? 'circle' : (i % 3 === 0 ? 'diamond' : 'rect');
+      confetti.push({
+        x: rand(0, cw), y: rand(-ch, ch),
+        vy: rand(0.62, 2.05), vx: rand(-0.48, 0.48),
+        w: rand(3.5, 8.4), h: rand(2.2, 5.2),
+        rot: rand(0, Math.PI * 2), vRot: rand(-0.085, 0.085),
+        sway: rand(0, Math.PI * 2), swayFreq: rand(1.5, 3.4),
+        depth: rand(0.55, 1.15), shape, color: pick(FESTIVE_COLORS)
+      });
+    }
+
+    // 8) Curled metallic serpentine streamers
+    streamers.length = 0;
+    const streamerCount = mobile ? 24 : 54;
+    for (let i = 0; i < streamerCount; i++) {
+      streamers.push({
+        x: rand(0, cw), y: rand(-ch * 0.6, ch),
+        vy: rand(0.68, 1.65), vx: rand(-0.36, 0.36),
+        len: rand(22, 44), amp: rand(4.5, 9.5),
+        phase: rand(0, Math.PI * 2), freq: rand(2.2, 4.4), rot: rand(-0.5, 0.5),
+        color: pick(['#F5C96B', '#FFE8A3', '#E11D48', '#FB7185', '#38BDF8', '#34D399', '#F59E0B'])
+      });
+    }
+
+    // 9) Crisp 4-point diamond glints shimmering across viewport
+    glints.length = 0;
+    const glintCount = mobile ? 65 : 150;
+    for (let i = 0; i < glintCount; i++) {
+      glints.push({
+        x: rand(0, cw), y: rand(0, ch), size: rand(3.4, 8.8),
+        phase: rand(0, Math.PI * 2), speed: rand(1.6, 4.2),
+        color: pick(['#FFE8A3', '#FFFFFF', '#F5C96B', '#34D399', '#FB7185'])
+      });
     }
   }
 
-  /* ── 3. HOME KPI CARDS: GLOSSY JEWEL-GRADIENT SQUIRCLE ICON BADGES ── */
+  /* ── 4. NEXT-GEN FIREWORKS, COMETS, SHOCKWAVES & CRACKLE ── */
+  function pushSpark(s) {
+    if (sparks.length >= MAX_SPARKS) return;
+    sparks.push(s);
+  }
+
+  function spawnShockwave(x, y, color, maxR = 110) {
+    if (shockwaves.length > 14) shockwaves.shift();
+    shockwaves.push({ x, y, r: 8, maxR, color, alpha: 0.72, life: 0.62, maxLife: 0.62 });
+  }
+
+  function spawnComet() {
+    const fromLeft = Math.random() < 0.65;
+    comets.push({
+      x: fromLeft ? -40 : cw + 40,
+      y: rand(ch * 0.04, ch * 0.28),
+      vx: (fromLeft ? 1 : -1) * rand(8.5, 13.5),
+      vy: rand(2.2, 4.4),
+      len: rand(95, 165),
+      color: pick(['#FFE8A3', '#FFFFFF', '#38BDF8', '#F5C96B']),
+      life: 1.8, age: 0
+    });
+  }
+
+  function spawnBurst(x, y, scale = 1, isSecondary = false) {
+    const pal = pick(FW_PALETTES);
+    const dark = isDarkTheme() || document.documentElement.dataset.ny27Day === '1';
+    const style = isSecondary ? 'crackle' : pick(['peony', 'willow', 'ring', 'double-ring', 'star', 'chrysanthemum']);
+    const baseCount = isSecondary ? 14 : (cw < 700 ? 42 : 70);
+    const count = Math.round(baseCount * scale);
+    const alphaBase = dark ? 1.0 : 0.86;
+
+    if (!isSecondary) {
+      spawnShockwave(x, y, pal[0], (cw < 700 ? 85 : 135) * scale);
+    }
+
+    if (style === 'ring' || style === 'double-ring') {
+      const rings = style === 'double-ring' ? 2 : 1;
+      for (let r = 0; r < rings; r++) {
+        const ringSpeed = (r === 0 ? 4.0 : 2.2) * scale;
+        const ringColor = r === 0 ? pal[0] : pal[1];
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count;
+          const life = rand(1.1, 1.6);
+          pushSpark({
+            x, y, prevX: x, prevY: y,
+            vx: Math.cos(angle) * ringSpeed * rand(0.95, 1.05),
+            vy: Math.sin(angle) * ringSpeed * rand(0.95, 1.05),
+            size: r === 0 ? 2.7 : 2.0,
+            color: i % 5 === 0 ? pal[2] : ringColor,
+            alpha: alphaBase, life, maxLife: life,
+            drag: 0.968, gravity: 0.042, glitter: i % 3 === 0, crackle: false
+          });
+        }
+      }
+      return;
+    }
+
+    if (style === 'star') {
+      const points = 5;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count;
+        const starFactor = 0.56 + 0.58 * Math.abs(Math.cos((angle * points) / 2));
+        const speed = 4.25 * starFactor * scale;
+        const life = rand(1.1, 1.55);
+        pushSpark({
+          x, y, prevX: x, prevY: y,
+          vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+          size: rand(1.9, 3.1), color: i % 3 === 0 ? pal[2] : pal[0],
+          alpha: alphaBase, life, maxLife: life,
+          drag: 0.965, gravity: 0.042, glitter: true, crackle: false
+        });
+      }
+      return;
+    }
+
+    const isWillow = style === 'willow';
+    const isChrys = style === 'chrysanthemum';
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + rand(-0.1, 0.1);
+      const speed = isSecondary ? rand(0.8, 2.3) : rand(1.0, isWillow ? 4.3 : (isChrys ? 5.3 : 4.8)) * scale;
+      const life = isSecondary ? rand(0.32, 0.58) : (isWillow ? rand(1.45, 2.1) : (isChrys ? rand(1.18, 1.7) : rand(0.95, 1.48)));
+      pushSpark({
+        x, y, prevX: x, prevY: y,
+        vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+        size: isSecondary ? rand(1.1, 1.9) : rand(1.5, 2.9),
+        color: i % 4 === 0 ? pal[2] : (i % 2 === 0 ? pal[0] : pal[1]),
+        alpha: alphaBase, life, maxLife: life,
+        drag: isWillow ? rand(0.954, 0.97) : rand(0.96, 0.976),
+        gravity: isWillow ? 0.07 : 0.048,
+        glitter: isChrys || isSecondary || i % 4 === 0,
+        crackle: !isSecondary && (isWillow || isChrys) && i % 14 === 0
+      });
+    }
+  }
+
+  function spawnConfettiCannon(x, y, amount = 44) {
+    for (let i = 0; i < amount; i++) {
+      if (extraConfetti.length >= MAX_EXTRA_CONFETTI) extraConfetti.shift();
+      const angle = rand(0, Math.PI * 2);
+      const spd = rand(2.4, 9.0);
+      extraConfetti.push({
+        x, y,
+        vx: Math.cos(angle) * spd,
+        vy: Math.sin(angle) * spd - rand(1.8, 4.4),
+        w: rand(4.5, 9.2), h: rand(2.6, 5.4),
+        rot: rand(0, Math.PI * 2), vRot: rand(-0.2, 0.2),
+        life: rand(1.9, 3.6), age: 0, color: pick(FESTIVE_COLORS)
+      });
+    }
+  }
+
+  function launchRocket(tx, ty, scale = 1) {
+    if (!cw || !ch) return;
+    const gx = tx !== undefined ? tx : rand(cw * 0.05, cw * 0.95);
+    const gy = ty !== undefined ? ty : rand(ch * 0.08, ch * 0.54);
+    rockets.push({
+      x: gx + rand(-40, 40),
+      y: Math.min(ch * 0.96, gy + rand(180, 320)),
+      tx: gx, ty: gy, vy: -rand(7.2, 10.0),
+      color: pick(['#F5C96B', '#FFE8A3', '#FB7185', '#34D399', '#38BDF8', '#FFFFFF']),
+      scale
+    });
+  }
+
+  function triggerSalvo(times = 5) {
+    if (reduced || document.hidden) return;
+    for (let i = 0; i < times; i++) {
+      setTimeout(() => {
+        if (!document.hidden && !reduced) {
+          launchRocket(rand(cw * 0.08, cw * 0.92), rand(ch * 0.09, ch * 0.44), rand(0.92, 1.28));
+        }
+      }, i * 160);
+    }
+  }
+
+  /* ── 5. DRAWING HELPERS ── */
+  function drawDiamond(ctx, x, y, r) {
+    ctx.beginPath();
+    ctx.moveTo(x, y - r);
+    ctx.lineTo(x + r * 0.26, y - r * 0.26);
+    ctx.lineTo(x + r, y);
+    ctx.lineTo(x + r * 0.26, y + r * 0.26);
+    ctx.lineTo(x, y + r);
+    ctx.lineTo(x - r * 0.26, y + r * 0.26);
+    ctx.lineTo(x - r, y);
+    ctx.lineTo(x - r * 0.26, y - r * 0.26);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawLantern(ctx, l, glowMode) {
+    const w = 13 * l.s;
+    const h = 17 * l.s;
+    ctx.save();
+    ctx.translate(l.x, l.y);
+    ctx.globalAlpha = glowMode ? 0.24 : 0.16;
+    ctx.fillStyle = '#F59E0B';
+    ctx.beginPath();
+    ctx.arc(0, 0, w * 1.75, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.globalAlpha = glowMode ? 0.92 : 0.78;
+    ctx.fillStyle = '#F5C96B';
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(-w / 2, -h / 2, w, h, 4);
+    else ctx.rect(-w / 2, -h / 2, w, h);
+    ctx.fill();
+
+    ctx.globalAlpha = 0.96;
+    ctx.fillStyle = '#FFFBEB';
+    ctx.beginPath();
+    ctx.arc(0, h * 0.14, w * 0.25, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#92400E';
+    ctx.fillRect(-w * 0.28, h * 0.44, w * 0.56, 2);
+    ctx.restore();
+  }
+
+  function drawBalloon(ctx, b, glowMode) {
+    ctx.save();
+    ctx.translate(b.x, b.y);
+    ctx.globalAlpha = glowMode ? 0.36 : 0.28;
+    ctx.strokeStyle = b.hi;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, b.r * 1.12);
+    ctx.quadraticCurveTo(Math.sin(b.sway) * 7, b.r * 2.1, -Math.cos(b.sway) * 4, b.r * 3.1);
+    ctx.stroke();
+
+    ctx.globalAlpha = glowMode ? 0.66 : 0.56;
+    ctx.fillStyle = b.base;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, b.r * 0.86, b.r * 1.05, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.globalAlpha = 0.62;
+    ctx.fillStyle = b.hi;
+    ctx.beginPath();
+    ctx.ellipse(-b.r * 0.28, -b.r * 0.34, b.r * 0.24, b.r * 0.38, -0.45, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = b.base;
+    ctx.fillRect(-2, b.r * 1.03, 4, 3);
+    ctx.restore();
+  }
+
+  /* ── 6. MAIN RENDER LOOP ── */
+  function drawFrame(now) {
+    rafId = 0;
+    if (document.hidden || reduced || (!bgCtx && !fgCtx)) return;
+
+    try {
+      const dt = lastFrame ? Math.min(0.05, (now - lastFrame) / 1000) : 0.016;
+      lastFrame = now;
+      const glowMode = isDarkTheme() || document.documentElement.dataset.ny27Day === '1';
+
+      if (now >= nextLaunchAt) {
+        const volley = cw < 700 ? 1 : (Math.random() < 0.62 ? 2 : 1);
+        for (let v = 0; v < volley; v++) {
+          launchRocket(undefined, undefined, cw < 700 ? rand(0.82, 1.06) : rand(0.92, 1.28));
+        }
+        nextLaunchAt = now + rand(850, 1750);
+      }
+
+      if (now >= nextCometAt) {
+        spawnComet();
+        nextCometAt = now + rand(2800, 5200);
+      }
+
+      if (now >= nextAutoConfettiAt) {
+        const fromLeft = Math.random() < 0.5;
+        spawnConfettiCannon(fromLeft ? cw * 0.08 : cw * 0.92, ch * rand(0.18, 0.54), cw < 700 ? 18 : 28);
+        nextAutoConfettiAt = now + rand(3400, 5800);
+      }
+
+      /* ── BACKGROUND CANVAS ── */
+      if (bgCtx) {
+        bgCtx.clearRect(0, 0, cw, ch);
+
+        for (let i = 0; i < bokeh.length; i++) {
+          const b = bokeh[i];
+          b.phase += dt * 0.85; b.x += b.vx; b.y += b.vy;
+          if (b.x < -b.r) b.x = cw + b.r; if (b.x > cw + b.r) b.x = -b.r;
+          if (b.y < -b.r) b.y = ch + b.r; if (b.y > ch + b.r) b.y = -b.r;
+          bgCtx.globalAlpha = b.alpha * (glowMode ? 1.28 : 0.85) * (0.7 + 0.3 * Math.sin(b.phase));
+          bgCtx.fillStyle = b.color;
+          bgCtx.beginPath(); bgCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2); bgCtx.fill();
+        }
+
+        for (let i = 0; i < stars.length; i++) {
+          const st = stars[i]; st.phase += dt * st.speed;
+          const tw = 0.22 + 0.78 * (0.5 + 0.5 * Math.sin(st.phase));
+          bgCtx.globalAlpha = tw * (glowMode ? 0.94 : 0.56);
+          bgCtx.fillStyle = st.color;
+          if (st.diamond) drawDiamond(bgCtx, st.x, st.y, st.r * 2.2);
+          else { bgCtx.beginPath(); bgCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2); bgCtx.fill(); }
+        }
+
+        for (let i = 0; i < lanterns.length; i++) {
+          const l = lanterns[i]; l.sway += dt * 1.1;
+          l.x += l.vx + Math.sin(l.sway) * l.swayAmp; l.y += l.vy;
+          if (l.y < -36) { l.y = ch + 30; l.x = rand(0, cw); }
+          drawLantern(bgCtx, l, glowMode);
+        }
+
+        for (let i = 0; i < balloons.length; i++) {
+          const b = balloons[i]; b.sway += dt * 1.3;
+          b.x += Math.sin(b.sway) * 0.28; b.y += b.vy;
+          if (b.y < -b.r * 4) {
+            b.y = ch + b.r * 3;
+            b.x = cw > 920 ? (b.left ? rand(cw * 0.02, cw * 0.2) : rand(cw * 0.8, cw * 0.98)) : rand(cw * 0.05, cw * 0.95);
+          }
+          drawBalloon(bgCtx, b, glowMode);
+        }
+
+        for (let i = 0; i < embers.length; i++) {
+          const e = embers[i]; e.phase += dt * 2.2;
+          e.x += e.vx + Math.sin(e.phase) * 0.26; e.y += e.vy;
+          if (e.y < -12) { e.y = ch + 10; e.x = rand(0, cw); }
+          if (e.x < -12) e.x = cw + 8; if (e.x > cw + 12) e.x = -8;
+          bgCtx.globalAlpha = (0.35 + 0.62 * (0.5 + 0.5 * Math.sin(e.phase * 1.5))) * (glowMode ? 0.94 : 0.74);
+          bgCtx.fillStyle = e.color;
+          bgCtx.beginPath(); bgCtx.arc(e.x, e.y, e.r, 0, Math.PI * 2); bgCtx.fill();
+        }
+        bgCtx.globalAlpha = 1;
+      }
+
+      /* ── FOREGROUND CLICK-THROUGH CANVAS ── */
+      if (fgCtx) {
+        fgCtx.clearRect(0, 0, cw, ch);
+
+        // Cascading golden glitter rain curtain
+        for (let i = 0; i < glitterRain.length; i++) {
+          const g = glitterRain[i];
+          g.phase += dt * g.speed;
+          g.x += g.vx; g.y += g.vy;
+          if (g.y > ch + 10) { g.y = -10; g.x = rand(0, cw); }
+          const flash = Math.sin(g.phase);
+          if (flash < -0.1) continue;
+          fgCtx.globalAlpha = (0.28 + 0.56 * ((flash + 0.1) / 1.1)) * (glowMode ? 0.68 : 0.42);
+          fgCtx.fillStyle = g.color;
+          fgCtx.fillRect(g.x, g.y, g.r, g.r * 1.7);
+        }
+
+        // Curled metallic serpentine streamers
+        for (let i = 0; i < streamers.length; i++) {
+          const s = streamers[i]; s.phase += dt * s.freq;
+          s.x += s.vx + Math.sin(s.phase * 0.6) * 0.45; s.y += s.vy;
+          if (s.y > ch + 60) { s.y = -50; s.x = rand(0, cw); }
+          fgCtx.save(); fgCtx.translate(s.x, s.y);
+          fgCtx.rotate(s.rot + Math.sin(s.phase * 0.4) * 0.28);
+          fgCtx.globalAlpha = glowMode ? 0.48 : 0.30;
+          fgCtx.strokeStyle = s.color; fgCtx.lineWidth = glowMode ? 2.0 : 1.6; fgCtx.lineCap = 'round';
+          fgCtx.beginPath(); fgCtx.moveTo(0, 0);
+          fgCtx.bezierCurveTo(
+            s.amp * Math.sin(s.phase), s.len * 0.33,
+            -s.amp * Math.cos(s.phase), s.len * 0.66,
+            s.amp * 0.4 * Math.sin(s.phase + 1), s.len
+          );
+          fgCtx.stroke(); fgCtx.restore();
+        }
+
+        // Multi-shape foil confetti storm with metallic flash (delicate so card text stays sharp)
+        const confAlpha = glowMode ? 0.54 : 0.36;
+        const confScale = glowMode ? 0.88 : 0.70;
+        for (let i = 0; i < confetti.length; i++) {
+          const c = confetti[i]; c.sway += dt * c.swayFreq;
+          c.x += c.vx + Math.sin(c.sway) * 0.52 * c.depth; c.y += c.vy * c.depth; c.rot += c.vRot;
+          if (c.y > ch + 18) { c.y = -18; c.x = rand(0, cw); }
+          if (c.x < -16) c.x = cw + 12; if (c.x > cw + 16) c.x = -12;
+
+          const cosSway = Math.abs(Math.cos(c.sway));
+          const cwDraw = c.w * confScale;
+          const chDraw = c.h * confScale;
+          fgCtx.save(); fgCtx.translate(c.x, c.y); fgCtx.rotate(c.rot);
+          fgCtx.globalAlpha = confAlpha * clamp(c.depth, 0.45, 0.92);
+          fgCtx.fillStyle = cosSway > 0.94 ? '#FFFFFF' : c.color;
+          if (c.shape === 'circle') {
+            fgCtx.beginPath(); fgCtx.arc(0, 0, chDraw * 0.62, 0, Math.PI * 2); fgCtx.fill();
+          } else if (c.shape === 'diamond') {
+            const dw = cwDraw * 0.62; const dh = chDraw * 0.9;
+            fgCtx.beginPath(); fgCtx.moveTo(0, -dh); fgCtx.lineTo(dw, 0); fgCtx.lineTo(0, dh); fgCtx.lineTo(-dw, 0); fgCtx.closePath(); fgCtx.fill();
+          } else {
+            fgCtx.fillRect(-cwDraw / 2, -chDraw / 2, cwDraw, chDraw * (0.35 + 0.65 * cosSway));
+          }
+          fgCtx.restore();
+        }
+
+        // Cannon burst confetti
+        for (let i = extraConfetti.length - 1; i >= 0; i--) {
+          const c = extraConfetti[i]; c.age += dt;
+          if (c.age >= c.life || c.y > ch + 30) { extraConfetti.splice(i, 1); continue; }
+          c.vx *= 0.985; c.vy = c.vy * 0.985 + 0.14; c.x += c.vx; c.y += c.vy; c.rot += c.vRot;
+          const fade = c.age > c.life - 0.6 ? Math.max(0, (c.life - c.age) / 0.6) : 1;
+          fgCtx.save(); fgCtx.translate(c.x, c.y); fgCtx.rotate(c.rot);
+          fgCtx.globalAlpha = fade * 0.94; fgCtx.fillStyle = c.color;
+          fgCtx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h * 0.72); fgCtx.restore();
+        }
+
+        // Switch to additive glow for blazing fireworks, comets, shockwaves, glints & trail
+        if (glowMode) fgCtx.globalCompositeOperation = 'lighter';
+
+        // Shooting golden comets
+        for (let i = comets.length - 1; i >= 0; i--) {
+          const cm = comets[i]; cm.age += dt; cm.x += cm.vx; cm.y += cm.vy;
+          if (cm.age > cm.life || cm.x < -220 || cm.x > cw + 220 || cm.y > ch + 80) {
+            comets.splice(i, 1); continue;
+          }
+          const mag = Math.hypot(cm.vx, cm.vy) || 1;
+          const tx = cm.x - (cm.vx / mag) * cm.len;
+          const ty = cm.y - (cm.vy / mag) * cm.len;
+          const fade = Math.min(1, cm.age * 4) * Math.max(0, 1 - cm.age / cm.life);
+          fgCtx.globalAlpha = fade * 0.85;
+          fgCtx.strokeStyle = cm.color;
+          fgCtx.lineWidth = 2.6; fgCtx.lineCap = 'round';
+          fgCtx.beginPath(); fgCtx.moveTo(tx, ty); fgCtx.lineTo(cm.x, cm.y); fgCtx.stroke();
+          fgCtx.globalAlpha = fade; fgCtx.fillStyle = '#FFFFFF';
+          drawDiamond(fgCtx, cm.x, cm.y, 7.5);
+        }
+
+        // Expanding firework shockwave halo rings
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          const sw = shockwaves[i]; sw.life -= dt;
+          if (sw.life <= 0) { shockwaves.splice(i, 1); continue; }
+          const p = 1 - sw.life / sw.maxLife;
+          const ease = 1 - Math.pow(1 - p, 3);
+          fgCtx.globalAlpha = sw.alpha * (1 - p) * (1 - p) * (glowMode ? 0.85 : 0.45);
+          fgCtx.strokeStyle = sw.color;
+          fgCtx.lineWidth = 2.6 * (1 - p) + 0.6;
+          fgCtx.beginPath(); fgCtx.arc(sw.x, sw.y, sw.r + ease * sw.maxR, 0, Math.PI * 2); fgCtx.stroke();
+        }
+
+        // Crisp 4-point diamond glints
+        for (let i = 0; i < glints.length; i++) {
+          const g = glints[i]; g.phase += dt * g.speed;
+          const v = Math.sin(g.phase); if (v <= 0.14) continue;
+          const sc = (v - 0.14) / 0.86;
+          fgCtx.globalAlpha = sc * (glowMode ? 0.92 : 0.68);
+          fgCtx.fillStyle = g.color;
+          drawDiamond(fgCtx, g.x, g.y, g.size * sc);
+        }
+
+        // Pointer fairy spark trail
+        for (let i = trail.length - 1; i >= 0; i--) {
+          const t = trail[i]; t.life -= dt;
+          if (t.life <= 0) { trail.splice(i, 1); continue; }
+          t.x += t.vx; t.y += t.vy; t.vy += 0.03;
+          const ratio = t.life / t.maxLife;
+          fgCtx.globalAlpha = ratio * 0.95; fgCtx.fillStyle = t.color;
+          drawDiamond(fgCtx, t.x, t.y, t.size * ratio);
+        }
+
+        // Ascending fireworks rockets
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i]; const prevY = r.y;
+          r.x += (r.tx - r.x) * 0.045; r.y += r.vy; r.vy *= 0.985;
+          fgCtx.globalAlpha = glowMode ? 0.92 : 0.72;
+          fgCtx.strokeStyle = r.color; fgCtx.lineWidth = 2.4; fgCtx.lineCap = 'round';
+          fgCtx.beginPath(); fgCtx.moveTo(r.x, prevY + 16); fgCtx.lineTo(r.x, r.y); fgCtx.stroke();
+          if (r.y <= r.ty || r.vy > -1.35) { spawnBurst(r.x, r.y, r.scale); rockets.splice(i, 1); }
+        }
+
+        // Blazing explosion sparks (+ crackle secondary micro-bursts!)
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.prevX = s.x; s.prevY = s.y;
+          s.vx *= s.drag; s.vy = s.vy * s.drag + s.gravity;
+          s.x += s.vx; s.y += s.vy; s.life -= dt;
+          if (s.life <= 0) {
+            if (s.crackle && sparks.length < MAX_SPARKS - 18) {
+              spawnBurst(s.x, s.y, 0.36, true);
+            }
+            sparks.splice(i, 1);
+            continue;
+          }
+          const ratio = Math.max(0, s.life / s.maxLife);
+          const twinkle = s.glitter && ratio < 0.58 ? (Math.sin(now * 0.035 + i) > 0 ? 1 : 0.32) : 1;
+          fgCtx.globalAlpha = s.alpha * ratio * ratio * twinkle;
+          fgCtx.strokeStyle = s.color;
+          fgCtx.lineWidth = s.size * (0.45 + 0.55 * ratio);
+          fgCtx.lineCap = 'round';
+          fgCtx.beginPath(); fgCtx.moveTo(s.prevX, s.prevY); fgCtx.lineTo(s.x, s.y); fgCtx.stroke();
+        }
+
+        fgCtx.globalCompositeOperation = 'source-over';
+        fgCtx.globalAlpha = 1;
+      }
+    } catch {}
+
+    rafId = requestAnimationFrame(drawFrame);
+  }
+
+  function startLoop() {
+    if (rafId || document.hidden || reduced || (!bgCtx && !fgCtx)) return;
+    lastFrame = 0;
+    rafId = requestAnimationFrame(drawFrame);
+  }
+
+  function stopLoop() {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+  }
+
+  /* ── 7. SUBTLE GOLD HAIRLINE POLISH ON EXISTING KPI CARDS ── */
   const KPI_SPECS = [
     {
-      hex: '#2563EB',
-      grad: 'linear-gradient(135deg, #2563EB 0%, #4F46E5 100%)',
-      glow: 'rgba(37, 99, 235, 0.48)',
-      icon: '<path d="M5 3a1 1 0 0 1 1 1v1h11.6a1 1 0 0 1 .8 1.6L16 9.8l2.4 3.2a1 1 0 0 1-.8 1.6H6V20a1 1 0 1 1-2 0V4a1 1 0 0 1 1-1Z" fill="currentColor" fill-opacity="0.95"/>'
+      grad: 'linear-gradient(135deg, #D97706 0%, #F5C96B 100%)',
+      glow: 'rgba(217, 119, 6, 0.48)',
+      icon: '<path d="M5 3a1 1 0 0 1 1 1v1h11.6a1 1 0 0 1 .8 1.6L16 9.8l2.4 3.2a1 1 0 0 1-.8 1.6H6V20a1 1 0 1 1-2 0V4a1 1 0 0 1 1-1Z" fill="currentColor"/>'
     },
     {
-      hex: '#0D9488',
-      grad: 'linear-gradient(135deg, #0D9488 0%, #059669 100%)',
-      glow: 'rgba(13, 148, 136, 0.48)',
+      grad: 'linear-gradient(135deg, #B45309 0%, #F59E0B 100%)',
+      glow: 'rgba(180, 83, 9, 0.48)',
       icon: '<path d="M7 3h10v2h3a1 1 0 0 1 1 1v2a4 4 0 0 1-3.3 3.94A5.5 5.5 0 0 1 13 15.9V18h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-2.1a5.5 5.5 0 0 1-4.7-3.96A4 4 0 0 1 3 8V6a1 1 0 0 1 1-1h3V3Zm0 4H5v1a2 2 0 0 0 1.4 1.9A5.6 5.6 0 0 1 7 7Zm10 0a5.6 5.6 0 0 1 .6 2.9A2 2 0 0 0 19 8V7h-2Z" fill="currentColor"/>'
     },
     {
-      hex: '#D97706',
-      grad: 'linear-gradient(135deg, #D97706 0%, #F59E0B 100%)',
-      glow: 'rgba(217, 119, 6, 0.48)',
+      grad: 'linear-gradient(135deg, #BE123C 0%, #E11D48 100%)',
+      glow: 'rgba(225, 29, 72, 0.46)',
       icon: '<circle cx="9" cy="8" r="3.5" fill="currentColor"/><path d="M2.5 19a5.5 5.5 0 0 1 11 0 1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1Z" fill="currentColor"/><circle cx="16.5" cy="9" r="2.6" fill="currentColor" fill-opacity="0.72"/><path d="M15.6 13.7a4.6 4.6 0 0 1 5.9 4.4v.9a1 1 0 0 1-1 1h-4.8a6.8 6.8 0 0 0-.1-6.3Z" fill="currentColor" fill-opacity="0.72"/>'
     },
     {
-      hex: '#7C3AED',
-      grad: 'linear-gradient(135deg, #7C3AED 0%, #DB2777 100%)',
-      glow: 'rgba(124, 58, 237, 0.48)',
+      grad: 'linear-gradient(135deg, #059669 0%, #F5C96B 100%)',
+      glow: 'rgba(16, 185, 129, 0.42)',
       icon: '<path d="M12 2.4 14.8 8l6.2.9-4.5 4.4 1 6.2L12 16.6 6.5 19.5l1-6.2L3 8.9 9.2 8 12 2.4Z" fill="currentColor"/>'
-    },
+    }
   ];
 
-  function enhanceKpiCards() {
+  function refineKpiCards() {
     document.querySelectorAll('#home .metricItem').forEach((card, i) => {
-      if (card.dataset.rdmKpiDecor === '4') return;
-      card.querySelectorAll('.rdmKpiHairline,.rdmKpiCornerRing,.rdmKpiMiniRing,.rdmKpiJewelBadge').forEach((n) => n.remove());
-      card.dataset.rdmKpiDecor = '4';
+      if (card.dataset.rdmNy27Kpi === '4') return;
+      card.querySelectorAll('.rdmKpiHairline,.rdmKpiCornerRing,.rdmKpiMiniRing,.rdmKpiJewelBadge,.ny27KpiHairline').forEach((n) => n.remove());
+      card.dataset.rdmNy27Kpi = '4';
       const spec = KPI_SPECS[i % KPI_SPECS.length];
-      card.style.setProperty('--kpi-hex', spec.hex);
-
-      card.insertAdjacentHTML('beforeend', `
-        <span class="rdmKpiHairline" aria-hidden="true" style="position:absolute;top:0;left:14px;right:14px;height:2.5px;pointer-events:none;"></span>
-        <svg viewBox="0 0 100 100" class="rdmKpiCornerRing" aria-hidden="true" style="position:absolute;right:-20px;bottom:-20px;width:82px;height:82px;opacity:0.12;pointer-events:none;">
-          <circle cx="62" cy="62" r="34" fill="none" stroke="${spec.hex}" stroke-width="2" stroke-dasharray="5 5"/>
-          <circle cx="62" cy="62" r="20" fill="none" stroke="${spec.hex}" stroke-width="1.4"/>
-          <circle cx="62" cy="62" r="5" fill="${spec.hex}"/>
-        </svg>
-        <span class="rdmKpiJewelBadge" aria-hidden="true" style="position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#FFFFFF;background:${spec.grad};box-shadow:0 8px 18px -5px ${spec.glow},inset 0 1px 0 rgba(255,255,255,0.42);pointer-events:none;">
-          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" style="display:block;width:19px;height:19px;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.18));">${spec.icon}</svg>
-        </span>
-      `);
-    });
-  }
-
-  /* ── 4. PORTAL HUB TILES: CORNER ORB + MICRO DIAMOND SPARKLE ── */
-  const HUB_TONES = ['#2563EB', '#0D9488', '#7C3AED', '#D97706', '#0284C7', '#D97706', '#059669', '#E11D48'];
-  function enhanceHubTiles() {
-    document.querySelectorAll('#home .rdmPortalHubGrid .rdmHubTile').forEach((tile, i) => {
-      if (tile.dataset.rdmTileDecor === '3') return;
-      tile.querySelectorAll('.rdmTileCornerOrb,.rdmTileSpark').forEach((n) => n.remove());
-      tile.dataset.rdmTileDecor = '3';
-      const hex = HUB_TONES[i % HUB_TONES.length];
-      tile.style.setProperty('--tile-hex', hex);
-      tile.insertAdjacentHTML('afterbegin',
-        `<span class="rdmTileCornerOrb" aria-hidden="true" style="position:absolute;top:-18px;right:-18px;width:60px;height:60px;border-radius:9999px;pointer-events:none;"></span>` +
-        `<svg viewBox="0 0 24 24" class="rdmTileSpark" aria-hidden="true" style="position:absolute;top:11px;right:12px;width:11px;height:11px;color:${hex};opacity:0.42;pointer-events:none;"><path fill="currentColor" d="M12 1l2.4 7.6L22 11l-7.6 2.4L12 21l-2.4-7.6L2 11l7.6-2.4L12 1z"/></svg>`
+      card.insertAdjacentHTML('beforeend',
+        `<span class="ny27KpiHairline" aria-hidden="true"></span>` +
+        `<span class="rdmKpiJewelBadge ny27KpiBadge" aria-hidden="true" style="position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:#FFFFFF;background:${spec.grad};box-shadow:0 8px 18px -6px ${spec.glow},inset 0 1px 0 rgba(255,255,255,0.48);pointer-events:none;">` +
+        `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" style="display:block;">${spec.icon}</svg>` +
+        `</span>`
       );
-    });
-  }
-
-  /* ── 5. SLEEK CORNER ORBIT ARCS ON INTEL, SPOTLIGHT, LEADERS & TROPHIES ── */
-  function enhanceFeatureCards() {
-    const defs = [
-      { sel: '#rdmProIntelSection .rdmProFormCard', hex: '#2563EB' },
-      { sel: '#rdmProIntelSection .rdmProRolesCard', hex: '#7C3AED' },
-      { sel: '#home .leadCard.captain', hex: '#2563EB' },
-      { sel: '#home .leadCard.vice', hex: '#0D9488' },
-      { sel: '#honours .honours > .honour', hex: '#D97706' },
-      { sel: '#home .rdmProSpotlightCard.is-bat', hex: '#2563EB' },
-      { sel: '#home .rdmProSpotlightCard.is-impact', hex: '#7C3AED' },
-    ];
-    defs.forEach(({ sel, hex }) => {
-      document.querySelectorAll(sel).forEach((el) => {
-        if (el.dataset.rdmArc === '3') return;
-        el.dataset.rdmArc = '3';
-        el.insertAdjacentHTML('afterbegin',
-          `<svg viewBox="0 0 110 90" class="rdmCardCornerArc" aria-hidden="true" style="position:absolute;top:-8px;right:-8px;width:96px;height:78px;opacity:0.15;pointer-events:none;z-index:0;"><circle cx="80" cy="24" r="28" fill="none" stroke="${hex}" stroke-width="1.5" stroke-dasharray="4 4"/><circle cx="80" cy="24" r="14" fill="none" stroke="${hex}" stroke-width="1.2"/><circle cx="96" cy="12" r="3" fill="${hex}"/></svg>`
-        );
-      });
-    });
-  }
-
-  /* ── 6. COMPACT JEWEL-LINE DIVIDERS (NO TEXT NOISE) ── */
-  function makeJewelDivider(id, c1, c2) {
-    if (document.getElementById(id)) return null;
-    const d = document.createElement('div');
-    d.id = id;
-    d.className = 'rdmJewelDivider';
-    d.setAttribute('aria-hidden', 'true');
-    d.innerHTML = `<svg viewBox="0 0 24 24" width="12" height="12" class="rdmPulseSoft" style="color:${c1};flex-shrink:0;"><path fill="currentColor" d="M12 1l2.6 7.4L22 11l-7.4 2.6L12 21l-2.6-7.4L2 11l7.4-2.6L12 1z"/></svg>` +
-      `<span class="rdmJewelDot" style="background:${c2};"></span>` +
-      `<svg viewBox="0 0 24 24" width="10" height="10" class="rdmPulseSoft" style="color:${c2};animation-delay:0.9s;flex-shrink:0;"><path fill="currentColor" d="M12 1l2.6 7.4L22 11l-7.4 2.6L12 21l-2.6-7.4L2 11l7.4-2.6L12 1z"/></svg>`;
-    return d;
-  }
-
-  function enhanceDividers() {
-    const home = document.getElementById('home');
-    if (!home) return;
-    const targets = [
-      { id: 'rdmJDivIntel', sel: '#rdmProIntelSection', c1: '#2563EB', c2: '#7C3AED' },
-      { id: 'rdmJDivTrophy', sel: '#rdmProTrophySection', c1: '#D97706', c2: '#E11D48' },
-      { id: 'rdmJDivApp', sel: '#home .clubAppStrip', c1: '#0D9488', c2: '#4F46E5' },
-    ];
-    targets.forEach(({ id, sel, c1, c2 }) => {
-      const target = document.querySelector(sel);
-      if (target && !document.getElementById(id)) {
-        const div = makeJewelDivider(id, c1, c2);
-        if (div) target.insertAdjacentElement('beforebegin', div);
-      }
     });
   }
 
   function applyAll() {
-    if (isPortalView()) return;
-    mountAmbientDecor();
-    enhanceBanners();
-    enhanceKpiCards();
-    enhanceHubTiles();
-    enhanceFeatureCards();
-    enhanceDividers();
+    try {
+      if (isPortalView()) return;
+      removeLegacyNodes();
+      mountStage();
+      refineKpiCards();
+    } catch {}
   }
 
   function init() {
-    applyAll();
-    [350, 1200, 2600].forEach((ms) => setTimeout(applyAll, ms));
-    window.addEventListener('rdm:data-updated', applyAll);
-    window.addEventListener('hashchange', () => setTimeout(applyAll, 60));
-    document.addEventListener('click', (e) => {
-      if (e.target.closest && e.target.closest('[data-page],[data-go]')) {
-        setTimeout(applyAll, 60);
+    try {
+      applyAll();
+      if (!reduced) {
+        const now = typeof performance !== 'undefined' ? performance.now() : 0;
+        nextLaunchAt = now + 380;
+        nextCometAt = now + 1200;
+        nextAutoConfettiAt = now + 1400;
+        startLoop();
+        setTimeout(() => {
+          triggerSalvo(5);
+          spawnComet();
+          spawnConfettiCannon(cw * 0.12, ch * 0.24, 42);
+          spawnConfettiCannon(cw * 0.88, ch * 0.24, 42);
+        }, 260);
       }
-    });
-    window.rdmDeskDecorRefresh = applyAll;
+
+      window.addEventListener('resize', () => { resizeCanvases(); seedWorld(); });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stopLoop();
+        else if (!reduced) {
+          const now = typeof performance !== 'undefined' ? performance.now() : 0;
+          nextLaunchAt = now + 450; nextCometAt = now + 1500; nextAutoConfettiAt = now + 1600;
+          startLoop();
+        }
+      });
+
+      // Fairy spark trail on mouse/touch glide
+      document.addEventListener('pointermove', (e) => {
+        try {
+          if (reduced || !fgCtx || isPortalView()) return;
+          const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+          if (now - lastTrailAt < 28) return;
+          lastTrailAt = now;
+          if (typeof e.clientX !== 'number' || typeof e.clientY !== 'number') return;
+          for (let i = 0; i < 2; i++) {
+            if (trail.length >= MAX_TRAIL) trail.shift();
+            trail.push({
+              x: e.clientX + rand(-5, 5), y: e.clientY + rand(-5, 5),
+              vx: rand(-0.6, 0.6), vy: rand(-0.9, 0.2),
+              size: rand(3.5, 7.2), life: rand(0.45, 0.85), maxLife: 0.85,
+              color: pick(['#FFE8A3', '#F5C96B', '#FFFFFF', '#FB7185', '#34D399'])
+            });
+          }
+          startLoop();
+        } catch {}
+      }, { passive: true });
+
+      // Grand burst + shockwave + confetti cannon on click/tap empty space
+      document.addEventListener('pointerdown', (e) => {
+        try {
+          if (reduced || !fgCtx || isPortalView()) return;
+          if (e.target && e.target.closest && e.target.closest('button,a,input,select,textarea,form,.modal,.dialog')) return;
+          if (typeof e.clientX === 'number' && typeof e.clientY === 'number') {
+            spawnBurst(e.clientX, e.clientY, 1.12);
+            spawnConfettiCannon(e.clientX, e.clientY, 36);
+            startLoop();
+          }
+        } catch {}
+      }, { passive: true });
+
+      document.addEventListener('click', (e) => {
+        if (e.target && e.target.closest && e.target.closest('[data-page],[data-go]')) {
+          setTimeout(() => { applyAll(); triggerSalvo(2); }, 80);
+        }
+      });
+
+      window.addEventListener('rdm:data-updated', () => setTimeout(applyAll, 80));
+      window.addEventListener('hashchange', () => setTimeout(applyAll, 60));
+      [450, 1400].forEach((ms) => setTimeout(applyAll, ms));
+
+      window.rdmDeskDecorRefresh = applyAll;
+    } catch {}
   }
 
   if (document.readyState === 'loading') {
