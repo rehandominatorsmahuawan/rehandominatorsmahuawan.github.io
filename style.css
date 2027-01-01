@@ -26097,4 +26097,150 @@ html.dark[data-ny27-day="1"] footer.rdmSiteFooter {
   color: var(--ink-2) !important;
 }
 
+/* ── H. SLIM WELCOME 2027 RIBBON BANNER (right below header.top) ── */
+@keyframes ny27RibSweep {
+  0%   { transform: translateX(-120%) skewX(-18deg); }
+  100% { transform: translateX(320%) skewX(-18deg); }
+}
+
+@keyframes ny27RibPulse {
+  0%, 100% { opacity: 0.72; transform: scale(0.92); }
+  50%      { opacity: 1; transform: scale(1.16); }
+}
+
+.rdmNY2027Ribbon {
+  position: relative;
+  z-index: 420;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: linear-gradient(90deg, #FFF3CE 0%, #FFE4EC 34%, #FFF6DA 56%, #E5F3FF 82%, #FFF3CE 100%);
+  border-bottom: 1px solid rgba(217, 155, 42, 0.42);
+  box-shadow: 0 4px 14px -10px rgba(180, 122, 34, 0.35);
+  color: #5C2B06;
+  text-align: center;
+}
+
+html.dark .rdmNY2027Ribbon {
+  background: linear-gradient(90deg, #10162E 0%, #2C1022 36%, #132A24 68%, #10162E 100%);
+  border-bottom: 1px solid rgba(245, 201, 107, 0.38);
+  box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.65);
+  color: #FFE8A3;
+}
+
+.rdmNY2027Ribbon .ny27RibSweep {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 28%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.56) 50%, transparent 100%);
+  animation: ny27RibSweep 5.5s ease-in-out infinite;
+}
+
+html.dark .rdmNY2027Ribbon .ny27RibSweep {
+  background: linear-gradient(90deg, transparent 0%, rgba(245, 201, 107, 0.24) 50%, transparent 100%);
+}
+
+.rdmNY2027Ribbon .ny27RibInner {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rdmNY2027Ribbon .ny27RibTitle {
+  font-family: var(--font-display, "Bricolage Grotesque", sans-serif);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  background: linear-gradient(90deg, #92400E 0%, #B45309 48%, #BE123C 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+html.dark .rdmNY2027Ribbon .ny27RibTitle {
+  background: linear-gradient(90deg, #FFF8EA 0%, #FFE49E 52%, #F5C96B 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.rdmNY2027Ribbon .ny27RibDot {
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: #D97706;
+  flex-shrink: 0;
+}
+
+html.dark .rdmNY2027Ribbon .ny27RibDot {
+  background: #F5C96B;
+}
+
+.rdmNY2027Ribbon .ny27RibSub {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #4A391E;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html.dark .rdmNY2027Ribbon .ny27RibSub {
+  color: #EADCC2;
+}
+
+.rdmNY2027Ribbon .ny27RibStar {
+  color: #D97706;
+  flex-shrink: 0;
+  animation: ny27RibPulse 2.8s ease-in-out infinite;
+}
+
+.rdmNY2027Ribbon .ny27RibStar.is-alt {
+  color: #BE123C;
+  animation-delay: 1.2s;
+}
+
+html.dark .rdmNY2027Ribbon .ny27RibStar {
+  color: #FFE49E;
+}
+
+html.dark .rdmNY2027Ribbon .ny27RibStar.is-alt {
+  color: #34D399;
+}
+
+@media (max-width: 520px) {
+  .rdmNY2027Ribbon {
+    min-height: 32px;
+    padding: 5px 10px;
+  }
+  .rdmNY2027Ribbon .ny27RibTitle {
+    font-size: 11.5px;
+    letter-spacing: 0.11em;
+  }
+  .rdmNY2027Ribbon .ny27RibSub {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rdmNY2027Ribbon .ny27RibSweep,
+  .rdmNY2027Ribbon .ny27RibStar {
+    animation: none !important;
+  }
+}
+
+
 

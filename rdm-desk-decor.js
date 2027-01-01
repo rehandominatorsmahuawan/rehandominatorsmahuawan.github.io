@@ -857,11 +857,40 @@
     });
   }
 
+  function mountWelcomeRibbon() {
+    try {
+      const existing = document.getElementById('rdmNY2027Ribbon');
+      if (!isCelebrationDay() || isPortalView()) {
+        if (existing) existing.remove();
+        return;
+      }
+      const header = document.querySelector('header.top');
+      if (!header || !header.parentNode) return;
+      if (existing) return;
+      const ribbon = document.createElement('div');
+      ribbon.id = 'rdmNY2027Ribbon';
+      ribbon.className = 'rdmNY2027Ribbon';
+      ribbon.setAttribute('role', 'status');
+      ribbon.setAttribute('aria-label', 'Welcome 2027 — Happy New Year from Rehan Dominators Mahuawan');
+      ribbon.innerHTML =
+        `<span class="ny27RibSweep" aria-hidden="true"></span>` +
+        `<span class="ny27RibInner">` +
+          `<svg class="ny27RibStar" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M12 1.8l2.5 7.4L22 12l-7.5 2.8L12 22.2l-2.5-7.4L2 12l7.5-2.8L12 1.8z"/></svg>` +
+          `<strong class="ny27RibTitle">WELCOME 2027</strong>` +
+          `<span class="ny27RibDot" aria-hidden="true"></span>` +
+          `<span class="ny27RibSub">Happy New Year · Rehan Dominators Mahuawan</span>` +
+          `<svg class="ny27RibStar is-alt" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M12 1.8l2.5 7.4L22 12l-7.5 2.8L12 22.2l-2.5-7.4L2 12l7.5-2.8L12 1.8z"/></svg>` +
+        `</span>`;
+      header.insertAdjacentElement('afterend', ribbon);
+    } catch {}
+  }
+
   function applyAll() {
     try {
       if (isPortalView()) return;
       removeLegacyNodes();
       mountStage();
+      mountWelcomeRibbon();
       refineKpiCards();
     } catch {}
   }

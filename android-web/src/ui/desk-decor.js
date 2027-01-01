@@ -406,9 +406,39 @@ export function mountApkDeskDecor() {
   } catch {}
 }
 
+function mountApkWelcomeRibbon() {
+  try {
+    const existing = document.getElementById('rdmApkNY2027Ribbon');
+    if (!isCelebrationDay()) {
+      if (existing) existing.remove();
+      return;
+    }
+    const header = document.querySelector('header.topBar');
+    if (!header || !header.parentNode) return;
+    if (existing && existing.previousElementSibling === header) return;
+    if (existing) existing.remove();
+    const ribbon = document.createElement('div');
+    ribbon.id = 'rdmApkNY2027Ribbon';
+    ribbon.className = 'rdmApkNY2027Ribbon';
+    ribbon.setAttribute('role', 'status');
+    ribbon.setAttribute('aria-label', 'Welcome 2027 — Happy New Year');
+    ribbon.innerHTML =
+      `<span class="ny27ApkRibSweep" aria-hidden="true"></span>` +
+      `<span class="ny27ApkRibInner">` +
+        `<svg class="ny27ApkRibStar" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M12 1.8l2.5 7.4L22 12l-7.5 2.8L12 22.2l-2.5-7.4L2 12l7.5-2.8L12 1.8z"/></svg>` +
+        `<strong class="ny27ApkRibTitle">WELCOME 2027</strong>` +
+        `<span class="ny27ApkRibDot" aria-hidden="true"></span>` +
+        `<span class="ny27ApkRibSub">Happy New Year</span>` +
+        `<svg class="ny27ApkRibStar" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M12 1.8l2.5 7.4L22 12l-7.5 2.8L12 22.2l-2.5-7.4L2 12l7.5-2.8L12 1.8z"/></svg>` +
+      `</span>`;
+    header.insertAdjacentElement('afterend', ribbon);
+  } catch {}
+}
+
 export function decorateApkView() {
   try {
     removeLegacyApkDecor();
+    mountApkWelcomeRibbon();
     document.querySelectorAll('.kpiStripGrid > .kpiCardBtn').forEach((card) => {
       if (card.dataset.rdmNy27Kpi === '4') return;
       card.querySelectorAll('.rdmApkKpiHairline,.rdmApkKpiRingBg,.rdmApkMiniRing,.ny27ApkKpiHairline').forEach((n) => n.remove());

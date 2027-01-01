@@ -14960,3 +14960,107 @@ html[data-ny27-day="1"] .input {
   border-color: var(--border-strong) !important;
 }
 
+/* ── APK SLIM WELCOME 2027 RIBBON (right below header.topBar) ── */
+@keyframes ny27ApkRibSweep {
+  0%   { transform: translateX(-120%) skewX(-18deg); }
+  100% { transform: translateX(320%) skewX(-18deg); }
+}
+
+.rdmApkNY2027Ribbon {
+  position: relative;
+  z-index: 320;
+  width: 100%;
+  min-height: 32px;
+  padding: 5px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: linear-gradient(90deg, #FFF3CE 0%, #FFE4EC 36%, #FFF6DA 60%, #E5F3FF 85%, #FFF3CE 100%);
+  border-bottom: 1px solid rgba(217, 155, 42, 0.42);
+  color: #5C2B06;
+  text-align: center;
+}
+
+html.dark .rdmApkNY2027Ribbon,
+[data-theme="floodlight"] .rdmApkNY2027Ribbon {
+  background: linear-gradient(90deg, #10162E 0%, #2C1022 38%, #132A24 72%, #10162E 100%);
+  border-bottom: 1px solid rgba(245, 201, 107, 0.36);
+  color: #FFE8A3;
+}
+
+.rdmApkNY2027Ribbon .ny27ApkRibSweep {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 30%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.54) 50%, transparent 100%);
+  animation: ny27ApkRibSweep 5.5s ease-in-out infinite;
+}
+
+html.dark .rdmApkNY2027Ribbon .ny27ApkRibSweep,
+[data-theme="floodlight"] .rdmApkNY2027Ribbon .ny27ApkRibSweep {
+  background: linear-gradient(90deg, transparent 0%, rgba(245, 201, 107, 0.24) 50%, transparent 100%);
+}
+
+.rdmApkNY2027Ribbon .ny27ApkRibInner {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.rdmApkNY2027Ribbon .ny27ApkRibTitle {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #9A3412;
+}
+
+html.dark .rdmApkNY2027Ribbon .ny27ApkRibTitle,
+[data-theme="floodlight"] .rdmApkNY2027Ribbon .ny27ApkRibTitle {
+  color: #FFE49E;
+}
+
+.rdmApkNY2027Ribbon .ny27ApkRibDot {
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: #D97706;
+}
+
+html.dark .rdmApkNY2027Ribbon .ny27ApkRibDot,
+[data-theme="floodlight"] .rdmApkNY2027Ribbon .ny27ApkRibDot {
+  background: #F5C96B;
+}
+
+.rdmApkNY2027Ribbon .ny27ApkRibSub {
+  font-size: 11px;
+  font-weight: 600;
+  color: #4A391E;
+}
+
+html.dark .rdmApkNY2027Ribbon .ny27ApkRibSub,
+[data-theme="floodlight"] .rdmApkNY2027Ribbon .ny27ApkRibSub {
+  color: #EADCC2;
+}
+
+.rdmApkNY2027Ribbon .ny27ApkRibStar {
+  color: #D97706;
+  flex-shrink: 0;
+}
+
+html.dark .rdmApkNY2027Ribbon .ny27ApkRibStar,
+[data-theme="floodlight"] .rdmApkNY2027Ribbon .ny27ApkRibStar {
+  color: #FFE49E;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rdmApkNY2027Ribbon .ny27ApkRibSweep {
+    animation: none !important;
+  }
+}
+
+
