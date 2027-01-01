@@ -1,5 +1,5 @@
 /* ==========================================================================
-   RDM AUTOMATIC NEW YEAR 2027 — GRAND FINALE EDITION (v2027.4.0)
+   RDM AUTOMATIC NEW YEAR 2027 — COUTURE 24K GOLD GALA (v2027.5.0)
    100% automatic, zero extra top banners/garlands/buttons, zero click blocking.
    - Today-only (Dec 31 2026 / Jan 1 2027) full-bleed Grand Finale wallpaper
      framing the viewport with fireworks, aurora & sky lanterns
@@ -64,35 +64,35 @@
   };
 
   const FESTIVE_COLORS = [
-    '#F5C96B', // Champagne Gold
-    '#FFE8A3', // Pale Gold
-    '#F59E0B', // Molten Amber
-    '#E11D48', // RDM Crimson
-    '#FB7185', // Rose Gold
-    '#FFFFFF', // Starlight Ivory
-    '#10B981', // Aurora Emerald
-    '#38BDF8', // Ice Diamond
-    '#C084FC', // Royal Amethyst
-    '#FB923C'  // Tangerine Spark
+    '#D4AF37', // 24K Champagne Gold
+    '#F5E6B8', // Pale Champagne
+    '#ECC96B', // Liquid Gold
+    '#B8860B', // Burnished Bronze
+    '#E5A39B', // Rose Gold
+    '#E5E7EB', // Platinum Silver
+    '#FFFDF5', // Pearl Ivory
+    '#FFFFFF', // Diamond White
+    '#10B981', // Rare Emerald Jewel
+    '#9F1239'  // Rare Pigeon-Blood Ruby
   ];
 
   const BALLOON_COLORS = [
-    ['#FEF08A', '#D97706'], // Metallic Gold
-    ['#FDA4AF', '#BE123C'], // Royal Crimson
-    ['#A7F3D0', '#059669'], // Aurora Emerald
-    ['#BAE6FD', '#0284C7'], // Sapphire Ice
-    ['#F5D0FE', '#9333EA'], // Velvet Violet
-    ['#FFFFFF', '#CBD5E1']  // Pearl Ivory
+    ['#FFF6D6', '#B8860B'], // 24K Brushed Gold
+    ['#FDE8E4', '#BE7A72'], // Couture Rose Gold
+    ['#FFFFFF', '#9CA3AF'], // Platinum Pearl
+    ['#FEF3C7', '#92400E'], // Burnished Champagne
+    ['#ECFDF5', '#065F46'], // Imperial Emerald
+    ['#FFF1F2', '#881337']  // Royal Ruby
   ];
 
   const FW_PALETTES = [
-    ['#F5C96B', '#FFE8A3', '#FFFFFF'],
-    ['#E11D48', '#FB7185', '#FFE8A3'],
-    ['#F59E0B', '#FDE68A', '#FFFFFF'],
-    ['#FFD57E', '#F43F5E', '#FFF7D6'],
-    ['#38BDF8', '#BAE6FD', '#F5C96B'],
-    ['#34D399', '#A7F3D0', '#FFE8A3'],
-    ['#E879F9', '#FDE68A', '#FFFFFF']
+    ['#D4AF37', '#F5E6B8', '#FFFDF5'],
+    ['#ECC96B', '#FFFFFF', '#B8860B'],
+    ['#E5A39B', '#F5E6B8', '#FFFDF5'],
+    ['#F5E6B8', '#E5E7EB', '#FFFFFF'],
+    ['#D4AF37', '#9F1239', '#FFFDF5'],
+    ['#D4AF37', '#10B981', '#F5E6B8'],
+    ['#B8860B', '#ECC96B', '#FFFFFF']
   ];
 
   const rand = (a, b) => a + Math.random() * (b - a);
@@ -170,29 +170,51 @@
         <div class="ny27Glow is-amber"></div>
         <div class="ny27Glow is-rose"></div>
         <svg class="ny27Corner is-tl" viewBox="0 0 220 220" fill="none" focusable="false">
-          <circle cx="0" cy="0" r="176" stroke="#F5C96B" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="5 9"/>
-          <circle cx="0" cy="0" r="132" stroke="#E11D48" stroke-opacity="0.24" stroke-width="1"/>
-          <circle cx="0" cy="0" r="90" stroke="#34D399" stroke-opacity="0.24" stroke-width="1" stroke-dasharray="3 6"/>
-          <path d="M114 36l3.2 8.8 8.8 3.2-8.8 3.2-3.2 8.8-3.2-8.8-8.8-3.2 8.8-3.2 3.2-8.8Z" fill="#FFE8A3" fill-opacity="0.86"/>
-          <path d="M48 122l2.6 7 7 2.6-7 2.6-2.6 7-2.6-7-7-2.6 7-2.6 2.6-7Z" fill="#F5C96B" fill-opacity="0.80"/>
+          <path d="M0 192 A192 192 0 0 0 192 0" stroke="#D4AF37" stroke-opacity="0.34" stroke-width="0.9"/>
+          <path d="M0 182 A182 182 0 0 0 182 0" stroke="#F5E6B8" stroke-opacity="0.22" stroke-width="0.6" stroke-dasharray="3 6"/>
+          <path d="M0 144 A144 144 0 0 0 144 0" stroke="#D4AF37" stroke-opacity="0.38" stroke-width="0.9"/>
+          <path d="M0 104 A104 104 0 0 0 104 0" stroke="#F5E6B8" stroke-opacity="0.26" stroke-width="0.7" stroke-dasharray="2 5"/>
+          <line x1="0" y1="0" x2="176" y2="38" stroke="#D4AF37" stroke-opacity="0.18" stroke-width="0.6"/>
+          <line x1="0" y1="0" x2="148" y2="108" stroke="#D4AF37" stroke-opacity="0.20" stroke-width="0.6"/>
+          <line x1="0" y1="0" x2="108" y2="148" stroke="#D4AF37" stroke-opacity="0.18" stroke-width="0.6"/>
+          <line x1="0" y1="0" x2="38" y2="176" stroke="#D4AF37" stroke-opacity="0.16" stroke-width="0.6"/>
+          <path d="M126 30l2.2 7.2 7.2 2.2-7.2 2.2-2.2 7.2-2.2-7.2-7.2-2.2 7.2-2.2 2.2-7.2Z" fill="#F5E6B8" fill-opacity="0.90"/>
+          <path d="M126 33.5l0.9 5 5 0.9-5 0.9-0.9 5-0.9-5-5-0.9 5-0.9 0.9-5Z" fill="#FFFDF5" fill-opacity="0.95"/>
+          <path d="M46 116l1.9 6.2 6.2 1.9-6.2 1.9-1.9 6.2-1.9-6.2-6.2-1.9 6.2-1.9 1.9-6.2Z" fill="#D4AF37" fill-opacity="0.86"/>
+          <rect x="99" y="99" width="6" height="6" transform="rotate(45 102 102)" stroke="#F5E6B8" stroke-opacity="0.6" stroke-width="0.8" fill="#D4AF37" fill-opacity="0.28"/>
         </svg>
         <svg class="ny27Corner is-tr" viewBox="0 0 220 220" fill="none" focusable="false">
-          <circle cx="220" cy="0" r="168" stroke="#F5C96B" stroke-opacity="0.26" stroke-width="1" stroke-dasharray="6 9"/>
-          <circle cx="220" cy="0" r="118" stroke="#38BDF8" stroke-opacity="0.24" stroke-width="1"/>
-          <path d="M114 44l3 8 8 3-8 3-3 8-3-8-8-3 8-3 3-8Z" fill="#FFE8A3" fill-opacity="0.84"/>
-          <path d="M168 124l2.4 6.5 6.5 2.4-6.5 2.4-2.4 6.5-2.4-6.5-6.5-2.4 6.5-2.4 2.4-6.5Z" fill="#34D399" fill-opacity="0.76"/>
+          <path d="M28 0 A192 192 0 0 0 220 192" stroke="#D4AF37" stroke-opacity="0.34" stroke-width="0.9"/>
+          <path d="M38 0 A182 182 0 0 0 220 182" stroke="#F5E6B8" stroke-opacity="0.22" stroke-width="0.6" stroke-dasharray="3 6"/>
+          <path d="M76 0 A144 144 0 0 0 220 144" stroke="#D4AF37" stroke-opacity="0.38" stroke-width="0.9"/>
+          <path d="M116 0 A104 104 0 0 0 220 104" stroke="#F5E6B8" stroke-opacity="0.26" stroke-width="0.7" stroke-dasharray="2 5"/>
+          <line x1="220" y1="0" x2="44" y2="38" stroke="#D4AF37" stroke-opacity="0.18" stroke-width="0.6"/>
+          <line x1="220" y1="0" x2="72" y2="108" stroke="#D4AF37" stroke-opacity="0.20" stroke-width="0.6"/>
+          <line x1="220" y1="0" x2="112" y2="148" stroke="#D4AF37" stroke-opacity="0.18" stroke-width="0.6"/>
+          <path d="M94 30l2.2 7.2 7.2 2.2-7.2 2.2-2.2 7.2-2.2-7.2-7.2-2.2 7.2-2.2 2.2-7.2Z" fill="#F5E6B8" fill-opacity="0.90"/>
+          <path d="M174 116l1.9 6.2 6.2 1.9-6.2 1.9-1.9 6.2-1.9-6.2-6.2-1.9 6.2-1.9 1.9-6.2Z" fill="#D4AF37" fill-opacity="0.86"/>
+          <rect x="115" y="99" width="6" height="6" transform="rotate(45 118 102)" stroke="#F5E6B8" stroke-opacity="0.6" stroke-width="0.8" fill="#D4AF37" fill-opacity="0.28"/>
         </svg>
         <svg class="ny27Corner is-bl" viewBox="0 0 220 220" fill="none" focusable="false">
-          <circle cx="0" cy="220" r="166" stroke="#F5C96B" stroke-opacity="0.24" stroke-width="1" stroke-dasharray="5 9"/>
-          <circle cx="0" cy="220" r="112" stroke="#E11D48" stroke-opacity="0.24" stroke-width="1"/>
-          <path d="M100 156l3 8 8 3-8 3-3 8-3-8-8-3 8-3 3-8Z" fill="#F5C96B" fill-opacity="0.78"/>
+          <path d="M0 28 A192 192 0 0 1 192 220" stroke="#D4AF37" stroke-opacity="0.30" stroke-width="0.9"/>
+          <path d="M0 38 A182 182 0 0 1 182 220" stroke="#F5E6B8" stroke-opacity="0.20" stroke-width="0.6" stroke-dasharray="3 6"/>
+          <path d="M0 76 A144 144 0 0 1 144 220" stroke="#D4AF37" stroke-opacity="0.34" stroke-width="0.9"/>
+          <line x1="0" y1="220" x2="148" y2="112" stroke="#D4AF37" stroke-opacity="0.18" stroke-width="0.6"/>
+          <line x1="0" y1="220" x2="108" y2="72" stroke="#D4AF37" stroke-opacity="0.16" stroke-width="0.6"/>
+          <path d="M102 152l2.1 6.8 6.8 2.1-6.8 2.1-2.1 6.8-2.1-6.8-6.8-2.1 6.8-2.1 2.1-6.8Z" fill="#D4AF37" fill-opacity="0.84"/>
+          <rect x="64" y="138" width="5.5" height="5.5" transform="rotate(45 66.75 140.75)" stroke="#F5E6B8" stroke-opacity="0.58" stroke-width="0.8" fill="#D4AF37" fill-opacity="0.24"/>
         </svg>
         <svg class="ny27Corner is-br" viewBox="0 0 220 220" fill="none" focusable="false">
-          <circle cx="220" cy="220" r="180" stroke="#F5C96B" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="6 9"/>
-          <circle cx="220" cy="220" r="130" stroke="#E11D48" stroke-opacity="0.24" stroke-width="1"/>
-          <circle cx="220" cy="220" r="84" stroke="#38BDF8" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="3 6"/>
-          <path d="M118 164l3.2 8.6 8.6 3.2-8.6 3.2-3.2 8.6-3.2-8.6-8.6-3.2 8.6-3.2 3.2-8.6Z" fill="#FFE8A3" fill-opacity="0.86"/>
-          <path d="M168 96l2.6 6.8 6.8 2.6-6.8 2.6-2.6 6.8-2.6-6.8-6.8-2.6 6.8-2.6 2.6-6.8Z" fill="#FB7185" fill-opacity="0.78"/>
+          <path d="M28 220 A192 192 0 0 1 220 28" stroke="#D4AF37" stroke-opacity="0.34" stroke-width="0.9"/>
+          <path d="M38 220 A182 182 0 0 1 220 38" stroke="#F5E6B8" stroke-opacity="0.22" stroke-width="0.6" stroke-dasharray="3 6"/>
+          <path d="M76 220 A144 144 0 0 1 220 76" stroke="#D4AF37" stroke-opacity="0.38" stroke-width="0.9"/>
+          <path d="M116 220 A104 104 0 0 1 220 116" stroke="#F5E6B8" stroke-opacity="0.26" stroke-width="0.7" stroke-dasharray="2 5"/>
+          <line x1="220" y1="220" x2="72" y2="112" stroke="#D4AF37" stroke-opacity="0.20" stroke-width="0.6"/>
+          <line x1="220" y1="220" x2="112" y2="72" stroke="#D4AF37" stroke-opacity="0.18" stroke-width="0.6"/>
+          <path d="M114 158l2.2 7.2 7.2 2.2-7.2 2.2-2.2 7.2-2.2-7.2-7.2-2.2 7.2-2.2 2.2-7.2Z" fill="#F5E6B8" fill-opacity="0.90"/>
+          <path d="M114 161.5l0.9 5 5 0.9-5 0.9-0.9 5-0.9-5-5-0.9 5-0.9 0.9-5Z" fill="#FFFDF5" fill-opacity="0.95"/>
+          <path d="M170 96l1.9 6.2 6.2 1.9-6.2 1.9-1.9 6.2-1.9-6.2-6.2-1.9 6.2-1.9 1.9-6.2Z" fill="#D4AF37" fill-opacity="0.86"/>
+          <rect x="148" y="132" width="6" height="6" transform="rotate(45 151 135)" stroke="#F5E6B8" stroke-opacity="0.6" stroke-width="0.8" fill="#D4AF37" fill-opacity="0.28"/>
         </svg>
         <canvas id="rdmNY2027Canvas" class="ny27Canvas"></canvas>
       `;
@@ -249,19 +271,19 @@
         x: rand(0, cw), y: rand(0, ch), r: rand(0.5, 2.1),
         phase: rand(0, Math.PI * 2), speed: rand(0.9, 3.6),
         diamond: i % 8 === 0,
-        color: i % 11 === 0 ? '#FB7185' : (i % 7 === 0 ? '#34D399' : (i % 4 === 0 ? '#FFF7D6' : '#F5C96B'))
+        color: i % 13 === 0 ? '#E5A39B' : (i % 11 === 0 ? '#E5E7EB' : (i % 4 === 0 ? '#FFFDF5' : '#D4AF37'))
       });
     }
 
-    // 2) Out-of-focus fairy bokeh orbs
+    // 2) Out-of-focus champagne fairy bokeh orbs
     bokeh.length = 0;
     const bokehCount = mobile ? 46 : 120;
     for (let i = 0; i < bokehCount; i++) {
       bokeh.push({
         x: rand(0, cw), y: rand(0, ch), r: rand(12, mobile ? 34 : 56),
         vx: rand(-0.2, 0.2), vy: rand(-0.24, 0.12),
-        phase: rand(0, Math.PI * 2), alpha: rand(0.035, 0.10),
-        color: pick(['#F5C96B', '#FFE8A3', '#E11D48', '#34D399', '#38BDF8', '#C084FC'])
+        phase: rand(0, Math.PI * 2), alpha: rand(0.03, 0.085),
+        color: pick(['#D4AF37', '#F5E6B8', '#ECC96B', '#E5A39B', '#FFFDF5', '#B8860B'])
       });
     }
 
@@ -298,19 +320,19 @@
       embers.push({
         x: rand(0, cw), y: rand(0, ch), r: rand(0.9, 2.7),
         vy: -rand(0.26, 1.05), vx: rand(-0.32, 0.32), phase: rand(0, Math.PI * 2),
-        color: i % 6 === 0 ? '#34D399' : (i % 5 === 0 ? '#FB7185' : (i % 3 === 0 ? '#FFF0B8' : '#F5C96B'))
+        color: i % 9 === 0 ? '#E5A39B' : (i % 5 === 0 ? '#FFFDF5' : (i % 3 === 0 ? '#F5E6B8' : '#D4AF37'))
       });
     }
 
-    // 6) Cascading golden glitter rain curtain (foreground)
+    // 6) Cascading 24K gold-leaf glitter rain curtain (foreground)
     glitterRain.length = 0;
     const grCount = mobile ? 110 : 260;
     for (let i = 0; i < grCount; i++) {
       glitterRain.push({
         x: rand(0, cw), y: rand(-ch, ch),
-        vy: rand(1.1, 2.9), vx: rand(-0.25, 0.25),
-        r: rand(0.8, 1.9), phase: rand(0, Math.PI * 2), speed: rand(4, 10),
-        color: pick(['#FFE8A3', '#F5C96B', '#FFFFFF', '#FB7185', '#34D399'])
+        vy: rand(1.05, 2.75), vx: rand(-0.22, 0.22),
+        r: rand(0.75, 1.8), phase: rand(0, Math.PI * 2), speed: rand(4, 10),
+        color: pick(['#F5E6B8', '#D4AF37', '#FFFDF5', '#ECC96B', '#E5A39B'])
       });
     }
 
@@ -329,27 +351,27 @@
       });
     }
 
-    // 8) Curled metallic serpentine streamers
+    // 8) Curled champagne & gold-foil serpentine streamers
     streamers.length = 0;
-    const streamerCount = mobile ? 24 : 54;
+    const streamerCount = mobile ? 20 : 44;
     for (let i = 0; i < streamerCount; i++) {
       streamers.push({
         x: rand(0, cw), y: rand(-ch * 0.6, ch),
-        vy: rand(0.68, 1.65), vx: rand(-0.36, 0.36),
-        len: rand(22, 44), amp: rand(4.5, 9.5),
-        phase: rand(0, Math.PI * 2), freq: rand(2.2, 4.4), rot: rand(-0.5, 0.5),
-        color: pick(['#F5C96B', '#FFE8A3', '#E11D48', '#FB7185', '#38BDF8', '#34D399', '#F59E0B'])
+        vy: rand(0.62, 1.55), vx: rand(-0.32, 0.32),
+        len: rand(22, 44), amp: rand(4.5, 9),
+        phase: rand(0, Math.PI * 2), freq: rand(2.2, 4.2), rot: rand(-0.5, 0.5),
+        color: pick(['#D4AF37', '#F5E6B8', '#ECC96B', '#E5A39B', '#B8860B', '#E5E7EB'])
       });
     }
 
     // 9) Crisp 4-point diamond glints shimmering across viewport
     glints.length = 0;
-    const glintCount = mobile ? 65 : 150;
+    const glintCount = mobile ? 72 : 165;
     for (let i = 0; i < glintCount; i++) {
       glints.push({
-        x: rand(0, cw), y: rand(0, ch), size: rand(3.4, 8.8),
+        x: rand(0, cw), y: rand(0, ch), size: rand(3.2, 8.6),
         phase: rand(0, Math.PI * 2), speed: rand(1.6, 4.2),
-        color: pick(['#FFE8A3', '#FFFFFF', '#F5C96B', '#34D399', '#FB7185'])
+        color: pick(['#F5E6B8', '#FFFFFF', '#D4AF37', '#ECC96B', '#E5A39B'])
       });
     }
   }
@@ -373,7 +395,7 @@
       vx: (fromLeft ? 1 : -1) * rand(8.5, 13.5),
       vy: rand(2.2, 4.4),
       len: rand(95, 165),
-      color: pick(['#FFE8A3', '#FFFFFF', '#38BDF8', '#F5C96B']),
+      color: pick(['#F5E6B8', '#FFFDF5', '#D4AF37', '#ECC96B']),
       life: 1.8, age: 0
     });
   }
@@ -821,23 +843,23 @@
   /* ── 7. SUBTLE GOLD HAIRLINE POLISH ON EXISTING KPI CARDS ── */
   const KPI_SPECS = [
     {
-      grad: 'linear-gradient(135deg, #D97706 0%, #F5C96B 100%)',
-      glow: 'rgba(217, 119, 6, 0.48)',
+      grad: 'linear-gradient(145deg, #ECC96B 0%, #B8860B 56%, #7C5107 100%)',
+      glow: 'rgba(184, 134, 11, 0.44)',
       icon: '<path d="M5 3a1 1 0 0 1 1 1v1h11.6a1 1 0 0 1 .8 1.6L16 9.8l2.4 3.2a1 1 0 0 1-.8 1.6H6V20a1 1 0 1 1-2 0V4a1 1 0 0 1 1-1Z" fill="currentColor"/>'
     },
     {
-      grad: 'linear-gradient(135deg, #B45309 0%, #F59E0B 100%)',
-      glow: 'rgba(180, 83, 9, 0.48)',
+      grad: 'linear-gradient(145deg, #BE123C 0%, #881337 60%, #4C0519 100%)',
+      glow: 'rgba(136, 19, 55, 0.44)',
       icon: '<path d="M7 3h10v2h3a1 1 0 0 1 1 1v2a4 4 0 0 1-3.3 3.94A5.5 5.5 0 0 1 13 15.9V18h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-2.1a5.5 5.5 0 0 1-4.7-3.96A4 4 0 0 1 3 8V6a1 1 0 0 1 1-1h3V3Zm0 4H5v1a2 2 0 0 0 1.4 1.9A5.6 5.6 0 0 1 7 7Zm10 0a5.6 5.6 0 0 1 .6 2.9A2 2 0 0 0 19 8V7h-2Z" fill="currentColor"/>'
     },
     {
-      grad: 'linear-gradient(135deg, #BE123C 0%, #E11D48 100%)',
-      glow: 'rgba(225, 29, 72, 0.46)',
+      grad: 'linear-gradient(145deg, #0D9488 0%, #065F46 60%, #043927 100%)',
+      glow: 'rgba(6, 95, 70, 0.44)',
       icon: '<circle cx="9" cy="8" r="3.5" fill="currentColor"/><path d="M2.5 19a5.5 5.5 0 0 1 11 0 1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1Z" fill="currentColor"/><circle cx="16.5" cy="9" r="2.6" fill="currentColor" fill-opacity="0.72"/><path d="M15.6 13.7a4.6 4.6 0 0 1 5.9 4.4v.9a1 1 0 0 1-1 1h-4.8a6.8 6.8 0 0 0-.1-6.3Z" fill="currentColor" fill-opacity="0.72"/>'
     },
     {
-      grad: 'linear-gradient(135deg, #059669 0%, #F5C96B 100%)',
-      glow: 'rgba(16, 185, 129, 0.42)',
+      grad: 'linear-gradient(145deg, #D4AF37 0%, #9A6B11 58%, #5C3D06 100%)',
+      glow: 'rgba(154, 107, 17, 0.44)',
       icon: '<path d="M12 2.4 14.8 8l6.2.9-4.5 4.4 1 6.2L12 16.6 6.5 19.5l1-6.2L3 8.9 9.2 8 12 2.4Z" fill="currentColor"/>'
     }
   ];
@@ -937,7 +959,7 @@
               x: e.clientX + rand(-5, 5), y: e.clientY + rand(-5, 5),
               vx: rand(-0.6, 0.6), vy: rand(-0.9, 0.2),
               size: rand(3.5, 7.2), life: rand(0.45, 0.85), maxLife: 0.85,
-              color: pick(['#FFE8A3', '#F5C96B', '#FFFFFF', '#FB7185', '#34D399'])
+              color: pick(['#F5E6B8', '#D4AF37', '#FFFDF5', '#ECC96B', '#E5A39B'])
             });
           }
           startLoop();

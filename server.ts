@@ -206,6 +206,14 @@ async function startServer(): Promise<void> {
   const androidDistIndex = path.join(androidDistDir, 'index.html');
   const isDevMode = process.env.NODE_ENV === 'development' || !fs.existsSync(distIndex);
 
+  const applyNoCacheForDynamicAssets = (res: Response, filePath: string): void => {
+    if (/\.(html|js|css|webmanifest|json)$/i.test(filePath) && !/[\\/]assets[\\/][^\\/]+-[a-z0-9_-]{8,}\.(js|css)$/i.test(filePath)) {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+    }
+  };
+
   if (fs.existsSync(androidDistIndex)) {
     app.use((req: Request, res: Response, next: NextFunction) => {
       const cleanUrl = (req.originalUrl || '').split('?')[0];
@@ -215,15 +223,16 @@ async function startServer(): Promise<void> {
       }
       next();
     });
-    app.use('/apk', express.static(androidDistDir, { index: 'index.html' }));
+    app.use('/apk', express.static(androidDistDir, { index: 'index.html', setHeaders: applyNoCacheForDynamicAssets }));
     app.use('/apk', (_req: Request, res: Response, next: NextFunction) => {
       if (_req.method !== 'GET') return next();
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
       res.sendFile(androidDistIndex);
     });
   }
 
   if (isDevMode) {
-    app.use(express.static(process.cwd(), { index: 'index.html' }));
+    app.use(express.static(process.cwd(), { index: 'index.html', setHeaders: applyNoCacheForDynamicAssets }));
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: {
@@ -244,9 +253,10 @@ async function startServer(): Promise<void> {
     });
     app.use(vite.middlewares);
   } else {
-    app.use(express.static(distDir, { index: 'index.html' }));
+    app.use(express.static(distDir, { index: 'index.html', setHeaders: applyNoCacheForDynamicAssets }));
     app.use((req: Request, res: Response, next: NextFunction) => {
       if (req.method !== 'GET' || req.path.startsWith('/api/')) return next();
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
       res.sendFile(distIndex);
     });
   }

@@ -11,19 +11,19 @@
 const GALA_BG_IMG = 'src/assets/images/rdm_ny2027_grand_finale_1798770918944.jpg';
 
 const FESTIVE_COLORS = [
-  '#F5C96B', '#FFE8A3', '#F59E0B', '#E11D48', '#FB7185',
-  '#FFFFFF', '#10B981', '#38BDF8', '#C084FC', '#FB923C'
+  '#D4AF37', '#F5E6B8', '#ECC96B', '#B8860B', '#E5A39B',
+  '#E5E7EB', '#FFFDF5', '#FFFFFF', '#10B981', '#9F1239'
 ];
 
 const BALLOON_COLORS = [
-  ['#FEF08A', '#D97706'], ['#FDA4AF', '#BE123C'],
-  ['#A7F3D0', '#059669'], ['#BAE6FD', '#0284C7'], ['#F5D0FE', '#9333EA']
+  ['#FFF6D6', '#B8860B'], ['#FDE8E4', '#BE7A72'],
+  ['#FFFFFF', '#9CA3AF'], ['#FEF3C7', '#92400E'], ['#ECFDF5', '#065F46']
 ];
 
 const FW_PALETTES = [
-  ['#F5C96B', '#FFE8A3', '#FFFFFF'], ['#E11D48', '#FB7185', '#FFE8A3'],
-  ['#F59E0B', '#FDE68A', '#FFFFFF'], ['#38BDF8', '#BAE6FD', '#F5C96B'],
-  ['#34D399', '#A7F3D0', '#FFE8A3'], ['#E879F9', '#FDE68A', '#FFFFFF']
+  ['#D4AF37', '#F5E6B8', '#FFFDF5'], ['#ECC96B', '#FFFFFF', '#B8860B'],
+  ['#E5A39B', '#F5E6B8', '#FFFDF5'], ['#F5E6B8', '#E5E7EB', '#FFFFFF'],
+  ['#D4AF37', '#9F1239', '#FFFDF5'], ['#D4AF37', '#10B981', '#F5E6B8']
 ];
 
 const rand = (min, max) => min + Math.random() * (max - min);
@@ -84,15 +84,15 @@ function seedWorld() {
     stars.push({
       x: rand(0, cw), y: rand(0, ch), r: rand(0.55, 1.9),
       phase: rand(0, Math.PI * 2), speed: rand(0.9, 3.4), diamond: i % 9 === 0,
-      color: i % 11 === 0 ? '#FB7185' : (i % 7 === 0 ? '#34D399' : (i % 4 === 0 ? '#FFF7D6' : '#F5C96B'))
+      color: i % 13 === 0 ? '#E5A39B' : (i % 11 === 0 ? '#E5E7EB' : (i % 4 === 0 ? '#FFFDF5' : '#D4AF37'))
     });
   }
   bokeh.length = 0;
   for (let i = 0; i < 48; i++) {
     bokeh.push({
       x: rand(0, cw), y: rand(0, ch), r: rand(14, 34),
-      vx: rand(-0.15, 0.15), vy: rand(-0.2, 0.12), phase: rand(0, Math.PI * 2), alpha: rand(0.035, 0.09),
-      color: pick(['#F5C96B', '#FFE8A3', '#E11D48', '#34D399', '#38BDF8', '#C084FC'])
+      vx: rand(-0.15, 0.15), vy: rand(-0.2, 0.12), phase: rand(0, Math.PI * 2), alpha: rand(0.03, 0.08),
+      color: pick(['#D4AF37', '#F5E6B8', '#ECC96B', '#E5A39B', '#FFFDF5', '#B8860B'])
     });
   }
   lanterns.length = 0;
@@ -109,15 +109,15 @@ function seedWorld() {
     embers.push({
       x: rand(0, cw), y: rand(0, ch), r: rand(0.9, 2.3),
       vy: -rand(0.25, 0.85), vx: rand(-0.25, 0.25), phase: rand(0, Math.PI * 2),
-      color: i % 6 === 0 ? '#34D399' : (i % 5 === 0 ? '#FB7185' : '#F5C96B')
+      color: i % 9 === 0 ? '#E5A39B' : (i % 5 === 0 ? '#FFFDF5' : '#D4AF37')
     });
   }
   glitterRain.length = 0;
   for (let i = 0; i < 120; i++) {
     glitterRain.push({
-      x: rand(0, cw), y: rand(-ch, ch), vy: rand(1.1, 2.6), vx: rand(-0.2, 0.2),
-      r: rand(0.8, 1.8), phase: rand(0, Math.PI * 2), speed: rand(4, 9),
-      color: pick(['#FFE8A3', '#F5C96B', '#FFFFFF', '#FB7185', '#34D399'])
+      x: rand(0, cw), y: rand(-ch, ch), vy: rand(1.05, 2.55), vx: rand(-0.2, 0.2),
+      r: rand(0.75, 1.75), phase: rand(0, Math.PI * 2), speed: rand(4, 9),
+      color: pick(['#F5E6B8', '#D4AF37', '#FFFDF5', '#ECC96B', '#E5A39B'])
     });
   }
   confetti.length = 0;
@@ -130,19 +130,19 @@ function seedWorld() {
     });
   }
   streamers.length = 0;
-  for (let i = 0; i < 28; i++) {
+  for (let i = 0; i < 24; i++) {
     streamers.push({
-      x: rand(0, cw), y: rand(-ch * 0.5, ch), vy: rand(0.7, 1.5), vx: rand(-0.3, 0.3),
+      x: rand(0, cw), y: rand(-ch * 0.5, ch), vy: rand(0.65, 1.45), vx: rand(-0.28, 0.28),
       len: rand(20, 38), amp: rand(4, 8), phase: rand(0, Math.PI * 2), freq: rand(2.2, 4.0),
-      color: pick(['#F5C96B', '#FFE8A3', '#E11D48', '#FB7185', '#38BDF8', '#34D399'])
+      color: pick(['#D4AF37', '#F5E6B8', '#ECC96B', '#E5A39B', '#B8860B', '#E5E7EB'])
     });
   }
   glints.length = 0;
-  for (let i = 0; i < 72; i++) {
+  for (let i = 0; i < 78; i++) {
     glints.push({
       x: rand(0, cw), y: rand(0, ch), size: rand(3.2, 7.8),
       phase: rand(0, Math.PI * 2), speed: rand(1.6, 4.0),
-      color: pick(['#FFE8A3', '#FFFFFF', '#F5C96B', '#34D399', '#FB7185'])
+      color: pick(['#F5E6B8', '#FFFFFF', '#D4AF37', '#ECC96B', '#E5A39B'])
     });
   }
 }
@@ -159,7 +159,7 @@ function spawnComet() {
   comets.push({
     x: fromLeft ? -30 : cw + 30, y: rand(ch * 0.04, ch * 0.26),
     vx: (fromLeft ? 1 : -1) * rand(7.5, 11.5), vy: rand(2.0, 3.8),
-    len: rand(75, 125), color: pick(['#FFE8A3', '#FFFFFF', '#38BDF8', '#F5C96B']), life: 1.5, age: 0
+    len: rand(75, 125), color: pick(['#F5E6B8', '#FFFDF5', '#D4AF37', '#ECC96B']), life: 1.5, age: 0
   });
 }
 

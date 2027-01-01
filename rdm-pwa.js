@@ -30,10 +30,20 @@
         navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {});
         return;
       }
-      navigator.serviceWorker.register('sw.js?v=38000').then(reg => {
+      const hadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.register('sw.js?v=70055', { updateViaCache: 'none' }).then(reg => {
         if (reg && reg.active) upgradePortalManifestUrl();
+        if (reg && typeof reg.update === 'function') reg.update().catch(() => {});
       }).catch(console.warn);
-      navigator.serviceWorker.addEventListener('controllerchange', upgradePortalManifestUrl);
+      let swReloading = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        upgradePortalManifestUrl();
+        if (hadController && !swReloading && !sessionStorage.getItem('rdm-sw-reloaded-v70055')) {
+          swReloading = true;
+          try { sessionStorage.setItem('rdm-sw-reloaded-v70055', '1'); } catch {}
+          location.reload();
+        }
+      });
       navigator.serviceWorker.ready.then(upgradePortalManifestUrl).catch(() => {});
     };
     if (document.readyState === 'complete') regSW();

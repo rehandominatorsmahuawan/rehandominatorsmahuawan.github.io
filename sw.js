@@ -1,10 +1,10 @@
-const CACHE = 'rdm-v70053';
+const CACHE = 'rdm-v70055';
 const CORE = [
   './',
   'index.html',
   'portals.html',
   'preview.html',
-  'style.css?v=70.0.51',
+  'style.css?v=70.0.53',
   'firebase-applet-config.json',
   'firebase-config.js?v=39.0.1',
   'firebase-modular.js?v=1.0.1',
@@ -30,7 +30,7 @@ const CORE = [
   'rdm-matchday-suite.js?v=38.0.3',
   'rdm-apple-suite.js?v=40.0.1',
   'rdm-pro-redesign.js?v=1.8.1',
-  'rdm-desk-decor.js?v=2027.4.2',
+  'rdm-desk-decor.js?v=2027.5.0',
   'site.webmanifest?v=38000',
   'assets/rdm-logo.png?v=38000',
   'assets/trophy-2024.png',
@@ -156,7 +156,7 @@ self.addEventListener('fetch', e => {
     );
     return;
   }
-  if (/\.(js|css|html|webmanifest)$/i.test(url.pathname)) {
+  if (/\.(js|css|html|webmanifest)$/i.test(url.pathname) || /(?:manifest|version)\.json$/i.test(url.pathname)) {
     e.respondWith(
       fetch(e.request, { cache: 'no-cache' })
         .then(res => {

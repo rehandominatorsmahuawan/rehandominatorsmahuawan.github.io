@@ -18021,15 +18021,10 @@ footer .themeToggle {
 
 /* 1. Multi-hue luminous top ribbon on header */
 header.top::before {
-  content: "" !important;
-  display: block !important;
-  position: absolute !important;
-  top: 0; left: 0; right: 0;
-  height: 2.5px !important;
-  background: linear-gradient(90deg, #2563EB 0%, #0D9488 26%, #7C3AED 54%, #D97706 78%, #E11D48 100%) !important;
-  background-size: 220% 100% !important;
-  z-index: 10 !important;
-  pointer-events: none !important;
+  content: none !important;
+  display: none !important;
+  height: 0 !important;
+  background: none !important;
 }
 
 /* 2. Crisp ambient jewel layer tuning */
@@ -25406,20 +25401,20 @@ html.dark .rdmNY2027Stage .ny27Corner {
   filter: drop-shadow(0 0 10px rgba(245, 201, 107, 0.34));
 }
 
-/* Harmonized champagne-gold & crimson shimmering header hairline */
+/* Top & bottom header borders removed for a clean, seamless look */
+header.top,
+html.dark header.top {
+  border: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+}
+header.top::before,
 header.top::after {
-  height: 2.5px !important;
-  background: linear-gradient(
-    90deg,
-    rgba(245, 201, 107, 0.25) 0%,
-    rgba(225, 29, 72, 0.72) 18%,
-    rgba(245, 201, 107, 0.98) 42%,
-    rgba(56, 189, 248, 0.72) 60%,
-    rgba(225, 29, 72, 0.72) 82%,
-    rgba(245, 201, 107, 0.25) 100%
-  ) !important;
-  background-size: 200% 100%;
-  animation: ny27HairlineShimmer 6.5s linear infinite;
+  content: none !important;
+  display: none !important;
+  height: 0 !important;
+  background: none !important;
+  animation: none !important;
 }
 
 header.top .brand img {
@@ -25562,145 +25557,147 @@ html.dark #home .clubHero {
 }
 
 /* ==========================================================================
-   TODAY-ONLY FULL COLOR PALETTE — NEW YEAR 2027 GRAND FINALE (Dec 31 / Jan 1)
+   TODAY-ONLY COUTURE 24K CHAMPAGNE-GOLD GALA PALETTE (v2027.5.0 · Dec 31 / Jan 1)
    Automatically harmonizes EVERY token, text, button, nav, KPI, tile, input,
    table & modal via html[data-ny27-day="1"] and reverts on Jan 2, 2027.
    ========================================================================== */
 @keyframes ny27GalaFloat {
   0%, 100% { transform: scale(1.02) translate3d(0, 0, 0); }
-  50%      { transform: scale(1.06) translate3d(0, -0.9%, 0); }
+  50%      { transform: scale(1.055) translate3d(0, -0.7%, 0); }
 }
 
 @keyframes ny27HeroAura {
   0%, 100% {
     box-shadow:
-      0 22px 54px -22px rgba(245, 201, 107, 0.34),
-      0 0 0 1px rgba(245, 201, 107, 0.32),
-      0 14px 36px -20px rgba(225, 29, 72, 0.28);
+      inset 0 1px 0 rgba(255, 249, 230, 0.28),
+      inset 0 0 0 1px rgba(212, 175, 55, 0.20),
+      0 22px 54px -22px rgba(212, 175, 55, 0.30),
+      0 14px 36px -22px rgba(15, 10, 4, 0.56);
   }
   50% {
     box-shadow:
-      0 26px 64px -18px rgba(245, 201, 107, 0.56),
-      0 0 0 1px rgba(245, 201, 107, 0.52),
-      0 16px 44px -18px rgba(16, 185, 129, 0.32);
+      inset 0 1px 0 rgba(255, 252, 238, 0.42),
+      inset 0 0 0 1px rgba(212, 175, 55, 0.34),
+      0 26px 64px -18px rgba(212, 175, 55, 0.48),
+      0 16px 42px -20px rgba(184, 134, 11, 0.34);
   }
 }
 
-/* ── A. LIGHT MODE ONE-DAY GRAND FINALE TOKENS (Warm Champagne-Ivory + Royal Gold) ── */
+/* ── A. LIGHT MODE COUTURE TOKENS (Alabaster Ivory Silk + 24K Champagne Gold + Bronze) ── */
 html[data-ny27-day="1"]:not(.dark),
 html[data-ny27-day="1"]:not(.dark) body {
-  --bg: #070B18 !important;
-  --surface: #FFFBF2 !important;
-  --sidebar: #FDF6E6 !important;
-  --surface-alt: #FBF1DB !important;
-  --surface-hover: #F6E6C4 !important;
-  --subtle: #F2DFB4 !important;
-  --line: rgba(180, 122, 34, 0.22) !important;
-  --line-strong: rgba(180, 122, 34, 0.42) !important;
-  --ink: #1A1308 !important;
-  --ink-2: #4A391E !important;
-  --muted: #78603A !important;
-  --card-inset: rgba(255, 252, 242, 0.92) !important;
-  --card-shadow: 0 14px 32px -16px rgba(180, 122, 34, 0.28), 0 2px 8px rgba(26, 19, 8, 0.08) !important;
-  --card-shadow-hover: 0 20px 40px -14px rgba(180, 122, 34, 0.38), 0 6px 14px rgba(190, 18, 60, 0.10) !important;
-  --glass-bg: rgba(255, 251, 242, 0.88) !important;
-  --glass-border: rgba(217, 155, 42, 0.40) !important;
-  --accent: #B45309 !important;
-  --accent-text: #9A3412 !important;
-  --accent-hover: #92400E !important;
-  --accent-ink: #FFFDF7 !important;
-  --accent-soft: #FEF3C7 !important;
-  --accent-glow: rgba(217, 119, 6, 0.34) !important;
-  --purple: #BE123C !important;
-  --purple-soft: #FFE4E6 !important;
-  --cta-grad: linear-gradient(135deg, #D97706 0%, #B45309 48%, #BE123C 100%) !important;
-  --cta-shadow: 0 8px 22px -4px rgba(180, 83, 9, 0.42) !important;
-  --mh-blue: #B45309; --mh-blue-soft: #FEF3C7;
-  --mh-violet: #BE123C; --mh-violet-soft: #FFE4E6;
-  --mh-teal: #047857; --mh-teal-soft: #D1FAE5;
-  --mh-amber: #C2410C; --mh-amber-soft: #FFEDD5;
-  --mh-rose: #BE123C; --mh-rose-soft: #FFE4E6;
-  --mh-indigo: #92400E; --mh-emerald: #047857; --mh-sky: #0369A1;
-  --brass: #B45309 !important;
-  --win: #047857 !important;
-  --danger: #BE123C !important;
-  --hero-surface: #120D1A !important;
-  --hero-scrim: linear-gradient(132deg, rgba(16, 12, 26, 0.90) 0%, rgba(44, 18, 28, 0.80) 52%, rgba(9, 44, 34, 0.84) 100%) !important;
-  --header-bg: rgba(255, 250, 238, 0.88) !important;
-  --pavilion-bg: #FBF1DB !important;
-  --pavilion-surface: #FFFBF2 !important;
-  --pavilion-ink: #1A1308 !important;
-  --pavilion-muted: #78603A !important;
-  --trophy-stage: #FBF1DB !important;
+  --bg: #FCF8F0 !important;
+  --surface: #FFFDF9 !important;
+  --sidebar: #FAF3E4 !important;
+  --surface-alt: #F7EFE0 !important;
+  --surface-hover: #F2E5CA !important;
+  --subtle: #ECDBB8 !important;
+  --line: rgba(184, 134, 11, 0.20) !important;
+  --line-strong: rgba(184, 134, 11, 0.42) !important;
+  --ink: #1C160C !important;
+  --ink-2: #3F311A !important;
+  --muted: #705B38 !important;
+  --card-inset: rgba(255, 255, 255, 0.96) !important;
+  --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(212, 175, 55, 0.18), 0 14px 32px -16px rgba(146, 102, 22, 0.22), 0 2px 6px rgba(28, 22, 12, 0.04) !important;
+  --card-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 0 0 1px rgba(212, 175, 55, 0.32), 0 22px 42px -14px rgba(146, 102, 22, 0.30), 0 6px 14px rgba(28, 22, 12, 0.06) !important;
+  --glass-bg: rgba(255, 253, 248, 0.90) !important;
+  --glass-border: rgba(212, 175, 55, 0.44) !important;
+  --accent: #9A6B11 !important;
+  --accent-text: #7C5107 !important;
+  --accent-hover: #7C5107 !important;
+  --accent-ink: #FFFDF8 !important;
+  --accent-soft: rgba(212, 175, 55, 0.14) !important;
+  --accent-glow: rgba(212, 175, 55, 0.30) !important;
+  --purple: #881337 !important;
+  --purple-soft: rgba(159, 18, 57, 0.10) !important;
+  --cta-grad: linear-gradient(135deg, #D4AF37 0%, #B0821B 48%, #7C530A 100%) !important;
+  --cta-shadow: inset 0 1px 0 rgba(255, 249, 228, 0.52), 0 10px 24px -8px rgba(124, 83, 10, 0.48) !important;
+  --mh-blue: #9A6B11; --mh-blue-soft: rgba(212, 175, 55, 0.14);
+  --mh-violet: #881337; --mh-violet-soft: rgba(136, 19, 55, 0.10);
+  --mh-teal: #065F46; --mh-teal-soft: rgba(6, 95, 70, 0.10);
+  --mh-amber: #92400E; --mh-amber-soft: rgba(146, 64, 14, 0.11);
+  --mh-rose: #881337; --mh-rose-soft: rgba(136, 19, 55, 0.10);
+  --mh-indigo: #7C5107; --mh-emerald: #065F46; --mh-sky: #6B5B45;
+  --brass: #9A6B11 !important;
+  --win: #065F46 !important;
+  --danger: #881337 !important;
+  --hero-surface: #0D0B09 !important;
+  --hero-scrim: linear-gradient(132deg, rgba(13, 11, 9, 0.90) 0%, rgba(34, 24, 11, 0.78) 52%, rgba(8, 32, 24, 0.86) 100%) !important;
+  --header-bg: rgba(255, 253, 248, 0.92) !important;
+  --pavilion-bg: #F7EFE0 !important;
+  --pavilion-surface: #FFFDF9 !important;
+  --pavilion-ink: #1C160C !important;
+  --pavilion-muted: #705B38 !important;
+  --trophy-stage: #F7EFE0 !important;
 }
 
-/* ── B. DARK MODE ONE-DAY GRAND FINALE TOKENS (Midnight Aurora + Champagne Gold) ── */
+/* ── B. DARK MODE COUTURE TOKENS (Obsidian Black-Tie + 24K Champagne Gold Foil) ── */
 html.dark[data-ny27-day="1"],
 html.dark[data-ny27-day="1"] body {
-  --bg: #060916 !important;
-  --surface: #0D1224 !important;
-  --sidebar: #090D1C !important;
-  --surface-alt: #141B33 !important;
-  --surface-hover: #1C2544 !important;
-  --subtle: #242E52 !important;
-  --line: rgba(245, 201, 107, 0.19) !important;
-  --line-strong: rgba(245, 201, 107, 0.38) !important;
-  --ink: #FFF8EA !important;
-  --ink-2: #EADCC2 !important;
-  --muted: #BFA982 !important;
-  --card-inset: rgba(245, 201, 107, 0.12) !important;
-  --card-shadow: 0 16px 36px -16px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(245, 201, 107, 0.14) !important;
-  --card-shadow-hover: 0 22px 44px -14px rgba(245, 201, 107, 0.28), 0 6px 18px rgba(0, 0, 0, 0.56) !important;
-  --glass-bg: rgba(9, 13, 28, 0.78) !important;
-  --glass-border: rgba(245, 201, 107, 0.34) !important;
-  --accent: #F5C96B !important;
-  --accent-text: #FFE49E !important;
-  --accent-hover: #FFD97D !important;
-  --accent-ink: #1A1204 !important;
-  --accent-soft: rgba(245, 201, 107, 0.16) !important;
-  --accent-glow: rgba(245, 201, 107, 0.40) !important;
-  --purple: #FB7185 !important;
-  --purple-soft: rgba(225, 29, 72, 0.18) !important;
-  --cta-grad: linear-gradient(135deg, #FFE49E 0%, #F5C96B 48%, #D97706 100%) !important;
-  --cta-shadow: 0 8px 24px -4px rgba(245, 201, 107, 0.40) !important;
-  --mh-blue: #F5C96B; --mh-blue-soft: rgba(245, 201, 107, 0.16);
-  --mh-violet: #FB7185; --mh-violet-soft: rgba(225, 29, 72, 0.18);
-  --mh-teal: #34D399; --mh-teal-soft: rgba(16, 185, 129, 0.16);
-  --mh-amber: #FBBF24; --mh-amber-soft: rgba(245, 158, 11, 0.18);
-  --mh-rose: #FB7185; --mh-rose-soft: rgba(244, 63, 94, 0.18);
-  --mh-indigo: #FFE49E; --mh-emerald: #34D399; --mh-sky: #38BDF8;
-  --brass: #F5C96B !important;
-  --win: #34D399 !important;
+  --bg: #070709 !important;
+  --surface: #0E0E13 !important;
+  --sidebar: #09090D !important;
+  --surface-alt: #16151C !important;
+  --surface-hover: #1E1C25 !important;
+  --subtle: #282530 !important;
+  --line: rgba(212, 175, 55, 0.22) !important;
+  --line-strong: rgba(212, 175, 55, 0.44) !important;
+  --ink: #FDF8EC !important;
+  --ink-2: #E8D9B8 !important;
+  --muted: #B9A47B !important;
+  --card-inset: rgba(245, 230, 184, 0.14) !important;
+  --card-shadow: inset 0 1px 0 rgba(255, 248, 224, 0.22), inset 0 0 0 1px rgba(212, 175, 55, 0.14), 0 18px 42px -18px rgba(0, 0, 0, 0.78) !important;
+  --card-shadow-hover: inset 0 1px 0 rgba(255, 250, 232, 0.32), inset 0 0 0 1px rgba(212, 175, 55, 0.30), 0 24px 48px -14px rgba(0, 0, 0, 0.86), 0 0 28px -12px rgba(212, 175, 55, 0.28) !important;
+  --glass-bg: rgba(10, 10, 14, 0.82) !important;
+  --glass-border: rgba(212, 175, 55, 0.38) !important;
+  --accent: #D4AF37 !important;
+  --accent-text: #F5E6B8 !important;
+  --accent-hover: #ECC96B !important;
+  --accent-ink: #171104 !important;
+  --accent-soft: rgba(212, 175, 55, 0.14) !important;
+  --accent-glow: rgba(212, 175, 55, 0.34) !important;
+  --purple: #E5A39B !important;
+  --purple-soft: rgba(159, 18, 57, 0.20) !important;
+  --cta-grad: linear-gradient(135deg, #F5E6B8 0%, #D4AF37 50%, #A97D19 100%) !important;
+  --cta-shadow: inset 0 1px 0 rgba(255, 253, 245, 0.58), 0 10px 26px -6px rgba(212, 175, 55, 0.38) !important;
+  --mh-blue: #D4AF37; --mh-blue-soft: rgba(212, 175, 55, 0.15);
+  --mh-violet: #E5A39B; --mh-violet-soft: rgba(229, 163, 155, 0.16);
+  --mh-teal: #6EE7B7; --mh-teal-soft: rgba(16, 185, 129, 0.14);
+  --mh-amber: #ECC96B; --mh-amber-soft: rgba(212, 175, 55, 0.16);
+  --mh-rose: #E5A39B; --mh-rose-soft: rgba(159, 18, 57, 0.18);
+  --mh-indigo: #F5E6B8; --mh-emerald: #6EE7B7; --mh-sky: #E5E7EB;
+  --brass: #D4AF37 !important;
+  --win: #6EE7B7 !important;
   --danger: #FDA4AF !important;
-  --hero-surface: #0A0D1C !important;
-  --hero-scrim: linear-gradient(132deg, rgba(10, 13, 28, 0.90) 0%, rgba(40, 14, 28, 0.78) 54%, rgba(6, 40, 32, 0.84) 100%) !important;
-  --header-bg: rgba(7, 11, 24, 0.78) !important;
-  --pavilion-bg: #141B33 !important;
-  --pavilion-surface: #0D1224 !important;
-  --pavilion-ink: #FFF8EA !important;
-  --pavilion-muted: #BFA982 !important;
-  --trophy-stage: #141B33 !important;
+  --hero-surface: #09090D !important;
+  --hero-scrim: linear-gradient(132deg, rgba(7, 7, 10, 0.90) 0%, rgba(28, 20, 9, 0.78) 54%, rgba(7, 28, 22, 0.84) 100%) !important;
+  --header-bg: rgba(8, 8, 12, 0.82) !important;
+  --pavilion-bg: #16151C !important;
+  --pavilion-surface: #0E0E13 !important;
+  --pavilion-ink: #FDF8EC !important;
+  --pavilion-muted: #B9A47B !important;
+  --trophy-stage: #16151C !important;
 }
 
-/* ── C. WALLPAPER & SCRIM (Light = Bright Champagne-Pearl Gala; Dark = Midnight Fireworks) ── */
+/* ── C. WALLPAPER & SCRIM (Light = Alabaster Ivory Silk; Dark = Obsidian Grand Finale) ── */
 html[data-ny27-day="1"]:not(.dark) body {
-  background: linear-gradient(155deg, #FFFDF7 0%, #FFF4D6 30%, #FCE8EE 60%, #E7F2FF 86%, #FEF6E0 100%) !important;
+  background: linear-gradient(160deg, #FFFDF9 0%, #FCF8F0 42%, #F4E8CA 100%) !important;
   background-attachment: fixed !important;
   color: var(--ink) !important;
 }
 
 html.dark[data-ny27-day="1"] body {
-  background: #070B18 !important;
+  background: #070709 !important;
   background-attachment: fixed !important;
   color: var(--ink) !important;
 }
 
 html[data-ny27-day="1"] ::selection {
-  background: rgba(245, 201, 107, 0.44);
-  color: #1A1204;
+  background: rgba(212, 175, 55, 0.36);
+  color: #171104;
 }
 
-/* Light mode: hide dark night photo and render a luminous sunlit champagne-pearl-gold celebration backdrop */
+/* Light mode: hide dark night photo; render luminous Alabaster Ivory Silk + subtle woven gold thread */
 html[data-ny27-day="1"]:not(.dark) .rdmNY2027Stage .ny27GalaBgImg {
   opacity: 0 !important;
 }
@@ -25711,27 +25708,26 @@ html[data-ny27-day="1"]:not(.dark) .rdmNY2027Stage .ny27GalaScrim {
   pointer-events: none;
   z-index: -1;
   background:
-    radial-gradient(ellipse 70% 42% at 50% -6%, rgba(251, 191, 36, 0.42) 0%, rgba(245, 201, 107, 0.16) 46%, transparent 76%),
-    radial-gradient(circle at 8% 22%, rgba(251, 113, 133, 0.24) 0%, transparent 38%),
-    radial-gradient(circle at 92% 18%, rgba(56, 189, 248, 0.22) 0%, transparent 38%),
-    radial-gradient(circle at 14% 78%, rgba(16, 185, 129, 0.16) 0%, transparent 40%),
-    radial-gradient(circle at 88% 82%, rgba(245, 158, 11, 0.24) 0%, transparent 40%),
-    radial-gradient(rgba(180, 122, 34, 0.10) 1.1px, transparent 1.1px),
-    linear-gradient(160deg, #FFFDF8 0%, #FFF4D8 30%, #FDECF1 60%, #EBF4FF 85%, #FFF8E6 100%) !important;
-  background-size: auto, auto, auto, auto, auto, 30px 30px, auto !important;
+    radial-gradient(ellipse 68% 40% at 50% -8%, rgba(212, 175, 55, 0.30) 0%, rgba(244, 232, 202, 0.16) 46%, transparent 74%),
+    radial-gradient(circle at 12% 24%, rgba(229, 163, 155, 0.14) 0%, transparent 38%),
+    radial-gradient(circle at 88% 20%, rgba(212, 175, 55, 0.16) 0%, transparent 40%),
+    radial-gradient(ellipse 60% 34% at 50% 102%, rgba(212, 175, 55, 0.20) 0%, transparent 72%),
+    repeating-linear-gradient(45deg, rgba(184, 134, 11, 0.028) 0px, rgba(184, 134, 11, 0.028) 1px, transparent 1px, transparent 22px),
+    repeating-linear-gradient(-45deg, rgba(184, 134, 11, 0.022) 0px, rgba(184, 134, 11, 0.022) 1px, transparent 1px, transparent 22px),
+    linear-gradient(162deg, #FFFDF9 0%, #FCF8F0 45%, #F6EEDB 78%, #F4E8CA 100%) !important;
 }
 
-/* Soften foreground light beams & overlay so card text stays 100% razor-sharp */
+/* Soft, poised foreground sparkle so typography stays razor-sharp */
 html[data-ny27-day="1"]:not(.dark) .rdmNY2027Stage .ny27Beam {
-  opacity: 0.28 !important;
+  opacity: 0.20 !important;
 }
 
 html[data-ny27-day="1"]:not(.dark) .rdmNY2027Overlay {
-  opacity: 0.50 !important;
+  opacity: 0.44 !important;
 }
 
 html.dark[data-ny27-day="1"] .rdmNY2027Overlay {
-  opacity: 0.66 !important;
+  opacity: 0.58 !important;
 }
 
 .rdmNY2027Stage .ny27GalaBgImg {
@@ -25743,15 +25739,15 @@ html.dark[data-ny27-day="1"] .rdmNY2027Overlay {
   object-position: center 20%;
   pointer-events: none;
   z-index: -2;
-  opacity: 0.96;
-  filter: saturate(1.12) contrast(1.04);
+  opacity: 0.92;
+  filter: saturate(1.06) contrast(1.05);
   transform: scale(1.02);
-  animation: ny27GalaFloat 26s ease-in-out infinite;
+  animation: ny27GalaFloat 28s ease-in-out infinite;
 }
 
 html.dark[data-ny27-day="1"] .rdmNY2027Stage .ny27GalaBgImg {
-  opacity: 0.98;
-  filter: saturate(1.16) contrast(1.06);
+  opacity: 0.94;
+  filter: saturate(1.08) contrast(1.06) brightness(0.92);
 }
 
 html.dark[data-ny27-day="1"] .rdmNY2027Stage .ny27GalaScrim {
@@ -25760,24 +25756,30 @@ html.dark[data-ny27-day="1"] .rdmNY2027Stage .ny27GalaScrim {
   pointer-events: none;
   z-index: -1;
   background:
-    radial-gradient(ellipse 66% 56% at 50% 54%, rgba(5, 8, 20, 0.46) 0%, rgba(5, 8, 20, 0.18) 70%, transparent 100%),
-    radial-gradient(ellipse 52% 30% at 50% 0%, rgba(16, 185, 129, 0.12) 0%, rgba(245, 201, 107, 0.12) 46%, transparent 76%),
-    linear-gradient(180deg, rgba(4, 7, 18, 0.16) 0%, rgba(7, 9, 20, 0.28) 56%, rgba(4, 6, 14, 0.52) 100%);
+    radial-gradient(ellipse 68% 58% at 50% 52%, rgba(6, 6, 9, 0.54) 0%, rgba(6, 6, 9, 0.24) 70%, transparent 100%),
+    radial-gradient(ellipse 54% 28% at 50% 0%, rgba(212, 175, 55, 0.14) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(6, 6, 9, 0.22) 0%, rgba(8, 8, 12, 0.34) 56%, rgba(4, 4, 6, 0.62) 100%);
 }
 
 /* ── D. HEADER, NAV, BUTTONS, LINKS & MENUS ── */
 html[data-ny27-day="1"]:not(.dark) header.top {
-  background: rgba(255, 253, 248, 0.90) !important;
-  backdrop-filter: blur(20px) saturate(145%) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(145%) !important;
-  border-bottom-color: rgba(217, 155, 42, 0.36) !important;
+  background: rgba(255, 253, 249, 0.92) !important;
+  backdrop-filter: blur(20px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
+  border: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  box-shadow: 0 8px 24px -18px rgba(146, 102, 22, 0.22) !important;
 }
 
 html.dark[data-ny27-day="1"] header.top {
-  background: rgba(7, 11, 24, 0.78) !important;
-  backdrop-filter: blur(20px) saturate(155%) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(155%) !important;
-  border-bottom-color: rgba(245, 201, 107, 0.38) !important;
+  background: rgba(8, 8, 12, 0.84) !important;
+  backdrop-filter: blur(20px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
+  border: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  box-shadow: 0 12px 30px -18px rgba(0, 0, 0, 0.80) !important;
 }
 
 html[data-ny27-day="1"] header.top .navLink,
@@ -25800,7 +25802,7 @@ html[data-ny27-day="1"] header.top .navLink.active {
 }
 
 html[data-ny27-day="1"] header.top .navLink::after {
-  background: linear-gradient(90deg, #F5C96B, #E11D48, #34D399) !important;
+  background: linear-gradient(90deg, #B8860B, #F5E6B8, #D4AF37) !important;
 }
 
 html[data-ny27-day="1"] .navMoreMenu,
@@ -25808,6 +25810,7 @@ html[data-ny27-day="1"] .themeMenu,
 html[data-ny27-day="1"] .modalBox {
   background: var(--surface) !important;
   border-color: var(--line-strong) !important;
+  box-shadow: var(--card-shadow) !important;
   color: var(--ink) !important;
 }
 
@@ -25822,28 +25825,41 @@ html[data-ny27-day="1"] .statNums strong {
 }
 
 html[data-ny27-day="1"] .homeDeskHeader {
-  padding: 14px 16px !important;
+  position: relative;
+  padding: 15px 18px !important;
   border-radius: 18px !important;
-  backdrop-filter: blur(14px) !important;
-  -webkit-backdrop-filter: blur(14px) !important;
-  border: 1px solid var(--line-strong) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(212, 175, 55, 0.44) !important;
   margin-bottom: 14px !important;
+  overflow: hidden;
+}
+
+html[data-ny27-day="1"] .homeDeskHeader::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, rgba(245, 230, 184, 0.92) 32%, rgba(212, 175, 55, 0.92) 50%, rgba(245, 230, 184, 0.92) 68%, transparent 100%);
 }
 
 html[data-ny27-day="1"]:not(.dark) .homeDeskHeader {
-  background: rgba(255, 253, 248, 0.86) !important;
-  box-shadow: 0 10px 26px -16px rgba(180, 122, 34, 0.28) !important;
+  background: linear-gradient(180deg, rgba(255, 254, 250, 0.95) 0%, rgba(248, 240, 222, 0.88) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 0 0 1px rgba(212, 175, 55, 0.16), 0 14px 30px -18px rgba(146, 102, 22, 0.28) !important;
 }
 
 html.dark[data-ny27-day="1"] .homeDeskHeader {
-  background: rgba(10, 14, 28, 0.72) !important;
-  box-shadow: 0 12px 28px -16px rgba(0, 0, 0, 0.6) !important;
+  background: linear-gradient(180deg, rgba(18, 17, 23, 0.86) 0%, rgba(10, 10, 14, 0.82) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 248, 224, 0.22), inset 0 0 0 1px rgba(212, 175, 55, 0.16), 0 16px 34px -18px rgba(0, 0, 0, 0.82) !important;
 }
 
 html[data-ny27-day="1"]:not(.dark) .homeDeskHeader h2,
 html[data-ny27-day="1"]:not(.dark) .sectionHead h2 {
-  color: #1A1308 !important;
-  background: linear-gradient(100deg, #92400E 0%, #B45309 48%, #BE123C 100%) !important;
+  color: #1C160C !important;
+  background: linear-gradient(100deg, #6E4706 0%, #9A6B11 45%, #B8860B 78%, #881337 100%) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
@@ -25851,8 +25867,8 @@ html[data-ny27-day="1"]:not(.dark) .sectionHead h2 {
 
 html.dark[data-ny27-day="1"] .homeDeskHeader h2,
 html.dark[data-ny27-day="1"] .sectionHead h2 {
-  color: #FFF8EA !important;
-  background: linear-gradient(100deg, #FFF8EA 0%, #FFE49E 42%, #F5C96B 72%, #34D399 100%) !important;
+  color: #FDF8EC !important;
+  background: linear-gradient(100deg, #FFFDF5 0%, #F5E6B8 40%, #D4AF37 74%, #E5A39B 100%) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
@@ -25861,7 +25877,8 @@ html.dark[data-ny27-day="1"] .sectionHead h2 {
 html[data-ny27-day="1"] .sectionKicker {
   background: var(--accent-soft) !important;
   color: var(--accent-text) !important;
-  border-color: var(--line-strong) !important;
+  border: 1px solid rgba(212, 175, 55, 0.36) !important;
+  letter-spacing: 0.12em !important;
 }
 
 html[data-ny27-day="1"] .muted,
@@ -25877,34 +25894,48 @@ html[data-ny27-day="1"] a:not(.navLink):not(.btn):not(.primary):not(.btnPrimary)
   color: var(--accent-text);
 }
 
-/* ── F. CARDS, HERO, METRICS & HUB TILES (HIGH SPECIFICITY!) ── */
+/* ── F. DOUBLE-BEZEL 24K GOLD FOIL CARDS, HERO, METRICS & LUXURY CREST TILES ── */
 html[data-ny27-day="1"] #home .clubHero {
-  animation: ny27HeroAura 7.5s ease-in-out infinite;
+  position: relative;
+  animation: ny27HeroAura 8s ease-in-out infinite;
+}
+
+html[data-ny27-day="1"] #home .clubHero::after {
+  content: "";
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  top: 0;
+  height: 1.5px;
+  pointer-events: none;
+  z-index: 3;
+  background: linear-gradient(90deg, transparent 0%, #F5E6B8 30%, #D4AF37 50%, #F5E6B8 70%, transparent 100%);
 }
 
 html[data-ny27-day="1"]:not(.dark) .card,
 html[data-ny27-day="1"]:not(.dark) #home .clubHero,
 html[data-ny27-day="1"]:not(.dark) #home .metricItem,
 html[data-ny27-day="1"]:not(.dark) .rdmHubTile {
-  background-color: rgba(255, 253, 248, 0.94) !important;
-  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(251, 191, 36, 0.06) 44%, transparent 72%) !important;
-  backdrop-filter: blur(14px) saturate(130%);
-  -webkit-backdrop-filter: blur(14px) saturate(130%);
-  border-color: rgba(217, 155, 42, 0.36) !important;
+  background-color: rgba(255, 253, 249, 0.96) !important;
+  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(244, 232, 202, 0.24) 55%, rgba(212, 175, 55, 0.06) 100%) !important;
+  backdrop-filter: blur(14px) saturate(125%);
+  -webkit-backdrop-filter: blur(14px) saturate(125%);
+  border: 1px solid rgba(212, 175, 55, 0.40) !important;
   color: var(--ink) !important;
-  box-shadow: 0 12px 26px -16px rgba(180, 122, 34, 0.24), 0 2px 6px rgba(26, 19, 8, 0.05) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 0 0 1px rgba(212, 175, 55, 0.16), 0 14px 32px -16px rgba(146, 102, 22, 0.22) !important;
 }
 
 html.dark[data-ny27-day="1"] .card,
 html.dark[data-ny27-day="1"] #home .clubHero,
 html.dark[data-ny27-day="1"] #home .metricItem,
 html.dark[data-ny27-day="1"] .rdmHubTile {
-  background-color: rgba(10, 14, 28, 0.76) !important;
-  background-image: linear-gradient(135deg, rgba(245, 201, 107, 0.14) 0%, rgba(255, 255, 255, 0.05) 30%, transparent 54%) !important;
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  border-color: rgba(245, 201, 107, 0.36) !important;
+  background-color: rgba(12, 12, 16, 0.84) !important;
+  background-image: linear-gradient(145deg, rgba(245, 230, 184, 0.10) 0%, rgba(212, 175, 55, 0.04) 36%, transparent 66%) !important;
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  border: 1px solid rgba(212, 175, 55, 0.44) !important;
   color: var(--ink) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 248, 224, 0.22), inset 0 0 0 1px rgba(212, 175, 55, 0.14), 0 18px 42px -18px rgba(0, 0, 0, 0.78) !important;
 }
 
 html[data-ny27-day="1"] #home .clubHero .clubHeroCopy h1 {
@@ -25912,7 +25943,7 @@ html[data-ny27-day="1"] #home .clubHero .clubHeroCopy h1 {
 }
 
 html.dark[data-ny27-day="1"] #home .clubHero .clubHeroCopy h1 {
-  background: linear-gradient(100deg, #FFF8EA 0%, #FFE49E 45%, #F5C96B 78%, #FB7185 100%) !important;
+  background: linear-gradient(100deg, #FFFDF5 0%, #F5E6B8 42%, #D4AF37 78%, #E5A39B 100%) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
@@ -25930,38 +25961,38 @@ html[data-ny27-day="1"] #home .clubHero .clubHeroDossierHead {
   border-color: var(--line-strong) !important;
 }
 
-/* Unified festive KPI labels, numbers & sublabels (no stray blue/purple!) */
+/* Couture KPI colors (Bronze-Gold, Royal Ruby, Deep Emerald, Antique Amber) */
 html[data-ny27-day="1"]:not(.dark) #home .metrics > div.metricItem:nth-child(4n+1) span,
 html[data-ny27-day="1"]:not(.dark) #home .metrics > div.metricItem:nth-child(4n+1) strong,
-html[data-ny27-day="1"]:not(.dark) #home .metrics > div.metricItem:nth-child(4n+1) small { color: #B45309 !important; }
+html[data-ny27-day="1"]:not(.dark) #home .metrics > div.metricItem:nth-child(4n+1) small { color: #8C600E !important; }
 html[data-ny27-day="1"]:not(.dark) #home .metrics > div.metricItem:nth-child(4n+2) span,
 html[data-ny27-day="1"]:not(.dark) #home .metrics > div.metricItem:nth-child(4n+2) strong,
-html[data-ny27-day="1"]:not(.dark) #home .metrics > div.metricItem:nth-child(4n+2) small { color: #BE123C !important; }
+html[data-ny27-day="1"]:not(.dark) #home .metrics > div.metricItem:nth-child(4n+2) small { color: #881337 !important; }
 html[data-ny27-day="1"]:not(.dark) #home .metrics > div.metricItem:nth-child(4n+3) span,
 html[data-ny27-day="1"]:not(.dark) #home .metrics > div.metricItem:nth-child(4n+3) strong,
-html[data-ny27-day="1"]:not(.dark) #home .metrics > div.metricItem:nth-child(4n+3) small { color: #047857 !important; }
+html[data-ny27-day="1"]:not(.dark) #home .metrics > div.metricItem:nth-child(4n+3) small { color: #065F46 !important; }
 html[data-ny27-day="1"]:not(.dark) #home .metrics > div.metricItem:nth-child(4n+4) span,
 html[data-ny27-day="1"]:not(.dark) #home .metrics > div.metricItem:nth-child(4n+4) strong,
-html[data-ny27-day="1"]:not(.dark) #home .metrics > div.metricItem:nth-child(4n+4) small { color: #9A3412 !important; }
+html[data-ny27-day="1"]:not(.dark) #home .metrics > div.metricItem:nth-child(4n+4) small { color: #7C5107 !important; }
 
 html.dark[data-ny27-day="1"] #home .metrics > div.metricItem:nth-child(4n+1) span,
 html.dark[data-ny27-day="1"] #home .metrics > div.metricItem:nth-child(4n+1) strong,
-html.dark[data-ny27-day="1"] #home .metrics > div.metricItem:nth-child(4n+1) small { color: #FFE49E !important; }
+html.dark[data-ny27-day="1"] #home .metrics > div.metricItem:nth-child(4n+1) small { color: #F5E6B8 !important; }
 html.dark[data-ny27-day="1"] #home .metrics > div.metricItem:nth-child(4n+2) span,
 html.dark[data-ny27-day="1"] #home .metrics > div.metricItem:nth-child(4n+2) strong,
-html.dark[data-ny27-day="1"] #home .metrics > div.metricItem:nth-child(4n+2) small { color: #FDA4AF !important; }
+html.dark[data-ny27-day="1"] #home .metrics > div.metricItem:nth-child(4n+2) small { color: #E5A39B !important; }
 html.dark[data-ny27-day="1"] #home .metrics > div.metricItem:nth-child(4n+3) span,
 html.dark[data-ny27-day="1"] #home .metrics > div.metricItem:nth-child(4n+3) strong,
 html.dark[data-ny27-day="1"] #home .metrics > div.metricItem:nth-child(4n+3) small { color: #6EE7B7 !important; }
 html.dark[data-ny27-day="1"] #home .metrics > div.metricItem:nth-child(4n+4) span,
 html.dark[data-ny27-day="1"] #home .metrics > div.metricItem:nth-child(4n+4) strong,
-html.dark[data-ny27-day="1"] #home .metrics > div.metricItem:nth-child(4n+4) small { color: #FCD34D !important; }
+html.dark[data-ny27-day="1"] #home .metrics > div.metricItem:nth-child(4n+4) small { color: #ECC96B !important; }
 
 html[data-ny27-day="1"] #home .metrics > div.metricItem small {
-  opacity: 0.78 !important;
+  opacity: 0.80 !important;
 }
 
-/* Unified festive Hub Tile icon badges (Gold, Emerald, Crimson, Amber — NO cobalt blue/purple!) */
+/* Brushed-metal luxury crest Hub Tile icon boxes */
 html[data-ny27-day="1"] #home .rdmPortalHubGrid .rdmHubTile .rdmHubTileCopy strong,
 html[data-ny27-day="1"] .rdmHubTile .rdmHubTileTitle {
   color: var(--ink) !important;
@@ -25972,51 +26003,52 @@ html[data-ny27-day="1"] #home .rdmPortalHubGrid .rdmHubTile .rdmHubTileCopy span
 }
 
 html[data-ny27-day="1"] #home .rdmPortalHubGrid .rdmHubTile:nth-child(4n+1) .rdmHubTileIcon {
-  background: linear-gradient(135deg, #F59E0B 0%, #B45309 100%) !important;
-  color: #FFFFFF !important;
-  box-shadow: 0 8px 18px -6px rgba(180, 83, 9, 0.45) !important;
+  background: linear-gradient(145deg, #ECC96B 0%, #B8860B 56%, #7C5107 100%) !important;
+  color: #FFFDF8 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 250, 232, 0.56), 0 8px 18px -6px rgba(124, 81, 7, 0.50) !important;
 }
 
 html[data-ny27-day="1"] #home .rdmPortalHubGrid .rdmHubTile:nth-child(4n+2) .rdmHubTileIcon {
-  background: linear-gradient(135deg, #10B981 0%, #047857 100%) !important;
-  color: #FFFFFF !important;
-  box-shadow: 0 8px 18px -6px rgba(4, 120, 87, 0.45) !important;
+  background: linear-gradient(145deg, #0D9488 0%, #065F46 60%, #043927 100%) !important;
+  color: #FFFDF8 !important;
+  box-shadow: inset 0 1px 0 rgba(209, 250, 229, 0.36), 0 8px 18px -6px rgba(6, 95, 70, 0.52) !important;
 }
 
 html[data-ny27-day="1"] #home .rdmPortalHubGrid .rdmHubTile:nth-child(4n+3) .rdmHubTileIcon {
-  background: linear-gradient(135deg, #F43F5E 0%, #BE123C 100%) !important;
-  color: #FFFFFF !important;
-  box-shadow: 0 8px 18px -6px rgba(190, 18, 60, 0.45) !important;
+  background: linear-gradient(145deg, #BE123C 0%, #881337 60%, #4C0519 100%) !important;
+  color: #FFFDF8 !important;
+  box-shadow: inset 0 1px 0 rgba(254, 226, 226, 0.36), 0 8px 18px -6px rgba(136, 19, 55, 0.52) !important;
 }
 
 html[data-ny27-day="1"] #home .rdmPortalHubGrid .rdmHubTile:nth-child(4n+4) .rdmHubTileIcon {
-  background: linear-gradient(135deg, #D97706 0%, #9A3412 100%) !important;
-  color: #FFFFFF !important;
-  box-shadow: 0 8px 18px -6px rgba(154, 52, 18, 0.45) !important;
+  background: linear-gradient(145deg, #D4AF37 0%, #9A6B11 58%, #5C3D06 100%) !important;
+  color: #FFFDF8 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 248, 224, 0.50), 0 8px 18px -6px rgba(92, 61, 6, 0.52) !important;
 }
 
 html[data-ny27-day="1"] #home .rdmPortalHubGrid .rdmHubTile .rdmHubTileIcon svg {
-  color: #FFFFFF !important;
+  color: #FFFDF8 !important;
 }
 
 html[data-ny27-day="1"] .sectionHead {
   padding: 16px 20px !important;
   border-radius: 16px !important;
-  backdrop-filter: blur(14px) !important;
-  -webkit-backdrop-filter: blur(14px) !important;
-  border: 1px solid var(--line-strong) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(212, 175, 55, 0.42) !important;
 }
 
 html[data-ny27-day="1"]:not(.dark) .sectionHead {
-  background-color: rgba(255, 253, 248, 0.92) !important;
-  box-shadow: 0 12px 26px -16px rgba(180, 122, 34, 0.28) !important;
+  background-color: rgba(255, 253, 249, 0.94) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 0 0 1px rgba(212, 175, 55, 0.14), 0 12px 26px -16px rgba(146, 102, 22, 0.24) !important;
 }
 
 html.dark[data-ny27-day="1"] .sectionHead {
-  background-color: rgba(10, 14, 28, 0.72) !important;
+  background-color: rgba(12, 12, 16, 0.82) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 248, 224, 0.20), inset 0 0 0 1px rgba(212, 175, 55, 0.14), 0 16px 32px -18px rgba(0, 0, 0, 0.78) !important;
 }
 
-/* ── G. HIGH-SPECIFICITY BUTTONS (incl. Open Portals Directory!), TABS, INPUTS, TABLES & FOOTER ── */
+/* ── G. SATIN BRUSHED-GOLD METALLIC BUTTONS, TABS, INPUTS, TABLES & FOOTER ── */
 html[data-ny27-day="1"] button.primary,
 html[data-ny27-day="1"] .primary,
 html[data-ny27-day="1"] .btnPrimary,
@@ -26031,8 +26063,9 @@ html[data-ny27-day="1"] main #home .rdmTrophyBand button.tinyBtn,
 html[data-ny27-day="1"] main #home .rdmTrophyBand a.tinyBtn {
   background: var(--cta-grad) !important;
   color: var(--accent-ink) !important;
-  border: 0 !important;
+  border: 1px solid rgba(245, 230, 184, 0.45) !important;
   box-shadow: var(--cta-shadow) !important;
+  letter-spacing: 0.02em;
 }
 
 html[data-ny27-day="1"] .tabBtn:not(.active),
@@ -26082,30 +26115,30 @@ html[data-ny27-day="1"] .statsRankNum {
 }
 
 html[data-ny27-day="1"]:not(.dark) footer.rdmSiteFooter {
-  background: rgba(255, 253, 248, 0.94) !important;
+  background: rgba(255, 253, 249, 0.95) !important;
   backdrop-filter: blur(18px) !important;
   -webkit-backdrop-filter: blur(18px) !important;
-  border-top: 1px solid rgba(217, 155, 42, 0.36) !important;
+  border-top: 1px solid rgba(212, 175, 55, 0.42) !important;
   color: var(--ink-2) !important;
 }
 
 html.dark[data-ny27-day="1"] footer.rdmSiteFooter {
-  background: rgba(7, 10, 22, 0.80) !important;
+  background: rgba(8, 8, 12, 0.86) !important;
   backdrop-filter: blur(18px) !important;
   -webkit-backdrop-filter: blur(18px) !important;
-  border-top: 1px solid rgba(245, 201, 107, 0.36) !important;
+  border-top: 1px solid rgba(212, 175, 55, 0.42) !important;
   color: var(--ink-2) !important;
 }
 
-/* ── H. SLIM WELCOME 2027 RIBBON BANNER (right below header.top) ── */
+/* ── H. HIGH-JEWELRY SLIM WELCOME 2027 RIBBON (right below header.top) ── */
 @keyframes ny27RibSweep {
-  0%   { transform: translateX(-120%) skewX(-18deg); }
-  100% { transform: translateX(320%) skewX(-18deg); }
+  0%   { transform: translateX(-130%) skewX(-22deg); }
+  100% { transform: translateX(360%) skewX(-22deg); }
 }
 
 @keyframes ny27RibPulse {
   0%, 100% { opacity: 0.72; transform: scale(0.92); }
-  50%      { opacity: 1; transform: scale(1.16); }
+  50%      { opacity: 1; transform: scale(1.12); }
 }
 
 .rdmNY2027Ribbon {
@@ -26118,31 +26151,35 @@ html.dark[data-ny27-day="1"] footer.rdmSiteFooter {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: linear-gradient(90deg, #FFF3CE 0%, #FFE4EC 34%, #FFF6DA 56%, #E5F3FF 82%, #FFF3CE 100%);
-  border-bottom: 1px solid rgba(217, 155, 42, 0.42);
-  box-shadow: 0 4px 14px -10px rgba(180, 122, 34, 0.35);
-  color: #5C2B06;
+  background: linear-gradient(90deg, #FBF4E4 0%, #FFFDF8 32%, #F5E6C4 52%, #FFFDF8 72%, #FBF4E4 100%);
+  border: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  box-shadow: 0 6px 16px -12px rgba(146, 102, 22, 0.24);
+  color: #5C3D06;
   text-align: center;
 }
 
 html.dark .rdmNY2027Ribbon {
-  background: linear-gradient(90deg, #10162E 0%, #2C1022 36%, #132A24 68%, #10162E 100%);
-  border-bottom: 1px solid rgba(245, 201, 107, 0.38);
-  box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.65);
-  color: #FFE8A3;
+  background: linear-gradient(90deg, #09090D 0%, #17130C 32%, #241C0E 50%, #17130C 68%, #09090D 100%);
+  border: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  box-shadow: 0 8px 22px -12px rgba(0, 0, 0, 0.78);
+  color: #F5E6B8;
 }
 
 .rdmNY2027Ribbon .ny27RibSweep {
   position: absolute;
   inset: 0 auto 0 0;
-  width: 28%;
+  width: 24%;
   pointer-events: none;
-  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.56) 50%, transparent 100%);
-  animation: ny27RibSweep 5.5s ease-in-out infinite;
+  background: linear-gradient(90deg, transparent 0%, rgba(212, 175, 55, 0.26) 46%, rgba(255, 253, 245, 0.62) 50%, rgba(212, 175, 55, 0.26) 54%, transparent 100%);
+  animation: ny27RibSweep 6.2s ease-in-out infinite;
 }
 
 html.dark .rdmNY2027Ribbon .ny27RibSweep {
-  background: linear-gradient(90deg, transparent 0%, rgba(245, 201, 107, 0.24) 50%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(212, 175, 55, 0.16) 44%, rgba(255, 250, 232, 0.34) 50%, rgba(212, 175, 55, 0.16) 56%, transparent 100%);
 }
 
 .rdmNY2027Ribbon .ny27RibInner {
@@ -26151,7 +26188,7 @@ html.dark .rdmNY2027Ribbon .ny27RibSweep {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
   max-width: 100%;
   flex-wrap: nowrap;
   white-space: nowrap;
@@ -26163,62 +26200,61 @@ html.dark .rdmNY2027Ribbon .ny27RibSweep {
   font-family: var(--font-display, "Bricolage Grotesque", sans-serif);
   font-size: 12.5px;
   font-weight: 800;
-  letter-spacing: 0.14em;
-  background: linear-gradient(90deg, #92400E 0%, #B45309 48%, #BE123C 100%);
+  letter-spacing: 0.20em;
+  background: linear-gradient(90deg, #6E4706 0%, #9A6B11 48%, #B8860B 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 html.dark .rdmNY2027Ribbon .ny27RibTitle {
-  background: linear-gradient(90deg, #FFF8EA 0%, #FFE49E 52%, #F5C96B 100%);
+  background: linear-gradient(90deg, #FFFDF5 0%, #F5E6B8 52%, #D4AF37 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .rdmNY2027Ribbon .ny27RibDot {
-  width: 4px;
-  height: 4px;
-  border-radius: 999px;
-  background: #D97706;
+  width: 5px;
+  height: 5px;
+  border-radius: 0;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #F5E6B8 0%, #B8860B 100%);
   flex-shrink: 0;
+  box-shadow: 0 0 6px rgba(212, 175, 55, 0.45);
 }
 
 html.dark .rdmNY2027Ribbon .ny27RibDot {
-  background: #F5C96B;
+  background: linear-gradient(135deg, #FFFDF5 0%, #D4AF37 100%);
 }
 
 .rdmNY2027Ribbon .ny27RibSub {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: 0.01em;
-  color: #4A391E;
+  letter-spacing: 0.04em;
+  color: #4F3A16;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 html.dark .rdmNY2027Ribbon .ny27RibSub {
-  color: #EADCC2;
+  color: #E8D9B8;
 }
 
 .rdmNY2027Ribbon .ny27RibStar {
-  color: #D97706;
+  color: #B8860B;
   flex-shrink: 0;
-  animation: ny27RibPulse 2.8s ease-in-out infinite;
+  animation: ny27RibPulse 3.2s ease-in-out infinite;
 }
 
 .rdmNY2027Ribbon .ny27RibStar.is-alt {
-  color: #BE123C;
-  animation-delay: 1.2s;
+  color: #9A6B11;
+  animation-delay: 1.4s;
 }
 
-html.dark .rdmNY2027Ribbon .ny27RibStar {
-  color: #FFE49E;
-}
-
+html.dark .rdmNY2027Ribbon .ny27RibStar,
 html.dark .rdmNY2027Ribbon .ny27RibStar.is-alt {
-  color: #34D399;
+  color: #F5E6B8;
 }
 
 @media (max-width: 520px) {
@@ -26226,12 +26262,15 @@ html.dark .rdmNY2027Ribbon .ny27RibStar.is-alt {
     min-height: 32px;
     padding: 5px 10px;
   }
+  .rdmNY2027Ribbon .ny27RibInner {
+    gap: 7px;
+  }
   .rdmNY2027Ribbon .ny27RibTitle {
     font-size: 11.5px;
-    letter-spacing: 0.11em;
+    letter-spacing: 0.16em;
   }
   .rdmNY2027Ribbon .ny27RibSub {
-    font-size: 11px;
+    font-size: 10.5px;
   }
 }
 
@@ -26241,6 +26280,7 @@ html.dark .rdmNY2027Ribbon .ny27RibStar.is-alt {
     animation: none !important;
   }
 }
+
 
 
 

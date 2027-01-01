@@ -88,10 +88,15 @@ function copyStaticFilesPlugin() {
           .replace(/(?:\.?\/)?assets\/craft_cricket_gear_editorial_[^"']+\.jpg(?:\?[^"']*)?/g, 'src/assets/images/craft_cricket_gear_editorial_1796305990590.jpg')
           .replace(/(?:\.?\/)?assets\/club_victory_gallery_scene_[^"']+\.jpg(?:\?[^"']*)?/g, 'src/assets/images/club_victory_gallery_scene_1796305990889.jpg')
           .replace(/(?:\.?\/)?assets\/portals_club_pavilion_[^"']+\.jpg(?:\?[^"']*)?/g, 'src/assets/images/portals_club_pavilion_1796305991604.jpg');
-        if (!html.includes('style.css')) {
+        const hasCss = /<link[^>]+rel=["']stylesheet["'][^>]+(?:style\.css|assets\/index-[^"']+\.css)/i.test(html);
+        if (!hasCss) {
+          const srcIndex = path.resolve(process.cwd(), 'index.html');
+          const srcHtml = fs.existsSync(srcIndex) ? fs.readFileSync(srcIndex, 'utf8') : '';
+          const match = srcHtml.match(/href=["'](style\.css(?:\?[^"']*)?)["']/i);
+          const href = match ? match[1] : 'style.css?v=70.0.52';
           html = html.replace(
             '</head>',
-            '  <link rel="stylesheet" href="style.css?v=38.0.0">\n</head>'
+            `  <link rel="stylesheet" href="${href}">\n</head>`
           );
         }
         fs.writeFileSync(distIndex, html, 'utf8');

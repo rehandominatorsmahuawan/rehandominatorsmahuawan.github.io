@@ -10104,19 +10104,25 @@ html.dark .apkEraSectionBg .apkEraCard {
   background: rgba(255, 255, 255, 0.88) !important;
   backdrop-filter: saturate(190%) blur(22px) !important;
   -webkit-backdrop-filter: saturate(190%) blur(22px) !important;
-  border-bottom: 1px solid rgba(37, 99, 235, 0.14) !important;
-  box-shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.22), inset 0 -1px 0 rgba(255, 255, 255, 0.72) !important;
+  border: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  box-shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.18) !important;
 }
 html.dark .topBar {
   background: rgba(11, 17, 32, 0.88) !important;
-  border-bottom: 1px solid rgba(96, 165, 250, 0.16) !important;
-  box-shadow: 0 12px 28px -12px rgba(2, 6, 23, 0.68), inset 0 -1px 0 rgba(255, 255, 255, 0.05) !important;
+  border: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  box-shadow: 0 12px 28px -12px rgba(2, 6, 23, 0.62) !important;
 }
-.topBar::before {
-  height: 3.5px !important;
-  background: linear-gradient(90deg, #2563EB 0%, #4F46E5 22%, #7C3AED 44%, #0D9488 68%, #F59E0B 86%, #2563EB 100%) !important;
-  background-size: 260% 100% !important;
-  animation: rdmApkRainbow 9s linear infinite !important;
+.topBar::before,
+.topBar::after {
+  content: none !important;
+  display: none !important;
+  height: 0 !important;
+  background: none !important;
+  animation: none !important;
 }
 .topBarInner {
   min-height: 56px !important;
@@ -11293,19 +11299,20 @@ html.dark #rdmApkDeskDecor .rdmApkBokehHalo {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 22px rgba(99, 102, 241, 0.28);
 }
 
-/* Whisper-soft iridescent hairline under topBar & crest halo */
+/* Top & bottom borders and hairline removed on topBar */
 .topBar {
+  border: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
   box-shadow: 0 8px 24px -18px rgba(37, 99, 235, 0.28) !important;
 }
+.topBar::before,
 .topBar::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1.5px;
-  pointer-events: none;
-  background: linear-gradient(90deg, transparent 0%, rgba(37, 99, 235, 0.45) 22%, rgba(124, 58, 237, 0.45) 50%, rgba(13, 148, 136, 0.45) 78%, transparent 100%);
+  content: none !important;
+  display: none !important;
+  height: 0 !important;
+  background: none !important;
+  animation: none !important;
 }
 .topBar .brandLogo,
 .topBar img.brandBadge {
@@ -13172,7 +13179,13 @@ html[data-theme="crimson"] .rdmSeparateCard {
   border-color: var(--border-hairline) !important;
   color: var(--ink-primary) !important;
 }
-html[data-theme="crimson"] .topBar,
+html[data-theme="crimson"] .topBar {
+  background: var(--bg-nav) !important;
+  border: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  color: var(--ink-primary) !important;
+}
 html[data-theme="crimson"] .bottomNav {
   background: var(--bg-nav) !important;
   border-color: var(--border-hairline) !important;
@@ -14705,81 +14718,81 @@ html.dark .rdmApkOpsGrid button strong {
 }
 
 /* ==========================================================================
-   APK TODAY-ONLY FULL COLOR PALETTE — NEW YEAR 2027 GRAND FINALE (Dec 31 / Jan 1)
+   APK TODAY-ONLY COUTURE 24K CHAMPAGNE-GOLD GALA PALETTE (v2027.5.0 · Dec 31 / Jan 1)
    Automatically harmonizes all tokens, text, hero, KPIs, nav, buttons & chips.
    ========================================================================== */
 @keyframes ny27ApkGalaFloat {
   0%, 100% { transform: scale(1.02) translate3d(0, 0, 0); }
-  50%      { transform: scale(1.06) translate3d(0, -0.9%, 0); }
+  50%      { transform: scale(1.055) translate3d(0, -0.7%, 0); }
 }
 
-/* Light mode one-day Grand Finale tokens */
+/* Light mode couture Alabaster Ivory Silk + 24K Champagne Gold tokens */
 html[data-ny27-day="1"]:not(.dark) {
-  --bg-canvas: #070B18 !important;
-  --bg-surface: #FFFBF2 !important;
-  --bg-subtle: #FBF1DB !important;
-  --bg-nav: rgba(255, 251, 242, 0.88) !important;
-  --bg-hero-start: #120D1A !important;
-  --bg-hero-end: #381020 !important;
-  --hero-card-bg: radial-gradient(120% 90% at 92% 10%, rgba(245, 201, 107, 0.30), transparent 56%), linear-gradient(142deg, #100C1C 0%, #2B1022 56%, #0B2E24 100%) !important;
-  --hero-photo-scrim: linear-gradient(135deg, rgba(12, 10, 22, 0.86) 0%, rgba(36, 12, 26, 0.78) 54%, rgba(8, 38, 28, 0.86) 100%) !important;
-  --border-hairline: rgba(180, 122, 34, 0.24) !important;
-  --border-strong: rgba(180, 122, 34, 0.44) !important;
-  --ink-primary: #1A1308 !important;
-  --ink-secondary: #4A391E !important;
-  --ink-muted: #78603A !important;
-  --brand-blue: #B45309 !important;
-  --brand-blue-dark: #92400E !important;
-  --brand-text: #9A3412 !important;
-  --brand-brass: #B45309 !important;
-  --brand-soft: rgba(217, 155, 42, 0.16) !important;
-  --brand-shadow: rgba(180, 83, 9, 0.32) !important;
-  --btn-primary-ink: #FFFDF7 !important;
-  --footer-bg: rgba(255, 251, 242, 0.90) !important;
-  --success-text: #047857 !important;
-  --danger-text: #BE123C !important;
-  --brass-soft: rgba(180, 83, 9, 0.14) !important;
-  --win-soft: rgba(4, 120, 87, 0.14) !important;
+  --bg-canvas: #FCF8F0 !important;
+  --bg-surface: #FFFDF9 !important;
+  --bg-subtle: #F7EFE0 !important;
+  --bg-nav: rgba(255, 253, 248, 0.92) !important;
+  --bg-hero-start: #0D0B09 !important;
+  --bg-hero-end: #2B1E0D !important;
+  --hero-card-bg: radial-gradient(120% 90% at 92% 10%, rgba(212, 175, 55, 0.28), transparent 58%), linear-gradient(142deg, #0E0C0A 0%, #241A0C 56%, #07241C 100%) !important;
+  --hero-photo-scrim: linear-gradient(135deg, rgba(12, 10, 8, 0.88) 0%, rgba(30, 21, 10, 0.78) 54%, rgba(7, 32, 24, 0.86) 100%) !important;
+  --border-hairline: rgba(184, 134, 11, 0.22) !important;
+  --border-strong: rgba(184, 134, 11, 0.44) !important;
+  --ink-primary: #1C160C !important;
+  --ink-secondary: #3F311A !important;
+  --ink-muted: #705B38 !important;
+  --brand-blue: #9A6B11 !important;
+  --brand-blue-dark: #7C5107 !important;
+  --brand-text: #7C5107 !important;
+  --brand-brass: #9A6B11 !important;
+  --brand-soft: rgba(212, 175, 55, 0.14) !important;
+  --brand-shadow: rgba(124, 81, 7, 0.34) !important;
+  --btn-primary-ink: #FFFDF8 !important;
+  --footer-bg: rgba(255, 253, 249, 0.94) !important;
+  --success-text: #065F46 !important;
+  --danger-text: #881337 !important;
+  --brass-soft: rgba(212, 175, 55, 0.14) !important;
+  --win-soft: rgba(6, 95, 70, 0.12) !important;
 }
 
-/* Dark / Floodlight mode one-day Grand Finale tokens */
+/* Dark / Floodlight mode couture Obsidian Black-Tie + 24K Gold Foil tokens */
 html.dark[data-ny27-day="1"],
 html[data-ny27-day="1"][data-theme="floodlight"] {
-  --bg-canvas: #060916 !important;
-  --bg-surface: #0D1224 !important;
-  --bg-subtle: #141B33 !important;
-  --bg-nav: rgba(7, 11, 24, 0.84) !important;
-  --bg-hero-start: #0A0D1C !important;
-  --bg-hero-end: #2C0E1E !important;
-  --hero-card-bg: radial-gradient(120% 90% at 92% 10%, rgba(245, 201, 107, 0.30), transparent 56%), linear-gradient(142deg, #090C1C 0%, #261020 56%, #07261E 100%) !important;
-  --hero-photo-scrim: linear-gradient(135deg, rgba(8, 10, 22, 0.86) 0%, rgba(30, 10, 22, 0.78) 54%, rgba(6, 34, 26, 0.88) 100%) !important;
-  --border-hairline: rgba(245, 201, 107, 0.22) !important;
-  --border-strong: rgba(245, 201, 107, 0.40) !important;
-  --ink-primary: #FFF8EA !important;
-  --ink-secondary: #EADCC2 !important;
-  --ink-muted: #BFA982 !important;
-  --brand-blue: #F5C96B !important;
-  --brand-blue-dark: #D97706 !important;
-  --brand-text: #FFE49E !important;
-  --brand-brass: #F5C96B !important;
-  --brand-soft: rgba(245, 201, 107, 0.16) !important;
-  --brand-shadow: rgba(245, 201, 107, 0.36) !important;
-  --btn-primary-ink: #1A1204 !important;
-  --footer-bg: rgba(7, 11, 24, 0.84) !important;
-  --success-text: #34D399 !important;
+  --bg-canvas: #070709 !important;
+  --bg-surface: #0E0E13 !important;
+  --bg-subtle: #16151C !important;
+  --bg-nav: rgba(8, 8, 12, 0.86) !important;
+  --bg-hero-start: #09090D !important;
+  --bg-hero-end: #22190B !important;
+  --hero-card-bg: radial-gradient(120% 90% at 92% 10%, rgba(212, 175, 55, 0.28), transparent 58%), linear-gradient(142deg, #09090D 0%, #20170A 56%, #06211A 100%) !important;
+  --hero-photo-scrim: linear-gradient(135deg, rgba(7, 7, 10, 0.90) 0%, rgba(26, 18, 8, 0.78) 54%, rgba(6, 26, 20, 0.88) 100%) !important;
+  --border-hairline: rgba(212, 175, 55, 0.22) !important;
+  --border-strong: rgba(212, 175, 55, 0.44) !important;
+  --ink-primary: #FDF8EC !important;
+  --ink-secondary: #E8D9B8 !important;
+  --ink-muted: #B9A47B !important;
+  --brand-blue: #D4AF37 !important;
+  --brand-blue-dark: #A97D19 !important;
+  --brand-text: #F5E6B8 !important;
+  --brand-brass: #D4AF37 !important;
+  --brand-soft: rgba(212, 175, 55, 0.14) !important;
+  --brand-shadow: rgba(212, 175, 55, 0.34) !important;
+  --btn-primary-ink: #171104 !important;
+  --footer-bg: rgba(8, 8, 12, 0.86) !important;
+  --success-text: #6EE7B7 !important;
   --danger-text: #FDA4AF !important;
-  --brass-soft: rgba(245, 201, 107, 0.18) !important;
-  --win-soft: rgba(52, 211, 153, 0.16) !important;
+  --brass-soft: rgba(212, 175, 55, 0.16) !important;
+  --win-soft: rgba(16, 185, 129, 0.14) !important;
 }
 
 html[data-ny27-day="1"]:not(.dark) body {
-  background: linear-gradient(155deg, #FFFDF7 0%, #FFF4D6 30%, #FCE8EE 60%, #E7F2FF 86%, #FEF6E0 100%) !important;
+  background: linear-gradient(160deg, #FFFDF9 0%, #FCF8F0 42%, #F4E8CA 100%) !important;
   color: var(--ink-primary) !important;
 }
 
 html.dark[data-ny27-day="1"] body,
 html[data-ny27-day="1"][data-theme="floodlight"] body {
-  background: #070B18 !important;
+  background: #070709 !important;
   color: var(--ink-primary) !important;
 }
 
@@ -14792,9 +14805,9 @@ html[data-ny27-day="1"][data-theme="floodlight"] body {
   object-position: center 20%;
   pointer-events: none;
   z-index: -2;
-  opacity: 0.96;
-  filter: saturate(1.12) contrast(1.04);
-  animation: ny27ApkGalaFloat 26s ease-in-out infinite;
+  opacity: 0.92;
+  filter: saturate(1.06) contrast(1.05);
+  animation: ny27ApkGalaFloat 28s ease-in-out infinite;
 }
 
 html[data-ny27-day="1"]:not(.dark) .rdmApkNY2027Stage .ny27ApkGalaBgImg {
@@ -14807,23 +14820,22 @@ html[data-ny27-day="1"]:not(.dark) .rdmApkNY2027Stage .ny27ApkGalaScrim {
   pointer-events: none;
   z-index: -1;
   background:
-    radial-gradient(ellipse 70% 42% at 50% -6%, rgba(251, 191, 36, 0.40) 0%, rgba(245, 201, 107, 0.14) 46%, transparent 76%),
-    radial-gradient(circle at 8% 22%, rgba(251, 113, 133, 0.22) 0%, transparent 38%),
-    radial-gradient(circle at 92% 18%, rgba(56, 189, 248, 0.20) 0%, transparent 38%),
-    radial-gradient(circle at 14% 78%, rgba(16, 185, 129, 0.14) 0%, transparent 40%),
-    radial-gradient(circle at 88% 82%, rgba(245, 158, 11, 0.22) 0%, transparent 40%),
-    radial-gradient(rgba(180, 122, 34, 0.09) 1.1px, transparent 1.1px),
-    linear-gradient(160deg, #FFFDF8 0%, #FFF4D8 30%, #FDECF1 60%, #EBF4FF 85%, #FFF8E6 100%) !important;
-  background-size: auto, auto, auto, auto, auto, 28px 28px, auto !important;
+    radial-gradient(ellipse 68% 40% at 50% -8%, rgba(212, 175, 55, 0.28) 0%, rgba(244, 232, 202, 0.14) 46%, transparent 74%),
+    radial-gradient(circle at 12% 24%, rgba(229, 163, 155, 0.14) 0%, transparent 38%),
+    radial-gradient(circle at 88% 20%, rgba(212, 175, 55, 0.15) 0%, transparent 40%),
+    radial-gradient(ellipse 60% 34% at 50% 102%, rgba(212, 175, 55, 0.18) 0%, transparent 72%),
+    repeating-linear-gradient(45deg, rgba(184, 134, 11, 0.026) 0px, rgba(184, 134, 11, 0.026) 1px, transparent 1px, transparent 22px),
+    repeating-linear-gradient(-45deg, rgba(184, 134, 11, 0.020) 0px, rgba(184, 134, 11, 0.020) 1px, transparent 1px, transparent 22px),
+    linear-gradient(162deg, #FFFDF9 0%, #FCF8F0 45%, #F6EEDB 78%, #F4E8CA 100%) !important;
 }
 
 html[data-ny27-day="1"]:not(.dark) .rdmApkNY2027Overlay {
-  opacity: 0.48 !important;
+  opacity: 0.42 !important;
 }
 
 html.dark[data-ny27-day="1"] .rdmApkNY2027Overlay,
 html[data-ny27-day="1"][data-theme="floodlight"] .rdmApkNY2027Overlay {
-  opacity: 0.66 !important;
+  opacity: 0.56 !important;
 }
 
 html.dark[data-ny27-day="1"] .rdmApkNY2027Stage .ny27ApkGalaScrim,
@@ -14833,19 +14845,20 @@ html[data-ny27-day="1"][data-theme="floodlight"] .rdmApkNY2027Stage .ny27ApkGala
   pointer-events: none;
   z-index: -1;
   background:
-    radial-gradient(ellipse 72% 56% at 50% 54%, rgba(6, 10, 24, 0.42) 0%, rgba(6, 10, 24, 0.16) 68%, transparent 100%),
-    radial-gradient(ellipse 56% 28% at 50% 0%, rgba(16, 185, 129, 0.13) 0%, rgba(245, 201, 107, 0.12) 48%, transparent 78%),
-    linear-gradient(180deg, rgba(6, 10, 24, 0.12) 0%, rgba(8, 11, 24, 0.24) 56%, rgba(5, 7, 16, 0.46) 100%);
+    radial-gradient(ellipse 68% 58% at 50% 52%, rgba(6, 6, 9, 0.52) 0%, rgba(6, 6, 9, 0.22) 70%, transparent 100%),
+    radial-gradient(ellipse 54% 28% at 50% 0%, rgba(212, 175, 55, 0.14) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(6, 6, 9, 0.20) 0%, rgba(8, 8, 12, 0.32) 56%, rgba(4, 4, 6, 0.60) 100%);
 }
 
 html[data-ny27-day="1"]:not(.dark) .kpiCardBtn,
 html[data-ny27-day="1"]:not(.dark) .surfaceCard,
 html[data-ny27-day="1"]:not(.dark) .panelCard {
-  background-color: rgba(255, 251, 242, 0.89) !important;
-  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.48) 0%, rgba(245, 201, 107, 0.08) 38%, transparent 64%) !important;
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  border-color: rgba(217, 155, 42, 0.44) !important;
+  background-color: rgba(255, 253, 249, 0.96) !important;
+  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(244, 232, 202, 0.22) 55%, rgba(212, 175, 55, 0.06) 100%) !important;
+  backdrop-filter: blur(14px) saturate(125%);
+  -webkit-backdrop-filter: blur(14px) saturate(125%);
+  border: 1px solid rgba(212, 175, 55, 0.42) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 0 0 1px rgba(212, 175, 55, 0.16), 0 12px 28px -16px rgba(146, 102, 22, 0.22) !important;
   color: var(--ink-primary) !important;
 }
 
@@ -14855,62 +14868,65 @@ html.dark[data-ny27-day="1"] .panelCard,
 html[data-ny27-day="1"][data-theme="floodlight"] .kpiCardBtn,
 html[data-ny27-day="1"][data-theme="floodlight"] .surfaceCard,
 html[data-ny27-day="1"][data-theme="floodlight"] .panelCard {
-  background-color: rgba(10, 14, 28, 0.74) !important;
-  background-image: linear-gradient(135deg, rgba(245, 201, 107, 0.14) 0%, rgba(255, 255, 255, 0.05) 30%, transparent 54%) !important;
-  backdrop-filter: blur(16px) saturate(148%);
-  -webkit-backdrop-filter: blur(16px) saturate(148%);
-  border-color: rgba(245, 201, 107, 0.36) !important;
+  background-color: rgba(12, 12, 16, 0.84) !important;
+  background-image: linear-gradient(145deg, rgba(245, 230, 184, 0.10) 0%, rgba(212, 175, 55, 0.04) 36%, transparent 66%) !important;
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  border: 1px solid rgba(212, 175, 55, 0.44) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 248, 224, 0.22), inset 0 0 0 1px rgba(212, 175, 55, 0.14), 0 16px 38px -18px rgba(0, 0, 0, 0.80) !important;
   color: var(--ink-primary) !important;
 }
 
 /* APK hero buttons, KPI colors, nav pills, chips, titles & inputs */
 html[data-ny27-day="1"] .heroBannerCard {
-  border-color: rgba(245, 201, 107, 0.42) !important;
-  box-shadow: 0 22px 46px -18px rgba(245, 201, 107, 0.36) !important;
+  border: 1px solid rgba(212, 175, 55, 0.46) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 249, 230, 0.28), inset 0 0 0 1px rgba(212, 175, 55, 0.18), 0 22px 46px -18px rgba(212, 175, 55, 0.34) !important;
 }
 
 html[data-ny27-day="1"] .heroBannerCard .heroDisplayTitle {
-  color: #FFF8EA !important;
+  color: #FDF8EC !important;
 }
 
 html[data-ny27-day="1"] .heroBannerCard .heroEyebrow {
-  color: #FFE49E !important;
+  color: #F5E6B8 !important;
+  letter-spacing: 0.12em;
 }
 
 html[data-ny27-day="1"] .heroBannerCard .heroPrimaryBtn {
-  background: linear-gradient(135deg, #FFE49E 0%, #F5C96B 52%, #D97706 100%) !important;
-  color: #1A1204 !important;
-  border-color: rgba(255, 240, 195, 0.85) !important;
+  background: linear-gradient(135deg, #F5E6B8 0%, #D4AF37 52%, #A97D19 100%) !important;
+  color: #171104 !important;
+  border: 1px solid rgba(255, 252, 238, 0.72) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.54), 0 8px 20px -6px rgba(212, 175, 55, 0.42) !important;
 }
 
 html[data-ny27-day="1"] .heroBannerCard .heroSecondaryBtn,
 html[data-ny27-day="1"] .heroBannerCard .heroGhostBtn {
-  color: #FFF8EA !important;
-  border-color: rgba(245, 201, 107, 0.42) !important;
-  background: rgba(245, 201, 107, 0.14) !important;
+  color: #FDF8EC !important;
+  border-color: rgba(212, 175, 55, 0.44) !important;
+  background: rgba(212, 175, 55, 0.14) !important;
 }
 
 html[data-ny27-day="1"]:not(.dark) .kpiStripGrid > .kpiCardBtn:nth-child(4n+1) .kpiValue,
-html[data-ny27-day="1"]:not(.dark) .kpiStripGrid > .kpiCardBtn:nth-child(4n+1) .kpiIconBox { color: #B45309 !important; }
+html[data-ny27-day="1"]:not(.dark) .kpiStripGrid > .kpiCardBtn:nth-child(4n+1) .kpiIconBox { color: #8C600E !important; }
 html[data-ny27-day="1"]:not(.dark) .kpiStripGrid > .kpiCardBtn:nth-child(4n+2) .kpiValue,
-html[data-ny27-day="1"]:not(.dark) .kpiStripGrid > .kpiCardBtn:nth-child(4n+2) .kpiIconBox { color: #BE123C !important; }
+html[data-ny27-day="1"]:not(.dark) .kpiStripGrid > .kpiCardBtn:nth-child(4n+2) .kpiIconBox { color: #881337 !important; }
 html[data-ny27-day="1"]:not(.dark) .kpiStripGrid > .kpiCardBtn:nth-child(4n+3) .kpiValue,
-html[data-ny27-day="1"]:not(.dark) .kpiStripGrid > .kpiCardBtn:nth-child(4n+3) .kpiIconBox { color: #047857 !important; }
+html[data-ny27-day="1"]:not(.dark) .kpiStripGrid > .kpiCardBtn:nth-child(4n+3) .kpiIconBox { color: #065F46 !important; }
 html[data-ny27-day="1"]:not(.dark) .kpiStripGrid > .kpiCardBtn:nth-child(4n+4) .kpiValue,
-html[data-ny27-day="1"]:not(.dark) .kpiStripGrid > .kpiCardBtn:nth-child(4n+4) .kpiIconBox { color: #0369A1 !important; }
+html[data-ny27-day="1"]:not(.dark) .kpiStripGrid > .kpiCardBtn:nth-child(4n+4) .kpiIconBox { color: #7C5107 !important; }
 
 html.dark[data-ny27-day="1"] .kpiStripGrid > .kpiCardBtn:nth-child(4n+1) .kpiValue,
 html.dark[data-ny27-day="1"] .kpiStripGrid > .kpiCardBtn:nth-child(4n+1) .kpiIconBox,
-html[data-ny27-day="1"][data-theme="floodlight"] .kpiStripGrid > .kpiCardBtn:nth-child(4n+1) .kpiValue { color: #FFE49E !important; }
+html[data-ny27-day="1"][data-theme="floodlight"] .kpiStripGrid > .kpiCardBtn:nth-child(4n+1) .kpiValue { color: #F5E6B8 !important; }
 html.dark[data-ny27-day="1"] .kpiStripGrid > .kpiCardBtn:nth-child(4n+2) .kpiValue,
 html.dark[data-ny27-day="1"] .kpiStripGrid > .kpiCardBtn:nth-child(4n+2) .kpiIconBox,
-html[data-ny27-day="1"][data-theme="floodlight"] .kpiStripGrid > .kpiCardBtn:nth-child(4n+2) .kpiValue { color: #FDA4AF !important; }
+html[data-ny27-day="1"][data-theme="floodlight"] .kpiStripGrid > .kpiCardBtn:nth-child(4n+2) .kpiValue { color: #E5A39B !important; }
 html.dark[data-ny27-day="1"] .kpiStripGrid > .kpiCardBtn:nth-child(4n+3) .kpiValue,
 html.dark[data-ny27-day="1"] .kpiStripGrid > .kpiCardBtn:nth-child(4n+3) .kpiIconBox,
 html[data-ny27-day="1"][data-theme="floodlight"] .kpiStripGrid > .kpiCardBtn:nth-child(4n+3) .kpiValue { color: #6EE7B7 !important; }
 html.dark[data-ny27-day="1"] .kpiStripGrid > .kpiCardBtn:nth-child(4n+4) .kpiValue,
 html.dark[data-ny27-day="1"] .kpiStripGrid > .kpiCardBtn:nth-child(4n+4) .kpiIconBox,
-html[data-ny27-day="1"][data-theme="floodlight"] .kpiStripGrid > .kpiCardBtn:nth-child(4n+4) .kpiValue { color: #7DD3FC !important; }
+html[data-ny27-day="1"][data-theme="floodlight"] .kpiStripGrid > .kpiCardBtn:nth-child(4n+4) .kpiValue { color: #ECC96B !important; }
 
 html[data-ny27-day="1"] .kpiLabel,
 html[data-ny27-day="1"] .sectionSub {
@@ -14919,6 +14935,7 @@ html[data-ny27-day="1"] .sectionSub {
 
 html[data-ny27-day="1"] .sectionKicker {
   color: var(--brand-text) !important;
+  letter-spacing: 0.12em;
 }
 
 html[data-ny27-day="1"] .sectionTitle {
@@ -14926,15 +14943,18 @@ html[data-ny27-day="1"] .sectionTitle {
 }
 
 html[data-ny27-day="1"] .btnPrimary {
-  background: linear-gradient(135deg, #D97706 0%, #B45309 50%, #BE123C 100%) !important;
-  color: #FFFDF7 !important;
-  border-color: transparent !important;
+  background: linear-gradient(135deg, #D4AF37 0%, #B0821B 48%, #7C530A 100%) !important;
+  color: #FFFDF8 !important;
+  border: 1px solid rgba(245, 230, 184, 0.45) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 249, 228, 0.50), 0 8px 20px -6px rgba(124, 83, 10, 0.46) !important;
 }
 
 html.dark[data-ny27-day="1"] .btnPrimary,
 html[data-ny27-day="1"][data-theme="floodlight"] .btnPrimary {
-  background: linear-gradient(135deg, #FFE49E 0%, #F5C96B 52%, #D97706 100%) !important;
-  color: #1A1204 !important;
+  background: linear-gradient(135deg, #F5E6B8 0%, #D4AF37 52%, #A97D19 100%) !important;
+  color: #171104 !important;
+  border: 1px solid rgba(255, 252, 238, 0.58) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.54), 0 8px 22px -6px rgba(212, 175, 55, 0.40) !important;
 }
 
 html[data-ny27-day="1"] .tagChip {
@@ -14960,10 +14980,10 @@ html[data-ny27-day="1"] .input {
   border-color: var(--border-strong) !important;
 }
 
-/* ── APK SLIM WELCOME 2027 RIBBON (right below header.topBar) ── */
+/* ── APK HIGH-JEWELRY SLIM WELCOME 2027 RIBBON (right below header.topBar) ── */
 @keyframes ny27ApkRibSweep {
-  0%   { transform: translateX(-120%) skewX(-18deg); }
-  100% { transform: translateX(320%) skewX(-18deg); }
+  0%   { transform: translateX(-130%) skewX(-22deg); }
+  100% { transform: translateX(360%) skewX(-22deg); }
 }
 
 .rdmApkNY2027Ribbon {
@@ -14976,31 +14996,37 @@ html[data-ny27-day="1"] .input {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: linear-gradient(90deg, #FFF3CE 0%, #FFE4EC 36%, #FFF6DA 60%, #E5F3FF 85%, #FFF3CE 100%);
-  border-bottom: 1px solid rgba(217, 155, 42, 0.42);
-  color: #5C2B06;
+  background: linear-gradient(90deg, #FBF4E4 0%, #FFFDF8 32%, #F5E6C4 52%, #FFFDF8 72%, #FBF4E4 100%);
+  border: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  box-shadow: 0 6px 14px -12px rgba(146, 102, 22, 0.24);
+  color: #5C3D06;
   text-align: center;
 }
 
 html.dark .rdmApkNY2027Ribbon,
 [data-theme="floodlight"] .rdmApkNY2027Ribbon {
-  background: linear-gradient(90deg, #10162E 0%, #2C1022 38%, #132A24 72%, #10162E 100%);
-  border-bottom: 1px solid rgba(245, 201, 107, 0.36);
-  color: #FFE8A3;
+  background: linear-gradient(90deg, #09090D 0%, #17130C 32%, #241C0E 50%, #17130C 68%, #09090D 100%);
+  border: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  box-shadow: 0 8px 18px -12px rgba(0, 0, 0, 0.78);
+  color: #F5E6B8;
 }
 
 .rdmApkNY2027Ribbon .ny27ApkRibSweep {
   position: absolute;
   inset: 0 auto 0 0;
-  width: 30%;
+  width: 26%;
   pointer-events: none;
-  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.54) 50%, transparent 100%);
-  animation: ny27ApkRibSweep 5.5s ease-in-out infinite;
+  background: linear-gradient(90deg, transparent 0%, rgba(212, 175, 55, 0.26) 46%, rgba(255, 253, 245, 0.62) 50%, rgba(212, 175, 55, 0.26) 54%, transparent 100%);
+  animation: ny27ApkRibSweep 6.2s ease-in-out infinite;
 }
 
 html.dark .rdmApkNY2027Ribbon .ny27ApkRibSweep,
 [data-theme="floodlight"] .rdmApkNY2027Ribbon .ny27ApkRibSweep {
-  background: linear-gradient(90deg, transparent 0%, rgba(245, 201, 107, 0.24) 50%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(212, 175, 55, 0.16) 44%, rgba(255, 250, 232, 0.34) 50%, rgba(212, 175, 55, 0.16) 56%, transparent 100%);
 }
 
 .rdmApkNY2027Ribbon .ny27ApkRibInner {
@@ -15008,53 +15034,55 @@ html.dark .rdmApkNY2027Ribbon .ny27ApkRibSweep,
   z-index: 1;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   white-space: nowrap;
 }
 
 .rdmApkNY2027Ribbon .ny27ApkRibTitle {
   font-size: 11.5px;
   font-weight: 800;
-  letter-spacing: 0.12em;
-  color: #9A3412;
+  letter-spacing: 0.18em;
+  color: #7C5107;
 }
 
 html.dark .rdmApkNY2027Ribbon .ny27ApkRibTitle,
 [data-theme="floodlight"] .rdmApkNY2027Ribbon .ny27ApkRibTitle {
-  color: #FFE49E;
+  color: #F5E6B8;
 }
 
 .rdmApkNY2027Ribbon .ny27ApkRibDot {
-  width: 4px;
-  height: 4px;
-  border-radius: 999px;
-  background: #D97706;
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 0;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #F5E6B8 0%, #B8860B 100%);
 }
 
 html.dark .rdmApkNY2027Ribbon .ny27ApkRibDot,
 [data-theme="floodlight"] .rdmApkNY2027Ribbon .ny27ApkRibDot {
-  background: #F5C96B;
+  background: linear-gradient(135deg, #FFFDF5 0%, #D4AF37 100%);
 }
 
 .rdmApkNY2027Ribbon .ny27ApkRibSub {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
-  color: #4A391E;
+  letter-spacing: 0.04em;
+  color: #4F3A16;
 }
 
 html.dark .rdmApkNY2027Ribbon .ny27ApkRibSub,
 [data-theme="floodlight"] .rdmApkNY2027Ribbon .ny27ApkRibSub {
-  color: #EADCC2;
+  color: #E8D9B8;
 }
 
 .rdmApkNY2027Ribbon .ny27ApkRibStar {
-  color: #D97706;
+  color: #B8860B;
   flex-shrink: 0;
 }
 
 html.dark .rdmApkNY2027Ribbon .ny27ApkRibStar,
 [data-theme="floodlight"] .rdmApkNY2027Ribbon .ny27ApkRibStar {
-  color: #FFE49E;
+  color: #F5E6B8;
 }
 
 @media (prefers-reduced-motion: reduce) {
