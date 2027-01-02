@@ -1793,9 +1793,9 @@ function v61Admin(force = false) {
       </div>
 
       <div class="adminCategoryGrid" id="adminModulesGrid">
-        <section class="adminModuleCard" data-admin-tone="blue">
+        <section class="adminModuleCard" data-admin-tone="gold">
           <div class="adminModuleHead">
-            <span class="sectionKicker">01 · Match Scoring</span>
+            <span class="sectionKicker">Match Scoring</span>
             <h3>Live Scoring &amp; Fixtures</h3>
           </div>
           <div class="adminModuleActions">
@@ -1806,9 +1806,9 @@ function v61Admin(force = false) {
           </div>
         </section>
 
-        <section class="adminModuleCard" data-admin-tone="teal">
+        <section class="adminModuleCard" data-admin-tone="gold">
           <div class="adminModuleHead">
-            <span class="sectionKicker">02 · Matchday XI</span>
+            <span class="sectionKicker">Matchday XI</span>
             <h3>Playing XI &amp; Availability</h3>
           </div>
           <div class="adminModuleActions">
@@ -1818,9 +1818,9 @@ function v61Admin(force = false) {
           </div>
         </section>
 
-        <section class="adminModuleCard" data-admin-tone="indigo">
+        <section class="adminModuleCard" data-admin-tone="gold">
           <div class="adminModuleHead">
-            <span class="sectionKicker">03 · Team Roster</span>
+            <span class="sectionKicker">Team Roster</span>
             <h3>Squad &amp; Player Profiles</h3>
           </div>
           <div class="adminModuleActions">
@@ -1829,9 +1829,9 @@ function v61Admin(force = false) {
           </div>
         </section>
 
-        <section class="adminModuleCard" data-admin-tone="amber">
+        <section class="adminModuleCard" data-admin-tone="gold">
           <div class="adminModuleHead">
-            <span class="sectionKicker">04 · Recognition</span>
+            <span class="sectionKicker">Recognition</span>
             <h3>Awards &amp; POTM</h3>
           </div>
           <div class="adminModuleActions">
@@ -1840,9 +1840,9 @@ function v61Admin(force = false) {
           </div>
         </section>
 
-        <section class="adminModuleCard" data-admin-tone="violet">
+        <section class="adminModuleCard" data-admin-tone="gold">
           <div class="adminModuleHead">
-            <span class="sectionKicker">05 · Team Almanac</span>
+            <span class="sectionKicker">Team Almanac</span>
             <h3>Records &amp; Partnerships</h3>
           </div>
           <div class="adminModuleActions">
@@ -1853,9 +1853,9 @@ function v61Admin(force = false) {
           </div>
         </section>
 
-        <section class="adminModuleCard" data-admin-tone="emerald">
+        <section class="adminModuleCard" data-admin-tone="gold">
           <div class="adminModuleHead">
-            <span class="sectionKicker">06 · Competitions</span>
+            <span class="sectionKicker">Competitions</span>
             <h3>Tournaments</h3>
           </div>
           <div class="adminModuleActions">
@@ -1864,9 +1864,9 @@ function v61Admin(force = false) {
           </div>
         </section>
 
-        <section class="adminModuleCard" data-admin-tone="sky">
+        <section class="adminModuleCard" data-admin-tone="gold">
           <div class="adminModuleHead">
-            <span class="sectionKicker">07 · Rivalries</span>
+            <span class="sectionKicker">Rivalries</span>
             <h3>Opponent Head-to-Head</h3>
           </div>
           <div class="adminModuleActions">
@@ -1875,9 +1875,9 @@ function v61Admin(force = false) {
           </div>
         </section>
 
-        <section class="adminModuleCard" data-admin-tone="rose">
+        <section class="adminModuleCard" data-admin-tone="gold">
           <div class="adminModuleHead">
-            <span class="sectionKicker">08 · Announcements</span>
+            <span class="sectionKicker">Announcements</span>
             <h3>News &amp; Official Updates</h3>
           </div>
           <div class="adminModuleActions">
@@ -1887,9 +1887,9 @@ function v61Admin(force = false) {
           </div>
         </section>
 
-        <section class="adminModuleCard" data-admin-tone="pink">
+        <section class="adminModuleCard" data-admin-tone="gold">
           <div class="adminModuleHead">
-            <span class="sectionKicker">09 · Photo Archive</span>
+            <span class="sectionKicker">Photo Archive</span>
             <h3>Team Gallery</h3>
           </div>
           <div class="adminModuleActions">
@@ -1900,7 +1900,7 @@ function v61Admin(force = false) {
 
         <section class="adminModuleCard" data-admin-tone="gold">
           <div class="adminModuleHead">
-            <span class="sectionKicker">10 · Silverware</span>
+            <span class="sectionKicker">Silverware</span>
             <h3>Honours &amp; Trophies</h3>
           </div>
           <div class="adminModuleActions">
@@ -1909,9 +1909,9 @@ function v61Admin(force = false) {
           </div>
         </section>
 
-        <section class="adminModuleCard" data-admin-tone="cyan">
+        <section class="adminModuleCard" data-admin-tone="gold">
           <div class="adminModuleHead">
-            <span class="sectionKicker">11 · Connect</span>
+            <span class="sectionKicker">Connect</span>
             <h3>Social Channels</h3>
           </div>
           <div class="adminModuleActions">
@@ -2152,7 +2152,9 @@ function v6Records() {
   ];
   const rf = document.getElementById('recordTypeFilters');
   if (rf) rf.innerHTML = tabs.map(([k, lbl]) => `<button type="button" class="tinyBtn recordTypeBtn ${v6RecordType === k ? 'on' : ''}" role="tab" aria-selected="${v6RecordType === k ? 'true' : 'false'}" onclick="v6SetRecordType('${k}')">${lbl}</button>`).join('');
-  const baseYears = ['2027', '2026', '2025', '2024'];
+  const curYr = new Date().getFullYear();
+  const baseYears = [];
+  for (let y = Math.max(curYr, 2027); y >= 2024; y--) baseYears.push(String(y));
   const matchYears = (D.matches || []).map(m => {
     const dt = String(m.date || m.matchDate || '').match(/\b(20\d{2})\b/);
     return dt ? dt[1] : '';

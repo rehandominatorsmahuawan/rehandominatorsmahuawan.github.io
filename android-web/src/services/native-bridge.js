@@ -44,9 +44,9 @@ export async function triggerWebPwaInstall() {
   return false;
 }
 
-export async function syncStatusBarTheme(themeKey = 'crimson') {
+export async function syncStatusBarTheme(themeKey = 'light') {
   const info = getThemeInfo(themeKey);
-  const color = info.statusBg || '#F5F5F7';
+  const color = info.statusBg || '#FCF8F0';
   const meta = document.getElementById('rdmThemeMeta');
   if (meta) meta.content = color;
 
@@ -59,7 +59,7 @@ export async function syncStatusBarTheme(themeKey = 'crimson') {
 }
 
 export async function initNativeShell(onBackPress) {
-  const savedTheme = localStorage.getItem('rdm-app-theme') || 'crimson';
+  const savedTheme = localStorage.getItem('rdm-app-theme') || 'light';
   await syncStatusBarTheme(savedTheme);
 
   if (Capacitor.isNativePlatform()) {

@@ -25723,11 +25723,11 @@ html[data-ny27-day="1"]:not(.dark) .rdmNY2027Stage .ny27Beam {
 }
 
 html[data-ny27-day="1"]:not(.dark) .rdmNY2027Overlay {
-  opacity: 0.44 !important;
+  opacity: 0.48 !important;
 }
 
 html.dark[data-ny27-day="1"] .rdmNY2027Overlay {
-  opacity: 0.58 !important;
+  opacity: 0.62 !important;
 }
 
 .rdmNY2027Stage .ny27GalaBgImg {
@@ -26257,20 +26257,26 @@ html.dark .rdmNY2027Ribbon .ny27RibStar.is-alt {
   color: #F5E6B8;
 }
 
-@media (max-width: 520px) {
+@media (max-width: 560px) {
   .rdmNY2027Ribbon {
-    min-height: 32px;
+    min-height: 30px;
     padding: 5px 10px;
   }
   .rdmNY2027Ribbon .ny27RibInner {
-    gap: 7px;
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    white-space: normal;
+    row-gap: 2px;
+    column-gap: 6px;
+    line-height: 1.2;
   }
   .rdmNY2027Ribbon .ny27RibTitle {
-    font-size: 11.5px;
-    letter-spacing: 0.16em;
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
   }
   .rdmNY2027Ribbon .ny27RibSub {
-    font-size: 10.5px;
+    font-size: 9.5px;
   }
 }
 
@@ -26281,6 +26287,3572 @@ html.dark .rdmNY2027Ribbon .ny27RibStar.is-alt {
   }
 }
 
+/* ==========================================================================
+   MASTER POLISH PATCH — v70.0.54
+   1. Hero dark-banner text contrast (light & dark modes + ny27 active day)
+   2. Full decorated styling for Public Home Extras (#rdmPubExtras)
+   3. Full decorated styling for Mobile Drawer Snapshot, Tools & Shortcuts
+   4. Dead-center CTA buttons & button text across the website
+   5. Crisp 50%-zoom (840px) desktop-like mobile balance
+   ========================================================================== */
+
+/* 1. HERO TEXT CONTRAST FIX (always crisp on dark royal/indigo banner) */
+html[data-ny27-day="1"] #home .clubHero .clubHeroCopy h1,
+#home .clubHero .clubHeroCopy h1 {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  text-shadow: 0 2px 14px rgba(10, 14, 38, 0.45) !important;
+}
+
+html[data-ny27-day="1"] #home .clubHero .clubHeroCopy h1 span,
+#home .clubHero .clubHeroCopy h1 span {
+  background: linear-gradient(120deg, #FEF08A 0%, #F59E0B 55%, #FFFFFF 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+}
+
+html[data-ny27-day="1"] #home .clubHero .clubHeroOrigin,
+#home .clubHero .clubHeroOrigin {
+  color: #FEF08A !important;
+  -webkit-text-fill-color: #FEF08A !important;
+  background: rgba(15, 23, 42, 0.46) !important;
+  border: 1px solid rgba(253, 230, 138, 0.52) !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35) !important;
+}
+
+html[data-ny27-day="1"] #home .clubHero .heroTeam,
+#home .clubHero .heroTeam {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+html[data-ny27-day="1"] #home .clubHero .heroMotto,
+#home .clubHero .heroMotto {
+  color: rgba(255, 255, 255, 0.90) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.90) !important;
+}
+
+html[data-ny27-day="1"] #home .clubHero .clubHeroDossierHead,
+#home .clubHero .clubHeroDossierHead {
+  color: #FDE68A !important;
+  -webkit-text-fill-color: #FDE68A !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22) !important;
+  letter-spacing: 0.08em !important;
+}
+
+html[data-ny27-day="1"] #home .clubHero .clubHeroDossierRow,
+html[data-ny27-day="1"] #home .clubHero .clubHeroDossierRow span,
+#home .clubHero .clubHeroDossierRow,
+#home .clubHero .clubHeroDossierRow span {
+  color: rgba(255, 255, 255, 0.82) !important;
+}
+
+html[data-ny27-day="1"] #home .clubHero .clubHeroDossierRow strong,
+#home .clubHero .clubHeroDossierRow strong {
+  color: #FFFFFF !important;
+}
+
+html[data-ny27-day="1"] #home .clubHero .clubHeroMedia figcaption,
+#home .clubHero .clubHeroMedia figcaption {
+  color: #FFFFFF !important;
+}
+
+/* 2. CENTER ALL BUTTONS & BUTTON TEXT */
+#home .clubHero .homeActions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+}
+
+#home .clubHero .homeActions > button,
+#home .clubHero .homeActions > a {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  line-height: 1.2 !important;
+}
+
+#home .clubHero .homeActions .heroTextLink {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+#homeMatchHub .miniMatch,
+#homePerformanceHighlights .spotlightCard {
+  text-align: center !important;
+  align-items: center !important;
+}
+
+#homeMatchHub .miniMatch > span,
+#homePerformanceHighlights .spotlightCard .spotlightKicker {
+  align-self: center !important;
+}
+
+#homeMatchHub .miniMatch .miniMatchLink,
+#homeMatchHub button,
+#homeMatchHub a.primary,
+#homeMatchHub a.secondary {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  align-self: center !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  min-width: 210px !important;
+  max-width: 100% !important;
+}
+
+#homePerformanceHighlights .spotlightActions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+}
+
+#homePerformanceHighlights .spotlightActions > button,
+#homePerformanceHighlights .spotlightActions > a {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  align-self: center !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  min-width: 165px !important;
+}
+
+button.primary,
+a.primary,
+button.secondary,
+a.secondary,
+.tinyBtn,
+.miniMatchLink,
+.btn,
+.btnPrimary,
+.rdmPubHeadLink,
+#rdmDrawerFoot a,
+#rdmDrawerFoot button,
+.rdmDrawerFootBtn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+
+/* 3. PUBLIC HOME EXTRAS (#rdmPubExtras) — COMPLETE DECORATED DESIGN */
+#rdmPubExtras {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  width: 100%;
+  margin: 18px 0 6px;
+  box-sizing: border-box;
+}
+
+#rdmPubExtras * {
+  box-sizing: border-box;
+}
+
+#rdmPubExtras .rdmPubCard {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  padding: 18px 20px;
+  border-radius: 20px;
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 244, 234, 0.92) 100%);
+  box-shadow: 0 12px 28px -18px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  color: var(--ink, #171717);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+#rdmPubExtras .rdmPubCard::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #2563EB 0%, #7C3AED 36%, #D4AF37 68%, #0D9488 100%);
+  opacity: 0.85;
+}
+
+html.dark #rdmPubExtras .rdmPubCard {
+  border-color: rgba(212, 175, 55, 0.32);
+  background: linear-gradient(155deg, rgba(16, 22, 36, 0.92) 0%, rgba(11, 15, 26, 0.94) 100%);
+  box-shadow: 0 16px 36px -18px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 248, 224, 0.12);
+  color: #F8FAFC;
+}
+
+#rdmPubExtras .rdmPubHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+#rdmPubExtras .rdmPubHead > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+#rdmPubExtras .rdmPubHead span {
+  font-size: 0.70rem;
+  font-weight: 800;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: #9A6B11;
+}
+
+html.dark #rdmPubExtras .rdmPubHead span {
+  color: #FDE68A;
+}
+
+#rdmPubExtras .rdmPubHead h3 {
+  margin: 0 !important;
+  font-size: 1.12rem !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1.2 !important;
+  color: #0F172A !important;
+}
+
+html.dark #rdmPubExtras .rdmPubHead h3 {
+  color: #F8FAFC !important;
+}
+
+#rdmPubExtras .rdmPubHeadLink {
+  appearance: none;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  background: linear-gradient(135deg, #B8860B 0%, #D4AF37 100%);
+  color: #FFFFFF !important;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 7px 15px;
+  min-height: 32px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 6px 14px -8px rgba(184, 134, 11, 0.65);
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+#rdmPubExtras .rdmPubHeadLink:hover,
+#rdmPubExtras .rdmPubHeadLink:active {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+/* Toolkit Grid (4 columns on >=700px, 2 columns below) */
+#rdmPubExtras .rdmPubToolGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+#rdmPubExtras .rdmPubToolBtn {
+  appearance: none;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  gap: 6px;
+  padding: 15px 10px;
+  border-radius: 16px;
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  background: #FFFFFF;
+  color: #0F172A;
+  cursor: pointer;
+  box-shadow: 0 6px 16px -12px rgba(15, 23, 42, 0.22);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  min-width: 0;
+}
+
+html.dark #rdmPubExtras .rdmPubToolBtn {
+  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(255, 255, 255, 0.11);
+  color: #F8FAFC;
+}
+
+#rdmPubExtras .rdmPubToolBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -14px rgba(37, 99, 235, 0.30);
+}
+
+#rdmPubExtras .rdmPubToolIcon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #FFFFFF;
+  margin-bottom: 2px;
+}
+
+#rdmPubExtras .rdmPubToolBtn.is-blue .rdmPubToolIcon { background: linear-gradient(135deg, #2563EB, #3B82F6); box-shadow: 0 6px 14px -6px rgba(37, 99, 235, 0.55); }
+#rdmPubExtras .rdmPubToolBtn.is-violet .rdmPubToolIcon { background: linear-gradient(135deg, #7C3AED, #A855F7); box-shadow: 0 6px 14px -6px rgba(124, 58, 237, 0.55); }
+#rdmPubExtras .rdmPubToolBtn.is-green .rdmPubToolIcon { background: linear-gradient(135deg, #059669, #10B981); box-shadow: 0 6px 14px -6px rgba(16, 185, 129, 0.55); }
+#rdmPubExtras .rdmPubToolBtn.is-amber .rdmPubToolIcon { background: linear-gradient(135deg, #D97706, #F59E0B); box-shadow: 0 6px 14px -6px rgba(217, 119, 6, 0.55); }
+
+#rdmPubExtras .rdmPubToolBtn.is-blue { border-top: 3px solid #3B82F6; }
+#rdmPubExtras .rdmPubToolBtn.is-violet { border-top: 3px solid #8B5CF6; }
+#rdmPubExtras .rdmPubToolBtn.is-green { border-top: 3px solid #10B981; }
+#rdmPubExtras .rdmPubToolBtn.is-amber { border-top: 3px solid #F59E0B; }
+
+#rdmPubExtras .rdmPubToolBtn strong {
+  font-size: 0.84rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: inherit;
+  text-align: center;
+}
+
+#rdmPubExtras .rdmPubToolBtn small {
+  font-size: 0.71rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: #64748B;
+  text-align: center;
+}
+
+html.dark #rdmPubExtras .rdmPubToolBtn small {
+  color: rgba(226, 232, 240, 0.72);
+}
+
+/* Squad Composition Role Breakdown */
+#rdmPubExtras .rdmPubRoleList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+#rdmPubExtras .rdmPubRoleRow {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: #FFFFFF;
+  color: #0F172A;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+html.dark #rdmPubExtras .rdmPubRoleRow {
+  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(255, 255, 255, 0.11);
+  color: #F8FAFC;
+}
+
+#rdmPubExtras .rdmPubRoleRow:hover {
+  transform: translateY(-2px);
+  border-color: rgba(212, 175, 55, 0.45);
+}
+
+#rdmPubExtras .rdmPubRoleTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+
+#rdmPubExtras .rdmPubRoleTop strong {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: inherit;
+}
+
+#rdmPubExtras .rdmPubRoleTop span {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #64748B;
+  white-space: nowrap;
+}
+
+html.dark #rdmPubExtras .rdmPubRoleTop span {
+  color: rgba(226, 232, 240, 0.76);
+}
+
+#rdmPubExtras .rdmPubRoleTrack {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.08);
+  overflow: hidden;
+}
+
+html.dark #rdmPubExtras .rdmPubRoleTrack {
+  background: rgba(255, 255, 255, 0.10);
+}
+
+#rdmPubExtras .rdmPubRoleTrack i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+#rdmPubExtras .rdmPubRoleRow.is-bat .rdmPubRoleTrack i { background: linear-gradient(90deg, #2563EB, #60A5FA); }
+#rdmPubExtras .rdmPubRoleRow.is-all .rdmPubRoleTrack i { background: linear-gradient(90deg, #7C3AED, #C084FC); }
+#rdmPubExtras .rdmPubRoleRow.is-wk .rdmPubRoleTrack i { background: linear-gradient(90deg, #0D9488, #2DD4BF); }
+
+/* Home Ground & Playing Info */
+#rdmPubExtras .rdmPubGroundGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+#rdmPubExtras .rdmPubGroundCell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+  padding: 12px 10px;
+  border-radius: 14px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: #FFFFFF;
+}
+
+html.dark #rdmPubExtras .rdmPubGroundCell {
+  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(255, 255, 255, 0.10);
+}
+
+#rdmPubExtras .rdmPubGroundCell span {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748B;
+}
+
+html.dark #rdmPubExtras .rdmPubGroundCell span {
+  color: rgba(226, 232, 240, 0.68);
+}
+
+#rdmPubExtras .rdmPubGroundCell strong {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #0F172A;
+  line-height: 1.25;
+}
+
+html.dark #rdmPubExtras .rdmPubGroundCell strong {
+  color: #F8FAFC;
+}
+
+#rdmPubExtras .rdmPubGroundActions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 12px !important;
+  margin-top: 14px !important;
+  width: 100%;
+}
+
+#rdmPubExtras .rdmPubGroundActions > button,
+#rdmPubExtras .rdmPubGroundActions > a {
+  min-width: 175px;
+  min-height: 40px;
+  padding: 9px 22px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+/* Recent Gallery Highlights (clean crisp thumbnail grid, never giant stacked photos) */
+#rdmPubExtras .rdmPubGalGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+#rdmPubExtras .rdmPubGalTile {
+  appearance: none;
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 1px solid rgba(212, 175, 55, 0.30);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0F172A;
+  cursor: pointer;
+  box-shadow: 0 8px 18px -12px rgba(15, 23, 42, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#rdmPubExtras .rdmPubGalTile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 26px -12px rgba(15, 23, 42, 0.45);
+}
+
+#rdmPubExtras .rdmPubGalTile img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center 20% !important;
+  display: block !important;
+  transition: transform 0.35s ease;
+}
+
+#rdmPubExtras .rdmPubGalTile:hover img {
+  transform: scale(1.04);
+}
+
+#rdmPubExtras .rdmPubGalTile span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 20px 8px 7px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #FFFFFF;
+  text-align: center;
+  background: linear-gradient(180deg, transparent 0%, rgba(2, 6, 23, 0.84) 100%);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Latest Dispatches & Updates */
+#rdmPubExtras .rdmPubFeedList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#rdmPubExtras .rdmPubFeedRow {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 13px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: #FFFFFF;
+  color: #0F172A;
+  text-align: left;
+  cursor: pointer;
+}
+
+html.dark #rdmPubExtras .rdmPubFeedRow {
+  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(255, 255, 255, 0.10);
+  color: #F8FAFC;
+}
+
+#rdmPubExtras .rdmPubFeedRow > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+#rdmPubExtras .rdmPubFeedRow strong {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: inherit;
+}
+
+#rdmPubExtras .rdmPubFeedRow small {
+  font-size: 0.72rem;
+  color: #64748B;
+}
+
+html.dark #rdmPubExtras .rdmPubFeedRow small {
+  color: rgba(226, 232, 240, 0.68);
+}
+
+#rdmPubExtras .rdmPubFeedRow time {
+  font-size: 0.70rem;
+  font-weight: 700;
+  color: #9A6B11;
+  white-space: nowrap;
+}
+
+@media (max-width: 680px) {
+  #rdmPubExtras .rdmPubToolGrid,
+  #rdmPubExtras .rdmPubGroundGrid,
+  #rdmPubExtras .rdmPubGalGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #rdmPubExtras .rdmPubRoleList {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 4. MOBILE DRAWER SNAPSHOT, MATCHDAY TOOLS & USEFUL SHORTCUTS */
+@media (max-width: 1024px) {
+  #rdmDrawerQuickWrap.rdmDrawerQuickSection {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 5px !important;
+    margin-top: 12px !important;
+    padding: 12px 10px 10px !important;
+    border-top: 1px solid var(--line, rgba(15, 23, 42, 0.12)) !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  #rdmDrawerQuickWrap .rdmDrawerSnap {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    margin-bottom: 10px !important;
+    width: 100% !important;
+  }
+
+  #rdmDrawerQuickWrap .rdmDrawerSnapCell {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    gap: 2px !important;
+    padding: 9px 4px !important;
+    border-radius: 12px !important;
+    border: 1px solid rgba(212, 175, 55, 0.34) !important;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(248, 244, 234, 0.88)) !important;
+    box-shadow: 0 4px 10px -8px rgba(15, 23, 42, 0.22) !important;
+  }
+
+  html.dark #rdmDrawerQuickWrap .rdmDrawerSnapCell {
+    background: rgba(255, 255, 255, 0.055) !important;
+    border-color: rgba(212, 175, 55, 0.28) !important;
+  }
+
+  #rdmDrawerQuickWrap .rdmDrawerSnapCell strong {
+    font-size: 1.02rem !important;
+    font-weight: 800 !important;
+    line-height: 1.1 !important;
+    color: #0F172A !important;
+  }
+
+  html.dark #rdmDrawerQuickWrap .rdmDrawerSnapCell strong {
+    color: #FDE68A !important;
+  }
+
+  #rdmDrawerQuickWrap .rdmDrawerSnapCell span {
+    font-size: 0.62rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.04em !important;
+    text-transform: uppercase !important;
+    color: #64748B !important;
+    line-height: 1.15 !important;
+  }
+
+  html.dark #rdmDrawerQuickWrap .rdmDrawerSnapCell span {
+    color: rgba(226, 232, 240, 0.72) !important;
+  }
+
+  #rdmDrawerQuickWrap .rdmDrawerGroupTitle {
+    display: block !important;
+    padding: 4px 4px 3px !important;
+    margin: 2px 0 1px !important;
+    font-size: 0.64rem !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.09em !important;
+    text-transform: uppercase !important;
+    color: #9A6B11 !important;
+  }
+
+  html.dark #rdmDrawerQuickWrap .rdmDrawerGroupTitle {
+    color: #FDE68A !important;
+  }
+
+  #rdmDrawerQuickWrap .rdmDrawerGroupTitle.rdmDrawerGroupGap {
+    margin-top: 10px !important;
+    padding-top: 10px !important;
+    border-top: 1px solid var(--line, rgba(15, 23, 42, 0.10)) !important;
+  }
+
+  #rdmDrawerQuickWrap .rdmDrawerRowLink.rdmDrawerRichRow {
+    appearance: none !important;
+    width: 100% !important;
+    min-height: 50px !important;
+    height: auto !important;
+    padding: 8px 9px !important;
+    border-radius: 13px !important;
+    border: 1px solid rgba(15, 23, 42, 0.07) !important;
+    background: rgba(255, 255, 255, 0.85) !important;
+    color: #0F172A !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    text-align: left !important;
+    cursor: pointer !important;
+    box-shadow: 0 3px 10px -8px rgba(15, 23, 42, 0.18) !important;
+    transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease !important;
+  }
+
+  html.dark #rdmDrawerQuickWrap .rdmDrawerRowLink.rdmDrawerRichRow {
+    background: rgba(255, 255, 255, 0.045) !important;
+    border-color: rgba(255, 255, 255, 0.09) !important;
+    color: #F8FAFC !important;
+  }
+
+  #rdmDrawerQuickWrap .rdmDrawerRowLink.rdmDrawerRichRow:hover,
+  #rdmDrawerQuickWrap .rdmDrawerRowLink.rdmDrawerRichRow:active {
+    transform: translateY(-1px);
+    border-color: rgba(212, 175, 55, 0.45) !important;
+    background: rgba(255, 253, 246, 0.98) !important;
+  }
+
+  html.dark #rdmDrawerQuickWrap .rdmDrawerRowLink.rdmDrawerRichRow:hover,
+  html.dark #rdmDrawerQuickWrap .rdmDrawerRowLink.rdmDrawerRichRow:active {
+    background: rgba(255, 255, 255, 0.09) !important;
+  }
+
+  #rdmDrawerQuickWrap .rdmDrawerTile {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 10px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    color: #FFFFFF !important;
+  }
+
+  #rdmDrawerQuickWrap .rdmDrawerRichRow.is-blue .rdmDrawerTile { background: linear-gradient(135deg, #2563EB, #3B82F6); }
+  #rdmDrawerQuickWrap .rdmDrawerRichRow.is-violet .rdmDrawerTile { background: linear-gradient(135deg, #7C3AED, #A855F7); }
+  #rdmDrawerQuickWrap .rdmDrawerRichRow.is-amber .rdmDrawerTile { background: linear-gradient(135deg, #D97706, #F59E0B); }
+  #rdmDrawerQuickWrap .rdmDrawerRichRow.is-green .rdmDrawerTile { background: linear-gradient(135deg, #059669, #10B981); }
+  #rdmDrawerQuickWrap .rdmDrawerRichRow.is-indigo .rdmDrawerTile { background: linear-gradient(135deg, #4338CA, #6366F1); }
+  #rdmDrawerQuickWrap .rdmDrawerRichRow.is-rose .rdmDrawerTile { background: linear-gradient(135deg, #E11D48, #FB7185); }
+  #rdmDrawerQuickWrap .rdmDrawerRichRow.is-teal .rdmDrawerTile { background: linear-gradient(135deg, #0F766E, #14B8A6); }
+  #rdmDrawerQuickWrap .rdmDrawerRichRow.is-purple .rdmDrawerTile { background: linear-gradient(135deg, #6D28D9, #8B5CF6); }
+  #rdmDrawerQuickWrap .rdmDrawerRichRow.is-sky .rdmDrawerTile { background: linear-gradient(135deg, #0284C7, #38BDF8); }
+
+  #rdmDrawerQuickWrap .rdmDrawerCopy {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+    text-align: left !important;
+  }
+
+  #rdmDrawerQuickWrap .rdmDrawerCopy strong {
+    font-size: 0.78rem !important;
+    font-weight: 800 !important;
+    line-height: 1.2 !important;
+    color: inherit !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  #rdmDrawerQuickWrap .rdmDrawerCopy small {
+    font-size: 0.66rem !important;
+    font-weight: 500 !important;
+    line-height: 1.25 !important;
+    color: #64748B !important;
+    white-space: normal !important;
+  }
+
+  html.dark #rdmDrawerQuickWrap .rdmDrawerCopy small {
+    color: rgba(226, 232, 240, 0.70) !important;
+  }
+
+  #rdmDrawerQuickWrap .rdmDrawerRowChev {
+    flex-shrink: 0 !important;
+    font-size: 1rem !important;
+    line-height: 1 !important;
+    color: #94A3B8 !important;
+    margin-left: 2px !important;
+  }
+}
+
+/* Keep floating scroll-to-top button clear of footer copyright/season text */
+footer .footerBottom,
+footer .footerCopy,
+footer .footerMeta {
+  padding-right: 64px !important;
+}
+footer {
+  padding-bottom: max(68px, env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* ==========================================================================
+   FULL-WIDE CENTERED BUTTONS + ENTIRE-SITE ROYAL JEWEL DECORATION (v70.0.56)
+   - Every CTA button spans 100% full width (or equal 50/50 / 33/33/33 row)
+     with dead-center text & icons
+   - Symmetric 4-column Era Timeline (2024 · 2025 · 2026 · 2027) with active
+     champagne-gold 2027 highlight (zero orphan card!)
+   - Complete double-bezel gold hairline, jewel top stripes, radiant glows &
+     elevated halos on EVERY section, card, header, sub-page, drawer & footer
+   ========================================================================== */
+
+/* ── A. FULL-WIDE & DEAD-CENTER ACTION BUTTONS EVERYWHERE ── */
+#home .homeDeskHeader {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  gap: 10px !important;
+  padding: 16px 18px !important;
+  border-radius: 20px !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+#home .homeDeskHeader > div {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  text-align: center !important;
+  width: 100% !important;
+}
+
+#home .homeDeskHeader .sectionKicker {
+  align-self: center !important;
+  margin-inline: auto !important;
+}
+
+#home .homeDeskHeader h2 {
+  text-align: center !important;
+  width: 100% !important;
+}
+
+#home .homeDeskHeader > .tinyBtn,
+#home .homeDeskHeader > button,
+#home .homeDeskHeader > a {
+  width: 100% !important;
+  min-width: 100% !important;
+  min-height: 40px !important;
+  padding: 9px 18px !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  margin: 2px auto 0 !important;
+  font-size: 0.80rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.02em !important;
+  background: linear-gradient(135deg, #9A6B11 0%, #D4AF37 52%, #B8860B 100%) !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  border: 1px solid rgba(255, 248, 224, 0.55) !important;
+  box-shadow: 0 8px 20px -10px rgba(184, 134, 11, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
+}
+
+#home .clubHero .homeActions {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+}
+
+#home .clubHero .homeActions > button,
+#home .clubHero .homeActions > a {
+  flex: 1 1 0% !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 42px !important;
+  padding: 10px 12px !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  font-weight: 800 !important;
+  box-shadow: 0 8px 22px -12px rgba(15, 23, 42, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+
+#homeMatchHub .miniMatch > a,
+#homeMatchHub .miniMatch > button,
+#homeMatchHub .miniMatch .miniMatchLink,
+#homePerformanceHighlights .spotlightCard .spotlightActions > button,
+#homePerformanceHighlights .spotlightCard .spotlightActions > a {
+  min-height: 42px !important;
+  border-radius: 999px !important;
+  font-weight: 800 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  box-shadow: 0 10px 22px -12px rgba(15, 23, 42, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.38) !important;
+}
+
+#homeMatchHub .miniMatch .miniMatchLink,
+#homeMatchHub .miniMatch > button,
+#homeMatchHub .miniMatch > a {
+  width: 100% !important;
+  max-width: 100% !important;
+  align-self: stretch !important;
+}
+
+#homePerformanceHighlights .spotlightActions {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+}
+
+#homePerformanceHighlights .spotlightActions > button,
+#homePerformanceHighlights .spotlightActions > a {
+  flex: 1 1 0% !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+/* Public Extras (#rdmPubExtras) headers & buttons FULL-WIDE + CENTERED */
+#rdmPubExtras .rdmPubHead {
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  gap: 8px !important;
+}
+
+#rdmPubExtras .rdmPubHead > div {
+  align-items: center !important;
+  text-align: center !important;
+  width: 100% !important;
+}
+
+#rdmPubExtras .rdmPubHead .rdmPubHeadLink {
+  width: 100% !important;
+  min-height: 38px !important;
+  padding: 8px 18px !important;
+  font-size: 0.80rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.02em !important;
+  background: linear-gradient(135deg, #9A6B11 0%, #D4AF37 52%, #B8860B 100%) !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  border: 1px solid rgba(255, 248, 224, 0.55) !important;
+  box-shadow: 0 8px 20px -10px rgba(184, 134, 11, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
+}
+
+#rdmPubExtras .rdmPubGroundActions {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  width: 100% !important;
+  margin-top: 16px !important;
+}
+
+#rdmPubExtras .rdmPubGroundActions > button,
+#rdmPubExtras .rdmPubGroundActions > a {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 44px !important;
+  padding: 10px 18px !important;
+  border-radius: 999px !important;
+  font-size: 0.84rem !important;
+  font-weight: 800 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  box-shadow: 0 10px 22px -12px rgba(184, 134, 11, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
+}
+
+#rdmPubExtras .rdmPubGroundActions > a.secondary {
+  border: 1.5px solid rgba(212, 175, 55, 0.58) !important;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FDF8EC 100%) !important;
+  color: #6E4706 !important;
+}
+
+html.dark #rdmPubExtras .rdmPubGroundActions > a.secondary {
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.96)) !important;
+  color: #FDE68A !important;
+  border-color: rgba(245, 230, 184, 0.42) !important;
+}
+
+/* Official Android APK Promo Strip — Centered Stack + Full-Wide Gold Get APK Button */
+#home .clubAppStrip {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  gap: 12px !important;
+  padding: 20px 22px !important;
+  border-radius: 20px !important;
+  border: 1.5px solid rgba(212, 175, 55, 0.46) !important;
+  background: radial-gradient(80% 100% at 50% 0%, rgba(212, 175, 55, 0.16) 0%, transparent 65%),
+              linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 242, 228, 0.94) 100%) !important;
+  box-shadow: 0 14px 32px -18px rgba(184, 134, 11, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+html.dark #home .clubAppStrip {
+  background: radial-gradient(80% 100% at 50% 0%, rgba(212, 175, 55, 0.18) 0%, transparent 65%),
+              linear-gradient(145deg, rgba(22, 28, 44, 0.95) 0%, rgba(12, 16, 28, 0.96) 100%) !important;
+  border-color: rgba(212, 175, 55, 0.42) !important;
+}
+
+#home .clubAppStrip::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3.5px;
+  background: linear-gradient(90deg, #B8860B, #FDE68A, #2563EB, #7C3AED, #D4AF37);
+}
+
+#home .clubAppStrip > div,
+#home .clubAppStrip .clubAppStripCopy {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  text-align: center !important;
+  width: 100% !important;
+  flex: 0 0 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  gap: 4px !important;
+}
+
+#home .clubAppStrip > a,
+#home .clubAppStrip > button,
+#home .clubAppStrip button.primary[data-go="download"],
+#home .clubAppStrip .primary {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 100% !important;
+  min-height: 44px !important;
+  margin: 0 !important;
+  padding: 11px 22px !important;
+  border-radius: 999px !important;
+  font-size: 0.90rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.03em !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  background: linear-gradient(135deg, #9A6B11 0%, #D4AF37 50%, #B8860B 100%) !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  border: 1px solid rgba(255, 248, 224, 0.62) !important;
+  box-shadow: 0 12px 26px -12px rgba(184, 134, 11, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+}
+
+/* Squad Balance + Trophy + Era bottom CTAs */
+#home .miniMatchLink,
+#rdmProTrophySection .tinyBtn,
+#home .clubChronicleBand .secondary,
+#home .clubChronicleBand button.primary {
+  width: 100% !important;
+  min-height: 44px !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  font-weight: 800 !important;
+}
+
+/* Drawer footer CTA full-wide & dead-center */
+.rdmDrawerFoot {
+  width: 100% !important;
+  padding: 10px !important;
+}
+.rdmDrawerFoot a,
+.rdmDrawerFoot button,
+.rdmDrawerFootBtn {
+  width: 100% !important;
+  min-height: 42px !important;
+  border-radius: 999px !important;
+  font-weight: 800 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  background: linear-gradient(135deg, #9A6B11 0%, #D4AF37 52%, #B8860B 100%) !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  border: 1px solid rgba(255, 248, 224, 0.52) !important;
+  box-shadow: 0 10px 22px -12px rgba(184, 134, 11, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
+}
+
+/* ── B. FIX 4-COLUMN SYMMETRIC ERA TIMELINE (NO ORPHAN 2027 CARD!) ── */
+#home .clubChronicleBand .rdmEraTimeline,
+#home .rdmEraTimeline {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  width: 100% !important;
+  position: relative !important;
+}
+
+#home .rdmEraTimeline > * {
+  border-radius: 16px !important;
+  padding: 14px 12px !important;
+  border: 1px solid rgba(212, 175, 55, 0.36) !important;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.96), rgba(248, 244, 234, 0.90)) !important;
+  box-shadow: 0 8px 20px -14px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+  text-align: center !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 5px !important;
+}
+
+html.dark #home .rdmEraTimeline > * {
+  background: linear-gradient(160deg, rgba(22, 30, 48, 0.92), rgba(12, 17, 29, 0.95)) !important;
+  border-color: rgba(212, 175, 55, 0.32) !important;
+}
+
+#home .rdmEraTimeline > *:last-child {
+  border: 1.5px solid rgba(212, 175, 55, 0.78) !important;
+  background: radial-gradient(90% 80% at 50% 0%, rgba(212, 175, 55, 0.22) 0%, transparent 70%),
+              linear-gradient(160deg, #FFFDF5 0%, #FBF3DF 100%) !important;
+  box-shadow: 0 12px 26px -14px rgba(184, 134, 11, 0.45), 0 0 0 2px rgba(212, 175, 55, 0.16) !important;
+}
+
+html.dark #home .rdmEraTimeline > *:last-child {
+  background: radial-gradient(90% 80% at 50% 0%, rgba(212, 175, 55, 0.26) 0%, transparent 70%),
+              linear-gradient(160deg, rgba(35, 30, 18, 0.94), rgba(17, 21, 32, 0.96)) !important;
+}
+
+@media (max-width: 620px) {
+  #home .rdmEraTimeline {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/* ── C. ENTIRE-SITE ROYAL CHAMPAGNE-GOLD & JEWEL DECORATION ── */
+
+/* Header shimmer hairline & crest halo */
+header.top {
+  border-bottom: 1.5px solid rgba(212, 175, 55, 0.42) !important;
+  box-shadow: 0 8px 28px -18px rgba(184, 134, 11, 0.32) !important;
+}
+
+header.top .brand img,
+header.top img[src*="rdm-logo"] {
+  border-radius: 999px !important;
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.65), 0 0 14px rgba(212, 175, 55, 0.38) !important;
+}
+
+header.top .iconBtn,
+header.top .themeToggle,
+header.top button[aria-label*="Menu" i] {
+  border: 1px solid rgba(212, 175, 55, 0.30) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(248, 244, 234, 0.85)) !important;
+  box-shadow: 0 4px 12px -8px rgba(184, 134, 11, 0.35) !important;
+}
+
+html.dark header.top .iconBtn,
+html.dark header.top .themeToggle,
+html.dark header.top button[aria-label*="Menu" i] {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(245, 230, 184, 0.28) !important;
+}
+
+/* Hero gold double-bezel glow & subtle corner frame */
+#home .clubHero {
+  border: 1.5px solid rgba(253, 230, 138, 0.56) !important;
+  box-shadow: 0 22px 48px -20px rgba(49, 46, 129, 0.58), 0 0 0 3px rgba(212, 175, 55, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+
+#home .clubHero .clubHeroDossier {
+  border: 1px solid rgba(253, 230, 138, 0.36) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 26px -14px rgba(15, 23, 42, 0.45) !important;
+}
+
+/* KPI Strip (4 jewel top borders + crisp glow) */
+#home .metrics .metricItem {
+  position: relative !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(212, 175, 55, 0.38) !important;
+  box-shadow: 0 10px 24px -16px rgba(15, 23, 42, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+}
+#home .metrics .metricItem::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3.5px;
+}
+#home .metrics .metricItem:nth-child(1)::before { background: linear-gradient(90deg, #B8860B, #FDE68A); }
+#home .metrics .metricItem:nth-child(2)::before { background: linear-gradient(90deg, #9F1239, #FB7185); }
+#home .metrics .metricItem:nth-child(3)::before { background: linear-gradient(90deg, #047857, #34D399); }
+#home .metrics .metricItem:nth-child(4)::before { background: linear-gradient(90deg, #4338CA, #F59E0B); }
+
+/* Explore RDM Portal (8 jewel-framed tiles) */
+#home .rdmHubTile {
+  position: relative !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(212, 175, 55, 0.34) !important;
+  box-shadow: 0 10px 24px -16px rgba(15, 23, 42, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease !important;
+}
+#home .rdmHubTile::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+}
+#home .rdmHubTile:nth-child(4n+1)::before { background: linear-gradient(90deg, #D97706, #FDE68A); }
+#home .rdmHubTile:nth-child(4n+2)::before { background: linear-gradient(90deg, #059669, #34D399); }
+#home .rdmHubTile:nth-child(4n+3)::before { background: linear-gradient(90deg, #BE123C, #FB7185); }
+#home .rdmHubTile:nth-child(4n+4)::before { background: linear-gradient(90deg, #4F46E5, #A78BFA); }
+#home .rdmHubTile:hover {
+  transform: translateY(-3px) !important;
+  border-color: rgba(212, 175, 55, 0.72) !important;
+  box-shadow: 0 16px 32px -16px rgba(184, 134, 11, 0.36) !important;
+}
+
+/* Matchday Desk 2×2 Jewel Borders */
+#homeMatchHub > *,
+#homePerformanceHighlights > * {
+  border: 1.5px solid rgba(212, 175, 55, 0.36) !important;
+  box-shadow: 0 14px 30px -18px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+}
+#homeMatchHub > *:first-child { border-top: 3.5px solid #2563EB !important; }
+#homeMatchHub > *:nth-child(2) { border-top: 3.5px solid #0D9488 !important; }
+#homePerformanceHighlights > *:first-child { border-top: 3.5px solid #7C3AED !important; }
+#homePerformanceHighlights > *:nth-child(2) { border-top: 3.5px solid #D97706 !important; }
+
+/* Team Intelligence + Trophy Cabinet + Chronicle + Captaincy + Connect ornate frames */
+#rdmProIntelSection .card,
+#rdmProIntelSection .rdmProCard,
+#rdmProTrophySection,
+#home .clubChronicleBand,
+#home .clubBottomBand .clubDirectoryCard {
+  position: relative !important;
+  overflow: hidden !important;
+  border: 1.5px solid rgba(212, 175, 55, 0.38) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 16px 38px -20px rgba(184, 134, 11, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.94) !important;
+}
+
+#rdmProTrophySection::before,
+#home .clubChronicleBand::before,
+#home .clubBottomBand .clubDirectoryCard::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3.5px;
+  background: linear-gradient(90deg, #B8860B, #FDE68A, #2563EB, #7C3AED, #0D9488, #B8860B);
+}
+
+/* Trophy image museum glow frame */
+#rdmProTrophySection .rdmProTrophyImgWrap,
+#rdmProTrophySection img[src*="trophy-"] {
+  border-radius: 18px !important;
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.56), 0 16px 32px -12px rgba(184, 134, 11, 0.42) !important;
+}
+
+/* Decorate 07. Team Captaincy Header (previously bare floating text!) */
+#home .homeLeadership .leadTitle {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  padding: 14px 20px !important;
+  margin-bottom: 14px !important;
+  border-radius: 18px !important;
+  border: 1.5px solid rgba(212, 175, 55, 0.44) !important;
+  background: linear-gradient(180deg, rgba(255, 254, 250, 0.95) 0%, rgba(248, 240, 222, 0.90) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 12px 26px -18px rgba(146, 102, 22, 0.30) !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+html.dark #home .homeLeadership .leadTitle {
+  background: linear-gradient(180deg, rgba(22, 26, 40, 0.92), rgba(12, 15, 25, 0.94)) !important;
+  border-color: rgba(212, 175, 55, 0.38) !important;
+}
+
+#home .homeLeadership .leadTitle::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #B8860B, #FDE68A, #0D9488, #B8860B);
+}
+
+#home .homeLeadership .leadTitle h2 {
+  margin: 2px 0 0 !important;
+  text-align: center !important;
+}
+
+#home .homeLeadership .leadCard,
+#home .homeLeadership .rdmCapCard,
+#home .homeLeadership article {
+  border: 1.5px solid rgba(212, 175, 55, 0.40) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 12px 26px -16px rgba(184, 134, 11, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+}
+
+#home .homeLeadership img {
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.65), 0 8px 18px -6px rgba(184, 134, 11, 0.42) !important;
+}
+
+html.dark #home .homeLeadership .leadCard h3,
+html.dark #home .homeLeadership .leadCard strong,
+html.dark #home .homeLeadership .leadCard b,
+html.dark #home .homeLeadership article h3,
+html.dark #home .homeLeadership article strong,
+html.dark #home .homeLeadership article b {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+html.dark #home .homeLeadership .leadCard small,
+html.dark #home .homeLeadership .leadCard p,
+html.dark #home .homeLeadership article small,
+html.dark #home .homeLeadership article p {
+  color: #CBD5E1 !important;
+}
+
+/* Directory link cards inside 08. Connect & Mobile App */
+#home .clubDirectoryBtn {
+  border: 1px solid rgba(212, 175, 55, 0.36) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 20px -14px rgba(37, 99, 235, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+  transition: transform 0.16s ease, border-color 0.16s ease !important;
+}
+#home .clubDirectoryBtn:hover {
+  transform: translateY(-2px) !important;
+  border-color: rgba(212, 175, 55, 0.72) !important;
+}
+
+/* Public Extras (#rdmPubExtras) upgraded jewel borders & corner glow */
+#rdmPubExtras .rdmPubCard {
+  border: 1.5px solid rgba(212, 175, 55, 0.44) !important;
+  box-shadow: 0 16px 36px -18px rgba(184, 134, 11, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+#rdmPubExtras .rdmPubToolBtn {
+  border: 1px solid rgba(212, 175, 55, 0.28) !important;
+  background: radial-gradient(80% 70% at 50% 0%, rgba(212, 175, 55, 0.09) 0%, transparent 70%), #FFFFFF;
+}
+html.dark #rdmPubExtras .rdmPubToolBtn {
+  background: radial-gradient(80% 70% at 50% 0%, rgba(212, 175, 55, 0.14) 0%, transparent 70%), rgba(20, 27, 45, 0.92);
+}
+#rdmPubExtras .rdmPubGalTile {
+  border: 2px solid rgba(212, 175, 55, 0.56) !important;
+  box-shadow: 0 12px 26px -12px rgba(184, 134, 11, 0.42) !important;
+}
+
+/* Sub-pages consistent jewel polish & centered wide action buttons */
+#squad .player,
+#matches .matchCard,
+#records .card,
+#honours .honour,
+#tournaments .card,
+#gallery .card,
+#news .card,
+#updates .card,
+#socials .card {
+  border: 1.5px solid rgba(212, 175, 55, 0.34) !important;
+  box-shadow: 0 12px 28px -18px rgba(184, 134, 11, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.90) !important;
+}
+
+#honours .honour .trophy img {
+  border-radius: 16px !important;
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.58), 0 14px 28px -12px rgba(184, 134, 11, 0.45) !important;
+}
+
+/* Sub-page section headers centered nicely */
+#squad .sectionHead,
+#matches .sectionHead,
+#records .sectionHead,
+#gallery .sectionHead,
+#honours .sectionHead,
+#tournaments .sectionHead,
+#news .sectionHead,
+#updates .sectionHead,
+#socials .sectionHead {
+  text-align: center !important;
+  border: 1.5px solid rgba(212, 175, 55, 0.38) !important;
+  border-radius: 20px !important;
+  padding: 16px 20px !important;
+  background: linear-gradient(180deg, rgba(255, 254, 250, 0.95), rgba(248, 240, 222, 0.88)) !important;
+  box-shadow: 0 12px 28px -18px rgba(184, 134, 11, 0.28) !important;
+}
+
+html.dark #squad .sectionHead,
+html.dark #matches .sectionHead,
+html.dark #records .sectionHead,
+html.dark #gallery .sectionHead,
+html.dark #honours .sectionHead,
+html.dark #tournaments .sectionHead,
+html.dark #news .sectionHead,
+html.dark #updates .sectionHead,
+html.dark #socials .sectionHead {
+  background: linear-gradient(180deg, rgba(20, 26, 40, 0.92), rgba(11, 15, 26, 0.95)) !important;
+  border-color: rgba(212, 175, 55, 0.34) !important;
+}
+
+/* Footer gold crown top border & crest glow */
+footer::before {
+  height: 3px !important;
+  background: linear-gradient(90deg, transparent 0%, #B8860B 14%, #FDE68A 32%, #2563EB 50%, #7C3AED 68%, #D4AF37 86%, transparent 100%) !important;
+}
+footer .footerMain img,
+footer img {
+  box-shadow: 0 0 0 2.5px rgba(212, 175, 55, 0.65), 0 0 20px rgba(212, 175, 55, 0.38) !important;
+}
+
+/* Center buttons inside modals and empty states full-width */
+.modalBox .actions,
+.emptyState .actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+}
+.modalBox .actions > button,
+.modalBox .actions > a,
+.emptyState .actions > button,
+.emptyState .actions > a {
+  flex: 1 1 160px !important;
+  min-height: 34px !important;
+  height: 34px !important;
+  max-height: 34px !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  font-weight: 800 !important;
+}
+
+/* ==========================================================================
+   UNIFORM SLIM 34px BUTTON SYSTEM — WEBSITE + ADMIN PANEL + PLAYER PORTAL
+   Exact same sleek height (34px), vertical center, horizontal center, clean
+   single-line padding everywhere. Excludes multi-line cards/tiles/icon-only.
+   ========================================================================== */
+:is(
+  button.primary,
+  a.primary,
+  button.secondary,
+  a.secondary,
+  button.danger,
+  a.danger,
+  button.dangerBtn,
+  button.ghost,
+  a.ghost,
+  .btn,
+  .btnPrimary,
+  .btnSecondary,
+  .btnDanger,
+  .tinyBtn,
+  .miniMatchLink,
+  .heroTextLink,
+  .rdmPubHeadLink,
+  .rdmDrawerFootBtn,
+  #rdmDrawerFoot a,
+  #rdmDrawerFoot button,
+  .rdmDrawerFoot a,
+  .rdmDrawerFoot button,
+  #home .clubHero .homeActions > button,
+  #home .clubHero .homeActions > a,
+  #home .homeDeskHeader > .tinyBtn,
+  #home .homeDeskHeader > button,
+  #home .homeDeskHeader > a,
+  #homeMatchHub .miniMatch > button,
+  #homeMatchHub .miniMatch > a,
+  #homeMatchHub .miniMatchLink,
+  #homePerformanceHighlights .spotlightActions > button,
+  #homePerformanceHighlights .spotlightActions > a,
+  #home .clubAppStrip > button,
+  #home .clubAppStrip > a,
+  #home .clubAppStrip button.primary[data-go="download"],
+  #home .clubChronicleBand .secondary,
+  #home .clubChronicleBand button.primary,
+  #rdmProTrophySection .tinyBtn,
+  #rdmPubExtras .rdmPubGroundActions > button,
+  #rdmPubExtras .rdmPubGroundActions > a,
+  .rdmSectionToolsBtns .tinyBtn,
+  #admin button.primary,
+  #admin button.secondary,
+  #admin button.danger,
+  #admin button.dangerBtn,
+  #admin .tinyBtn,
+  #admin .deleteBtn,
+  #admin .editBtn,
+  #admin .adminModuleActions > button,
+  #admin .adminSessionActions button,
+  #admin #adminSessionAuthSlot button,
+  #admin .adminSideFooter > button,
+  #admin .playerLockActions > button,
+  #adminBody .sectionHead > button,
+  #admin .adminSideNav button,
+  #profile button.primary,
+  #profile button.secondary,
+  #profile button.danger,
+  #profile .tinyBtn,
+  #profile .actions > button,
+  #profile .actions > a,
+  .publicProfileFooterActions > button,
+  .publicProfileFooterActions > a,
+  #adminPlayerProfileModal .publicProfileFooterActions > button,
+  #adminPlayerProfileModal .profileSocialOpenBtn,
+  .modalBox .actions > button,
+  .modalBox .actions > a,
+  .emptyState .actions > button,
+  .emptyState .actions > a
+):not(.iconBtn):not(.close):not(.rdmDrawerCloseBtn):not(.mobileMenuBtn):not(.themeToggle):not(.rdmHubTile):not(.rdmPubToolBtn):not(.rdmPubRoleRow):not(.rdmPubGalTile):not(.rdmPubFeedRow):not(.clubDirectoryBtn):not(.rdmRoleItem):not(.rdmDrawerRichRow):not(.playerPwInputRow button) {
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
+  padding: 0 14px !important;
+  font-size: 0.76rem !important;
+  line-height: 1 !important;
+  border-radius: 999px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  gap: 6px !important;
+}
+
+/* Keep #admin side-nav text crisp & readable at 34px slim height */
+#admin .adminSideNav button {
+  justify-content: flex-start !important;
+  text-align: left !important;
+  border-radius: 10px !important;
+}
+
+/* Keep compact vertical rhythm in #home .clubAppStrip with slimmer 34px Get APK button */
+#home .clubAppStrip {
+  padding: 15px 18px !important;
+  gap: 10px !important;
+}
+
+/* Admin & Player Portal full-wide centered toolbar/form button rows */
+#admin .adminModuleActions,
+#admin .adminSessionActions,
+#admin .playerLockActions,
+#admin .adminSideFooter,
+#profile .actions,
+.publicProfileFooterActions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+}
+
+#admin .adminModuleActions > button,
+#admin .adminSideFooter > button,
+#admin .playerLockActions > button,
+#profile .actions > button,
+#profile .actions > a,
+.publicProfileFooterActions > button,
+.publicProfileFooterActions > a {
+  flex: 1 1 140px !important;
+}
+
+/* =====================================================================
+   PORTAL CLEANUP: HIDE DRAWER EXTRAS, FIX BANNER CONTRAST & 34px ADMIN
+   ===================================================================== */
+html[data-rdm-portal="admin"] #rdmDrawerQuickWrap,
+html[data-rdm-portal="admin"] #rdmDrawerQuickWrap.rdmDrawerQuickSection,
+html[data-rdm-portal="player"] #rdmDrawerQuickWrap,
+html[data-rdm-portal="player"] #rdmDrawerQuickWrap.rdmDrawerQuickSection {
+  display: none !important;
+}
+
+html[data-ny27-day="1"] #admin > .sectionHead h1,
+html[data-ny27-day="1"] #admin > .sectionHead h2,
+html[data-ny27-day="1"] #profile > .sectionHead h1,
+html[data-ny27-day="1"] #profile > .sectionHead h2,
+html[data-ny27-day="1"] main > section.page:not(#home) > .sectionHead h2,
+#admin > .sectionHead h1,
+#admin > .sectionHead h2,
+#profile > .sectionHead h1,
+#profile > .sectionHead h2 {
+  color: #FFFFFF !important;
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  text-shadow: 0 2px 12px rgba(15, 23, 42, 0.28) !important;
+}
+
+html[data-ny27-day="1"] #admin > .sectionHead p,
+html[data-ny27-day="1"] #profile > .sectionHead p,
+html[data-ny27-day="1"] main > section.page:not(#home) > .sectionHead p,
+#admin > .sectionHead p,
+#profile > .sectionHead p {
+  color: rgba(255, 255, 255, 0.92) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.92) !important;
+}
+
+html[data-ny27-day="1"] #admin > .sectionHead .sectionKicker,
+html[data-ny27-day="1"] #profile > .sectionHead .sectionKicker,
+html[data-ny27-day="1"] main > section.page:not(#home) > .sectionHead .sectionKicker {
+  color: #FFFDF5 !important;
+  -webkit-text-fill-color: #FFFDF5 !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.34) !important;
+}
+
+/* Fix header.top on Admin & Player Portals: keep only the active portal tab visible & brand full-width */
+html[data-rdm-portal="admin"] header.top nav#nav button:not(#adminNav),
+html[data-rdm-portal="player"] header.top nav#nav button:not(#profileNav),
+html[data-rdm-portal="admin"] header.top nav#nav .navMoreWrap,
+html[data-rdm-portal="player"] header.top nav#nav .navMoreWrap {
+  display: none !important;
+}
+
+html[data-rdm-portal="admin"] header.top .brand,
+html[data-rdm-portal="player"] header.top .brand {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: auto !important;
+  align-items: center !important;
+  gap: 8px !important;
+  overflow: hidden !important;
+}
+
+html[data-rdm-portal="admin"] header.top .brandTitle,
+html[data-rdm-portal="player"] header.top .brandTitle {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* Uniform 34px slim height for Admin/Player active top tab & password Show/Hide button */
+#adminNav,
+#profileNav,
+html[data-rdm-portal="admin"] header.top nav#nav button#adminNav,
+html[data-rdm-portal="player"] header.top nav#nav button#profileNav,
+#admin .playerPwInputRow button,
+#profile .playerPwInputRow button,
+#rdmAdminPwToggle,
+#rdmPlayerPwToggle,
+.playerPwInputRow button {
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
+  padding: 0 14px !important;
+  font-size: 0.76rem !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+}
+
+/* =====================================================================
+   ADMIN PANEL: TEAM OPERATIONS DESK (ROYAL CHAMPAGNE-GOLD COMPLETE FIX)
+   ===================================================================== */
+#rdmAdminOpsCard,
+.rdmAdminOpsCard {
+  padding: 0 0 16px !important;
+  border-radius: 20px !important;
+  border: 1px solid rgba(212, 175, 55, 0.34) !important;
+  background: linear-gradient(180deg, rgba(255, 253, 248, 0.98) 0%, rgba(250, 244, 232, 0.94) 100%) !important;
+  box-shadow: 0 16px 36px -22px rgba(124, 81, 7, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+  overflow: hidden !important;
+}
+
+html.dark #rdmAdminOpsCard,
+html.dark .rdmAdminOpsCard {
+  border-color: rgba(212, 175, 55, 0.28) !important;
+  background: linear-gradient(180deg, rgba(20, 18, 26, 0.95) 0%, rgba(12, 11, 17, 0.96) 100%) !important;
+  box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 248, 224, 0.14) !important;
+}
+
+#rdmAdminOpsCard .rdmAdminOpsHead,
+.rdmAdminOpsHead {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+  padding: 16px 16px 14px !important;
+  margin-bottom: 12px !important;
+  background:
+    radial-gradient(320px 140px at 96% 0%, rgba(212, 175, 55, 0.22), transparent 64%),
+    radial-gradient(280px 140px at 4% 100%, rgba(37, 99, 235, 0.10), transparent 66%),
+    linear-gradient(145deg, rgba(255, 251, 240, 0.96) 0%, rgba(246, 237, 214, 0.88) 100%) !important;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.26) !important;
+}
+
+html.dark #rdmAdminOpsCard .rdmAdminOpsHead,
+html.dark .rdmAdminOpsHead {
+  background:
+    radial-gradient(320px 140px at 96% 0%, rgba(212, 175, 55, 0.22), transparent 64%),
+    radial-gradient(280px 140px at 4% 100%, rgba(59, 130, 246, 0.16), transparent 66%),
+    linear-gradient(145deg, rgba(28, 24, 34, 0.96) 0%, rgba(16, 15, 22, 0.94) 100%) !important;
+  border-bottom-color: rgba(212, 175, 55, 0.22) !important;
+}
+
+.rdmOpsHeadMain {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 12px !important;
+  min-width: 0 !important;
+}
+
+.rdmOpsCrest {
+  flex: 0 0 auto !important;
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 14px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: linear-gradient(135deg, #D4AF37 0%, #9E7314 55%, #6B4A06 100%) !important;
+  color: #FFFDF5 !important;
+  box-shadow: 0 10px 22px -8px rgba(124, 81, 7, 0.50), inset 0 1px 0 rgba(255, 249, 228, 0.55) !important;
+}
+
+.rdmOpsHeadText {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+
+.rdmOpsHeadText .rdmAdminOpsKicker {
+  display: inline-flex !important;
+  align-self: flex-start !important;
+  font-size: 0.64rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.11em !important;
+  text-transform: uppercase !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+  color: #7C5107 !important;
+  background: rgba(212, 175, 55, 0.18) !important;
+  border: 1px solid rgba(212, 175, 55, 0.34) !important;
+  margin-bottom: 2px !important;
+}
+
+html.dark .rdmOpsHeadText .rdmAdminOpsKicker {
+  color: #F5E6B8 !important;
+  background: rgba(212, 175, 55, 0.16) !important;
+  border-color: rgba(212, 175, 55, 0.34) !important;
+}
+
+.rdmOpsHeadText > strong {
+  display: block !important;
+  font-size: 1.15rem !important;
+  font-weight: 800 !important;
+  line-height: 1.18 !important;
+  color: #1C160C !important;
+}
+
+html.dark .rdmOpsHeadText > strong {
+  color: #FFFDF5 !important;
+}
+
+.rdmOpsHeadSub {
+  display: block !important;
+  font-size: 0.78rem !important;
+  line-height: 1.35 !important;
+  color: #5C4B2C !important;
+  font-weight: 500 !important;
+}
+
+html.dark .rdmOpsHeadSub {
+  color: rgba(245, 236, 214, 0.76) !important;
+}
+
+.rdmOpsStatsStrip {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+
+@media (max-width: 520px) {
+  .rdmOpsStatsStrip {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+.rdmOpsStat {
+  --st-c: #9E7314;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 3px !important;
+  padding: 9px 11px !important;
+  border-radius: 13px !important;
+  background: rgba(255, 255, 255, 0.90) !important;
+  border: 1px solid rgba(212, 175, 55, 0.24) !important;
+  border-top: 3px solid var(--st-c) !important;
+  box-shadow: 0 6px 14px -10px rgba(15, 23, 42, 0.22) !important;
+  min-width: 0 !important;
+}
+
+html.dark .rdmOpsStat {
+  background: rgba(15, 23, 42, 0.56) !important;
+  border-color: rgba(212, 175, 55, 0.22) !important;
+  border-top-color: var(--st-c) !important;
+}
+
+.rdmOpsStat.is-green  { --st-c: #059669; }
+.rdmOpsStat.is-blue   { --st-c: #2563EB; }
+.rdmOpsStat.is-violet { --st-c: #7C3AED; }
+.rdmOpsStat.is-amber  { --st-c: #D97706; }
+
+.rdmOpsStat span {
+  display: block !important;
+  font-size: 0.64rem !important;
+  font-weight: 800 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.08em !important;
+  color: #64748B !important;
+  line-height: 1.1 !important;
+}
+
+html.dark .rdmOpsStat span {
+  color: rgba(226, 232, 240, 0.72) !important;
+}
+
+.rdmOpsStat strong {
+  display: block !important;
+  font-size: 1.05rem !important;
+  font-weight: 800 !important;
+  font-variant-numeric: tabular-nums !important;
+  color: var(--st-c) !important;
+  line-height: 1.15 !important;
+}
+
+html.dark .rdmOpsStat.is-green strong  { color: #6EE7B7 !important; }
+html.dark .rdmOpsStat.is-blue strong   { color: #93C5FD !important; }
+html.dark .rdmOpsStat.is-violet strong { color: #C4B5FD !important; }
+html.dark .rdmOpsStat.is-amber strong  { color: #FCD34D !important; }
+
+.rdmOpsGroupLabel {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding: 6px 16px 8px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.rdmOpsGroupLabel.is-match {
+  margin-top: 14px !important;
+  padding-top: 14px !important;
+  border-top: 1px dashed rgba(212, 175, 55, 0.36) !important;
+}
+
+.rdmOpsGroupLabel span {
+  font-size: 0.72rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.09em !important;
+  text-transform: uppercase !important;
+  color: #6E4706 !important;
+}
+
+html.dark .rdmOpsGroupLabel span {
+  color: #F5E6B8 !important;
+}
+
+.rdmOpsGroupLabel small {
+  font-size: 0.68rem !important;
+  font-weight: 700 !important;
+  padding: 2px 9px !important;
+  border-radius: 999px !important;
+  color: #7C5107 !important;
+  background: rgba(212, 175, 55, 0.16) !important;
+  border: 1px solid rgba(212, 175, 55, 0.28) !important;
+}
+
+html.dark .rdmOpsGroupLabel small {
+  color: #F5E6B8 !important;
+  background: rgba(212, 175, 55, 0.14) !important;
+}
+
+.rdmAdminOpsGrid {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 8px !important;
+  padding: 0 14px !important;
+}
+
+@media (min-width: 680px) {
+  .rdmAdminOpsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+#admin #rdmAdminOpsCard .rdmAdminOpsGrid button,
+#admin #rdmAdminOpsCard .rdmAdminOpsGrid button[data-admintool],
+html[data-ny27-day="1"] .rdmAdminOpsCard .rdmAdminOpsGrid button[data-admintool],
+.rdmAdminOpsCard .rdmAdminOpsGrid button,
+.rdmAdminOpsGrid button {
+  --ops-fg: #2563EB;
+  --ops-bg: rgba(37, 99, 235, 0.14);
+  --ops-bd: rgba(37, 99, 235, 0.24);
+  position: relative !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 11px !important;
+  width: 100% !important;
+  min-height: 54px !important;
+  height: auto !important;
+  max-height: none !important;
+  padding: 9px 30px 9px 11px !important;
+  border-radius: 14px !important;
+  border: 1px solid var(--ops-bd) !important;
+  border-left: 3.5px solid var(--ops-fg) !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  background-image: none !important;
+  color: #0F172A !important;
+  box-shadow: 0 6px 14px -10px rgba(15, 23, 42, 0.20) !important;
+  text-align: left !important;
+  transition: transform 0.16s ease, box-shadow 0.16s ease !important;
+}
+
+html.dark #admin #rdmAdminOpsCard .rdmAdminOpsGrid button,
+html.dark #admin #rdmAdminOpsCard .rdmAdminOpsGrid button[data-admintool],
+html.dark .rdmAdminOpsCard .rdmAdminOpsGrid button,
+html.dark .rdmAdminOpsGrid button {
+  background: rgba(255, 255, 255, 0.05) !important;
+  background-image: none !important;
+  color: #F8FAFC !important;
+}
+
+.rdmAdminOpsGrid button:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 10px 20px -12px rgba(15, 23, 42, 0.28) !important;
+}
+
+.rdmAdminOpsGrid button::after {
+  content: "›" !important;
+  position: absolute !important;
+  right: 12px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  font-size: 1.25rem !important;
+  color: var(--ops-fg) !important;
+}
+
+.rdmAdminOpsGrid button[data-admintool="ledger"]     { --ops-fg: #059669; --ops-bg: rgba(16, 185, 129, 0.14); --ops-bd: rgba(16, 185, 129, 0.26); }
+.rdmAdminOpsGrid button[data-admintool="attendance"] { --ops-fg: #2563EB; --ops-bg: rgba(37, 99, 235, 0.14); --ops-bd: rgba(37, 99, 235, 0.24); }
+.rdmAdminOpsGrid button[data-admintool="kits"]       { --ops-fg: #7C3AED; --ops-bg: rgba(124, 58, 237, 0.14); --ops-bd: rgba(124, 58, 237, 0.24); }
+.rdmAdminOpsGrid button[data-admintool="gear"]       { --ops-fg: #0891B2; --ops-bg: rgba(6, 182, 212, 0.15); --ops-bd: rgba(6, 182, 212, 0.26); }
+.rdmAdminOpsGrid button[data-admintool="fines"]      { --ops-fg: #E11D48; --ops-bg: rgba(244, 63, 94, 0.13); --ops-bd: rgba(244, 63, 94, 0.24); }
+.rdmAdminOpsGrid button[data-admintool="scouting"]   { --ops-fg: #D97706; --ops-bg: rgba(245, 158, 11, 0.16); --ops-bd: rgba(245, 158, 11, 0.28); }
+.rdmAdminOpsGrid button[data-admintool="practice"]   { --ops-fg: #4F46E5; --ops-bg: rgba(99, 102, 241, 0.14); --ops-bd: rgba(99, 102, 241, 0.24); }
+.rdmAdminOpsGrid button[data-admintool="checklist"]  { --ops-fg: #0D9488; --ops-bg: rgba(20, 184, 166, 0.14); --ops-bd: rgba(20, 184, 166, 0.26); }
+.rdmAdminOpsGrid button[data-admintool="grounds"]    { --ops-fg: #DB2777; --ops-bg: rgba(236, 72, 153, 0.13); --ops-bd: rgba(236, 72, 153, 0.24); }
+.rdmAdminOpsGrid button[data-admintool="reminder"]   { --ops-fg: #16A34A; --ops-bg: rgba(22, 163, 74, 0.14); --ops-bd: rgba(22, 163, 74, 0.24); }
+
+.rdmAdminOpsGrid .rdmOpsIcon {
+  flex: 0 0 auto !important;
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 10px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: var(--ops-bg) !important;
+  color: var(--ops-fg) !important;
+}
+
+.rdmAdminOpsGrid .rdmOpsText {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+.rdmAdminOpsGrid .rdmOpsText strong {
+  font-size: 0.88rem !important;
+  font-weight: 750 !important;
+  color: #0F172A !important;
+  line-height: 1.18 !important;
+}
+
+html.dark .rdmAdminOpsGrid .rdmOpsText strong {
+  color: #F8FAFC !important;
+}
+
+.rdmAdminOpsGrid .rdmOpsText small {
+  font-size: 0.72rem !important;
+  font-weight: 500 !important;
+  color: #64748B !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+html.dark .rdmAdminOpsGrid .rdmOpsText small {
+  color: rgba(226, 232, 240, 0.68) !important;
+}
+
+.rdmAdminOpsGrid .rdmOpsBadge {
+  flex: 0 0 auto !important;
+  font-size: 0.74rem !important;
+  font-weight: 800 !important;
+  font-variant-numeric: tabular-nums !important;
+  color: var(--ops-fg) !important;
+  background: var(--ops-bg) !important;
+  padding: 3px 8px !important;
+  border-radius: 999px !important;
+}
+
+/* Missing Ops Tool / Checklist / Stepper / Trophy Wrap helpers */
+.rdmOpsToolRow {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding: 10px 12px !important;
+  border-radius: 13px !important;
+  border: 1px solid rgba(212, 175, 55, 0.24) !important;
+  background: rgba(255, 253, 248, 0.90) !important;
+}
+
+html.dark .rdmOpsToolRow {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(212, 175, 55, 0.22) !important;
+}
+
+.rdmQtyStep {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-shrink: 0 !important;
+}
+
+.rdmQtyStep strong {
+  min-width: 22px !important;
+  text-align: center !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.rdmCheckMeta {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  font-size: 0.84rem !important;
+  font-weight: 700 !important;
+  margin-bottom: 6px !important;
+}
+
+.rdmCheckMeta span {
+  font-weight: 800 !important;
+  color: #0D9488 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.rdmCheckBar {
+  height: 8px !important;
+  border-radius: 999px !important;
+  background: rgba(15, 23, 42, 0.08) !important;
+  overflow: hidden !important;
+}
+
+html.dark .rdmCheckBar {
+  background: rgba(255, 255, 255, 0.12) !important;
+}
+
+.rdmCheckBar span {
+  display: block !important;
+  height: 100% !important;
+  border-radius: 999px !important;
+  background: linear-gradient(90deg, #D4AF37, #0D9488, #10B981) !important;
+}
+
+.rdmCheckToggle {
+  flex-shrink: 0 !important;
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 8px !important;
+  border: 1.5px solid #0D9488 !important;
+  background: transparent !important;
+  color: #FFFFFF !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-weight: 800 !important;
+}
+
+.rdmSeparateCardBody {
+  padding: 14px 16px !important;
+}
+
+.rdmTrophyShelfWrap {
+  width: 100% !important;
+}
+
+/* =====================================================================
+   POSTER STUDIO, PLAYER PROFILE, PORTALS HUB & SUB-PAGES ROYAL POLISH
+   ===================================================================== */
+.rdmPosterStudio {
+  border: 1px solid rgba(212, 175, 55, 0.36) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 18px 40px -24px rgba(124, 81, 7, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+}
+
+.rdmPosterLogoUploadBtn,
+.rdmPosterLogoClearBtn,
+.rdmPosterThemeBtn {
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
+  padding: 0 14px !important;
+  font-size: 0.76rem !important;
+  font-weight: 700 !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+}
+
+.rdmPosterLogoUploadBtn {
+  background: linear-gradient(135deg, #D4AF37 0%, #B0821B 50%, #7C530A 100%) !important;
+  color: #FFFDF8 !important;
+  border: 1px solid rgba(245, 230, 184, 0.48) !important;
+}
+
+/* Royal gold borders on Admin & Player Portal cards */
+#admin #adminBody > *,
+#profile #profileBody > * {
+  border: 1px solid rgba(212, 175, 55, 0.28) !important;
+  box-shadow: 0 14px 32px -22px rgba(124, 81, 7, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.90) !important;
+}
+
+html.dark #admin #adminBody > *,
+html.dark #profile #profileBody > * {
+  border-color: rgba(212, 175, 55, 0.24) !important;
+}
+
+/* Portals Hub full royal champagne-gold theme + slim 34px full-wide centered buttons */
+body.portalsPage .portalCard,
+body.portalsPage .portalsPlayerCard {
+  border: 1px solid rgba(212, 175, 55, 0.32) !important;
+  border-top: 3px solid #D4AF37 !important;
+  background: linear-gradient(180deg, rgba(255, 253, 248, 0.97) 0%, rgba(250, 244, 232, 0.92) 100%) !important;
+  box-shadow: 0 14px 30px -20px rgba(124, 81, 7, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+}
+
+html.dark body.portalsPage .portalCard,
+html.dark body.portalsPage .portalsPlayerCard {
+  border-color: rgba(212, 175, 55, 0.26) !important;
+  border-top-color: #D4AF37 !important;
+  background: linear-gradient(180deg, rgba(20, 18, 26, 0.94) 0%, rgba(12, 11, 17, 0.95) 100%) !important;
+}
+
+body.portalsPage .portalActions > a,
+body.portalsPage .portalActions > button,
+body.portalsPage .headPortalsCta,
+body.portalsPage .squadRoleBtn {
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
+  padding: 0 14px !important;
+  font-size: 0.76rem !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+}
+
+body.portalsPage .portalActions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+
+body.portalsPage .portalActions > a,
+body.portalsPage .portalActions > button {
+  flex: 1 1 140px !important;
+}
+
+body.portalsPage a.primary,
+body.portalsPage button.primary,
+body.portalsPage .squadRoleBtn.active {
+  background: linear-gradient(135deg, #D4AF37 0%, #B0821B 50%, #7C530A 100%) !important;
+  color: #FFFDF8 !important;
+  border: 1px solid rgba(245, 230, 184, 0.45) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 249, 228, 0.48), 0 8px 18px -8px rgba(124, 81, 7, 0.42) !important;
+}
+
+body.portalsPage .portalsHero .clubHeroCopy h1 {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  background: none !important;
+}
+
+body.portalsPage .portalsHero .clubHeroCopy h1 span {
+  color: #F5E6B8 !important;
+  -webkit-text-fill-color: #F5E6B8 !important;
+  background: none !important;
+}
+
+body.portalsPage .portalsHero .clubHeroOrigin {
+  color: #FFF8E0 !important;
+  -webkit-text-fill-color: #FFF8E0 !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(245, 230, 184, 0.42) !important;
+}
+
+body.portalsPage .portalsHero .heroMotto {
+  color: rgba(255, 250, 238, 0.92) !important;
+}
+
+body.portalsPage .portalsStatBox {
+  border: 1px solid rgba(245, 230, 184, 0.34) !important;
+  border-top: 2.5px solid #D4AF37 !important;
+  background: rgba(15, 23, 42, 0.34) !important;
+}
+
+body.portalsPage .portalsStatBox strong {
+  color: #F5E6B8 !important;
+}
+
+/* Records page: prevent orphan 7th stat card on 3-col grid */
+#records .statsSummaryGrid > *:last-child:nth-child(3n+1),
+#records .rdmLeaderGrid > *:last-child:nth-child(3n+1),
+#records .recordsCardGrid > *:last-child:nth-child(3n+1) {
+  grid-column: 1 / -1 !important;
+}
+
+/* Download page primary APK button -> royal champagne-gold */
+html[data-ny27-day="1"] #download .downloadBtnRow a.primary,
+html[data-ny27-day="1"] #download .downloadBtnRow button.primary,
+#download .downloadBtnRow a.primary,
+#download .downloadBtnRow button.primary,
+#download .downloadBtnPrimary,
+#download button.primary,
+#download a.primary {
+  background: linear-gradient(135deg, #D4AF37 0%, #B0821B 50%, #7C530A 100%) !important;
+  color: #FFFDF8 !important;
+  border: 1px solid rgba(245, 230, 184, 0.45) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 249, 228, 0.48), 0 8px 20px -8px rgba(124, 81, 7, 0.45) !important;
+}
+
+/* Matches utilities bar: slim balanced full-wide buttons */
+#matches .rdmSectionToolsRow,
+#matches .matchToolsRow {
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+#matches .rdmSectionToolsBtns {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  flex: 1 1 260px !important;
+  justify-content: center !important;
+}
+#matches .rdmSectionToolsBtns > button,
+#matches .rdmSectionToolsBtns > a {
+  flex: 1 1 130px !important;
+}
+
+/* =====================================================================
+   MASTER WHOLE-APP ROYAL CHAMPAGNE-GOLD DECORATION SWEEP
+   All Screens, #publicProfileModal, Admin Panel, Player Portal,
+   Portals Hub (all 17 cards), Modals, Drawers, Tables & Empty States
+   Pure visual decoration — Layout 100% Untouched
+   ===================================================================== */
+
+/* 0. Float festive canvas sparkles/fireworks/confetti over ALL screens & modals (click-through!) */
+html[data-ny27-day="1"] .rdmNY2027Overlay,
+.rdmNY2027Overlay {
+  z-index: 9999 !important;
+  pointer-events: none !important;
+}
+
+/* Keep welcome ribbon crisp when Feb–Nov shows only WELCOME <year> */
+.rdmNY2027Ribbon[data-phase="year"] .ny27RibDot,
+.rdmNY2027Ribbon[data-phase="year"] .ny27RibSub {
+  display: none !important;
+}
+
+/* 1. Public Player Profile Modal (#publicProfileModal) & ALL Fullscreen Modals — Identical Live Gala Background */
+html[data-ny27-day="1"] main,
+html[data-ny27-day="1"] body.portalsPage main,
+html[data-ny27-day="1"] body.portalsPage .portalsMain {
+  background: transparent !important;
+}
+
+html[data-ny27-day="1"] .modal,
+html[data-ny27-day="1"] .modal.show,
+html[data-ny27-day="1"] .modal.rdmFsModal,
+html[data-ny27-day="1"] #publicProfileModal,
+html[data-ny27-day="1"] #publicProfileModal.modal,
+html[data-ny27-day="1"] #publicProfileModal.show,
+html[data-ny27-day="1"] #adminPlayerProfileModal,
+html[data-ny27-day="1"] #rdmAdminManagerModal,
+html[data-ny27-day="1"] #rdmToolFsModal,
+#publicProfileModal,
+#publicProfileModal.modal,
+#publicProfileModal.show {
+  background: rgba(252, 247, 234, 0.28) !important;
+  backdrop-filter: blur(4px) saturate(112%) !important;
+  -webkit-backdrop-filter: blur(4px) saturate(112%) !important;
+}
+
+html.dark[data-ny27-day="1"] .modal,
+html.dark[data-ny27-day="1"] .modal.show,
+html.dark[data-ny27-day="1"] .modal.rdmFsModal,
+html.dark[data-ny27-day="1"] #publicProfileModal,
+html.dark[data-ny27-day="1"] #publicProfileModal.modal,
+html.dark[data-ny27-day="1"] #publicProfileModal.show,
+html.dark[data-ny27-day="1"] #adminPlayerProfileModal,
+html.dark[data-ny27-day="1"] #rdmAdminManagerModal,
+html.dark[data-ny27-day="1"] #rdmToolFsModal,
+html.dark #publicProfileModal,
+html.dark #publicProfileModal.modal,
+html.dark #publicProfileModal.show {
+  background: rgba(7, 7, 10, 0.36) !important;
+  backdrop-filter: blur(6px) saturate(118%) !important;
+  -webkit-backdrop-filter: blur(6px) saturate(118%) !important;
+}
+
+/* Keep inner fullscreen dialog sheets transparent so #rdmNY2027Stage beams, lanterns, stars & silk/gala wallpaper shine through identically */
+html[data-ny27-day="1"] .modal.rdmFsModal > .dialog,
+html[data-ny27-day="1"] .modal.rdmFsModal > .light,
+html[data-ny27-day="1"] #publicProfileModal .publicDialog,
+html[data-ny27-day="1"] #adminPlayerProfileModal .publicDialog,
+html[data-ny27-day="1"] #rdmAdminManagerModal .rdmAdminManagerDialog,
+html[data-ny27-day="1"] #rdmToolFsModal .dialog,
+html[data-ny27-day="1"] #publicProfileModal .rdmFsBody {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+/* Keep the animated gala wallpaper + beams + stars + lanterns at 100% identical strength behind every fullscreen modal (ZERO ghost text) */
+html[data-ny27-day="1"] .rdmNY2027Stage {
+  z-index: 0 !important;
+}
+html[data-ny27-day="1"]:not(.dark) .rdmNY2027Stage {
+  background: #FCF8F0;
+}
+html.dark[data-ny27-day="1"] .rdmNY2027Stage {
+  background: #070709;
+}
+html[data-ny27-day="1"] body .modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal):not(#rdmSpotlightModal),
+html[data-ny27-day="1"] body .modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal):not(#rdmSpotlightModal).show,
+html.dark[data-ny27-day="1"] body .modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal):not(#rdmSpotlightModal),
+html.dark[data-ny27-day="1"] body .modal.rdmFsModal:not(#rdmWebsiteThemeModal):not(#rdmWebsiteAlertsModal):not(#rdmSpotlightModal).show,
+html[data-ny27-day="1"] .modal.show,
+html[data-ny27-day="1"] .modal.rdmFsModal.show,
+html[data-ny27-day="1"] #publicProfileModal.show,
+html[data-ny27-day="1"] #adminPlayerProfileModal.show,
+html[data-ny27-day="1"] #rdmAdminManagerModal.show,
+html[data-ny27-day="1"] #rdmToolFsModal.show,
+html.dark[data-ny27-day="1"] #publicProfileModal.modal.rdmFsModal.show,
+html.dark[data-ny27-day="1"] #adminPlayerProfileModal.modal.rdmFsModal.show,
+html.dark[data-ny27-day="1"] #rdmAdminManagerModal.modal.rdmFsModal.show,
+html.dark[data-ny27-day="1"] #rdmToolFsModal.modal.rdmFsModal.show {
+  background: transparent !important;
+  background-color: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-ny27-day="1"] .modal.rdmFsModal.show::before,
+html[data-ny27-day="1"] #publicProfileModal.show::before,
+html[data-ny27-day="1"] #adminPlayerProfileModal.show::before,
+html[data-ny27-day="1"] #rdmAdminManagerModal.show::before,
+html[data-ny27-day="1"] #rdmToolFsModal.show::before {
+  content: none !important;
+  display: none !important;
+}
+body:has(.modal.rdmFsModal.show) .rdmNY2027Stage,
+body:has(#publicProfileModal.show) .rdmNY2027Stage,
+body:has(#adminPlayerProfileModal.show) .rdmNY2027Stage,
+body:has(#rdmAdminManagerModal.show) .rdmNY2027Stage,
+body:has(#rdmToolFsModal.show) .rdmNY2027Stage {
+  z-index: 600 !important;
+  opacity: 1 !important;
+}
+body:has(.modal.rdmFsModal.show) .modal.rdmFsModal.show,
+body:has(#publicProfileModal.show) #publicProfileModal.show,
+body:has(#adminPlayerProfileModal.show) #adminPlayerProfileModal.show,
+body:has(#rdmAdminManagerModal.show) #rdmAdminManagerModal.show,
+body:has(#rdmToolFsModal.show) #rdmToolFsModal.show {
+  z-index: 620 !important;
+}
+
+#publicProfileModal .modalHead,
+#publicProfileModal .publicProfileHeader,
+#publicProfileModal > .publicProfileTopbar,
+#publicProfileModal [class*="TopBar"],
+#publicProfileModal [class*="topbar"] {
+  background: linear-gradient(180deg, rgba(255, 253, 246, 0.96) 0%, rgba(246, 236, 210, 0.94) 100%) !important;
+  border-bottom: 2px solid #D4AF37 !important;
+  box-shadow: 0 8px 22px -14px rgba(124, 81, 7, 0.30) !important;
+}
+
+html.dark #publicProfileModal .modalHead,
+html.dark #publicProfileModal .publicProfileHeader,
+html.dark #publicProfileModal > .publicProfileTopbar,
+html.dark #publicProfileModal [class*="TopBar"],
+html.dark #publicProfileModal [class*="topbar"] {
+  background: linear-gradient(180deg, rgba(22, 18, 28, 0.96) 0%, rgba(14, 12, 20, 0.96) 100%) !important;
+  border-bottom: 2px solid #D4AF37 !important;
+}
+
+#publicProfileModal .modalCard,
+#publicProfileModal .modalContent,
+#publicProfileModal .publicProfileCard,
+#publicProfileModal .publicProfileShell {
+  border: 1px solid rgba(212, 175, 55, 0.42) !important;
+  border-top: 3.5px solid #D4AF37 !important;
+  background-image:
+    radial-gradient(360px 160px at 96% 0%, rgba(212, 175, 55, 0.16), transparent 68%),
+    radial-gradient(280px 140px at 0% 100%, rgba(212, 175, 55, 0.10), transparent 68%),
+    linear-gradient(180deg, rgba(255, 253, 248, 0.98) 0%, rgba(249, 242, 224, 0.94) 100%) !important;
+  box-shadow: 0 24px 56px -22px rgba(124, 81, 7, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+}
+
+html.dark #publicProfileModal .modalCard,
+html.dark #publicProfileModal .modalContent,
+html.dark #publicProfileModal .publicProfileCard,
+html.dark #publicProfileModal .publicProfileShell {
+  border-color: rgba(212, 175, 55, 0.36) !important;
+  border-top: 3.5px solid #D4AF37 !important;
+  background-image:
+    radial-gradient(360px 160px at 96% 0%, rgba(212, 175, 55, 0.18), transparent 68%),
+    linear-gradient(180deg, rgba(24, 20, 32, 0.96) 0%, rgba(13, 11, 18, 0.98) 100%) !important;
+}
+
+#publicProfileModal img.avatar,
+#publicProfileModal .publicProfileAvatar,
+#publicProfileModal [class*="avatar" i]:not(svg) {
+  border: 3px solid #D4AF37 !important;
+  box-shadow: 0 0 0 3px rgba(245, 230, 184, 0.50), 0 10px 22px -8px rgba(124, 81, 7, 0.48) !important;
+}
+
+#publicProfileModal .publicProfileCard section,
+#publicProfileModal .publicProfileSection,
+#publicProfileModal .modalCard > div > section {
+  border-color: rgba(212, 175, 55, 0.34) !important;
+  border-top: 2px solid rgba(212, 175, 55, 0.72) !important;
+  box-shadow: 0 8px 20px -16px rgba(124, 81, 7, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.90) !important;
+}
+
+/* 2. Portals Hub: Hero stats, Public, Admin & ALL 17 Player Portal cards */
+body.portalsPage .portalCard,
+body.portalsPage .portalCard.is-public,
+body.portalsPage .portalCard.is-admin,
+body.portalsPage .portalCardFeatured,
+body.portalsPage .portalCardFeatured.is-public,
+body.portalsPage .portalCardFeatured.is-admin,
+body.portalsPage .portalPlayerCard,
+body.portalsPage main.portalsMain .portalPlayerCard,
+body.portalsPage main.portalsMain .portalPlayerCard:nth-child(4n+1),
+body.portalsPage main.portalsMain .portalPlayerCard:nth-child(4n+2),
+body.portalsPage main.portalsMain .portalPlayerCard:nth-child(4n+3),
+body.portalsPage main.portalsMain .portalPlayerCard:nth-child(4n+4),
+body.portalsPage .portalsPlayerCard {
+  border-color: rgba(212, 175, 55, 0.36) !important;
+  border-top: 3px solid #D4AF37 !important;
+  background-image:
+    radial-gradient(110% 90% at 100% 0%, rgba(212, 175, 55, 0.14) 0%, rgba(0, 0, 0, 0) 60%),
+    linear-gradient(160deg, rgba(255, 253, 248, 0.97), rgba(248, 241, 224, 0.90)) !important;
+  box-shadow: 0 12px 28px -18px rgba(124, 81, 7, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.94) !important;
+}
+
+html.dark body.portalsPage .portalCard,
+html.dark body.portalsPage .portalCard.is-public,
+html.dark body.portalsPage .portalCard.is-admin,
+html.dark body.portalsPage .portalCardFeatured,
+html.dark body.portalsPage .portalCardFeatured.is-public,
+html.dark body.portalsPage .portalCardFeatured.is-admin,
+html.dark body.portalsPage .portalPlayerCard,
+html.dark body.portalsPage main.portalsMain .portalPlayerCard,
+html.dark body.portalsPage main.portalsMain .portalPlayerCard:nth-child(4n+1),
+html.dark body.portalsPage main.portalsMain .portalPlayerCard:nth-child(4n+2),
+html.dark body.portalsPage main.portalsMain .portalPlayerCard:nth-child(4n+3),
+html.dark body.portalsPage main.portalsMain .portalPlayerCard:nth-child(4n+4),
+html.dark body.portalsPage .portalsPlayerCard {
+  border-color: rgba(212, 175, 55, 0.28) !important;
+  border-top: 3px solid #D4AF37 !important;
+  background-image:
+    radial-gradient(110% 90% at 100% 0%, rgba(212, 175, 55, 0.16) 0%, rgba(0, 0, 0, 0) 60%),
+    linear-gradient(160deg, rgba(22, 19, 28, 0.94), rgba(13, 12, 18, 0.96)) !important;
+}
+
+body.portalsPage .portalCard.is-public::before,
+body.portalsPage .portalCard.is-admin::before,
+body.portalsPage .portalCardFeatured::before,
+body.portalsPage .portalCardFeatured.is-public::before,
+body.portalsPage .portalCardFeatured.is-admin::before,
+body.portalsPage .portalPlayerCard::before,
+body.portalsPage main.portalsMain .portalPlayerCard::before,
+body.portalsPage .portalsPlayerCard::before,
+body.portalsPage .sectionHead::after,
+body.portalsPage .portalsHero .portalsStatBox::before,
+body.portalsPage .portalsHero .portalsStatBox:nth-child(2)::before,
+body.portalsPage .portalsHero .portalsStatBox:nth-child(3)::before {
+  content: "" !important;
+  background: linear-gradient(90deg, #9E7314 0%, #F5E6B8 26%, #D4AF37 52%, #B0821B 76%, #F5E6B8 92%, #9E7314 100%) !important;
+  opacity: 1 !important;
+}
+
+body.portalsPage .portalUrlRow input {
+  background: linear-gradient(180deg, rgba(255, 252, 244, 0.96) 0%, rgba(246, 237, 214, 0.72) 100%) !important;
+  border-color: rgba(212, 175, 55, 0.36) !important;
+  color: #3D2B06 !important;
+}
+
+html.dark body.portalsPage .portalUrlRow input {
+  background: rgba(15, 23, 42, 0.62) !important;
+  border-color: rgba(212, 175, 55, 0.30) !important;
+  color: #F5E6B8 !important;
+}
+
+/* 3. Admin Panel & Player Portal Lock Gates (remove lingering blue/teal top bars!) */
+#admin #adminBody > .portalGateShell,
+#profile #profileBody > .portalGateShell,
+#admin #adminBody .adminLockCard,
+#profile #profileBody .playerLockCard,
+.adminLockCard,
+.playerLockCard,
+.portalGateShell {
+  border: 1px solid rgba(212, 175, 55, 0.38) !important;
+  border-top: 3px solid #D4AF37 !important;
+  background-image:
+    radial-gradient(360px 160px at 96% 0%, rgba(212, 175, 55, 0.14), transparent 68%),
+    linear-gradient(180deg, rgba(255, 253, 248, 0.98) 0%, rgba(248, 241, 224, 0.94) 100%) !important;
+  box-shadow: 0 18px 42px -22px rgba(124, 81, 7, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+html.dark #admin #adminBody > .portalGateShell,
+html.dark #profile #profileBody > .portalGateShell,
+html.dark #admin #adminBody .adminLockCard,
+html.dark #profile #profileBody .playerLockCard,
+html.dark .adminLockCard,
+html.dark .playerLockCard,
+html.dark .portalGateShell {
+  border-color: rgba(212, 175, 55, 0.30) !important;
+  border-top: 3px solid #D4AF37 !important;
+  background-image:
+    radial-gradient(360px 160px at 96% 0%, rgba(212, 175, 55, 0.16), transparent 68%),
+    linear-gradient(180deg, rgba(24, 20, 32, 0.96) 0%, rgba(13, 11, 18, 0.98) 100%) !important;
+}
+
+#admin #adminBody > .portalGateShell::before,
+#profile #profileBody > .portalGateShell::before,
+.adminLockCard::before,
+.playerLockCard::before,
+.portalGateShell::before {
+  background: linear-gradient(90deg, #9E7314 0%, #F5E6B8 26%, #D4AF37 52%, #B0821B 76%, #F5E6B8 100%) !important;
+}
+
+/* 4. All Sub-Page Section Hero Banners & Cards across ALL 27 Website Sections */
+main > section.page:not(#home) > .sectionHead {
+  border-color: rgba(245, 230, 184, 0.46) !important;
+  box-shadow: 0 16px 36px -20px rgba(124, 81, 7, 0.34), inset 0 1px 0 rgba(255, 248, 224, 0.38) !important;
+}
+
+main > section.page:not(#home):not(#admin) .card,
+main > section.page .playerCard,
+main > section.page .matchCard,
+main > section.page .fixtureCard,
+main > section.page .recordCard,
+main > section.page .leaderCard,
+main > section.page .mvpCard,
+main > section.page .compareCard,
+main > section.page .tournCard,
+main > section.page .tournamentCard,
+main > section.page .honourCard,
+main > section.page .trophyCard,
+main > section.page .newsCard,
+main > section.page .updateCard,
+main > section.page .posterCard,
+main > section.page .galleryCard,
+main > section.page .galleryItem,
+main > section.page .partnershipCard,
+main > section.page .h2hCard,
+main > section.page .lineupCard,
+main > section.page .calendarCard,
+main > section.page .commentaryCard,
+main > section.page .statsCard,
+main > section.page .downloadCard,
+#home .rdmDeskCard,
+#home .spotlightCard {
+  border-color: rgba(212, 175, 55, 0.30) !important;
+  border-top-color: rgba(212, 175, 55, 0.78) !important;
+  box-shadow: 0 12px 26px -18px rgba(124, 81, 7, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.90) !important;
+}
+
+html.dark main > section.page:not(#home):not(#admin) .card,
+html.dark main > section.page .playerCard,
+html.dark main > section.page .matchCard,
+html.dark main > section.page .fixtureCard,
+html.dark main > section.page .recordCard,
+html.dark main > section.page .leaderCard,
+html.dark main > section.page .mvpCard,
+html.dark main > section.page .compareCard,
+html.dark main > section.page .tournCard,
+html.dark main > section.page .tournamentCard,
+html.dark main > section.page .honourCard,
+html.dark main > section.page .trophyCard,
+html.dark main > section.page .newsCard,
+html.dark main > section.page .updateCard,
+html.dark main > section.page .posterCard,
+html.dark main > section.page .galleryCard,
+html.dark main > section.page .galleryItem,
+html.dark main > section.page .partnershipCard,
+html.dark main > section.page .h2hCard,
+html.dark main > section.page .lineupCard,
+html.dark main > section.page .calendarCard,
+html.dark main > section.page .commentaryCard,
+html.dark main > section.page .statsCard,
+html.dark main > section.page .downloadCard,
+html.dark #home .rdmDeskCard,
+html.dark #home .spotlightCard {
+  border-color: rgba(212, 175, 55, 0.26) !important;
+  border-top-color: rgba(212, 175, 55, 0.72) !important;
+  box-shadow: 0 14px 30px -20px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(245, 230, 184, 0.14) !important;
+}
+
+#profile .profileAvatar,
+#profile .playerAvatar,
+#profile .profilePhoto,
+main > section.page .playerCard img.avatar,
+main > section.page .mvpCard img.avatar,
+main > section.page .leaderCard img.avatar {
+  border-color: #D4AF37 !important;
+  box-shadow: 0 0 0 2px rgba(245, 230, 184, 0.45), 0 8px 18px -8px rgba(124, 81, 7, 0.45) !important;
+}
+
+/* 5. Solid Royal Gold Empty States across ALL Website sub-pages */
+html body main > section.page .empty,
+html body main > section.page#tournaments .empty,
+html body main > section.page#tournaments .list .empty,
+html body #tournaments .empty,
+html body .empty,
+html body .emptyState,
+html[data-ny27-day="1"] main > section.page .empty,
+html[data-ny27-day="1"] main > section.page#tournaments .empty,
+html[data-ny27-day="1"] main > section.page#tournaments .list .empty,
+html[data-ny27-day="1"] #tournaments .empty {
+  border: 1px solid rgba(212, 175, 55, 0.42) !important;
+  border-style: solid !important;
+  border-top: 2.5px solid #D4AF37 !important;
+  background-color: #FCF8EE !important;
+  background-image:
+    radial-gradient(280px 120px at 50% 0%, rgba(212, 175, 55, 0.16), transparent 70%),
+    linear-gradient(180deg, rgba(255, 253, 248, 0.96) 0%, rgba(249, 242, 224, 0.92) 100%) !important;
+  box-shadow: 0 12px 28px -20px rgba(124, 81, 7, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.94) !important;
+  color: #5C4312 !important;
+}
+
+html.dark body main > section.page .empty,
+html.dark body main > section.page#tournaments .empty,
+html.dark body main > section.page#tournaments .list .empty,
+html.dark body #tournaments .empty,
+html.dark body .empty,
+html.dark body .emptyState,
+html.dark[data-ny27-day="1"] main > section.page .empty,
+html.dark[data-ny27-day="1"] main > section.page#tournaments .empty,
+html.dark[data-ny27-day="1"] main > section.page#tournaments .list .empty {
+  border: 1px solid rgba(212, 175, 55, 0.30) !important;
+  border-style: solid !important;
+  border-top: 2.5px solid #D4AF37 !important;
+  background-color: #131119 !important;
+  background-image:
+    radial-gradient(280px 120px at 50% 0%, rgba(212, 175, 55, 0.16), transparent 70%),
+    linear-gradient(180deg, rgba(22, 19, 28, 0.94) 0%, rgba(12, 11, 17, 0.96) 100%) !important;
+  color: rgba(245, 232, 198, 0.90) !important;
+}
+
+/* 6. Official Channels & Contact (#socials & #contact) */
+#socials .teamContactBar,
+#socials .socialCard,
+#socials .socialRow,
+#socials .card,
+#contact .card,
+#contact .contactCard {
+  border-color: rgba(212, 175, 55, 0.32) !important;
+  border-top: 2px solid rgba(212, 175, 55, 0.80) !important;
+  box-shadow: 0 12px 26px -18px rgba(124, 81, 7, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.94) !important;
+}
+
+#socials .teamContactBar::before,
+#socials .socialCard::before,
+#socials .socialCard:nth-child(4n+1)::before,
+#socials .socialCard:nth-child(4n+2)::before,
+#socials .socialCard:nth-child(4n+3)::before,
+#socials .socialCard:nth-child(4n+4)::before {
+  content: "" !important;
+  background: linear-gradient(90deg, transparent, #D4AF37, #F5E6B8, #B0821B, transparent) !important;
+  opacity: 0.92 !important;
+}
+
+#socials .teamContactBar .teamContactBarInfo .teamContactKicker,
+#socials .teamContactBarInfo span {
+  background: rgba(212, 175, 55, 0.14) !important;
+  border-color: rgba(212, 175, 55, 0.40) !important;
+  color: #7C5107 !important;
+}
+
+html.dark #socials .teamContactBar .teamContactBarInfo .teamContactKicker,
+html.dark #socials .teamContactBarInfo span {
+  background: rgba(212, 175, 55, 0.16) !important;
+  border-color: rgba(212, 175, 55, 0.34) !important;
+  color: #F5E6B8 !important;
+}
+
+html body main #socials .teamContactBarActions > a:nth-child(2),
+html body main #socials .teamContactBarActions > a.secondary {
+  background: linear-gradient(180deg, #FFFDF8 0%, #F7EDD2 100%) !important;
+  color: #5C3D06 !important;
+  border-color: rgba(212, 175, 55, 0.56) !important;
+  box-shadow: 0 6px 14px -10px rgba(124, 81, 7, 0.28) !important;
+}
+
+html.dark body main #socials .teamContactBarActions > a:nth-child(2),
+html.dark body main #socials .teamContactBarActions > a.secondary {
+  background: rgba(255, 248, 224, 0.10) !important;
+  color: #F5E6B8 !important;
+  border-color: rgba(212, 175, 55, 0.44) !important;
+}
+
+html body main #socials .teamContactBarActions > button:not(:first-child),
+html body main #socials .teamContactBarActions > a:nth-child(3),
+html body main #socials .socialCard .socialActions > a.primary,
+html body main #socials .socialCard .socialActions > a.primary.socialAction,
+html body main #socials .socialCard .socialActions > button.primary,
+#socials a.primary,
+#socials button.primary,
+#socials .socialOpenBtn,
+#socials .socialBtn,
+#contact a.primary:not([href*="wa.me"]):not([href*="whatsapp"]) {
+  background: linear-gradient(135deg, #D4AF37 0%, #B0821B 50%, #7C530A 100%) !important;
+  background-image: linear-gradient(135deg, #D4AF37 0%, #B0821B 50%, #7C530A 100%) !important;
+  color: #FFFDF8 !important;
+  border-color: rgba(245, 230, 184, 0.48) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 249, 228, 0.48), 0 8px 18px -8px rgba(124, 81, 7, 0.42) !important;
+}
+
+#socials .socialTitle,
+#socials .socialName,
+#socials h3,
+#socials b,
+#socials strong {
+  text-transform: capitalize;
+}
+
+/* 7. Admin Panel (#admin) & Team Operations Desk */
+#admin #rdmAdminOpsCard::before,
+.rdmAdminOpsCard::before {
+  background: linear-gradient(90deg, #9E7314 0%, #F5E6B8 26%, #D4AF37 52%, #B0821B 76%, #F5E6B8 100%) !important;
+}
+
+#admin .card,
+#admin .adminCard,
+#admin .adminSectionCard,
+#admin .adminPanelCard,
+#admin .adminUnifiedBar,
+#admin .adminBox,
+#admin .rdmAdminOpsCard {
+  border-color: rgba(212, 175, 55, 0.34) !important;
+  border-top: 2.5px solid #D4AF37 !important;
+  box-shadow: 0 14px 30px -20px rgba(124, 81, 7, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+}
+
+html.dark #admin .card,
+html.dark #admin .adminCard,
+html.dark #admin .adminSectionCard,
+html.dark #admin .adminPanelCard,
+html.dark #admin .adminUnifiedBar,
+html.dark #admin .adminBox,
+html.dark #admin .rdmAdminOpsCard {
+  border-color: rgba(212, 175, 55, 0.28) !important;
+  border-top: 2.5px solid #D4AF37 !important;
+  box-shadow: 0 16px 34px -22px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(245, 230, 184, 0.14) !important;
+}
+
+#admin .rdmAdminOpsKicker {
+  background: rgba(212, 175, 55, 0.16) !important;
+  border-color: rgba(212, 175, 55, 0.42) !important;
+  color: #7C5107 !important;
+}
+
+html.dark #admin .rdmAdminOpsKicker {
+  background: rgba(212, 175, 55, 0.18) !important;
+  border-color: rgba(212, 175, 55, 0.38) !important;
+  color: #F5E6B8 !important;
+}
+
+#admin .adminTabs button.active,
+#admin .adminTabBtn.active,
+#admin .adminTab.active {
+  background: linear-gradient(135deg, #D4AF37 0%, #B0821B 52%, #7C530A 100%) !important;
+  color: #FFFDF8 !important;
+  border-color: rgba(245, 230, 184, 0.50) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 249, 228, 0.46), 0 8px 18px -10px rgba(124, 81, 7, 0.48) !important;
+}
+
+#admin .rdmAdminOpsGrid button {
+  border-color: rgba(212, 175, 55, 0.30) !important;
+  box-shadow: 0 8px 18px -14px rgba(124, 81, 7, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.90) !important;
+}
+
+html.dark #admin .rdmAdminOpsGrid button {
+  border-color: rgba(212, 175, 55, 0.24) !important;
+}
+
+/* 8. Dropdown Wraps, Search Bars, Tables, Modals, Poster Studio & Drawer */
+.rdmHubSelectWrap,
+.rdmHubSelect,
+main > section.page input[type="search"],
+main > section.page select,
+#lineup .availabilityRow {
+  border-color: rgba(212, 175, 55, 0.36) !important;
+  box-shadow: 0 6px 16px -12px rgba(124, 81, 7, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.88) !important;
+}
+
+main > section.page table thead th {
+  background-image: linear-gradient(180deg, rgba(255, 251, 240, 0.96), rgba(245, 234, 204, 0.78)) !important;
+  color: #5C3D06 !important;
+  border-bottom-color: rgba(212, 175, 55, 0.42) !important;
+}
+
+html.dark main > section.page table thead th {
+  background-image: linear-gradient(180deg, rgba(38, 30, 14, 0.85), rgba(24, 19, 10, 0.92)) !important;
+  color: #F5E6B8 !important;
+  border-bottom-color: rgba(212, 175, 55, 0.32) !important;
+}
+
+.modalCard,
+.dialogCard,
+.rdmPosterStudio,
+#posterModal .modalContent,
+.modal .modalContent,
+#drawer,
+.drawer {
+  border-color: rgba(212, 175, 55, 0.38) !important;
+  box-shadow: 0 22px 54px -24px rgba(124, 81, 7, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.88) !important;
+}
+
+html.dark .modalCard,
+html.dark .dialogCard,
+html.dark .rdmPosterStudio,
+html.dark #posterModal .modalContent,
+html.dark .modal .modalContent,
+html.dark #drawer,
+html.dark .drawer {
+  border-color: rgba(212, 175, 55, 0.30) !important;
+  box-shadow: 0 26px 60px -24px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(245, 230, 184, 0.14) !important;
+}
+
+#drawer .drawerHead,
+.drawerHead {
+  border-bottom-color: rgba(212, 175, 55, 0.34) !important;
+}
+
+#rdmDrawerQuickWrap .rdmDrawerRichRow {
+  border-color: rgba(212, 175, 55, 0.24) !important;
+}
 
 
 
+/* =====================================================================
+   v70.0.73 — GLOBAL ROYAL CHAMPAGNE-GOLD UNIFIED MASTER OVERRIDE
+   1. Plain-text kickers everywhere (NO badge box, NO leading dot)
+   2. Uniform 36px height + perfect vertical/horizontal center on ALL buttons
+   3. Admin Panel 2-buttons-per-row grid + zero numbered labels
+   4. Full Admin Panel royal champagne-gold upgrade (Light & Dark)
+   5. Unified nav active pills & header theme toggle button
+   ===================================================================== */
+
+/* 1. Plain-text Kickers (Remove pill background, border & leading dot everywhere) */
+html body .sectionKicker,
+html body main > section.page .sectionHead > div > span:first-child,
+html body .homeDeskHeader .sectionKicker,
+html body .clubChronicleCopy .sectionKicker,
+html body #admin .adminModuleCard .sectionKicker,
+html body #admin #rdmAdminOpsCard .rdmAdminOpsKicker,
+html body #admin .rdmAdminOpsKicker,
+html body .teamContactKicker,
+html body .clubAppStripKicker,
+html body .leadTitle > span,
+html body .portalBadge {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  display: inline-block !important;
+  font-size: 0.68rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase !important;
+  color: #8C600E !important;
+  line-height: 1.25 !important;
+}
+html body .sectionKicker::before,
+html body .sectionKicker::after,
+html body main > section.page .sectionHead > div > span:first-child::before,
+html body main > section.page .sectionHead > div > span:first-child::after,
+html body #admin .adminModuleCard .sectionKicker::before,
+html body #admin .adminModuleCard .sectionKicker::after,
+html body #admin .rdmAdminOpsKicker::before,
+html body #admin .rdmAdminOpsKicker::after,
+html body .leadTitle > span::before,
+html body .portalBadge::before,
+html body .teamContactKicker::before,
+html body .clubAppStripKicker::before {
+  display: none !important;
+  content: none !important;
+}
+html.dark body .sectionKicker,
+html.dark body main > section.page .sectionHead > div > span:first-child,
+html.dark body .homeDeskHeader .sectionKicker,
+html.dark body .clubChronicleCopy .sectionKicker,
+html.dark body #admin .adminModuleCard .sectionKicker,
+html.dark body #admin #rdmAdminOpsCard .rdmAdminOpsKicker,
+html.dark body #admin .rdmAdminOpsKicker,
+html.dark body .teamContactKicker,
+html.dark body .clubAppStripKicker,
+html.dark body .leadTitle > span,
+html.dark body .portalBadge {
+  color: #F0D58A !important;
+}
+/* Keep hero banner kicker bright ivory-gold on dark stadium banner */
+html body #admin > .sectionHead > div > span:first-child,
+html body main > section.page > .sectionHead > div > span:first-child {
+  color: #F5E6B8 !important;
+}
+html:not(.dark) body main > section.page:not(#admin):not(#home) > .sectionHead:not(.is-banner) > div > span:first-child {
+  color: #F5E6B8 !important;
+}
+
+/* 2. Uniform 36px Button Height & Perfect Vertical + Horizontal Centering (ENTIRE WEBSITE) */
+html body button.primary,
+html body a.primary,
+html body button.secondary,
+html body a.secondary,
+html body button.tinyBtn:not(.mobileMenuBtn),
+html body a.tinyBtn,
+html body a.heroTextLink,
+html body .homeActions button,
+html body .homeActions a,
+html body .sectionActionRow button,
+html body .sectionActionRow a,
+html body .clubChronicleActions button,
+html body .clubChronicleActions a,
+html body .portalActions button,
+html body .portalActions a,
+html body .teamContactBarActions a,
+html body .teamContactBarActions button,
+html body .downloadBtnRow a,
+html body .downloadBtnRow button,
+html body .rdmFsActions button,
+html body .rdmFsActions a,
+html body #admin .adminUnifiedActions #adminSessionAuthSlot a,
+html body #admin .adminUnifiedActions #adminSessionAuthSlot button,
+html body #admin .adminUnifiedActions > button,
+html body #admin .adminUnifiedActions > a,
+html body #admin .adminModuleActions button,
+html body #admin .adminModuleActions a,
+html body #admin .adminWorkspaceMain button.primary,
+html body #admin .adminWorkspaceMain button.secondary,
+html body #admin .adminWorkspaceMain a.primary,
+html body #admin .adminWorkspaceMain a.secondary,
+html body #admin .adminGrid button,
+html body #admin .adminGrid a,
+html body .modal .dialog button.primary,
+html body .modal .dialog button.secondary,
+html body .modal .modalContent button.primary,
+html body .modal .modalContent button.secondary,
+html body .formActions button,
+html body .modalActions button,
+html body .rdmDrawerFoot a,
+html body .rdmDrawerFoot button {
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  padding: 0 14px !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  line-height: 1 !important;
+  vertical-align: middle !important;
+  box-sizing: border-box !important;
+  gap: 6px !important;
+  font-size: 0.80rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+html body button.primary > span,
+html body a.primary > span,
+html body button.secondary > span,
+html body a.secondary > span,
+html body #admin .adminModuleActions button > span,
+html body #admin .adminUnifiedActions button > span {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html body button.primary > svg,
+html body a.primary > svg,
+html body button.secondary > svg,
+html body a.secondary > svg,
+html body #admin .adminModuleActions button > svg {
+  display: block !important;
+  flex-shrink: 0 !important;
+  width: 14px !important;
+  height: 14px !important;
+  margin: 0 !important;
+}
+
+/* 3. Navigation Bar & Header Theme Button Harmony */
+html body header.top .nav button.active,
+html body header.top .nav a.active,
+html body header.top .navMoreBtn.active,
+html body header.top .navMoreMenu button.active {
+  background: linear-gradient(135deg, #D4AF37 0%, #B0821B 55%, #8C600E 100%) !important;
+  color: #FFFDF8 !important;
+  border-color: rgba(245, 230, 184, 0.56) !important;
+  box-shadow: 0 6px 16px -8px rgba(124, 83, 10, 0.52), inset 0 1px 0 rgba(255, 249, 228, 0.48) !important;
+}
+html.dark body header.top .nav button.active,
+html.dark body header.top .nav a.active,
+html.dark body header.top .navMoreBtn.active {
+  background: linear-gradient(135deg, #F5E6B8 0%, #D4AF37 52%, #A97D19 100%) !important;
+  color: #171104 !important;
+}
+html body #topWebsiteThemeBtn {
+  border-color: rgba(212, 175, 55, 0.48) !important;
+  color: #7C5107 !important;
+  background: linear-gradient(180deg, #FFFDF8 0%, #F7ECD2 100%) !important;
+}
+html.dark body #topWebsiteThemeBtn {
+  border-color: rgba(212, 175, 55, 0.44) !important;
+  color: #F5E6B8 !important;
+  background: rgba(212, 175, 55, 0.14) !important;
+}
+html body .clubHero,
+html body main > section.page > .sectionHead {
+  background:
+    radial-gradient(ellipse 80% 70% at 86% 18%, rgba(212, 175, 55, 0.24), transparent 56%),
+    radial-gradient(ellipse 65% 75% at 10% 85%, rgba(169, 125, 25, 0.20), transparent 58%),
+    linear-gradient(135deg, #161108 0%, #241A09 48%, #0E0B06 100%) !important;
+  border: 1px solid rgba(212, 175, 55, 0.46) !important;
+  box-shadow: 0 20px 44px -22px rgba(60, 38, 4, 0.62), inset 0 1px 0 rgba(245, 230, 184, 0.28) !important;
+}
+html body #admin > .sectionHead h2,
+html body main > section.page > .sectionHead h2 {
+  color: #FFFDF8 !important;
+}
+html body #admin > .sectionHead p,
+html body main > section.page > .sectionHead p {
+  color: rgba(245, 232, 198, 0.86) !important;
+}
+html body .homeDeskHeader a.tinyBtn,
+html body .homeDeskHeader button.tinyBtn {
+  background: linear-gradient(135deg, #D4AF37 0%, #B0821B 52%, #8C600E 100%) !important;
+  color: #FFFDF8 !important;
+  border: 1px solid rgba(245, 230, 184, 0.50) !important;
+  box-shadow: 0 8px 18px -10px rgba(124, 83, 10, 0.48) !important;
+}
+
+/* 4. Admin Panel — 2 Buttons Per Row Everywhere */
+html body #admin .adminUnifiedActions {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  width: 100% !important;
+  align-items: center !important;
+}
+html body #admin .adminUnifiedActions > #adminSessionAuthSlot {
+  display: flex !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html body #admin .adminUnifiedActions > #adminSessionAuthSlot > a,
+html body #admin .adminUnifiedActions > #adminSessionAuthSlot > button,
+html body #admin .adminUnifiedActions > button,
+html body #admin .adminUnifiedActions > a {
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+html body #admin .adminModuleActions {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  width: 100% !important;
+  align-items: center !important;
+}
+html body #admin .adminModuleActions > button,
+html body #admin .adminModuleActions > a {
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+html body #admin .adminModuleActions > :last-child:nth-child(odd) {
+  grid-column: 1 / -1 !important;
+}
+
+/* 5. Admin Panel — Full Royal Champagne-Gold Decoration (Kill ALL rainbow/blue/green/purple/red) */
+html body #admin .adminUnifiedCommand {
+  background:
+    radial-gradient(280px 120px at 50% 0%, rgba(212, 175, 55, 0.14), transparent 72%),
+    linear-gradient(180deg, rgba(255, 253, 249, 0.96) 0%, rgba(249, 242, 224, 0.92) 100%) !important;
+  border: 1px solid rgba(212, 175, 55, 0.38) !important;
+  border-top: 3px solid #D4AF37 !important;
+  box-shadow: 0 14px 32px -20px rgba(124, 81, 7, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.94) !important;
+}
+html.dark body #admin .adminUnifiedCommand {
+  background:
+    radial-gradient(280px 120px at 50% 0%, rgba(212, 175, 55, 0.14), transparent 72%),
+    linear-gradient(180deg, rgba(19, 16, 12, 0.92) 0%, rgba(11, 10, 9, 0.95) 100%) !important;
+  border-color: rgba(212, 175, 55, 0.32) !important;
+  border-top: 3px solid #D4AF37 !important;
+}
+html body #admin .adminUnifiedHead {
+  border-bottom-color: rgba(212, 175, 55, 0.28) !important;
+}
+html body #admin .adminUnifiedHead strong {
+  color: #3D2905 !important;
+  letter-spacing: -0.01em !important;
+}
+html.dark body #admin .adminUnifiedHead strong {
+  color: #FFF8E6 !important;
+}
+html body #admin .adminUnifiedActions #adminSessionAuthSlot a,
+html body #admin .adminUnifiedActions #adminSessionAuthSlot a.secondary {
+  background: linear-gradient(135deg, #D4AF37 0%, #B0821B 52%, #8C600E 100%) !important;
+  color: #FFFDF8 !important;
+  border: 1px solid rgba(245, 230, 184, 0.56) !important;
+  box-shadow: 0 8px 18px -8px rgba(124, 83, 10, 0.48), inset 0 1px 0 rgba(255, 249, 228, 0.45) !important;
+}
+html.dark body #admin .adminUnifiedActions #adminSessionAuthSlot a,
+html.dark body #admin .adminUnifiedActions #adminSessionAuthSlot a.secondary {
+  background: linear-gradient(135deg, #F5E6B8 0%, #D4AF37 52%, #A97D19 100%) !important;
+  color: #171104 !important;
+}
+html body #admin .adminUnifiedActions > button.dangerBtn {
+  background: linear-gradient(135deg, #7C1D2A 0%, #5B121D 100%) !important;
+  color: #FFF6EA !important;
+  border: 1px solid rgba(212, 175, 55, 0.46) !important;
+  box-shadow: 0 8px 18px -10px rgba(91, 18, 29, 0.46), inset 0 1px 0 rgba(245, 230, 184, 0.28) !important;
+}
+
+/* Team Operations Desk (#rdmAdminOpsCard) — spacing + all gold stats & 10 rows */
+html body #admin #rdmAdminOpsCard {
+  background:
+    radial-gradient(320px 140px at 85% 0%, rgba(212, 175, 55, 0.14), transparent 72%),
+    linear-gradient(180deg, rgba(255, 253, 249, 0.96) 0%, rgba(250, 243, 226, 0.92) 100%) !important;
+  border: 1px solid rgba(212, 175, 55, 0.38) !important;
+  border-top: 3px solid #D4AF37 !important;
+  box-shadow: 0 14px 32px -20px rgba(124, 81, 7, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.94) !important;
+}
+html.dark body #admin #rdmAdminOpsCard {
+  background:
+    radial-gradient(320px 140px at 85% 0%, rgba(212, 175, 55, 0.14), transparent 72%),
+    linear-gradient(180deg, rgba(19, 16, 12, 0.92) 0%, rgba(11, 10, 9, 0.95) 100%) !important;
+  border-color: rgba(212, 175, 55, 0.32) !important;
+}
+html body #admin #rdmAdminOpsCard::before {
+  background: linear-gradient(90deg, #9E7314 0%, #F5E6B8 30%, #D4AF37 55%, #B0821B 80%, #9E7314 100%) !important;
+  height: 3px !important;
+}
+html body #admin #rdmAdminOpsCard .rdmAdminOpsHead {
+  gap: 12px !important;
+  padding-bottom: 14px !important;
+  margin-bottom: 14px !important;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.26) !important;
+}
+html body #admin #rdmAdminOpsCard .rdmOpsCrest {
+  background: linear-gradient(135deg, #D4AF37 0%, #B0821B 52%, #7C530A 100%) !important;
+  color: #FFFDF8 !important;
+  border: 1px solid rgba(245, 230, 184, 0.54) !important;
+  box-shadow: 0 8px 18px -8px rgba(124, 83, 10, 0.50) !important;
+}
+html body #admin #rdmAdminOpsCard .rdmOpsHeadSub {
+  display: block !important;
+  margin-top: 2px !important;
+  color: #7A6338 !important;
+}
+html.dark body #admin #rdmAdminOpsCard .rdmOpsHeadSub {
+  color: rgba(245, 230, 184, 0.72) !important;
+}
+html body #admin #rdmAdminOpsCard .rdmOpsStatsStrip {
+  margin-top: 12px !important;
+  gap: 8px !important;
+}
+html body #admin #rdmAdminOpsCard .rdmOpsStat,
+html body #admin #rdmAdminOpsCard .rdmOpsStat.is-green,
+html body #admin #rdmAdminOpsCard .rdmOpsStat.is-blue,
+html body #admin #rdmAdminOpsCard .rdmOpsStat.is-violet,
+html body #admin #rdmAdminOpsCard .rdmOpsStat.is-amber {
+  border: 1px solid rgba(212, 175, 55, 0.34) !important;
+  border-top: 2.5px solid #D4AF37 !important;
+  background: linear-gradient(180deg, rgba(255, 253, 249, 0.96) 0%, rgba(247, 237, 210, 0.68) 100%) !important;
+  box-shadow: 0 6px 14px -10px rgba(124, 81, 7, 0.22) !important;
+}
+html.dark body #admin #rdmAdminOpsCard .rdmOpsStat,
+html.dark body #admin #rdmAdminOpsCard .rdmOpsStat.is-green,
+html.dark body #admin #rdmAdminOpsCard .rdmOpsStat.is-blue,
+html.dark body #admin #rdmAdminOpsCard .rdmOpsStat.is-violet,
+html.dark body #admin #rdmAdminOpsCard .rdmOpsStat.is-amber {
+  background: rgba(28, 22, 13, 0.86) !important;
+  border-color: rgba(212, 175, 55, 0.32) !important;
+  border-top: 2.5px solid #D4AF37 !important;
+}
+html body #admin #rdmAdminOpsCard .rdmOpsStat::before {
+  background: linear-gradient(90deg, #B0821B, #F5E6B8, #D4AF37) !important;
+}
+html body #admin #rdmAdminOpsCard .rdmOpsStat span {
+  color: #8C600E !important;
+}
+html.dark body #admin #rdmAdminOpsCard .rdmOpsStat span {
+  color: #E8CF88 !important;
+}
+html body #admin #rdmAdminOpsCard .rdmOpsStat strong {
+  color: #2E1F05 !important;
+}
+html.dark body #admin #rdmAdminOpsCard .rdmOpsStat strong {
+  color: #FFF8E6 !important;
+}
+html body #admin #rdmAdminOpsCard .rdmOpsGroupLabel {
+  color: #7C5107 !important;
+  margin-top: 14px !important;
+  margin-bottom: 8px !important;
+}
+html.dark body #admin #rdmAdminOpsCard .rdmOpsGroupLabel {
+  color: #F0D58A !important;
+}
+html body #admin #rdmAdminOpsCard .rdmOpsGroupLabel small {
+  background: rgba(212, 175, 55, 0.16) !important;
+  border: 1px solid rgba(212, 175, 55, 0.38) !important;
+  color: #7C5107 !important;
+}
+html.dark body #admin #rdmAdminOpsCard .rdmOpsGroupLabel small {
+  background: rgba(212, 175, 55, 0.20) !important;
+  color: #F5E6B8 !important;
+}
+html body #admin #rdmAdminOpsCard .rdmAdminOpsGrid button {
+  --ops-fg: #8C600E !important;
+  --ops-bg: rgba(212, 175, 55, 0.16) !important;
+  --ops-bd: rgba(212, 175, 55, 0.38) !important;
+  border: 1px solid rgba(212, 175, 55, 0.30) !important;
+  border-left: 3.5px solid #D4AF37 !important;
+  background: linear-gradient(90deg, rgba(255, 252, 244, 0.96) 0%, rgba(255, 255, 255, 0.94) 100%) !important;
+  box-shadow: 0 6px 14px -12px rgba(124, 81, 7, 0.26) !important;
+  display: flex !important;
+  align-items: center !important;
+}
+html.dark body #admin #rdmAdminOpsCard .rdmAdminOpsGrid button {
+  --ops-fg: #F5E6B8 !important;
+  --ops-bg: rgba(212, 175, 55, 0.18) !important;
+  --ops-bd: rgba(212, 175, 55, 0.36) !important;
+  background: linear-gradient(90deg, rgba(28, 22, 12, 0.88) 0%, rgba(16, 13, 9, 0.90) 100%) !important;
+  border-color: rgba(212, 175, 55, 0.26) !important;
+  border-left: 3.5px solid #D4AF37 !important;
+}
+html body #admin #rdmAdminOpsCard .rdmOpsIcon {
+  background: rgba(212, 175, 55, 0.16) !important;
+  color: #8C600E !important;
+  border: 1px solid rgba(212, 175, 55, 0.36) !important;
+}
+html.dark body #admin #rdmAdminOpsCard .rdmOpsIcon {
+  background: rgba(212, 175, 55, 0.18) !important;
+  color: #F5E6B8 !important;
+}
+html body #admin #rdmAdminOpsCard .rdmOpsBadge {
+  background: rgba(212, 175, 55, 0.15) !important;
+  color: #7C5107 !important;
+  border: 1px solid rgba(212, 175, 55, 0.34) !important;
+}
+html.dark body #admin #rdmAdminOpsCard .rdmOpsBadge {
+  background: rgba(212, 175, 55, 0.18) !important;
+  color: #F5E6B8 !important;
+}
+html body #admin #rdmAdminOpsCard .rdmAdminOpsGrid button::after {
+  color: #A97D19 !important;
+}
+
+/* All 5 Admin KPI Rows -> Unified Champagne-Gold */
+html body #admin .adminKpiGrid > .adminKpiCard,
+html body #admin .adminKpiGrid > .adminKpiCard:nth-child(n) {
+  border: 1px solid rgba(212, 175, 55, 0.32) !important;
+  border-left: 3.5px solid #D4AF37 !important;
+  background: linear-gradient(90deg, rgba(255, 252, 244, 0.96) 0%, rgba(250, 243, 226, 0.88) 100%) !important;
+  box-shadow: 0 8px 18px -14px rgba(124, 81, 7, 0.24) !important;
+}
+html.dark body #admin .adminKpiGrid > .adminKpiCard,
+html.dark body #admin .adminKpiGrid > .adminKpiCard:nth-child(n) {
+  background: linear-gradient(90deg, rgba(24, 19, 11, 0.90) 0%, rgba(13, 11, 8, 0.92) 100%) !important;
+  border-color: rgba(212, 175, 55, 0.28) !important;
+  border-left: 3.5px solid #D4AF37 !important;
+}
+html body #admin .adminKpiGrid > .adminKpiCard::before,
+html body #admin .adminKpiGrid > .adminKpiCard:nth-child(n)::before {
+  background: linear-gradient(90deg, #9E7314, #F5E6B8, #D4AF37) !important;
+}
+html body #admin .adminKpiGrid > .adminKpiCard > strong,
+html body #admin .adminKpiGrid > .adminKpiCard:nth-child(n) > strong {
+  color: #8C600E !important;
+}
+html.dark body #admin .adminKpiGrid > .adminKpiCard > strong,
+html.dark body #admin .adminKpiGrid > .adminKpiCard:nth-child(n) > strong {
+  color: #F5E6B8 !important;
+}
+
+/* All 11 Admin Module Cards -> Unified Royal Champagne-Gold */
+html body #admin .adminCategoryGrid .adminModuleCard,
+html body #admin .adminCategoryGrid .adminModuleCard[data-admin-tone] {
+  --am-a: #B0821B !important;
+  --am-b: #D4AF37 !important;
+  --am-bg: rgba(212, 175, 55, 0.14) !important;
+  --am-ink: #7C5107 !important;
+  --am-soft: rgba(212, 175, 55, 0.42) !important;
+  background:
+    radial-gradient(260px 100px at 90% 0%, rgba(212, 175, 55, 0.12), transparent 70%),
+    linear-gradient(180deg, rgba(255, 253, 249, 0.96) 0%, rgba(249, 242, 224, 0.90) 100%) !important;
+  border: 1px solid rgba(212, 175, 55, 0.34) !important;
+  border-top: 3px solid #D4AF37 !important;
+  box-shadow: 0 12px 26px -18px rgba(124, 81, 7, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.94) !important;
+  padding: 15px 15px 16px !important;
+  border-radius: 20px !important;
+}
+html.dark body #admin .adminCategoryGrid .adminModuleCard,
+html.dark body #admin .adminCategoryGrid .adminModuleCard[data-admin-tone] {
+  --am-a: #D4AF37 !important;
+  --am-b: #F5E6B8 !important;
+  --am-bg: rgba(212, 175, 55, 0.18) !important;
+  --am-ink: #F5E6B8 !important;
+  --am-soft: rgba(212, 175, 55, 0.40) !important;
+  background:
+    radial-gradient(260px 100px at 90% 0%, rgba(212, 175, 55, 0.14), transparent 70%),
+    linear-gradient(180deg, rgba(20, 17, 12, 0.92) 0%, rgba(12, 10, 8, 0.94) 100%) !important;
+  border-color: rgba(212, 175, 55, 0.28) !important;
+  border-top: 3px solid #D4AF37 !important;
+}
+html body #admin .adminCategoryGrid .adminModuleCard::before {
+  background: linear-gradient(90deg, #9E7314 0%, #F5E6B8 32%, #D4AF37 56%, #B0821B 82%, #9E7314 100%) !important;
+  height: 3px !important;
+}
+html body #admin .adminCategoryGrid .adminModuleCard .adminModuleHead {
+  margin-bottom: 12px !important;
+}
+html body #admin .adminCategoryGrid .adminModuleCard .adminModuleHead h3 {
+  color: #2E1F05 !important;
+  margin-top: 2px !important;
+}
+html.dark body #admin .adminCategoryGrid .adminModuleCard .adminModuleHead h3 {
+  color: #FFF8E6 !important;
+}
+html body #admin .adminModuleActions button.primary:not(.is-soft),
+html body #admin .adminModuleActions a.primary:not(.is-soft) {
+  background: linear-gradient(135deg, #D4AF37 0%, #B0821B 52%, #8C600E 100%) !important;
+  color: #FFFDF8 !important;
+  border: 1px solid rgba(245, 230, 184, 0.56) !important;
+  box-shadow: 0 7px 16px -8px rgba(124, 83, 10, 0.46), inset 0 1px 0 rgba(255, 249, 228, 0.46) !important;
+}
+html.dark body #admin .adminModuleActions button.primary:not(.is-soft),
+html.dark body #admin .adminModuleActions a.primary:not(.is-soft) {
+  background: linear-gradient(135deg, #F5E6B8 0%, #D4AF37 52%, #A97D19 100%) !important;
+  color: #171104 !important;
+  border-color: rgba(255, 252, 238, 0.62) !important;
+}
+html body #admin .adminModuleActions button.primary.is-soft,
+html body #admin .adminModuleActions a.primary.is-soft,
+html body #admin .adminModuleActions button.secondary,
+html body #admin .adminModuleActions a.secondary {
+  background: linear-gradient(180deg, #FFFDF8 0%, #F7ECD0 100%) !important;
+  color: #5C3D06 !important;
+  border: 1px solid rgba(212, 175, 55, 0.54) !important;
+  box-shadow: 0 5px 12px -10px rgba(124, 81, 7, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.90) !important;
+}
+html.dark body #admin .adminModuleActions button.primary.is-soft,
+html.dark body #admin .adminModuleActions a.primary.is-soft,
+html.dark body #admin .adminModuleActions button.secondary,
+html.dark body #admin .adminModuleActions a.secondary {
+  background: rgba(212, 175, 55, 0.14) !important;
+  color: #F5E6B8 !important;
+  border: 1px solid rgba(212, 175, 55, 0.42) !important;
+}
+
+/* v70.0.74 — High-specificity tie-breakers: banners, home kickers & uniform 36px buttons */
+html[data-ny27-day="1"] body main > section.page:not(#home) > .sectionHead,
+html body #admin > .sectionHead,
+html body #squad > .sectionHead,
+html body #matches > .sectionHead,
+html body #records > .sectionHead,
+html body #squadstats > .sectionHead,
+html body #bestmatch > .sectionHead,
+html body #mvp > .sectionHead,
+html body #compare > .sectionHead,
+html body #playerrecords > .sectionHead,
+html body #teamrecords > .sectionHead,
+html body #partnerships > .sectionHead,
+html body #tournaments > .sectionHead,
+html body #h2h > .sectionHead,
+html body #lineup > .sectionHead,
+html body #availability > .sectionHead,
+html body #honours > .sectionHead,
+html body #socials > .sectionHead,
+html body #gallery > .sectionHead,
+html body #news > .sectionHead,
+html body #updates > .sectionHead,
+html body #download > .sectionHead,
+html body #profile > .sectionHead {
+  background:
+    radial-gradient(ellipse 80% 70% at 88% 14%, rgba(212, 175, 55, 0.28), transparent 58%),
+    radial-gradient(ellipse 65% 75% at 10% 88%, rgba(169, 125, 25, 0.22), transparent 58%),
+    linear-gradient(135deg, #161108 0%, #241908 50%, #0D0A06 100%) !important;
+  border: 1px solid rgba(212, 175, 55, 0.48) !important;
+  box-shadow: 0 20px 42px -22px rgba(60, 38, 4, 0.60), inset 0 1px 0 rgba(245, 230, 184, 0.28) !important;
+}
+html body #home .homeDeskHeader .sectionKicker,
+html body #rdmProTrophySection .homeDeskHeader .sectionKicker,
+html body #home .miniMatchNext > span:first-child,
+html body #home .clubChronicleCopy .sectionKicker,
+html body #home .sectionKicker {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  color: #8C600E !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase !important;
+  font-weight: 800 !important;
+}
+html.dark body #home .homeDeskHeader .sectionKicker,
+html.dark body #rdmProTrophySection .homeDeskHeader .sectionKicker,
+html.dark body #home .miniMatchNext > span:first-child,
+html.dark body #home .clubChronicleCopy .sectionKicker,
+html.dark body #home .sectionKicker {
+  color: #F0D58A !important;
+}
+html body #home .homeDeskHeader .sectionKicker::before,
+html body #rdmProTrophySection .homeDeskHeader .sectionKicker::before,
+html body #home .miniMatchNext > span:first-child::before,
+html body #home .miniMatchNext::before {
+  display: none !important;
+  content: none !important;
+}
+html body #home .miniMatchNext {
+  border-top: 2.5px solid #D4AF37 !important;
+}
+/* Ensure #admin .adminUnifiedActions keeps 2 equal columns even with #adminSessionAuthSlot wrapper */
+html body #admin #adminBody .adminUnifiedActions {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  width: 100% !important;
+}
+html body #admin #adminBody .adminUnifiedActions > #adminSessionAuthSlot {
+  display: flex !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+html body #admin #adminBody .adminUnifiedActions > #adminSessionAuthSlot > a,
+html body #admin #adminBody .adminUnifiedActions > #adminSessionAuthSlot > button,
+html body #admin #adminBody .adminUnifiedActions > button {
+  width: 100% !important;
+}
+/* Force consistent 34px height across portalsPage too so ALL Web + Admin + Portals + APK match 100% */
+html body.portalsPage .portalActions > a,
+html body.portalsPage .portalActions > button,
+html body.portalsPage .headPortalsCta,
+html body.portalsPage .squadRoleBtn,
+html body #home .homeActions .primary,
+html body #home .homeActions .secondary,
+html body #home .homeActions .heroTextLink,
+html body #home .homeDeskHeader a.tinyBtn,
+html body #home .homeDeskHeader button.tinyBtn,
+html body #admin .adminModuleActions button,
+html body #admin .adminModuleActions a,
+html body #admin .adminUnifiedActions #adminSessionAuthSlot a,
+html body #admin .adminUnifiedActions #adminSessionAuthSlot button,
+html body #admin .adminUnifiedActions > button {
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  line-height: 1 !important;
+}

@@ -17,6 +17,9 @@ import '@fontsource/bricolage-grotesque/600.css';
 import '@fontsource/bricolage-grotesque/700.css';
 import '@fontsource/bricolage-grotesque/800.css';
 import { initApkDeskDecor } from './ui/desk-decor.js';
+const CUR_YEAR = new Date().getFullYear();
+const CUR_YY = String(CUR_YEAR).slice(-2);
+const SEASON_RANGE = `2024–${CUR_YY}`;
 import {
   APP_BUILD_INFO,
   CLUB_INFO,
@@ -410,24 +413,56 @@ function stepBackOne() {
 
 function loadInitialTheme() {
   try {
-    const raw = localStorage.getItem('rdm-app-theme') || 'royal';
+    const raw = localStorage.getItem('rdm-app-theme') || 'light';
     const next = migrateThemeId(raw);
     if (next !== raw) localStorage.setItem('rdm-app-theme', next);
     return next;
   } catch {
-    return 'royal';
+    return 'light';
   }
 }
 
 function getThemeLabel(id) {
-  return getThemeInfo(id).label;
+  const mode = migrateThemeId(id);
+  if (mode === 'auto') return 'Auto';
+  return mode === 'dark' ? 'Dark' : 'Light';
 }
+
+function themeIconSvg(id) {
+  const mode = migrateThemeId(id);
+  if (mode === 'dark') {
+    return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  }
+  if (mode === 'auto') {
+    return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18V3z" fill="currentColor" stroke="none"/></svg>';
+  }
+  return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-15.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2m-15.66 6.34 1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
+}
+
+function cycleAppTheme() {
+  const order = ['light', 'dark', 'auto'];
+  const cur = migrateThemeId(ui.theme);
+  const next = order[(order.indexOf(cur) + 1) % order.length];
+  applyTheme(next);
+  const info = getThemeInfo(next);
+  showToast(`Theme: ${next === 'auto' ? `Auto (${info.dark ? 'Dark' : 'Light'})` : getThemeLabel(next)}`);
+}
+
+try {
+  const _themeMq = window.matchMedia('(prefers-color-scheme: dark)');
+  const _onThemeMq = () => { if (migrateThemeId(ui.theme) === 'auto') applyTheme('auto'); };
+  if (_themeMq.addEventListener) _themeMq.addEventListener('change', _onThemeMq);
+  else if (_themeMq.addListener) _themeMq.addListener(_onThemeMq);
+} catch (_) {}
 
 function applyTheme(nextTheme) {
   const valid = migrateThemeId(nextTheme);
+  const info = getThemeInfo(valid);
   ui.theme = valid;
   document.documentElement.setAttribute('data-theme', valid);
-  document.documentElement.classList.toggle('dark', Boolean(getThemeInfo(valid)?.dark));
+  document.documentElement.dataset.rdmThemeMode = valid;
+  document.documentElement.dataset.rdmTheme = info.dark ? 'dark' : 'light';
+  document.documentElement.classList.toggle('dark', Boolean(info.dark));
   try { localStorage.setItem('rdm-app-theme', valid); } catch (_) {}
   syncStatusBarTheme(valid);
   renderApp();
@@ -526,7 +561,7 @@ function renderTopBar({ title = 'RDM Official', showBack = false, showPublicNav 
 
   const unreadCount = getUnreadAlertCount();
   const alertBtnHtml = `<button type="button" class="topAlertBtn" id="btnOpenAlerts" aria-label="Alerts &amp; Permissions"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>${unreadCount > 0 ? '<span class="topAlertDot" aria-hidden="true"></span>' : ''}</button>`;
-  const themeBtnHtml = `<button type="button" class="topThemeBtn" id="topThemeBtn" data-pick-theme="1" aria-label="Change theme"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".75" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".75" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".75" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".75" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2Z"/></svg></button>`;
+  const themeBtnHtml = `<button type="button" class="topThemeBtn" id="topThemeBtn" data-pick-theme="1" aria-label="Theme: ${escHtml(getThemeLabel(ui.theme))} (tap to switch)" title="Theme: ${escHtml(getThemeLabel(ui.theme))}">${themeIconSvg(ui.theme)}</button>`;
   const searchBtnHtml = `<button type="button" class="topThemeBtn" id="btnOpenSpotlight" aria-label="Search RDM"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>`;
   const defaultRight = rightActionHtml ? `${alertBtnHtml}${searchBtnHtml}${rightActionHtml}` : `${alertBtnHtml}${themeBtnHtml}${searchBtnHtml}`;
 
@@ -625,7 +660,7 @@ function renderWebFooter() {
           <img src="${escHtml(currentLogo())}" alt="Rehan Dominators Mahuawan Logo" referrerPolicy="no-referrer" onerror="this.onerror=null;this.src='${CLUB_INFO.logoPath}'">
           <div>
             <strong>Rehan Dominators Mahuawan</strong>
-            <span>One Team · One Dream · One Domination · Mahuawan, Gopalganj, Bihar</span>
+            <span>© 2024–${CUR_YEAR} · Season ${SEASON_RANGE} · Mahuawan, Gopalganj, Bihar</span>
           </div>
         </div>
       </div>
@@ -642,7 +677,7 @@ function renderPortalSingleFooter(mode = 'player') {
           <img src="${escHtml(currentLogo())}" alt="Rehan Dominators Mahuawan Logo" referrerPolicy="no-referrer" onerror="this.onerror=null;this.src='${CLUB_INFO.logoPath}'">
           <div>
             <strong>Rehan Dominators Mahuawan</strong>
-            <span>One Team · One Dream · One Domination · Mahuawan, Gopalganj, Bihar</span>
+            <span>© 2024–${CUR_YEAR} · Season ${SEASON_RANGE} · Mahuawan, Gopalganj, Bihar</span>
           </div>
         </div>
       </div>
@@ -839,7 +874,7 @@ function renderHomeTab() {
   ` : `
     <button type="button" class="heroMatchTicket" data-open-subpage="records">
       <div class="heroTicketTop">
-        <span class="heroTicketLabel">Season 2024–26</span>
+        <span class="heroTicketLabel">Season ${SEASON_RANGE}</span>
         <span class="heroTicketMeta num">${state.honours.length} Honours</span>
       </div>
       <div class="heroTicketTeams">${escHtml(formatTextCase(CLUB_INFO.motto))}</div>
@@ -1235,13 +1270,14 @@ function renderApkProShowcaseSections() {
           <div class="sectionHeader" style="margin-bottom:8px;">
             <div>
               <span class="sectionKicker">Team Journey</span>
-              <h2 class="sectionTitle">2024 – 2026 Era</h2>
+              <h2 class="sectionTitle">2024 – ${CUR_YEAR} Era</h2>
             </div>
           </div>
           <div class="apkEraRow">
             <div class="apkEraCard"><span class="num">2024</span><strong>First Title</strong><small>Founded &amp; MPL win</small></div>
             <div class="apkEraCard"><span class="num">2025</span><strong>Defended</strong><small>Back-to-back crown</small></div>
-            <div class="apkEraCard is-active"><span class="num">2026</span><strong>Pro Hub</strong><small>Live stats &amp; APK</small></div>
+            ${CUR_YEAR > 2026 ? `<div class="apkEraCard"><span class="num">2026</span><strong>Finalist</strong><small>Pro hub &amp; APK</small></div>` : ''}
+            <div class="apkEraCard is-active"><span class="num">${CUR_YEAR}</span><strong>Live Hub</strong><small>Season ${SEASON_RANGE}</small></div>
           </div>
         </div>
       </section>
@@ -1260,11 +1296,113 @@ function renderApkProShowcaseSections() {
           </span>
         </button>
       </section>
+
+      ${renderApkPublicHomeExtras()}
     `;
   } catch (err) {
     console.warn('renderApkProShowcaseSections skipped:', err);
     return '';
   }
+}
+
+function renderApkPublicHomeExtras() {
+  const gallery = (state.gallery || []).slice(0, 4);
+  const feedItems = [
+    ...(state.news || []).slice(0, 3).map(x => ({ kind: 'News', page: 'news', title: x.title || x.headline || 'Team News', text: x.text || x.body || '', date: x.date || '' })),
+    ...(state.updates || []).slice(0, 2).map(x => ({ kind: 'Update', page: 'updates', title: x.title || 'Official Update', text: x.text || '', date: x.date || '' }))
+  ].slice(0, 4);
+
+  return `
+    <section class="surfaceCard rdmApkPubCard is-toolkit">
+      <div class="rdmApkPubHead">
+        <div>
+          <span class="sectionKicker">Interactive Utilities</span>
+          <h3 class="sectionTitle is-sub">Fan &amp; Matchday Toolkit</h3>
+        </div>
+        <button type="button" class="btnGhost btnSm" data-public-tab="matches">Matches ›</button>
+      </div>
+      <div class="rdmApkPubToolGrid">
+        <button type="button" class="rdmApkPubToolBtn is-blue" data-apk-tool="calc">
+          <span class="rdmPubToolIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8.01" y2="11"/><line x1="12" y1="11" x2="12.01" y2="11"/><line x1="16" y1="11" x2="16.01" y2="11"/><line x1="8" y1="15" x2="8.01" y2="15"/><line x1="12" y1="15" x2="12.01" y2="15"/><line x1="16" y1="15" x2="16.01" y2="15"/></svg></span>
+          <strong>RRR Calculator</strong>
+          <small>Target &amp; chase rate</small>
+        </button>
+        <button type="button" class="rdmApkPubToolBtn is-violet" data-apk-tool="poster">
+          <span class="rdmPubToolIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span>
+          <strong>Match Poster</strong>
+          <small>HD 1080×1350 card</small>
+        </button>
+        <button type="button" class="rdmApkPubToolBtn is-green" data-apk-tool="challenge">
+          <span class="rdmPubToolIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+          <strong>Challenge RDM</strong>
+          <small>Book friendly match</small>
+        </button>
+        <button type="button" class="rdmApkPubToolBtn is-amber" data-compare-players="">
+          <span class="rdmPubToolIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+          <strong>Compare</strong>
+          <small>Side-by-side stats</small>
+        </button>
+      </div>
+    </section>
+
+    <section class="surfaceCard rdmApkPubCard is-ground">
+      <div class="rdmApkPubHead">
+        <div>
+          <span class="sectionKicker">Matchday Guide</span>
+          <h3 class="sectionTitle is-sub">Home Ground &amp; Playing Info</h3>
+        </div>
+      </div>
+      <div class="rdmApkGroundGrid">
+        <div class="rdmApkGroundCell"><span>Ground</span><strong>Mahuawan, Gopalganj</strong></div>
+        <div class="rdmApkGroundCell"><span>Reporting</span><strong>30 Min Pre-Toss</strong></div>
+        <div class="rdmApkGroundCell"><span>Formats</span><strong>T10 · T12 · T20</strong></div>
+        <div class="rdmApkGroundCell"><span>Colours</span><strong>Crimson &amp; Slate</strong></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px;">
+        <button type="button" class="btnPrimary btnSm" data-apk-tool="challenge">Challenge Captain</button>
+        <button type="button" class="btnSecondary btnSm" data-ext-url="https://maps.google.com/?q=Mahuawan+Gopalganj+Bihar">Open Maps</button>
+      </div>
+    </section>
+
+    ${gallery.length ? `
+      <section class="surfaceCard rdmApkPubCard is-gallery">
+        <div class="rdmApkPubHead">
+          <div>
+            <span class="sectionKicker">Media Archive</span>
+            <h3 class="sectionTitle is-sub">Recent Gallery Highlights</h3>
+          </div>
+          <button type="button" class="btnGhost btnSm" data-public-tab="gallery">Gallery ›</button>
+        </div>
+        <div class="rdmApkPubGalGrid">
+          ${gallery.map(g => {
+            const src = g.url || g.image || g.src || '';
+            if (!src) return '';
+            return `<button type="button" class="rdmApkPubGalTile" data-public-tab="gallery"><img src="${escHtml(src)}" alt="${escHtml(g.caption || 'RDM Memory')}" loading="lazy" referrerpolicy="no-referrer"><span>${escHtml(g.caption || g.album || 'RDM Moment')}</span></button>`;
+          }).join('')}
+        </div>
+      </section>
+    ` : ''}
+
+    ${feedItems.length ? `
+      <section class="surfaceCard rdmApkPubCard is-feed">
+        <div class="rdmApkPubHead">
+          <div>
+            <span class="sectionKicker">Team Desk</span>
+            <h3 class="sectionTitle is-sub">Latest Dispatches &amp; Updates</h3>
+          </div>
+          <button type="button" class="btnGhost btnSm" data-open-subpage="news">All News ›</button>
+        </div>
+        <div class="rdmApkPubFeedList">
+          ${feedItems.map(item => `
+            <button type="button" class="rdmApkPubFeedRow" data-open-subpage="${escHtml(item.page)}">
+              <div><strong>${escHtml(item.title)}</strong><small>${escHtml(item.kind)}${item.text ? ' · ' + escHtml(String(item.text).slice(0, 64)) : ''}</small></div>
+              ${item.date ? `<time>${escHtml(item.date)}</time>` : ''}
+            </button>
+          `).join('')}
+        </div>
+      </section>
+    ` : ''}
+  `;
 }
 
 function renderBallChipHtml(tok) {
@@ -1921,7 +2059,8 @@ function renderOfficialChannelsHtml() {
 }
 
 function collectApkSeasons() {
-  const set = new Set(['2027', '2026', '2025', '2024']);
+  const set = new Set();
+  for (let y = Math.max(CUR_YEAR, 2027); y >= 2024; y -= 1) set.add(String(y));
   const pushYear = val => {
     const m = String(val || '').match(/\b(20\d{2})\b/);
     if (m) set.add(m[1]);
@@ -2154,7 +2293,7 @@ function renderRecordsTab() {
     : renderApkHubContent(view);
   return `
     ${renderApkPageBanner({
-      kicker: '03. Team Almanac',
+      kicker: 'Team Almanac',
       title: 'Stats & Records',
       sub: 'Leaderboards, career table, MVP, compare &amp; team records.',
       img: 'src/assets/images/rdm_trophy_hall_banner_1798126949759.jpg',
@@ -2964,31 +3103,31 @@ function renderAdminDashboard() {
 
       ${renderApkAdminOpsCard()}
       <div class="apkAdminSplitGrid">
-        <div class="surfaceCard apkAdminCatCard" data-admin-tone="blue">
-          <div class="apkAdminCatHead"><span class="sectionKicker">01 · Matchday</span><h3 class="sectionTitle is-sub">Scoring, Matches &amp; Playing XI</h3></div>
+        <div class="surfaceCard apkAdminCatCard" data-admin-tone="gold">
+          <div class="apkAdminCatHead"><span class="sectionKicker">Matchday</span><h3 class="sectionTitle is-sub">Scoring, Matches &amp; Playing XI</h3></div>
           <div class="adminActionGrid">
             <button type="button" class="btnPrimary btnSm" data-admin-action="liveScorer"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 8.5c2 2 2 5 0 7"/><path d="M15.5 8.5c-2 2-2 5 0 7"/></svg><span>Live Scorer</span></button>
             <button type="button" class="btnPrimary btnSm" data-admin-action="addMatch">+ Match / Result</button>
             <button type="button" class="btnPrimary btnSm is-soft" data-admin-action="addLineup">+ Playing XI</button>
           </div>
         </div>
-        <div class="surfaceCard apkAdminCatCard" data-admin-tone="indigo">
-          <div class="apkAdminCatHead"><span class="sectionKicker">02 · Team Roster</span><h3 class="sectionTitle is-sub">Squad Profiles</h3></div>
+        <div class="surfaceCard apkAdminCatCard" data-admin-tone="gold">
+          <div class="apkAdminCatHead"><span class="sectionKicker">Team Roster</span><h3 class="sectionTitle is-sub">Squad Profiles</h3></div>
           <div class="adminActionGrid">
             <button type="button" class="btnPrimary btnSm" data-admin-action="addPlayer">+ Add Player</button>
             <button type="button" class="btnPrimary btnSm is-soft" data-admin-action="addSocial">+ Social Link</button>
           </div>
         </div>
-        <div class="surfaceCard apkAdminCatCard" data-admin-tone="violet">
-          <div class="apkAdminCatHead"><span class="sectionKicker">03 · Almanac &amp; Silverware</span><h3 class="sectionTitle is-sub">Records, Tournaments &amp; Honours</h3></div>
+        <div class="surfaceCard apkAdminCatCard" data-admin-tone="gold">
+          <div class="apkAdminCatHead"><span class="sectionKicker">Almanac &amp; Silverware</span><h3 class="sectionTitle is-sub">Records, Tournaments &amp; Honours</h3></div>
           <div class="adminActionGrid">
             <button type="button" class="btnPrimary btnSm" data-admin-action="addRecord">+ Team Record</button>
             <button type="button" class="btnPrimary btnSm" data-admin-action="addTournament">+ Tournament</button>
             <button type="button" class="btnPrimary btnSm is-soft" data-admin-action="addHonour">+ Team Honour</button>
           </div>
         </div>
-        <div class="surfaceCard apkAdminCatCard" data-admin-tone="rose">
-          <div class="apkAdminCatHead"><span class="sectionKicker">04 · Media &amp; Dispatch</span><h3 class="sectionTitle is-sub">News, Updates &amp; Gallery</h3></div>
+        <div class="surfaceCard apkAdminCatCard" data-admin-tone="gold">
+          <div class="apkAdminCatHead"><span class="sectionKicker">Media &amp; Dispatch</span><h3 class="sectionTitle is-sub">News, Updates &amp; Gallery</h3></div>
           <div class="adminActionGrid">
             <button type="button" class="btnPrimary btnSm" data-admin-action="addNews">+ Team News</button>
             <button type="button" class="btnPrimary btnSm is-soft" data-admin-action="addUpdate">+ Official Update</button>
@@ -3459,16 +3598,42 @@ function bindScreenEvents() {
   });
 
   q('btnPickTheme')?.addEventListener('click', () => {
-    openThemeSheet({ currentTheme: ui.theme, onSelectTheme: applyTheme });
+    cycleAppTheme();
   });
   document.querySelectorAll('[data-pick-theme]').forEach(btn => {
     btn.addEventListener('click', () => {
-      openThemeSheet({ currentTheme: ui.theme, onSelectTheme: applyTheme });
+      cycleAppTheme();
     });
   });
   q('btnDrawerTheme')?.addEventListener('click', () => {
-    setDrawerOpen(false);
-    openThemeSheet({ currentTheme: ui.theme, onSelectTheme: applyTheme });
+    cycleAppTheme();
+  });
+  document.querySelectorAll('[data-apk-drawer-util]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const act = btn.dataset.apkDrawerUtil;
+      setDrawerOpen(false);
+      if (act === 'compare') {
+        openPlayerComparisonSheet('');
+      } else if (act === 'search') {
+        q('btnOpenSpotlight')?.click();
+      } else if (act === 'alerts') {
+        openAlertsSheet();
+      } else if (act === 'whatsapp') {
+        const msg = 'Hello Captain! Contacting Rehan Dominators Mahuawan (RDM) for match info.';
+        openExternalUrl(`https://wa.me/918521254605?text=${encodeURIComponent(msg)}`);
+      } else if (act === 'maps') {
+        openExternalUrl('https://www.google.com/maps/search/?api=1&query=Mahuawan+Gopalganj+Bihar');
+      } else if (act === 'share') {
+        const shareUrl = 'https://ais-pre-yirxdcilhepzr5k6i6vzvs-464038283299.asia-southeast1.run.app/';
+        if (navigator.share) {
+          navigator.share({ title: 'Rehan Dominators Mahuawan (RDM)', text: 'Official cricket team app & website for RDM Mahuawan', url: shareUrl }).catch(() => {});
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareUrl).then(() => showToast('Team link copied')).catch(() => showToast('Share link unavailable'));
+        } else {
+          showToast('Share link unavailable');
+        }
+      }
+    });
   });
   document.querySelectorAll('[data-quick-theme]').forEach(btn => {
     btn.addEventListener('click', () => applyTheme(btn.dataset.quickTheme));

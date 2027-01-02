@@ -10,8 +10,11 @@ import { openExternalUrl } from '../services/native-bridge.js';
 import { drawQrOnCanvas } from '../utils/qr.js';
 import { openCustomSheet, openFormSheet, openLightbox, showToast } from './components.js';
 
+const CUR_YEAR = new Date().getFullYear();
+const CUR_YY = String(CUR_YEAR).slice(-2);
+const SEASON_RANGE = `2024–${CUR_YY}`;
 const STORE_KEY = 'RDM_APPLE_SUITE_V1';
-const ADMIN_ONLY_TOOLS = new Set(['ledger', 'attendance', 'kits', 'scouting', 'reminder']);
+const ADMIN_ONLY_TOOLS = new Set(['ledger', 'attendance', 'kits', 'gear', 'fines', 'scouting', 'practice', 'checklist', 'grounds', 'reminder']);
 const uiState = {
   calc: { target: 128, overs: 12, runs: 64, wickets: 2, bowled: 36 },
   remLang: 'HI'
@@ -32,8 +35,34 @@ function getData() {
     ],
     attendance: {},
     kits: {},
+    gear: [
+      { item: 'Match Tennis Balls', qty: 6, cond: 'Good' },
+      { item: 'Kashmir Willow Bats', qty: 3, cond: 'Match Ready' },
+      { item: 'Wooden Stumps Set', qty: 1, cond: 'Good' },
+      { item: 'White Grip Tape', qty: 4, cond: 'Low Stock' },
+      { item: 'First-Aid Spray & Bandage', qty: 1, cond: 'Good' }
+    ],
+    fines: [
+      { date: '2026-12-10', player: 'Late Arrival Pool', kind: 'FINE', reason: 'Practice 15+ min late', amt: 50 }
+    ],
     scouting: [
       { team: 'Mahuawan Lions XI', danger: 'Aggressive powerplay openers', plan: 'Hard length early, yorkers at death' }
+    ],
+    practice: [
+      { date: 'Sunday', time: '6:30 AM', venue: 'Mahuawan Ground', focus: 'Powerplay batting & death yorkers' },
+      { date: 'Wednesday', time: '4:30 PM', venue: 'Mahuawan Ground', focus: 'High-catch fielding & relay throws' }
+    ],
+    checklist: [
+      { text: 'Match tennis balls (min 4)', done: true },
+      { text: 'Stumps, bails & boundary cones', done: true },
+      { text: 'First-aid kit & ORS water', done: false },
+      { text: 'Toss coin & scorebook / scorer phone', done: true },
+      { text: 'Full team jersey check', done: false },
+      { text: 'Confirm Playing XI 30 min pre-toss', done: false }
+    ],
+    grounds: [
+      { name: 'Mahuawan Home Ground', pitch: 'Hard mat / tennis bounce', phone: '', note: 'Reporting point near main gate' },
+      { name: 'Gopalganj Stadium', pitch: 'Even turf · fast outfield', phone: '', note: 'Arrive 45 min early for parking' }
     ],
     ...s
   };
@@ -257,9 +286,9 @@ export function downloadAppleWalletPlayerCard(playerId) {
     ctx.fillStyle = '#F8FAFC';
     ctx.font = `800 19px ${sans}`;
     ctx.fillText('OFFICIAL PLAYER PASS', 136, 84);
-    ctx.fillStyle = 'rgba(253, 230, 138, 0.85)';
+    ctx.fillStyle = 'rgba(253, 230, 138, 0.88)';
     ctx.font = `600 12.5px ${mono}`;
-    ctx.fillText('SEASON 2024–26  ·  2× MPL CHAMPIONS', 136, 105);
+    ctx.fillText(`SEASON ${SEASON_RANGE}  ·  ${CUR_YEAR} EDITION`, 136, 105);
 
     ctx.textAlign = 'right';
     ctx.fillStyle = '#FDE68A';
@@ -472,7 +501,7 @@ export function downloadAppleWalletPlayerCard(playerId) {
     ctx.font = `600 14px ${mono}`;
     ctx.fillText('rehandominatorsmahuawan.github.io', 70, 628);
 
-    const seedStr = `${p.id}${code}RDM2026`;
+    const seedStr = `${p.id}${code}RDM${CUR_YEAR}`;
     let bx = 816;
     for (let i = 0; i < 34; i++) {
       const ch = seedStr.charCodeAt(i % seedStr.length);
@@ -484,11 +513,11 @@ export function downloadAppleWalletPlayerCard(playerId) {
     ctx.fillStyle = 'rgba(248, 250, 252, 0.56)';
     ctx.textAlign = 'right';
     ctx.font = `700 11.5px ${mono}`;
-    ctx.fillText(`AUTH · ${p.id} · ${code}`, 1010, 628);
+    ctx.fillText(`AUTH · ${p.id} · ${code} · ${CUR_YEAR}`, 1010, 628);
     ctx.textAlign = 'left';
 
-    triggerDownloadDataUrl(c.toDataURL('image/png'), `RDM-Pass-${p.id}.png`);
-    showToast(`${p.name} Championship ID Card downloaded!`);
+    triggerDownloadDataUrl(c.toDataURL('image/png'), `RDM-Pass-${p.id}-${CUR_YEAR}.png`);
+    showToast(`${p.name} ${CUR_YEAR} Championship ID Card downloaded!`);
   });
 }
 
@@ -1341,13 +1370,23 @@ export function renderAppleSportsPoster(c, match, themeId = 'royal', logoImg = n
     setTrack(ctx, 0);
   });
 
-  // 17. Clean Footer Branding
+  // 17. Decorated Gold Corner Frame & Dynamic Footer Branding
   ctx.save();
+  ctx.strokeStyle = 'rgba(245, 196, 81, 0.52)';
+  ctx.lineWidth = 3;
+  const cl = 34, cp = 28;
+  ctx.beginPath();
+  ctx.moveTo(cp, cp + cl); ctx.lineTo(cp, cp); ctx.lineTo(cp + cl, cp);
+  ctx.moveTo(1080 - cp - cl, cp); ctx.lineTo(1080 - cp, cp); ctx.lineTo(1080 - cp, cp + cl);
+  ctx.moveTo(cp, 1350 - cp - cl); ctx.lineTo(cp, 1350 - cp); ctx.lineTo(cp + cl, 1350 - cp);
+  ctx.moveTo(1080 - cp - cl, 1350 - cp); ctx.lineTo(1080 - cp, 1350 - cp); ctx.lineTo(1080 - cp, 1350 - cp - cl);
+  ctx.stroke();
+
   ctx.textAlign = 'center';
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
-  const footerBrand = 'rehandominatorsmahuawan.github.io  ·  @itsrehandominatorsmahuawan';
-  setTrack(ctx, 0.6);
-  fitCanvasText(ctx, footerBrand, 920, 17, 13, 600, SANS);
+  ctx.fillStyle = 'rgba(253, 230, 138, 0.88)';
+  const footerBrand = `SEASON ${SEASON_RANGE}  ·  rehandominatorsmahuawan.github.io  ·  @itsrehandominatorsmahuawan`;
+  setTrack(ctx, 0.5);
+  fitCanvasText(ctx, footerBrand, 960, 16, 12, 600, SANS);
   ctx.fillText(footerBrand, 540, 1283);
   setTrack(ctx, 0);
   ctx.restore();
@@ -1360,8 +1399,8 @@ export function downloadAppleSportsPoster(match, themeId = 'royal', oppLogoSrc =
     loadPosterLogo(logo => {
       loadOppLogo(resolvedOpp, oppImg => {
         renderAppleSportsPoster(c, match, themeId, logo, oppImg);
-        triggerDownloadDataUrl(c.toDataURL('image/png'), `RDM-Match-Poster-${themeId}.png`);
-        showToast('Match Poster PNG downloaded!');
+        triggerDownloadDataUrl(c.toDataURL('image/png'), `RDM-Match-Poster-${themeId}-${CUR_YEAR}.png`);
+        showToast(`${CUR_YEAR} Match Poster PNG downloaded!`);
       });
     });
   });
@@ -1494,7 +1533,12 @@ export function openApkToolSheet(toolId) {
     ledger: 'Match Fee & Expense Tracker',
     attendance: 'Practice & Match Attendance',
     kits: 'Jersey & Kit Size Sheet',
+    gear: 'Team Gear Inventory',
+    fines: "Captain's Fines & Awards",
     scouting: 'Opponent Scouting Notes',
+    practice: 'Practice Schedule',
+    checklist: 'Matchday Checklist',
+    grounds: 'Grounds & Contacts',
     reminder: 'WhatsApp Match Reminder'
   };
 
@@ -1763,7 +1807,7 @@ export function openApkToolSheet(toolId) {
           host.querySelector('#rdmApkSharePosterBtn').onclick = async () => {
             try {
               const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
-              const file = new File([blob], `RDM-Match-Poster-${selTheme}.png`, { type: 'image/png' });
+              const file = new File([blob], `RDM-Match-Poster-${selTheme}-${CUR_YEAR}.png`, { type: 'image/png' });
               if (navigator.canShare && navigator.canShare({ files: [file] })) {
                 await navigator.share({ files: [file], title: 'RDM Match Poster', text: `RDM vs ${draft.opponent || 'Opponent XI'}` });
                 return;
@@ -2065,6 +2109,220 @@ export function openApkToolSheet(toolId) {
     return;
   }
 
+  if (toolId === 'gear') {
+    const totalPcs = s.gear.reduce((a, g) => a + (+g.qty || 0), 0);
+    const lowCount = s.gear.filter(g => (+g.qty || 0) <= 1 || /low/i.test(g.cond || '')).length;
+    openCustomSheet({
+      title: titles[toolId],
+      bodyHtml: `
+        <div class="rdmApkStack">
+          <div class="rdmApkStat3">
+            <div><span>Items</span><strong>${s.gear.length}</strong></div>
+            <div><span>Total Qty</span><strong>${totalPcs}</strong></div>
+            <div><span>Low Stock</span><strong>${lowCount}</strong></div>
+          </div>
+          <div class="rdmApkList">
+            ${s.gear.map((g, i) => `
+              <div class="rdmApkRow">
+                <div><strong>${escHtml(g.item)}</strong><small>${escHtml(g.cond || 'Good')}</small></div>
+                <div class="rdmQtyStep">
+                  <button type="button" class="btnGhost btnSm" data-gdec="${i}" aria-label="Decrease">−</button>
+                  <strong>${+g.qty || 0}</strong>
+                  <button type="button" class="btnGhost btnSm" data-ginc="${i}" aria-label="Increase">+</button>
+                </div>
+                <button type="button" class="btnGhost btnSm" data-gdel="${i}" aria-label="Remove">×</button>
+              </div>
+            `).join('')}
+          </div>
+          <button type="button" class="btnPrimary btnSm btnFull" id="rdmApkAddGearBtn">+ Add Gear Item</button>
+        </div>
+      `,
+      onReady: (overlay, close) => {
+        overlay.querySelectorAll('[data-gdec]').forEach(b => b.onclick = () => { const i = +b.dataset.gdec; s.gear[i].qty = Math.max(0, (+s.gear[i].qty || 0) - 1); saveStore(s); close(); openApkToolSheet('gear'); });
+        overlay.querySelectorAll('[data-ginc]').forEach(b => b.onclick = () => { const i = +b.dataset.ginc; s.gear[i].qty = (+s.gear[i].qty || 0) + 1; saveStore(s); close(); openApkToolSheet('gear'); });
+        overlay.querySelectorAll('[data-gdel]').forEach(b => b.onclick = () => { s.gear.splice(+b.dataset.gdel, 1); saveStore(s); close(); openApkToolSheet('gear'); });
+        overlay.querySelector('#rdmApkAddGearBtn').onclick = () => {
+          close();
+          openFormSheet({
+            title: 'Add Team Gear',
+            fields: [
+              { name: 'item', label: 'Equipment Name', type: 'text', required: true },
+              { name: 'qty', label: 'Quantity', type: 'number', value: '1', required: true },
+              { name: 'cond', label: 'Condition (Good / Low Stock)', type: 'text', value: 'Good' }
+            ],
+            onSubmit: async d => {
+              s.gear.unshift({ item: d.item || 'Equipment', qty: Math.max(0, +d.qty || 1), cond: d.cond || 'Good' });
+              saveStore(s); openApkToolSheet('gear');
+            }
+          });
+        };
+      }
+    });
+    return;
+  }
+
+  if (toolId === 'fines') {
+    const fineTot = s.fines.filter(x => x.kind !== 'AWARD').reduce((a, b) => a + (+b.amt || 0), 0);
+    const awardTot = s.fines.filter(x => x.kind === 'AWARD').reduce((a, b) => a + (+b.amt || 0), 0);
+    openCustomSheet({
+      title: titles[toolId],
+      bodyHtml: `
+        <div class="rdmApkStack">
+          <div class="rdmApkStat3">
+            <div><span>Fines</span><strong>₹${fineTot}</strong></div>
+            <div><span>Awards</span><strong>₹${awardTot}</strong></div>
+            <div><span>Entries</span><strong>${s.fines.length}</strong></div>
+          </div>
+          <div class="rdmApkList">
+            ${s.fines.map((x, i) => `<div class="rdmApkRow"><div><strong>${escHtml(x.player)}</strong><small>${escHtml(x.reason)} · ${escHtml(x.date)}</small></div><span class="${x.kind === 'AWARD' ? 'is-pos' : 'is-neg'}">${x.kind === 'AWARD' ? '★ ' : ''}₹${+x.amt || 0}</span><button type="button" class="btnGhost btnSm" data-fdel="${i}">×</button></div>`).join('')}
+          </div>
+          <button type="button" class="btnPrimary btnSm btnFull" id="rdmApkAddFineBtn">+ Add Fine / Award</button>
+        </div>
+      `,
+      onReady: (overlay, close) => {
+        overlay.querySelectorAll('[data-fdel]').forEach(b => b.onclick = () => { s.fines.splice(+b.dataset.fdel, 1); saveStore(s); close(); openApkToolSheet('fines'); });
+        overlay.querySelector('#rdmApkAddFineBtn').onclick = () => {
+          close();
+          openFormSheet({
+            title: 'Fine or Award Entry',
+            fields: [
+              { name: 'player', label: 'Player Name', type: 'text', required: true },
+              { name: 'reason', label: 'Reason', type: 'text' },
+              { name: 'kind', label: 'Type (FINE or AWARD)', type: 'text', value: 'FINE' },
+              { name: 'amt', label: 'Amount (₹)', type: 'number', value: '50', required: true }
+            ],
+            onSubmit: async d => {
+              s.fines.unshift({ date: new Date().toISOString().slice(0, 10), player: d.player || 'Squad', reason: d.reason || 'Matchday note', kind: String(d.kind).toUpperCase() === 'AWARD' ? 'AWARD' : 'FINE', amt: +d.amt || 0 });
+              saveStore(s); openApkToolSheet('fines');
+            }
+          });
+        };
+      }
+    });
+    return;
+  }
+
+  if (toolId === 'practice') {
+    openCustomSheet({
+      title: titles[toolId],
+      bodyHtml: `
+        <div class="rdmApkStack">
+          <div class="rdmApkList">
+            ${s.practice.map((p, i) => {
+              const wa = `🏏 RDM Practice Session\n📅 ${p.date} · ${p.time}\n📍 ${p.venue}\n🎯 Focus: ${p.focus}\nAll players report on time!`;
+              return `<div class="rdmApkRow"><div><strong>${escHtml(p.date)} · ${escHtml(p.time)}</strong><small>${escHtml(p.venue)} — ${escHtml(p.focus)}</small></div><button type="button" class="btnGhost btnSm" data-pwa="${encodeURIComponent(wa)}">WA</button><button type="button" class="btnGhost btnSm" data-pdel="${i}">×</button></div>`;
+            }).join('')}
+          </div>
+          <button type="button" class="btnPrimary btnSm btnFull" id="rdmApkAddPracBtn">+ Add Practice Session</button>
+        </div>
+      `,
+      onReady: (overlay, close) => {
+        overlay.querySelectorAll('[data-pwa]').forEach(b => b.onclick = () => openExternalUrl(`https://wa.me/?text=${b.dataset.pwa}`));
+        overlay.querySelectorAll('[data-pdel]').forEach(b => b.onclick = () => { s.practice.splice(+b.dataset.pdel, 1); saveStore(s); close(); openApkToolSheet('practice'); });
+        overlay.querySelector('#rdmApkAddPracBtn').onclick = () => {
+          close();
+          openFormSheet({
+            title: 'Add Practice Session',
+            fields: [
+              { name: 'date', label: 'Day / Date', type: 'text', value: 'Sunday', required: true },
+              { name: 'time', label: 'Time', type: 'text', value: '6:30 AM', required: true },
+              { name: 'venue', label: 'Ground', type: 'text', value: 'Mahuawan Ground' },
+              { name: 'focus', label: 'Drill / Focus', type: 'text', value: 'Batting nets & catching' }
+            ],
+            onSubmit: async d => {
+              s.practice.unshift({ date: d.date || 'TBA', time: d.time || '6:30 AM', venue: d.venue || 'Mahuawan Ground', focus: d.focus || 'Match prep' });
+              saveStore(s); openApkToolSheet('practice');
+            }
+          });
+        };
+      }
+    });
+    return;
+  }
+
+  if (toolId === 'checklist') {
+    const done = s.checklist.filter(x => x.done).length;
+    const tot = s.checklist.length || 1;
+    const pct = Math.round((done / tot) * 100);
+    openCustomSheet({
+      title: titles[toolId],
+      bodyHtml: `
+        <div class="rdmApkStack">
+          <div class="rdmCheckMeta"><strong>${done} of ${s.checklist.length} ready</strong><span>${pct}%</span></div>
+          <div class="rdmCheckBar"><span style="width:${pct}%"></span></div>
+          <div class="rdmApkList">
+            ${s.checklist.map((x, i) => `
+              <div class="rdmApkRow rdmCheckRow${x.done ? ' is-done' : ''}">
+                <button type="button" class="rdmCheckToggle" data-ctog="${i}">${x.done ? '✓' : ''}</button>
+                <div data-ctog="${i}" style="cursor:pointer;flex:1"><strong>${escHtml(x.text)}</strong></div>
+                <button type="button" class="btnGhost btnSm" data-cdel="${i}">×</button>
+              </div>
+            `).join('')}
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button type="button" class="btnPrimary btnSm" id="rdmApkAddCheckBtn">+ Add Task</button>
+            <button type="button" class="btnSecondary btnSm" id="rdmApkResetCheckBtn">Reset All</button>
+          </div>
+        </div>
+      `,
+      onReady: (overlay, close) => {
+        overlay.querySelectorAll('[data-ctog]').forEach(el => el.onclick = () => { const i = +el.dataset.ctog; s.checklist[i].done = !s.checklist[i].done; saveStore(s); close(); openApkToolSheet('checklist'); });
+        overlay.querySelectorAll('[data-cdel]').forEach(b => b.onclick = () => { s.checklist.splice(+b.dataset.cdel, 1); saveStore(s); close(); openApkToolSheet('checklist'); });
+        overlay.querySelector('#rdmApkResetCheckBtn').onclick = () => { s.checklist.forEach(x => { x.done = false; }); saveStore(s); close(); openApkToolSheet('checklist'); };
+        overlay.querySelector('#rdmApkAddCheckBtn').onclick = () => {
+          close();
+          openFormSheet({
+            title: 'Add Checklist Task',
+            fields: [{ name: 'text', label: 'Task / Gear Check', type: 'text', required: true }],
+            onSubmit: async d => { if (d.text) { s.checklist.push({ text: d.text, done: false }); saveStore(s); } openApkToolSheet('checklist'); }
+          });
+        };
+      }
+    });
+    return;
+  }
+
+  if (toolId === 'grounds') {
+    openCustomSheet({
+      title: titles[toolId],
+      bodyHtml: `
+        <div class="rdmApkStack">
+          <div class="rdmApkList">
+            ${s.grounds.map((g, i) => `
+              <div class="rdmApkRow">
+                <div><strong>${escHtml(g.name)}</strong><small>${escHtml(g.pitch)}${g.note ? ' · ' + escHtml(g.note) : ''}</small></div>
+                ${g.phone ? `<button type="button" class="btnGhost btnSm" data-gurl="tel:${escHtml(g.phone)}">Call</button>` : `<button type="button" class="btnGhost btnSm" data-gurl="https://maps.google.com/?q=${encodeURIComponent(g.name)}">Map</button>`}
+                <button type="button" class="btnGhost btnSm" data-grdel="${i}">×</button>
+              </div>
+            `).join('')}
+          </div>
+          <button type="button" class="btnPrimary btnSm btnFull" id="rdmApkAddGroundBtn">+ Add Ground / Contact</button>
+        </div>
+      `,
+      onReady: (overlay, close) => {
+        overlay.querySelectorAll('[data-gurl]').forEach(b => b.onclick = () => openExternalUrl(b.dataset.gurl));
+        overlay.querySelectorAll('[data-grdel]').forEach(b => b.onclick = () => { s.grounds.splice(+b.dataset.grdel, 1); saveStore(s); close(); openApkToolSheet('grounds'); });
+        overlay.querySelector('#rdmApkAddGroundBtn').onclick = () => {
+          close();
+          openFormSheet({
+            title: 'Add Ground / Contact',
+            fields: [
+              { name: 'name', label: 'Ground or Contact Name', type: 'text', required: true },
+              { name: 'pitch', label: 'Pitch / Role', type: 'text', value: 'Tennis mat' },
+              { name: 'phone', label: 'Phone (optional)', type: 'text' },
+              { name: 'note', label: 'Quick Note', type: 'text' }
+            ],
+            onSubmit: async d => {
+              s.grounds.unshift({ name: d.name || 'Ground', pitch: d.pitch || '—', phone: d.phone || '', note: d.note || '' });
+              saveStore(s); openApkToolSheet('grounds');
+            }
+          });
+        };
+      }
+    });
+    return;
+  }
+
   if (toolId === 'reminder') {
     const toMathBoldItalic = str => String(str || '').replace(/[A-Za-z]/g, ch => {
       const c = ch.charCodeAt(0);
@@ -2163,14 +2421,51 @@ export function renderApkDrawerQuickSection() {
   const icons = {
     calc: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="16" x2="16" y2="16"/></svg>',
     poster: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>',
-    challenge: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>'
+    compare: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    challenge: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+    search: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+    alerts: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+    share: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>',
+    whatsapp: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
+    maps: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+    star: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
   };
-  const row = (id, lbl) => `<button type="button" class="drawerNavBtn" data-apk-tool="${id}"><span class="drawerNavLeft"><span class="drawerNavIcon" aria-hidden="true">${icons[id] || ''}</span><span>${escHtml(lbl)}</span></span><span aria-hidden="true">›</span></button>`;
+
+  const pCount = Array.isArray(state.players) ? state.players.length : 0;
+  const mCount = Array.isArray(state.matches) ? state.matches.length : 0;
+  const tCount = Array.isArray(state.honours) ? state.honours.length : (Array.isArray(state.achievements) ? state.achievements.length : 0);
+
+  const snapHtml = (pCount > 0 || mCount > 0 || tCount > 0) ? `
+    <div class="rdmDrawerSnap" aria-label="Team snapshot">
+      <div class="rdmDrawerSnapCell"><strong>${pCount}</strong><span>Players</span></div>
+      <div class="rdmDrawerSnapCell"><strong>${mCount}</strong><span>Matches</span></div>
+      <div class="rdmDrawerSnapCell"><strong>${tCount}</strong><span>Trophies</span></div>
+    </div>
+  ` : '';
+
+  const toolRow = (id, lbl, sub, tone) =>
+    `<button type="button" class="drawerNavBtn rdmApkDrawerRichBtn is-${tone}" data-apk-tool="${id}"><span class="drawerNavLeft"><span class="rdmDrawerTile" aria-hidden="true">${icons[id] || icons.star}</span><span class="rdmDrawerCopy"><strong>${escHtml(lbl)}</strong><small>${escHtml(sub)}</small></span></span><span class="rdmDrawerRowChev" aria-hidden="true">›</span></button>`;
+
+  const utilRow = (id, lbl, sub, tone) =>
+    `<button type="button" class="drawerNavBtn rdmApkDrawerRichBtn is-${tone}" data-apk-drawer-util="${id}"><span class="drawerNavLeft"><span class="rdmDrawerTile" aria-hidden="true">${icons[id] || icons.star}</span><span class="rdmDrawerCopy"><strong>${escHtml(lbl)}</strong><small>${escHtml(sub)}</small></span></span><span class="rdmDrawerRowChev" aria-hidden="true">›</span></button>`;
+
   return `
-    <div class="drawerGroupLabel" style="margin-top:12px;">Quick Tools</div>
-    ${row('calc', 'RRR Calculator')}
-    ${row('poster', 'Match Poster PNG')}
-    ${row('challenge', 'Challenge RDM')}
+    ${snapHtml}
+    <div class="drawerGroup rdmApkDrawerGroup">
+      <div class="drawerGroupLabel">Matchday Tools</div>
+      ${toolRow('calc', 'RRR Calculator', 'Target & required chase rate', 'blue')}
+      ${toolRow('poster', 'Match Poster PNG', 'HD 1080×1350 share card', 'violet')}
+      ${utilRow('compare', 'Compare Players', 'Side-by-side team stats', 'amber')}
+      ${toolRow('challenge', 'Challenge RDM', 'Book a friendly fixture', 'green')}
+    </div>
+    <div class="drawerGroup rdmApkDrawerGroup">
+      <div class="drawerGroupLabel">Useful Shortcuts</div>
+      ${utilRow('search', 'Search Team', 'Find players, matches & stats', 'indigo')}
+      ${utilRow('alerts', 'Team Alerts', 'Notices & matchday updates', 'rose')}
+      ${utilRow('share', 'Share Team Link', 'Send official app & site link', 'teal')}
+      ${utilRow('whatsapp', 'WhatsApp Captain', 'Direct match booking chat', 'green')}
+      ${utilRow('maps', 'Home Ground Maps', 'Mahuawan, Gopalganj', 'sky')}
+    </div>
   `;
 }
 
@@ -2188,32 +2483,93 @@ export function renderApkMatchToolsBar() {
 
 export function renderApkAdminOpsCard() {
   if (!isVerifiedAdmin()) return '';
+  const s = getData();
+  const inc = s.ledger.filter(x => x.type === 'IN').reduce((a, b) => a + (+b.amt || 0), 0);
+  const out = s.ledger.filter(x => x.type === 'OUT').reduce((a, b) => a + (+b.amt || 0), 0);
+  const bal = inc - out;
+  const totalAtt = Object.values(s.attendance || {}).reduce((a, b) => a + (+b || 0), 0);
+  const pendingKits = (state.players || []).filter(p => /pend/i.test((s.kits[p.id] || {}).status || '')).length;
+  const totalGear = s.gear.reduce((a, g) => a + (+g.qty || 0), 0);
+  const fineSum = s.fines.filter(x => x.kind !== 'AWARD').reduce((a, b) => a + (+b.amt || 0), 0);
+  const checkDone = s.checklist.filter(x => x.done).length;
+  const checkTot = s.checklist.length;
+  const balLabel = `${bal < 0 ? '-' : ''}₹${Math.abs(bal)}`;
+  const balShort = `${bal < 0 ? '-' : ''}₹${Math.abs(bal) >= 1000 ? (Math.abs(bal) / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : Math.abs(bal)}`;
+
   return `
     <div class="surfaceCard rdmApkOpsCard">
       <div class="rdmApkOpsHead">
-        <span class="sectionKicker">Admin Only</span>
-        <h3 class="sectionTitle is-sub">Team Operations Desk</h3>
+        <div class="rdmOpsHeadMain">
+          <div class="rdmOpsCrest" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <div class="rdmOpsHeadText">
+            <span class="sectionKicker">Admin Only · 10 Live Tools</span>
+            <h3 class="sectionTitle is-sub">Team Operations Desk</h3>
+            <small class="rdmOpsHeadSub">Finance, gear, matchday prep &amp; captain controls</small>
+          </div>
+        </div>
+        <div class="rdmOpsStatsStrip">
+          <div class="rdmOpsStat is-green"><span>Balance</span><strong>${balShort}</strong></div>
+          <div class="rdmOpsStat is-blue"><span>Sessions</span><strong>${totalAtt}</strong></div>
+          <div class="rdmOpsStat is-violet"><span>Gear Pcs</span><strong>${totalGear}</strong></div>
+          <div class="rdmOpsStat is-amber"><span>Ready</span><strong>${checkDone}/${checkTot}</strong></div>
+        </div>
       </div>
+      <div class="rdmOpsGroupLabel"><span>Finance &amp; Logistics</span><small>5 tools</small></div>
       <div class="rdmApkOpsGrid">
         <button type="button" data-apk-tool="ledger">
           <span class="rdmOpsIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
-          <span class="rdmOpsText"><strong>Fee Ledger</strong><small>Income &amp; expenses</small></span>
+          <span class="rdmOpsText"><strong>Fee Ledger</strong><small>Income &amp; match expenses</small></span>
+          <span class="rdmOpsBadge">${balLabel}</span>
         </button>
         <button type="button" data-apk-tool="attendance">
           <span class="rdmOpsIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
-          <span class="rdmOpsText"><strong>Attendance</strong><small>Session counter</small></span>
+          <span class="rdmOpsText"><strong>Attendance</strong><small>Practice &amp; matchday count</small></span>
+          <span class="rdmOpsBadge">${totalAtt}</span>
         </button>
         <button type="button" data-apk-tool="kits">
           <span class="rdmOpsIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg></span>
-          <span class="rdmOpsText"><strong>Kit Sizes</strong><small>Jersey inventory</small></span>
+          <span class="rdmOpsText"><strong>Kit Sizes</strong><small>Jersey inventory &amp; status</small></span>
+          <span class="rdmOpsBadge">${pendingKits ? pendingKits + ' due' : (state.players || []).length}</span>
         </button>
+        <button type="button" data-apk-tool="gear">
+          <span class="rdmOpsIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span>
+          <span class="rdmOpsText"><strong>Gear Inventory</strong><small>Bats, balls, stumps &amp; tape</small></span>
+          <span class="rdmOpsBadge">${totalGear} pcs</span>
+        </button>
+        <button type="button" data-apk-tool="fines">
+          <span class="rdmOpsIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg></span>
+          <span class="rdmOpsText"><strong>Fines &amp; Awards</strong><small>Late fines &amp; match bonuses</small></span>
+          <span class="rdmOpsBadge">₹${fineSum}</span>
+        </button>
+      </div>
+      <div class="rdmOpsGroupLabel is-match"><span>Matchday &amp; Comms</span><small>5 tools</small></div>
+      <div class="rdmApkOpsGrid">
         <button type="button" data-apk-tool="scouting">
           <span class="rdmOpsIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span>
-          <span class="rdmOpsText"><strong>Scouting Notes</strong><small>Opponent plans</small></span>
+          <span class="rdmOpsText"><strong>Scouting Notes</strong><small>Private opponent strategy</small></span>
+          <span class="rdmOpsBadge">${s.scouting.length}</span>
+        </button>
+        <button type="button" data-apk-tool="practice">
+          <span class="rdmOpsIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+          <span class="rdmOpsText"><strong>Practice Schedule</strong><small>Nets, drills &amp; WhatsApp alert</small></span>
+          <span class="rdmOpsBadge">${s.practice.length}</span>
+        </button>
+        <button type="button" data-apk-tool="checklist">
+          <span class="rdmOpsIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><polyline points="3 6 4 7 6 5"/><polyline points="3 12 4 13 6 11"/><polyline points="3 18 4 19 6 17"/></svg></span>
+          <span class="rdmOpsText"><strong>Matchday Checklist</strong><small>Kit, toss &amp; pre-match checks</small></span>
+          <span class="rdmOpsBadge">${checkDone}/${checkTot}</span>
+        </button>
+        <button type="button" data-apk-tool="grounds">
+          <span class="rdmOpsIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+          <span class="rdmOpsText"><strong>Grounds &amp; Contacts</strong><small>Venues, pitch notes &amp; maps</small></span>
+          <span class="rdmOpsBadge">${s.grounds.length}</span>
         </button>
         <button type="button" data-apk-tool="reminder">
           <span class="rdmOpsIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
-          <span class="rdmOpsText"><strong>WA Reminder</strong><small>Matchday message</small></span>
+          <span class="rdmOpsText"><strong>WA Reminder</strong><small>Hinglish / English / Hindi</small></span>
+          <span class="rdmOpsBadge">Live</span>
         </button>
       </div>
     </div>

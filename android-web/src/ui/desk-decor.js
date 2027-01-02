@@ -51,9 +51,11 @@ let nextLaunchAt = 0, nextCometAt = 0, nextCannonAt = 0;
 let reduced = prefersReducedMotion();
 
 const MAX_SPARKS = 900;
+const MAX_TRAIL = 90;
 const stars = [], bokeh = [], lanterns = [], balloons = [], embers = [];
 const glitterRain = [], confetti = [], extraConfetti = [], streamers = [];
-const glints = [], comets = [], shockwaves = [], rockets = [], sparks = [];
+const glints = [], comets = [], shockwaves = [], trail = [], rockets = [], sparks = [];
+let lastTrailAt = 0;
 
 function removeLegacyApkDecor() {
   try {
@@ -343,6 +345,14 @@ function tick(now) {
         fgCtx.globalAlpha = sc * (glowMode ? 0.9 : 0.64); fgCtx.fillStyle = g.color;
         drawDiamond(fgCtx, g.x, g.y, g.size * sc);
       }
+      for (let i = trail.length - 1; i >= 0; i--) {
+        const t = trail[i]; t.life -= dt;
+        if (t.life <= 0) { trail.splice(i, 1); continue; }
+        t.x += t.vx; t.y += t.vy; t.vy += 0.03;
+        const ratio = t.life / t.maxLife;
+        fgCtx.globalAlpha = ratio * 0.95; fgCtx.fillStyle = t.color;
+        drawDiamond(fgCtx, t.x, t.y, t.size * ratio);
+      }
       for (let i = rockets.length - 1; i >= 0; i--) {
         const r = rockets[i]; const py = r.y;
         r.x += (r.tx - r.x) * 0.045; r.y += r.vy; r.vy *= 0.985;
@@ -369,24 +379,92 @@ function tick(now) {
 function startLoop() { if (!rafId && !document.hidden && !reduced && (bgCtx || fgCtx)) { lastFrame = 0; rafId = requestAnimationFrame(tick); } }
 function stopLoop() { if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } }
 
+function getApkCelebrationCopy(now = new Date()) {
+  const y = now.getFullYear();
+  const m = now.getMonth();
+  const d = now.getDate();
+  if (m === 0) {
+    return {
+      phase: 'newyear',
+      year: y,
+      title: `WELCOME ${y}`,
+      sub: 'Happy New Year',
+      aria: `Welcome ${y} — Happy New Year`
+    };
+  }
+  if (m === 11) {
+    return {
+      phase: 'farewell',
+      year: y,
+      title: `BYE BYE ${y}`,
+      sub: d === 31 ? `Welcome ${y + 1} Soon` : 'Season Finale',
+      aria: `Bye Bye ${y}`
+    };
+  }
+  return {
+    phase: 'year',
+    year: y,
+    title: `WELCOME ${y}`,
+    sub: '',
+    aria: `Welcome ${y}`
+  };
+}
+
 export function mountApkDeskDecor() {
   try {
     removeLegacyApkDecor();
     if (!document.body) return;
-    const todayTheme = isCelebrationDay();
-    if (todayTheme) document.documentElement.dataset.ny27Day = '1';
-    else delete document.documentElement.dataset.ny27Day;
+    const info = getApkCelebrationCopy();
+    document.documentElement.dataset.ny27Day = '1';
+    document.documentElement.dataset.ny27Phase = info.phase;
+    document.documentElement.dataset.ny27Year = String(info.year);
 
     let stage = document.getElementById('rdmApkNY2027Stage');
     if (!stage) {
       stage = document.createElement('div');
       stage.id = 'rdmApkNY2027Stage'; stage.className = 'rdmApkNY2027Stage'; stage.setAttribute('aria-hidden', 'true');
       stage.innerHTML = `
-        ${todayTheme ? `<img class="ny27ApkGalaBgImg" src="${GALA_BG_IMG}" alt="" decoding="async" onerror="this.style.display='none'"><div class="ny27ApkGalaScrim"></div>` : ''}
+        <img class="ny27ApkGalaBgImg" src="${GALA_BG_IMG}" alt="" decoding="async" onerror="this.style.display='none'"><div class="ny27ApkGalaScrim"></div>
         <div class="ny27ApkBeam is-left"></div>
+        <div class="ny27ApkBeam is-left-inner"></div>
         <div class="ny27ApkBeam is-right"></div>
+        <div class="ny27ApkBeam is-right-inner"></div>
         <div class="ny27ApkGlow is-gold"></div>
         <div class="ny27ApkGlow is-crimson"></div>
+        <div class="ny27ApkGlow is-amber"></div>
+        <div class="ny27ApkGlow is-rose"></div>
+        <svg class="ny27ApkCorner is-tl" viewBox="0 0 220 220" fill="none" focusable="false">
+          <path d="M0 192 A192 192 0 0 0 192 0" stroke="#D4AF37" stroke-opacity="0.34" stroke-width="0.9"/>
+          <path d="M0 182 A182 182 0 0 0 182 0" stroke="#F5E6B8" stroke-opacity="0.22" stroke-width="0.6" stroke-dasharray="3 6"/>
+          <path d="M0 144 A144 144 0 0 0 144 0" stroke="#D4AF37" stroke-opacity="0.38" stroke-width="0.9"/>
+          <path d="M0 104 A104 104 0 0 0 104 0" stroke="#F5E6B8" stroke-opacity="0.26" stroke-width="0.7" stroke-dasharray="2 5"/>
+          <path d="M126 30l2.2 7.2 7.2 2.2-7.2 2.2-2.2 7.2-2.2-7.2-7.2-2.2 7.2-2.2 2.2-7.2Z" fill="#F5E6B8" fill-opacity="0.90"/>
+          <path d="M46 116l1.9 6.2 6.2 1.9-6.2 1.9-1.9 6.2-1.9-6.2-6.2-1.9 6.2-1.9 1.9-6.2Z" fill="#D4AF37" fill-opacity="0.86"/>
+          <rect x="99" y="99" width="6" height="6" transform="rotate(45 102 102)" stroke="#F5E6B8" stroke-opacity="0.6" stroke-width="0.8" fill="#D4AF37" fill-opacity="0.28"/>
+        </svg>
+        <svg class="ny27ApkCorner is-tr" viewBox="0 0 220 220" fill="none" focusable="false">
+          <path d="M28 0 A192 192 0 0 0 220 192" stroke="#D4AF37" stroke-opacity="0.34" stroke-width="0.9"/>
+          <path d="M38 0 A182 182 0 0 0 220 182" stroke="#F5E6B8" stroke-opacity="0.22" stroke-width="0.6" stroke-dasharray="3 6"/>
+          <path d="M76 0 A144 144 0 0 0 220 144" stroke="#D4AF37" stroke-opacity="0.38" stroke-width="0.9"/>
+          <path d="M94 30l2.2 7.2 7.2 2.2-7.2 2.2-2.2 7.2-2.2-7.2-7.2-2.2 7.2-2.2 2.2-7.2Z" fill="#F5E6B8" fill-opacity="0.90"/>
+          <path d="M174 116l1.9 6.2 6.2 1.9-6.2 1.9-1.9 6.2-1.9-6.2-6.2-1.9 6.2-1.9 1.9-6.2Z" fill="#D4AF37" fill-opacity="0.86"/>
+          <rect x="115" y="99" width="6" height="6" transform="rotate(45 118 102)" stroke="#F5E6B8" stroke-opacity="0.6" stroke-width="0.8" fill="#D4AF37" fill-opacity="0.28"/>
+        </svg>
+        <svg class="ny27ApkCorner is-bl" viewBox="0 0 220 220" fill="none" focusable="false">
+          <path d="M0 28 A192 192 0 0 1 192 220" stroke="#D4AF37" stroke-opacity="0.30" stroke-width="0.9"/>
+          <path d="M0 38 A182 182 0 0 1 182 220" stroke="#F5E6B8" stroke-opacity="0.20" stroke-width="0.6" stroke-dasharray="3 6"/>
+          <path d="M0 76 A144 144 0 0 1 144 220" stroke="#D4AF37" stroke-opacity="0.34" stroke-width="0.9"/>
+          <path d="M102 152l2.1 6.8 6.8 2.1-6.8 2.1-2.1 6.8-2.1-6.8-6.8-2.1 6.8-2.1 2.1-6.8Z" fill="#D4AF37" fill-opacity="0.84"/>
+          <rect x="64" y="138" width="5.5" height="5.5" transform="rotate(45 66.75 140.75)" stroke="#F5E6B8" stroke-opacity="0.58" stroke-width="0.8" fill="#D4AF37" fill-opacity="0.24"/>
+        </svg>
+        <svg class="ny27ApkCorner is-br" viewBox="0 0 220 220" fill="none" focusable="false">
+          <path d="M28 220 A192 192 0 0 1 220 28" stroke="#D4AF37" stroke-opacity="0.34" stroke-width="0.9"/>
+          <path d="M38 220 A182 182 0 0 1 220 38" stroke="#F5E6B8" stroke-opacity="0.22" stroke-width="0.6" stroke-dasharray="3 6"/>
+          <path d="M76 220 A144 144 0 0 1 220 76" stroke="#D4AF37" stroke-opacity="0.38" stroke-width="0.9"/>
+          <path d="M114 158l2.2 7.2 7.2 2.2-7.2 2.2-2.2 7.2-2.2-7.2-7.2-2.2 7.2-2.2 2.2-7.2Z" fill="#F5E6B8" fill-opacity="0.90"/>
+          <path d="M170 96l1.9 6.2 6.2 1.9-6.2 1.9-1.9 6.2-1.9-6.2-6.2-1.9 6.2-1.9 1.9-6.2Z" fill="#D4AF37" fill-opacity="0.86"/>
+          <rect x="148" y="132" width="6" height="6" transform="rotate(45 151 135)" stroke="#F5E6B8" stroke-opacity="0.6" stroke-width="0.8" fill="#D4AF37" fill-opacity="0.28"/>
+        </svg>
         <canvas id="rdmApkNY2027Canvas" class="ny27ApkCanvas"></canvas>
       `;
       document.body.insertBefore(stage, document.body.firstChild);
@@ -408,29 +486,41 @@ export function mountApkDeskDecor() {
 
 function mountApkWelcomeRibbon() {
   try {
+    const info = getApkCelebrationCopy();
+    document.documentElement.dataset.ny27Day = '1';
+    document.documentElement.dataset.ny27Phase = info.phase;
+    document.documentElement.dataset.ny27Year = String(info.year);
     const existing = document.getElementById('rdmApkNY2027Ribbon');
-    if (!isCelebrationDay()) {
-      if (existing) existing.remove();
-      return;
-    }
     const header = document.querySelector('header.topBar');
     if (!header || !header.parentNode) return;
-    if (existing && existing.previousElementSibling === header) return;
+    const html =
+      `<span class="ny27ApkRibSweep" aria-hidden="true"></span>` +
+      `<span class="ny27ApkRibInner">` +
+        `<svg class="ny27ApkRibStar" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M12 1.8l2.5 7.4L22 12l-7.5 2.8L12 22.2l-2.5-7.4L2 12l7.5-2.8L12 1.8z"/></svg>` +
+        `<strong class="ny27ApkRibTitle">${info.title}</strong>` +
+        (info.sub
+          ? `<span class="ny27ApkRibDot" aria-hidden="true"></span><span class="ny27ApkRibSub">${info.sub}</span>`
+          : '') +
+        `<svg class="ny27ApkRibStar" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M12 1.8l2.5 7.4L22 12l-7.5 2.8L12 22.2l-2.5-7.4L2 12l7.5-2.8L12 1.8z"/></svg>` +
+      `</span>`;
+    if (existing && existing.previousElementSibling === header) {
+      if (existing.dataset.phase !== info.phase || existing.dataset.year !== String(info.year)) {
+        existing.dataset.phase = info.phase;
+        existing.dataset.year = String(info.year);
+        existing.setAttribute('aria-label', info.aria);
+        existing.innerHTML = html;
+      }
+      return;
+    }
     if (existing) existing.remove();
     const ribbon = document.createElement('div');
     ribbon.id = 'rdmApkNY2027Ribbon';
     ribbon.className = 'rdmApkNY2027Ribbon';
+    ribbon.dataset.phase = info.phase;
+    ribbon.dataset.year = String(info.year);
     ribbon.setAttribute('role', 'status');
-    ribbon.setAttribute('aria-label', 'Welcome 2027 — Happy New Year');
-    ribbon.innerHTML =
-      `<span class="ny27ApkRibSweep" aria-hidden="true"></span>` +
-      `<span class="ny27ApkRibInner">` +
-        `<svg class="ny27ApkRibStar" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M12 1.8l2.5 7.4L22 12l-7.5 2.8L12 22.2l-2.5-7.4L2 12l7.5-2.8L12 1.8z"/></svg>` +
-        `<strong class="ny27ApkRibTitle">WELCOME 2027</strong>` +
-        `<span class="ny27ApkRibDot" aria-hidden="true"></span>` +
-        `<span class="ny27ApkRibSub">Happy New Year</span>` +
-        `<svg class="ny27ApkRibStar" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M12 1.8l2.5 7.4L22 12l-7.5 2.8L12 22.2l-2.5-7.4L2 12l7.5-2.8L12 1.8z"/></svg>` +
-      `</span>`;
+    ribbon.setAttribute('aria-label', info.aria);
+    ribbon.innerHTML = html;
     header.insertAdjacentElement('afterend', ribbon);
   } catch {}
 }
@@ -461,6 +551,25 @@ export function initApkDeskDecor() {
       if (document.hidden) stopLoop();
       else if (!reduced) { const now = typeof performance !== 'undefined' ? performance.now() : 0; nextLaunchAt = now + 500; nextCometAt = now + 1600; nextCannonAt = now + 1800; startLoop(); }
     });
+    document.addEventListener('pointermove', (e) => {
+      try {
+        if (reduced || !fgCtx) return;
+        const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+        if (now - lastTrailAt < 30) return;
+        lastTrailAt = now;
+        if (typeof e.clientX !== 'number' || typeof e.clientY !== 'number') return;
+        for (let i = 0; i < 2; i++) {
+          if (trail.length >= MAX_TRAIL) trail.shift();
+          trail.push({
+            x: e.clientX + rand(-5, 5), y: e.clientY + rand(-5, 5),
+            vx: rand(-0.6, 0.6), vy: rand(-0.9, 0.2),
+            size: rand(3.2, 6.8), life: rand(0.42, 0.8), maxLife: 0.8,
+            color: pick(['#F5E6B8', '#D4AF37', '#FFFDF5', '#ECC96B', '#E5A39B'])
+          });
+        }
+        startLoop();
+      } catch {}
+    }, { passive: true });
     document.addEventListener('pointerdown', (e) => {
       try {
         if (reduced || !fgCtx) return;

@@ -91,70 +91,85 @@
     });
   }
 
-  /* ---------- Study Web Dual Theme Switcher (Light + Dark) ---------- */
-  function currentWebsiteThemeId() {
-    const raw = (localStorage.getItem('rdm-theme') || document.documentElement.dataset.rdmTheme || 'light').trim().toLowerCase();
-    if (raw === 'auto') return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    return normalizeThemeKey(raw);
+  /* ---------- Direct One-Tap Theme Cycle (Light · Dark · Auto — No Dialog) ---------- */
+  const THEME_ORDER = ['light', 'dark', 'auto'];
+  const THEME_ICONS = {
+    light: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-15.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2m-15.66 6.34 1.41-1.41M17.66 6.34l1.41-1.41"/></svg>',
+    dark: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+    auto: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18V3z" fill="currentColor" stroke="none"/></svg>'
+  };
+
+  function normalizeModeKey(raw) {
+    const k = String(raw || '').trim().toLowerCase();
+    if (k === 'auto') return 'auto';
+    if (k === 'crimson' || k === 'crimson-night' || k === 'rose' || k === 'ember' || DARK_RE.test(k)) return 'dark';
+    return 'light';
   }
 
-  window.rdmApplyTheme = function (themeId) {
-    const normalized = normalizeThemeKey(themeId);
-    const info = THEME_MAP.get(normalized) || THEMES[0];
-    localStorage.setItem('rdm-theme', info.id);
-    document.documentElement.dataset.rdmThemeMode = info.id;
-    document.documentElement.dataset.rdmTheme = info.id;
-    document.documentElement.dataset.rdmScheme = info.dark ? 'dark' : 'light';
-    document.documentElement.classList.toggle('dark', info.dark);
-    if (typeof window.__rdmPaintTheme === 'function') {
-      try { window.__rdmPaintTheme(info.id); } catch {}
+  function currentThemeMode() {
+    return normalizeModeKey(localStorage.getItem('rdm-theme') || document.documentElement.dataset.rdmThemeMode || 'light');
+  }
+
+  function resolveEffectiveTheme(mode) {
+    if (mode === 'auto') return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    return mode === 'dark' ? 'dark' : 'light';
+  }
+
+  function syncThemeButtonIcon(mode) {
+    const btn = document.getElementById('topWebsiteThemeBtn');
+    const label = mode === 'auto' ? 'Auto' : (mode === 'dark' ? 'Dark' : 'Light');
+    if (btn) {
+      btn.innerHTML = THEME_ICONS[mode] || THEME_ICONS.light;
+      btn.setAttribute('aria-label', `Theme: ${label} (tap to switch)`);
+      btn.setAttribute('title', `Theme: ${label} · Tap to switch`);
+      btn.dataset.themeState = mode;
     }
+    const footerLabel = document.getElementById('themeToggleLabel');
+    if (footerLabel) footerLabel.textContent = `Theme: ${label}`;
+  }
+
+  window.rdmApplyTheme = function (themeId, silent) {
+    const mode = normalizeModeKey(themeId);
+    const effective = resolveEffectiveTheme(mode);
+    const isDark = effective === 'dark';
+    try { localStorage.setItem('rdm-theme', mode); } catch (_) {}
+    document.documentElement.dataset.rdmThemeMode = mode;
+    document.documentElement.dataset.rdmTheme = effective;
+    document.documentElement.dataset.rdmScheme = isDark ? 'dark' : 'light';
+    document.documentElement.classList.toggle('dark', isDark);
+    if (typeof window.__rdmPaintTheme === 'function') {
+      try { window.__rdmPaintTheme(mode); } catch (_) {}
+    }
+    syncThemeButtonIcon(mode);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute('content', info.swatches[2] || '#2563EB');
-    window.toast?.(`Theme switched to ${info.label}`);
+    if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0B0B10' : '#FCF8F0');
+    if (!silent) {
+      const label = mode === 'auto' ? `Auto (${isDark ? 'Dark' : 'Light'})` : (isDark ? 'Dark' : 'Light');
+      window.toast?.(`Theme: ${label}`);
+    }
   };
 
+  window.rdmCycleTheme = function () {
+    const cur = currentThemeMode();
+    const idx = THEME_ORDER.indexOf(cur);
+    const next = THEME_ORDER[(idx + 1) % THEME_ORDER.length];
+    window.rdmApplyTheme(next, false);
+    return next;
+  };
+
+  // Kept for backward compatibility — cycles immediately with NO dialog box
   window.rdmOpenThemeSheet = function () {
     document.getElementById('rdmWebsiteThemeModal')?.remove();
-    const cur = currentWebsiteThemeId();
-    const m = document.createElement('div');
-    m.id = 'rdmWebsiteThemeModal';
-    m.className = 'modal show';
-    m.innerHTML = `
-      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="rdmThemeSheetTitle">
-        <button class="close" type="button" aria-label="Close">${CLOSE_SVG}</button>
-        <span class="sectionKicker">Appearance</span>
-        <h2 id="rdmThemeSheetTitle">Display Theme</h2>
-        <p class="authModalSub">4 clean decorated team palettes — 2 crisp Light and 2 rich Dark stadium editions.</p>
-        <div class="rdmThemeChoiceList">
-          ${THEMES.map(t => `
-            <button type="button" class="rdmThemeChoiceRow ${cur === t.id ? 'active' : ''}" data-pick-website-theme="${escHtml(t.id)}">
-              <div class="rdmThemeSwatchGroup" aria-hidden="true">
-                ${t.swatches.map(c => `<span style="background:${c}"></span>`).join('')}
-              </div>
-              <div class="rdmThemeChoiceCopy">
-                <strong>${escHtml(t.label)}</strong>
-                <span>${escHtml(t.desc)}</span>
-              </div>
-              <span class="rdmThemeChoiceCheck">${cur === t.id ? 'Active' : 'Apply'}</span>
-            </button>
-          `).join('')}
-        </div>
-      </div>
-    `;
-    document.body.appendChild(m);
-    const close = () => { document.removeEventListener('keydown', onEsc); m.remove(); };
-    const onEsc = e => { if (e.key === 'Escape') close(); };
-    document.addEventListener('keydown', onEsc);
-    m.querySelector('.close').onclick = close;
-    m.addEventListener('click', e => { if (e.target === m) close(); });
-    m.querySelectorAll('[data-pick-website-theme]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        window.rdmApplyTheme(btn.dataset.pickWebsiteTheme);
-        close();
-      });
-    });
+    return window.rdmCycleTheme();
   };
+
+  syncThemeButtonIcon(currentThemeMode());
+  try {
+    const _mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const _onMq = () => { if (currentThemeMode() === 'auto') window.rdmApplyTheme('auto', true); };
+    if (_mq.addEventListener) _mq.addEventListener('change', _onMq);
+    else if (_mq.addListener) _mq.addListener(_onMq);
+  } catch (_) {}
 
   /* ---------- Website Permissions & Live Team Notifications ---------- */
   const CONSENT_KEY = 'rdm-permission-consent-v1';

@@ -25,21 +25,50 @@
     }
   };
 
-  const isCelebrationDay = () => {
-    try {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = now.getMonth();
-      const d = now.getDate();
-      return (y === 2026 && m === 11 && d === 31) || (y === 2027 && m === 0 && d === 1);
-    } catch {
-      return false;
+  const getCelebrationCopy = (now = new Date()) => {
+    const y = now.getFullYear();
+    const m = now.getMonth();
+    const d = now.getDate();
+    if (m === 0) {
+      return {
+        phase: 'newyear',
+        year: y,
+        title: `WELCOME ${y}`,
+        sub: `Happy New Year · Rehan Dominators Mahuawan`,
+        caption: `Happy New Year ${y}`,
+        aria: `Welcome ${y} — Happy New Year from Rehan Dominators Mahuawan`
+      };
     }
+    if (m === 11) {
+      return {
+        phase: 'farewell',
+        year: y,
+        title: `BYE BYE ${y}`,
+        sub: d === 31
+          ? `Welcome ${y + 1} Soon · Rehan Dominators Mahuawan`
+          : `Season Finale · Rehan Dominators Mahuawan`,
+        caption: `Bye Bye ${y}`,
+        aria: `Bye Bye ${y} from Rehan Dominators Mahuawan`
+      };
+    }
+    return {
+      phase: 'year',
+      year: y,
+      title: `WELCOME ${y}`,
+      sub: '',
+      caption: `Welcome ${y}`,
+      aria: `Welcome ${y} — Rehan Dominators Mahuawan`
+    };
   };
+
+  const isCelebrationDay = () => true;
 
   function syncCelebrationDayAttr() {
     try {
-      if (isCelebrationDay() && !isPortalView()) {
+      const info = getCelebrationCopy();
+      document.documentElement.dataset.ny27Phase = info.phase;
+      document.documentElement.dataset.ny27Year = String(info.year);
+      if (isCelebrationDay()) {
         document.documentElement.dataset.ny27Day = '1';
       } else {
         delete document.documentElement.dataset.ny27Day;
@@ -879,37 +908,64 @@
     });
   }
 
+  function syncHeroSeasonCopy(info) {
+    try {
+      const cap = document.querySelector('.clubHeroMedia figcaption span:last-child');
+      if (cap && /new year|welcome \d{4}|bye bye \d{4}/i.test(cap.textContent || '')) {
+        cap.textContent = info.caption;
+      }
+      const origin = document.querySelector('.clubHeroOrigin');
+      if (origin && /Season \d{4}/i.test(origin.textContent || '')) {
+        origin.textContent = origin.textContent.replace(/Season \d{4}/i, `Season ${info.year}`);
+      }
+    } catch {}
+  }
+
   function mountWelcomeRibbon() {
     try {
+      const info = getCelebrationCopy();
+      syncCelebrationDayAttr();
+      syncHeroSeasonCopy(info);
       const existing = document.getElementById('rdmNY2027Ribbon');
-      if (!isCelebrationDay() || isPortalView()) {
+      if (!isCelebrationDay()) {
         if (existing) existing.remove();
         return;
       }
       const header = document.querySelector('header.top');
       if (!header || !header.parentNode) return;
-      if (existing) return;
-      const ribbon = document.createElement('div');
-      ribbon.id = 'rdmNY2027Ribbon';
-      ribbon.className = 'rdmNY2027Ribbon';
-      ribbon.setAttribute('role', 'status');
-      ribbon.setAttribute('aria-label', 'Welcome 2027 — Happy New Year from Rehan Dominators Mahuawan');
-      ribbon.innerHTML =
+      const html =
         `<span class="ny27RibSweep" aria-hidden="true"></span>` +
         `<span class="ny27RibInner">` +
           `<svg class="ny27RibStar" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M12 1.8l2.5 7.4L22 12l-7.5 2.8L12 22.2l-2.5-7.4L2 12l7.5-2.8L12 1.8z"/></svg>` +
-          `<strong class="ny27RibTitle">WELCOME 2027</strong>` +
-          `<span class="ny27RibDot" aria-hidden="true"></span>` +
-          `<span class="ny27RibSub">Happy New Year · Rehan Dominators Mahuawan</span>` +
+          `<strong class="ny27RibTitle">${info.title}</strong>` +
+          (info.sub
+            ? `<span class="ny27RibDot" aria-hidden="true"></span><span class="ny27RibSub">${info.sub}</span>`
+            : '') +
           `<svg class="ny27RibStar is-alt" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M12 1.8l2.5 7.4L22 12l-7.5 2.8L12 22.2l-2.5-7.4L2 12l7.5-2.8L12 1.8z"/></svg>` +
         `</span>`;
+      if (existing) {
+        if (existing.dataset.phase !== info.phase || existing.dataset.year !== String(info.year)) {
+          existing.dataset.phase = info.phase;
+          existing.dataset.year = String(info.year);
+          existing.setAttribute('aria-label', info.aria);
+          existing.innerHTML = html;
+        }
+        return;
+      }
+      const ribbon = document.createElement('div');
+      ribbon.id = 'rdmNY2027Ribbon';
+      ribbon.className = 'rdmNY2027Ribbon';
+      ribbon.dataset.phase = info.phase;
+      ribbon.dataset.year = String(info.year);
+      ribbon.setAttribute('role', 'status');
+      ribbon.setAttribute('aria-label', info.aria);
+      ribbon.innerHTML = html;
       header.insertAdjacentElement('afterend', ribbon);
     } catch {}
   }
 
   function applyAll() {
     try {
-      if (isPortalView()) return;
       removeLegacyNodes();
       mountStage();
       mountWelcomeRibbon();
@@ -948,7 +1004,7 @@
       // Fairy spark trail on mouse/touch glide
       document.addEventListener('pointermove', (e) => {
         try {
-          if (reduced || !fgCtx || isPortalView()) return;
+          if (reduced || !fgCtx) return;
           const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
           if (now - lastTrailAt < 28) return;
           lastTrailAt = now;
@@ -969,7 +1025,7 @@
       // Grand burst + shockwave + confetti cannon on click/tap empty space
       document.addEventListener('pointerdown', (e) => {
         try {
-          if (reduced || !fgCtx || isPortalView()) return;
+          if (reduced || !fgCtx) return;
           if (e.target && e.target.closest && e.target.closest('button,a,input,select,textarea,form,.modal,.dialog')) return;
           if (typeof e.clientX === 'number' && typeof e.clientY === 'number') {
             spawnBurst(e.clientX, e.clientY, 1.12);

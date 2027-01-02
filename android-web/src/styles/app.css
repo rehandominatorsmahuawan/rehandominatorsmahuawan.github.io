@@ -14360,9 +14360,10 @@ html.dark[data-theme="crimson"] .apkDlgCard {
   text-transform: uppercase;
   margin-bottom: 6px;
 }
-.apkDlgTitle {
+.apkDlgHead .apkDlgTitle,
+html.dark .apkDlgHead .apkDlgTitle {
   margin: 0;
-  color: #FFFFFF;
+  color: #FFFFFF !important;
   font-size: 1.16rem;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -14513,30 +14514,135 @@ html.dark .apkDlgOption.is-selected .apkDlgLabel {
   font-weight: 600;
 }
 
-/* 16. Sleek Horizontal APK Team Operations Desk */
+/* 16. Decorated Horizontal APK Team Operations Desk (10 live tools + summary strip) */
 .rdmApkOpsCard {
   position: relative !important;
   overflow: hidden !important;
+  padding: 0 0 15px !important;
+  border-radius: 22px !important;
 }
 .rdmApkOpsCard::before {
   content: "";
   position: absolute;
   top: 0; left: 0; right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, #10B981, #2563EB, #7C3AED, #F59E0B);
+  height: 3.5px;
+  z-index: 2;
+  background: linear-gradient(90deg, #10B981, #2563EB, #7C3AED, #F59E0B, #EC4899);
 }
 .rdmApkOpsHead {
-  padding-bottom: 9px;
-  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 15px 14px;
+  margin-bottom: 12px;
+  background: linear-gradient(145deg, #EFF6FF 0%, #F5F3FF 52%, #ECFDF5 100%);
   border-bottom: 1px solid var(--border-subtle, rgba(15, 23, 42, 0.08));
 }
+html.dark .rdmApkOpsHead {
+  background: linear-gradient(145deg, rgba(37, 99, 235, 0.18) 0%, rgba(124, 58, 237, 0.16) 55%, rgba(16, 185, 129, 0.12) 100%);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+.rdmApkOpsCard .rdmOpsHeadMain {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rdmApkOpsCard .rdmOpsCrest {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #2563EB, #7C3AED);
+  color: #FFFFFF;
+  box-shadow: 0 8px 18px -6px rgba(37, 99, 235, 0.48);
+}
+.rdmApkOpsCard .rdmOpsHeadText {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
 .rdmApkOpsHead .sectionTitle {
-  margin: 4px 0 0 !important;
+  margin: 0 !important;
+  font-size: 1.08rem !important;
+  line-height: 1.16 !important;
+}
+.rdmApkOpsCard .rdmOpsHeadSub {
+  font-size: 0.73rem;
+  color: var(--ink-muted, #475569);
+  font-weight: 500;
+}
+.rdmApkOpsCard .rdmOpsStatsStrip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+.rdmApkOpsCard .rdmOpsStat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 7px 9px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-top: 2.5px solid var(--st-c, #2563EB);
+}
+html.dark .rdmApkOpsCard .rdmOpsStat {
+  background: rgba(15, 23, 42, 0.56);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.rdmApkOpsCard .rdmOpsStat.is-green  { --st-c: #10B981; }
+.rdmApkOpsCard .rdmOpsStat.is-blue   { --st-c: #2563EB; }
+.rdmApkOpsCard .rdmOpsStat.is-violet { --st-c: #7C3AED; }
+.rdmApkOpsCard .rdmOpsStat.is-amber  { --st-c: #F59E0B; }
+.rdmApkOpsCard .rdmOpsStat span {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted, #64748B);
+}
+.rdmApkOpsCard .rdmOpsStat strong {
+  font-size: 0.92rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--st-c, #0F172A);
+}
+.rdmApkOpsCard .rdmOpsGroupLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 15px 6px;
+}
+.rdmApkOpsCard .rdmOpsGroupLabel.is-match {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(15, 23, 42, 0.1);
+}
+html.dark .rdmApkOpsCard .rdmOpsGroupLabel.is-match {
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+.rdmApkOpsCard .rdmOpsGroupLabel span {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-secondary, #334155);
+}
+.rdmApkOpsCard .rdmOpsGroupLabel small {
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: var(--ink-muted, #64748B);
 }
 .rdmApkOpsGrid {
   display: grid !important;
   grid-template-columns: 1fr !important;
   gap: 8px !important;
+  padding: 0 14px !important;
 }
 .rdmApkOpsGrid button {
   --ops-fg: #2563EB;
@@ -14549,13 +14655,16 @@ html.dark .apkDlgOption.is-selected .apkDlgLabel {
   align-items: center !important;
   justify-content: flex-start !important;
   gap: 11px !important;
-  min-height: 48px !important;
-  padding: 8px 34px 8px 10px !important;
+  min-height: 50px !important;
+  height: auto !important;
+  max-height: none !important;
+  padding: 8px 30px 8px 11px !important;
   border-radius: 14px !important;
   border: 1px solid var(--ops-bd) !important;
+  border-left: 3.5px solid var(--ops-fg) !important;
   background: var(--bg-surface, #FFFFFF) !important;
   color: var(--ink-primary, #0F172A) !important;
-  box-shadow: 0 3px 10px -8px rgba(15, 23, 42, 0.22) !important;
+  box-shadow: 0 4px 12px -9px rgba(15, 23, 42, 0.24) !important;
   text-align: left !important;
 }
 html.dark .rdmApkOpsGrid button {
@@ -14565,21 +14674,26 @@ html.dark .rdmApkOpsGrid button {
 .rdmApkOpsGrid button::after {
   content: "›" !important;
   position: absolute !important;
-  right: 12px !important;
+  right: 11px !important;
   top: 50% !important;
   transform: translateY(-50%) !important;
   font-size: 1.2rem !important;
   color: var(--ops-fg) !important;
 }
-.rdmApkOpsGrid button[data-apk-tool="ledger"]     { --ops-fg: #059669; --ops-bg: rgba(16, 185, 129, 0.14); --ops-bd: rgba(16, 185, 129, 0.26); }
-.rdmApkOpsGrid button[data-apk-tool="attendance"] { --ops-fg: #2563EB; --ops-bg: rgba(37, 99, 235, 0.14); --ops-bd: rgba(37, 99, 235, 0.26); }
-.rdmApkOpsGrid button[data-apk-tool="kits"]       { --ops-fg: #7C3AED; --ops-bg: rgba(124, 58, 237, 0.14); --ops-bd: rgba(124, 58, 237, 0.26); }
-.rdmApkOpsGrid button[data-apk-tool="scouting"]   { --ops-fg: #D97706; --ops-bg: rgba(245, 158, 11, 0.16); --ops-bd: rgba(245, 158, 11, 0.28); }
-.rdmApkOpsGrid button[data-apk-tool="reminder"]   { --ops-fg: #16A34A; --ops-bg: rgba(22, 163, 74, 0.14); --ops-bd: rgba(22, 163, 74, 0.26); }
+.rdmApkOpsGrid button[data-apk-tool="ledger"]     { --ops-fg: #059669; --ops-bg: rgba(16, 185, 129, 0.14); --ops-bd: rgba(16, 185, 129, 0.24); }
+.rdmApkOpsGrid button[data-apk-tool="attendance"] { --ops-fg: #2563EB; --ops-bg: rgba(37, 99, 235, 0.14); --ops-bd: rgba(37, 99, 235, 0.24); }
+.rdmApkOpsGrid button[data-apk-tool="kits"]       { --ops-fg: #7C3AED; --ops-bg: rgba(124, 58, 237, 0.14); --ops-bd: rgba(124, 58, 237, 0.24); }
+.rdmApkOpsGrid button[data-apk-tool="gear"]       { --ops-fg: #0891B2; --ops-bg: rgba(6, 182, 212, 0.15); --ops-bd: rgba(6, 182, 212, 0.26); }
+.rdmApkOpsGrid button[data-apk-tool="fines"]      { --ops-fg: #E11D48; --ops-bg: rgba(244, 63, 94, 0.13); --ops-bd: rgba(244, 63, 94, 0.24); }
+.rdmApkOpsGrid button[data-apk-tool="scouting"]   { --ops-fg: #D97706; --ops-bg: rgba(245, 158, 11, 0.16); --ops-bd: rgba(245, 158, 11, 0.26); }
+.rdmApkOpsGrid button[data-apk-tool="practice"]   { --ops-fg: #4F46E5; --ops-bg: rgba(99, 102, 241, 0.14); --ops-bd: rgba(99, 102, 241, 0.24); }
+.rdmApkOpsGrid button[data-apk-tool="checklist"]  { --ops-fg: #0D9488; --ops-bg: rgba(20, 184, 166, 0.14); --ops-bd: rgba(20, 184, 166, 0.26); }
+.rdmApkOpsGrid button[data-apk-tool="grounds"]    { --ops-fg: #DB2777; --ops-bg: rgba(236, 72, 153, 0.13); --ops-bd: rgba(236, 72, 153, 0.24); }
+.rdmApkOpsGrid button[data-apk-tool="reminder"]   { --ops-fg: #16A34A; --ops-bg: rgba(22, 163, 74, 0.14); --ops-bd: rgba(22, 163, 74, 0.24); }
 .rdmApkOpsGrid .rdmOpsIcon {
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 10px;
   display: inline-flex;
   align-items: center;
@@ -14591,11 +14705,19 @@ html.dark .rdmApkOpsGrid button {
   display: flex;
   flex-direction: column;
   gap: 1px;
+  flex: 1;
   min-width: 0;
+}
+.rdmApkOpsGrid .rdmOpsBadge {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--ops-fg);
 }
 .rdmApkOpsGrid button strong {
   color: var(--ink-primary, #0F172A) !important;
-  font-size: 0.87rem !important;
+  font-size: 0.86rem !important;
   font-weight: 750 !important;
 }
 html.dark .rdmApkOpsGrid button strong {
@@ -14605,7 +14727,370 @@ html.dark .rdmApkOpsGrid button strong {
   color: var(--ink-muted, #64748B) !important;
   font-size: 0.72rem !important;
   font-weight: 500 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
+.rdmQtyStep {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.rdmQtyStep strong {
+  min-width: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.rdmCheckMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.84rem;
+}
+.rdmCheckMeta span {
+  font-weight: 800;
+  color: #0D9488;
+  font-variant-numeric: tabular-nums;
+}
+.rdmCheckBar {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.08);
+  overflow: hidden;
+}
+html.dark .rdmCheckBar {
+  background: rgba(255, 255, 255, 0.1);
+}
+.rdmCheckBar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0D9488, #10B981);
+}
+.rdmCheckRow > div {
+  flex: 1;
+  min-width: 0;
+  text-align: left !important;
+}
+.rdmCheckRow.is-done strong {
+  text-decoration: line-through;
+  opacity: 0.58;
+}
+.rdmCheckToggle {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  border: 1.5px solid #0D9488;
+  background: transparent;
+  color: #FFFFFF;
+  font-size: 0.85rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.rdmCheckRow.is-done .rdmCheckToggle {
+  background: #0D9488;
+}
+
+/* 17. Decorated APK Public Home Additions */
+.rdmApkPubCard {
+  position: relative !important;
+  overflow: hidden !important;
+  padding: 0 0 14px !important;
+  border-radius: 22px !important;
+}
+.rdmApkPubCard::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3.5px;
+  background: var(--pub-grad, linear-gradient(90deg, #2563EB, #7C3AED, #10B981));
+}
+.rdmApkPubCard.is-toolkit { --pub-grad: linear-gradient(90deg, #2563EB, #7C3AED, #0D9488); }
+.rdmApkPubCard.is-ground  { --pub-grad: linear-gradient(90deg, #059669, #0891B2, #2563EB); }
+.rdmApkPubCard.is-gallery { --pub-grad: linear-gradient(90deg, #7C3AED, #EC4899, #F59E0B); }
+.rdmApkPubCard.is-feed    { --pub-grad: linear-gradient(90deg, #4F46E5, #2563EB, #06B6D4); }
+.rdmApkPubHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px 15px 10px;
+  border-bottom: 1px solid var(--border-subtle, rgba(15, 23, 42, 0.08));
+  margin-bottom: 11px;
+}
+.rdmApkPubHead .sectionTitle { margin: 2px 0 0 !important; }
+.rdmApkPubToolGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  padding: 0 13px;
+}
+.rdmApkPubToolBtn {
+  --t-fg: #2563EB;
+  --t-bg: rgba(37, 99, 235, 0.14);
+  --t-bd: rgba(37, 99, 235, 0.24);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid var(--t-bd);
+  background: var(--bg-surface, #FFFFFF);
+  text-align: left;
+  box-shadow: 0 4px 12px -9px rgba(15, 23, 42, 0.24);
+}
+html.dark .rdmApkPubToolBtn { background: rgba(255, 255, 255, 0.04); }
+.rdmApkPubToolBtn.is-blue   { --t-fg: #2563EB; --t-bg: rgba(37, 99, 235, 0.14); --t-bd: rgba(37, 99, 235, 0.25); }
+.rdmApkPubToolBtn.is-violet { --t-fg: #7C3AED; --t-bg: rgba(124, 58, 237, 0.14); --t-bd: rgba(124, 58, 237, 0.25); }
+.rdmApkPubToolBtn.is-green  { --t-fg: #059669; --t-bg: rgba(16, 185, 129, 0.14); --t-bd: rgba(16, 185, 129, 0.25); }
+.rdmApkPubToolBtn.is-amber  { --t-fg: #D97706; --t-bg: rgba(245, 158, 11, 0.15); --t-bd: rgba(245, 158, 11, 0.26); }
+.rdmApkPubToolBtn .rdmPubToolIcon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--t-bg);
+  color: var(--t-fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.rdmApkPubToolBtn strong { font-size: 0.85rem; font-weight: 800; color: var(--ink-primary, #0F172A); }
+html.dark .rdmApkPubToolBtn strong { color: #F8FAFC; }
+.rdmApkPubToolBtn small { font-size: 0.71rem; color: var(--ink-muted, #64748B); }
+.rdmApkGroundGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0 14px 11px;
+}
+.rdmApkGroundCell {
+  padding: 10px 11px;
+  border-radius: 13px;
+  background: rgba(15, 23, 42, 0.03);
+  border: 1px solid rgba(15, 23, 42, 0.07);
+}
+html.dark .rdmApkGroundCell {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.rdmApkGroundCell span {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted, #64748B);
+}
+.rdmApkGroundCell strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.82rem;
+  font-weight: 750;
+  color: var(--ink-primary, #0F172A);
+}
+html.dark .rdmApkGroundCell strong { color: #F8FAFC; }
+.rdmApkPubGalGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  padding: 0 13px;
+}
+.rdmApkPubGalTile {
+  position: relative;
+  border: 0;
+  padding: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: rgba(15, 23, 42, 0.06);
+}
+.rdmApkPubGalTile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rdmApkPubGalTile span {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: 18px 8px 6px;
+  background: linear-gradient(180deg, transparent, rgba(15, 23, 42, 0.82));
+  color: #FFFFFF;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rdmApkPubFeedList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 13px;
+}
+.rdmApkPubFeedRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1px solid var(--border-subtle, rgba(15, 23, 42, 0.08));
+  background: var(--bg-surface, #FFFFFF);
+  text-align: left;
+}
+html.dark .rdmApkPubFeedRow { background: rgba(255, 255, 255, 0.04); }
+.rdmApkPubFeedRow > div { min-width: 0; flex: 1; }
+.rdmApkPubFeedRow strong {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 750;
+  color: var(--ink-primary, #0F172A);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html.dark .rdmApkPubFeedRow strong { color: #F8FAFC; }
+.rdmApkPubFeedRow small {
+  display: block;
+  font-size: 0.71rem;
+  color: var(--ink-muted, #64748B);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rdmApkPubFeedRow time {
+  flex-shrink: 0;
+  font-size: 0.69rem;
+  font-weight: 700;
+  color: var(--brand-text, #2563EB);
+}
+
+/* ============================================================================
+   19. Decorated APK Side Drawer (Live Snapshot + Matchday Tools + Shortcuts)
+   ============================================================================ */
+.rdmDrawerSnap {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 10px 0 12px;
+  padding: 10px 8px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(124, 58, 237, 0.08));
+  border: 1px solid rgba(37, 99, 235, 0.18);
+}
+html.dark .rdmDrawerSnap {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.16), rgba(139, 92, 246, 0.14));
+  border-color: rgba(96, 165, 250, 0.25);
+}
+.rdmDrawerSnapCell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+}
+.rdmDrawerSnapCell + .rdmDrawerSnapCell {
+  border-left: 1px solid rgba(100, 116, 139, 0.22);
+}
+.rdmDrawerSnapCell strong {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--ink, #0F172A);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.rdmDrawerSnapCell span {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted, #64748B);
+  margin-top: 2px;
+}
+.rdmApkDrawerGroup {
+  margin-top: 10px;
+}
+.rdmApkDrawerRichBtn {
+  padding: 8px 10px !important;
+  border-radius: 12px !important;
+  border: 1px solid transparent !important;
+  margin-bottom: 3px;
+}
+.rdmApkDrawerRichBtn .drawerNavLeft {
+  flex: 1;
+  min-width: 0;
+  gap: 10px;
+}
+.rdmDrawerTile {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(37, 99, 235, 0.12);
+  color: #2563EB;
+}
+.rdmDrawerCopy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+.rdmDrawerCopy strong {
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink, #0F172A);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.rdmDrawerCopy small {
+  font-size: 0.68rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ink-muted, #64748B);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  margin-top: 1px;
+}
+.rdmDrawerRowChev {
+  flex-shrink: 0;
+  color: var(--ink-muted, #94A3B8);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.rdmApkDrawerRichBtn.is-blue .rdmDrawerTile { background: rgba(37, 99, 235, 0.12); color: #2563EB; }
+.rdmApkDrawerRichBtn.is-violet .rdmDrawerTile { background: rgba(124, 58, 237, 0.12); color: #7C3AED; }
+.rdmApkDrawerRichBtn.is-amber .rdmDrawerTile { background: rgba(217, 119, 6, 0.14); color: #B45309; }
+.rdmApkDrawerRichBtn.is-green .rdmDrawerTile { background: rgba(5, 150, 105, 0.12); color: #059669; }
+.rdmApkDrawerRichBtn.is-indigo .rdmDrawerTile { background: rgba(79, 70, 229, 0.12); color: #4F46E5; }
+.rdmApkDrawerRichBtn.is-rose .rdmDrawerTile { background: rgba(225, 29, 72, 0.12); color: #E11D48; }
+.rdmApkDrawerRichBtn.is-teal .rdmDrawerTile { background: rgba(13, 148, 136, 0.12); color: #0D9488; }
+.rdmApkDrawerRichBtn.is-sky .rdmDrawerTile { background: rgba(2, 132, 199, 0.12); color: #0284C7; }
+.rdmApkDrawerRichBtn.is-gold {
+  background: linear-gradient(135deg, rgba(245, 196, 81, 0.18), rgba(217, 119, 6, 0.12)) !important;
+  border-color: rgba(245, 196, 81, 0.42) !important;
+}
+.rdmApkDrawerRichBtn.is-gold .rdmDrawerTile {
+  background: linear-gradient(135deg, #F5C451, #D97706);
+  color: #16130B;
+}
+html.dark .rdmApkDrawerRichBtn .rdmDrawerTile {
+  filter: brightness(1.18);
+}
+
+
 
 /* ==========================================================================
    RDM APK — AUTOMATIC 2027 GRAND THOUSANDS EDITION (v2027.3.0)
@@ -14671,13 +15156,25 @@ html.dark .rdmApkOpsGrid button strong {
 }
 .rdmApkNY2027Stage .ny27ApkBeam.is-left {
   left: -14vw;
-  background: linear-gradient(180deg, rgba(245, 201, 107, 0.24) 0%, rgba(245, 158, 11, 0.08) 44%, transparent 82%);
+  background: linear-gradient(180deg, rgba(245, 201, 107, 0.28) 0%, rgba(245, 158, 11, 0.10) 44%, transparent 84%);
   animation: ny27ApkBeamLeft 13s ease-in-out infinite;
+}
+.rdmApkNY2027Stage .ny27ApkBeam.is-left-inner {
+  left: 14vw;
+  width: 30vw;
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.14) 0%, rgba(245, 201, 107, 0.08) 46%, transparent 80%);
+  animation: ny27ApkBeamLeft 17s ease-in-out infinite reverse;
 }
 .rdmApkNY2027Stage .ny27ApkBeam.is-right {
   right: -14vw;
-  background: linear-gradient(180deg, rgba(225, 29, 72, 0.20) 0%, rgba(245, 201, 107, 0.08) 44%, transparent 82%);
+  background: linear-gradient(180deg, rgba(225, 29, 72, 0.22) 0%, rgba(245, 201, 107, 0.10) 44%, transparent 84%);
   animation: ny27ApkBeamRight 15s ease-in-out infinite;
+}
+.rdmApkNY2027Stage .ny27ApkBeam.is-right-inner {
+  right: 14vw;
+  width: 30vw;
+  background: linear-gradient(180deg, rgba(192, 132, 252, 0.14) 0%, rgba(251, 113, 133, 0.08) 46%, transparent 80%);
+  animation: ny27ApkBeamRight 19s ease-in-out infinite reverse;
 }
 .rdmApkNY2027Stage .ny27ApkGlow {
   position: absolute;
@@ -14686,13 +15183,41 @@ html.dark .rdmApkOpsGrid button strong {
   animation: ny27ApkGlowPulse 10s ease-in-out infinite;
 }
 .rdmApkNY2027Stage .ny27ApkGlow.is-gold {
-  top: -80px; right: -70px; width: 300px; height: 300px;
+  top: -80px; right: -70px; width: 320px; height: 320px;
   background: radial-gradient(circle, rgba(245, 201, 107, 0.34) 0%, rgba(217, 119, 6, 0.12) 48%, transparent 74%);
 }
 .rdmApkNY2027Stage .ny27ApkGlow.is-crimson {
-  bottom: -80px; left: -70px; width: 280px; height: 280px;
-  background: radial-gradient(circle, rgba(225, 29, 72, 0.24) 0%, rgba(245, 158, 11, 0.09) 48%, transparent 74%);
-  animation-delay: -4s;
+  bottom: -80px; left: -70px; width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(225, 29, 72, 0.22) 0%, rgba(245, 158, 11, 0.09) 48%, transparent 74%);
+  animation-delay: -3.2s;
+}
+.rdmApkNY2027Stage .ny27ApkGlow.is-amber {
+  top: 34vh; left: -110px; width: 260px; height: 260px;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.18) 0%, rgba(255, 232, 163, 0.08) 50%, transparent 75%);
+  animation-delay: -6.2s;
+}
+.rdmApkNY2027Stage .ny27ApkGlow.is-rose {
+  bottom: 18vh; right: -100px; width: 260px; height: 260px;
+  background: radial-gradient(circle, rgba(192, 132, 252, 0.16) 0%, rgba(251, 113, 133, 0.09) 50%, transparent 75%);
+  animation-delay: -8s;
+}
+@keyframes ny27ApkCornerTwinkle {
+  0%, 100% { opacity: 0.44; transform: scale(1); }
+  50%      { opacity: 0.90; transform: scale(1.03); }
+}
+.rdmApkNY2027Stage .ny27ApkCorner {
+  position: fixed;
+  width: 118px;
+  height: 118px;
+  pointer-events: none;
+  animation: ny27ApkCornerTwinkle 6.5s ease-in-out infinite;
+}
+.rdmApkNY2027Stage .ny27ApkCorner.is-tl { top: 0; left: 0; }
+.rdmApkNY2027Stage .ny27ApkCorner.is-tr { top: 0; right: 0; animation-delay: -1.8s; }
+.rdmApkNY2027Stage .ny27ApkCorner.is-bl { bottom: 0; left: 0; animation-delay: -4.2s; }
+.rdmApkNY2027Stage .ny27ApkCorner.is-br { bottom: 0; right: 0; animation-delay: -2.8s; }
+html.dark .rdmApkNY2027Stage .ny27ApkCorner {
+  filter: drop-shadow(0 0 8px rgba(245, 201, 107, 0.34));
 }
 
 .ny27ApkKpiHairline {
@@ -14829,13 +15354,17 @@ html[data-ny27-day="1"]:not(.dark) .rdmApkNY2027Stage .ny27ApkGalaScrim {
     linear-gradient(162deg, #FFFDF9 0%, #FCF8F0 45%, #F6EEDB 78%, #F4E8CA 100%) !important;
 }
 
+html[data-ny27-day="1"]:not(.dark) .rdmApkNY2027Stage .ny27ApkBeam {
+  opacity: 0.20 !important;
+}
+
 html[data-ny27-day="1"]:not(.dark) .rdmApkNY2027Overlay {
-  opacity: 0.42 !important;
+  opacity: 0.48 !important;
 }
 
 html.dark[data-ny27-day="1"] .rdmApkNY2027Overlay,
 html[data-ny27-day="1"][data-theme="floodlight"] .rdmApkNY2027Overlay {
-  opacity: 0.56 !important;
+  opacity: 0.62 !important;
 }
 
 html.dark[data-ny27-day="1"] .rdmApkNY2027Stage .ny27ApkGalaScrim,
@@ -15091,4 +15620,769 @@ html.dark .rdmApkNY2027Ribbon .ny27ApkRibStar,
   }
 }
 
+/* ==========================================================================
+   APK UNIFORM SLIM 34px BUTTON SYSTEM (Matches Website & Admin Panel 1:1)
+   Exact same sleek height (34px), centered text & full-width balanced rows.
+   Excludes bottom nav tabs, icon circles, KPI cards, tiles & drawer rows.
+   ========================================================================== */
+:is(
+  .btnPrimary,
+  .btnSecondary:not(.segTab),
+  .btnDanger,
+  .btnGhost,
+  .btnSm,
+  .heroPrimaryBtn,
+  .heroGhostBtn,
+  .heroSecondaryBtn,
+  .btnRow > button,
+  .btnRow > a,
+  .drawerFooter button,
+  .drawerFooter a,
+  .rdmApkPubActions > button,
+  .rdmApkPubActions > a,
+  .modalActions > button,
+  .modalFooter > button
+):not(.menuCircleBtn):not(.topAlertBtn):not(.topThemeBtn):not(.navTabBtn):not(.kpiCardBtn):not(.apkRoleBtn):not(.rdmApkPubToolBtn):not(.drawerNavBtn):not(.segTab) {
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
+  padding: 0 14px !important;
+  font-size: 12.2px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  border-radius: 999px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  gap: 6px !important;
+}
 
+.btnRow,
+.heroActions,
+.rdmApkPubActions,
+.drawerFooter {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+}
+
+.btnRow > button,
+.btnRow > a,
+.heroActions > button,
+.heroActions > a,
+.rdmApkPubActions > button,
+.rdmApkPubActions > a,
+.drawerFooter > button,
+.drawerFooter > a {
+  flex: 1 1 120px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+/* Keep APK card header links sleek & full-width centered when alone */
+.rdmApkPubHead .btnGhost {
+  min-width: 96px !important;
+}
+
+/* =====================================================================
+   APK SUB-PAGE BANNERS: FIX BLACK-ON-PHOTO TEXT + ROYAL GOLD DECOR
+   ===================================================================== */
+.apkPageBanner {
+  border: 1px solid rgba(212, 175, 55, 0.44) !important;
+  box-shadow: 0 16px 34px -18px rgba(15, 23, 42, 0.48), inset 0 1px 0 rgba(255, 248, 224, 0.32) !important;
+}
+
+.apkPageBanner .apkPageBannerScrim {
+  background: linear-gradient(125deg, rgba(10, 14, 28, 0.80) 0%, rgba(16, 22, 42, 0.62) 55%, rgba(124, 81, 7, 0.38) 100%) !important;
+}
+
+html[data-ny27-day="1"] .apkPageBanner .sectionTitle,
+html[data-ny27-day="1"] .apkPageBanner h1,
+html[data-ny27-day="1"] .apkPageBanner h2,
+.apkPageBanner .sectionTitle,
+.apkPageBanner h1,
+.apkPageBanner h2 {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  background: none !important;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55) !important;
+}
+
+html[data-ny27-day="1"] .apkPageBanner .sectionSub,
+html[data-ny27-day="1"] .apkPageBanner p,
+.apkPageBanner .sectionSub,
+.apkPageBanner p {
+  color: rgba(255, 248, 230, 0.94) !important;
+  -webkit-text-fill-color: rgba(255, 248, 230, 0.94) !important;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.50) !important;
+}
+
+html[data-ny27-day="1"] .apkPageBanner .sectionKicker,
+.apkPageBanner .sectionKicker {
+  color: #FFFDF5 !important;
+  -webkit-text-fill-color: #FFFDF5 !important;
+  background: rgba(15, 23, 42, 0.46) !important;
+  border: 1px solid rgba(245, 230, 184, 0.52) !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+.apkPageBanner .apkPageBannerAction {
+  width: 100% !important;
+}
+
+.apkPageBanner .apkPageBannerAction button,
+.apkPageBanner .apkPageBannerAction a {
+  width: 100% !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
+  background: rgba(255, 253, 248, 0.16) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(245, 230, 184, 0.56) !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+/* APK whole-app royal champagne-gold card decoration (all tabs & modals) */
+html[data-ny27-day="1"]:not(.dark) .rdmApkOpsCard,
+html[data-ny27-day="1"]:not(.dark) .rdmPosterStudio,
+html[data-ny27-day="1"]:not(.dark) .squadCard,
+html[data-ny27-day="1"]:not(.dark) .apkMatchCard,
+html[data-ny27-day="1"]:not(.dark) .galleryCard,
+html[data-ny27-day="1"]:not(.dark) .apkHonorCard {
+  border: 1px solid rgba(212, 175, 55, 0.32) !important;
+  border-top: 2.5px solid #D4AF37 !important;
+  box-shadow: 0 12px 28px -18px rgba(124, 81, 7, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.94) !important;
+}
+
+html.dark[data-ny27-day="1"] .rdmApkOpsCard,
+html.dark[data-ny27-day="1"] .rdmPosterStudio,
+html.dark[data-ny27-day="1"] .squadCard,
+html.dark[data-ny27-day="1"] .apkMatchCard,
+html.dark[data-ny27-day="1"] .galleryCard,
+html.dark[data-ny27-day="1"] .apkHonorCard {
+  border: 1px solid rgba(212, 175, 55, 0.26) !important;
+  border-top: 2.5px solid #D4AF37 !important;
+}
+
+/* APK Poster Studio slim 34px buttons */
+.rdmPosterLogoUploadBtn,
+.rdmPosterLogoClearBtn,
+.rdmPosterThemeBtn {
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
+  padding: 0 14px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+}
+
+/* 4 previously missing APK classes */
+.apkSquadStatsHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.matchPotmPortrait {
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  object-fit: cover;
+  border: 2px solid rgba(212, 175, 55, 0.65);
+  box-shadow: 0 6px 14px -8px rgba(124, 81, 7, 0.45);
+  flex-shrink: 0;
+}
+
+.rdmApkMiniChartCard {
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  background: rgba(255, 253, 248, 0.92);
+}
+
+html.dark .rdmApkMiniChartCard {
+  background: rgba(15, 23, 42, 0.56);
+  border-color: rgba(212, 175, 55, 0.22);
+}
+
+.rdmFormLabel {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted, #475569);
+  margin-bottom: 5px;
+}
+
+/* =====================================================================
+   APK MASTER ROYAL CHAMPAGNE-GOLD DECORATION SWEEP
+   All APK Screens, Drawer, Player Profile, Admin Panel, Poster Studio,
+   Bottom Sheets, Modals & Empty States — Layout 100% Untouched
+   ===================================================================== */
+
+/* 0. Float festive canvas sparkles/fireworks/confetti over ALL APK screens, drawers & sheets */
+html[data-ny27-day="1"] .rdmApkNY2027Overlay,
+.rdmApkNY2027Overlay {
+  z-index: 9999 !important;
+  pointer-events: none !important;
+}
+
+/* Keep welcome ribbon crisp when Feb–Nov shows only WELCOME <year> */
+.rdmApkNY2027Ribbon[data-phase="year"] .ny27ApkRibDot,
+.rdmApkNY2027Ribbon[data-phase="year"] .ny27ApkRibSub {
+  display: none !important;
+}
+
+/* 1. APK Drawer Header, Snapshot Strip & Footer */
+html body .drawerHeader,
+html[data-ny27-day="1"] .drawerHeader,
+html[data-theme] .drawerHeader,
+html.dark[data-ny27-day="1"] .drawerHeader,
+html.dark .drawerHeader {
+  background:
+    radial-gradient(240px 120px at 92% 0%, rgba(212, 175, 55, 0.38), transparent 65%),
+    linear-gradient(135deg, #16213E 0%, #243469 52%, #6B4A06 100%) !important;
+  background-image:
+    radial-gradient(240px 120px at 92% 0%, rgba(212, 175, 55, 0.38), transparent 65%),
+    linear-gradient(135deg, #16213E 0%, #243469 52%, #6B4A06 100%) !important;
+  border-bottom: 2px solid #D4AF37 !important;
+}
+
+.rdmDrawerSnap {
+  background: linear-gradient(180deg, rgba(255, 253, 246, 0.96) 0%, rgba(246, 236, 210, 0.84) 100%) !important;
+  border: 1px solid rgba(212, 175, 55, 0.38) !important;
+  box-shadow: 0 8px 18px -12px rgba(124, 81, 7, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+}
+
+html.dark .rdmDrawerSnap {
+  background: rgba(212, 175, 55, 0.10) !important;
+  border-color: rgba(212, 175, 55, 0.30) !important;
+}
+
+.rdmDrawerSnapCell + .rdmDrawerSnapCell {
+  border-left-color: rgba(212, 175, 55, 0.28) !important;
+}
+
+.rdmDrawerSnapCell strong {
+  color: #5C3D06 !important;
+}
+
+html.dark .rdmDrawerSnapCell strong {
+  color: #F5E6B8 !important;
+}
+
+.drawerFooter {
+  background: linear-gradient(180deg, rgba(255, 253, 248, 0.96) 0%, rgba(246, 237, 214, 0.96) 100%) !important;
+  border-top: 1px solid rgba(212, 175, 55, 0.34) !important;
+}
+
+html.dark .drawerFooter {
+  background: linear-gradient(180deg, rgba(18, 16, 24, 0.96) 0%, rgba(10, 10, 15, 0.98) 100%) !important;
+  border-top-color: rgba(212, 175, 55, 0.26) !important;
+}
+
+.drawerFooter .btnPrimary,
+.drawerFooter button.is-primary,
+.drawerFooter [data-drawer-login] {
+  background: linear-gradient(135deg, #D4AF37 0%, #B0821B 50%, #7C530A 100%) !important;
+  color: #FFFDF8 !important;
+  border-color: rgba(245, 230, 184, 0.48) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 249, 228, 0.48), 0 8px 18px -8px rgba(124, 81, 7, 0.42) !important;
+}
+
+.drawerFooter .btnSecondary,
+.drawerFooter .btnGhost,
+.drawerFooter .drawerThemeBtn,
+.drawerFooter [data-drawer-admin],
+.drawerFooter [data-drawer-theme] {
+  background: rgba(255, 253, 248, 0.96) !important;
+  color: #5C3D06 !important;
+  border-color: rgba(212, 175, 55, 0.48) !important;
+  box-shadow: 0 4px 12px -8px rgba(124, 81, 7, 0.22) !important;
+}
+
+html.dark .drawerFooter .btnSecondary,
+html.dark .drawerFooter .btnGhost,
+html.dark .drawerFooter .drawerThemeBtn,
+html.dark .drawerFooter [data-drawer-admin],
+html.dark .drawerFooter [data-drawer-theme] {
+  background: rgba(255, 248, 224, 0.08) !important;
+  color: #F5E6B8 !important;
+  border-color: rgba(212, 175, 55, 0.36) !important;
+}
+
+/* 2. APK Home KPI Tiles, Match Summary Items, Leader Cards & Gallery Banner */
+html body .kpiStripGrid > .kpiCardBtn::before,
+html[data-ny27-day="1"] .kpiStripGrid > .kpiCardBtn::before,
+html body .kpiStripGrid > .kpiCardBtn:nth-child(4n+1)::before,
+html body .kpiStripGrid > .kpiCardBtn:nth-child(4n+2)::before,
+html body .kpiStripGrid > .kpiCardBtn:nth-child(4n+3)::before,
+html body .kpiStripGrid > .kpiCardBtn:nth-child(4n+4)::before,
+html body .kpiStripGrid > .kpiCardBtn .ny27ApkKpiHairline,
+html body .kpiStripGrid > .kpiCardBtn .rdmApkKpiHairline {
+  background: linear-gradient(90deg, #9E7314 0%, #F5E6B8 28%, #D4AF37 52%, #B0821B 76%, #F5E6B8 100%) !important;
+  background-image: linear-gradient(90deg, #9E7314 0%, #F5E6B8 28%, #D4AF37 52%, #B0821B 76%, #F5E6B8 100%) !important;
+  opacity: 0.96 !important;
+}
+
+.leaderGrid .leaderCard:nth-child(n) {
+  --apk-leader-accent: linear-gradient(180deg, #F5E6B8 0%, #D4AF37 50%, #9E7314 100%) !important;
+}
+
+.matchSummaryItem:nth-child(n) {
+  --apk-stat-bar: linear-gradient(90deg, #9E7314 0%, #F5E6B8 35%, #D4AF37 70%, #9E7314 100%) !important;
+}
+
+.rdmApkPubCard.is-gallery {
+  --pub-grad: linear-gradient(90deg, #9E7314, #F5E6B8, #D4AF37, #B0821B) !important;
+}
+
+/* 3. ALL APK Cards, Profile Cards, Admin Category Cards, Empty States & Bottom Sheets */
+html[data-ny27-day="1"]:not(.dark) .apkQuickTile,
+html[data-ny27-day="1"]:not(.dark) .leaderCard,
+html[data-ny27-day="1"]:not(.dark) .apkSpotCard,
+html[data-ny27-day="1"]:not(.dark) .apkTrophyCard,
+html[data-ny27-day="1"]:not(.dark) .surfaceCard,
+html[data-ny27-day="1"]:not(.dark) .panelCard,
+html[data-ny27-day="1"]:not(.dark) .profileCard,
+html[data-ny27-day="1"]:not(.dark) .apkAdminCatCard,
+html[data-ny27-day="1"]:not(.dark) .rdmApkPubCard,
+html[data-ny27-day="1"]:not(.dark) .sheetCard,
+html[data-ny27-day="1"]:not(.dark) .emptyState,
+html[data-ny27-day="1"]:not(.dark) .emptyBox,
+html[data-ny27-day="1"]:not(.dark) .apkEmptyCard {
+  border-color: rgba(212, 175, 55, 0.32) !important;
+  border-top: 2.5px solid #D4AF37 !important;
+  box-shadow: 0 10px 24px -16px rgba(124, 81, 7, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.94) !important;
+}
+
+html.dark[data-ny27-day="1"] .apkQuickTile,
+html.dark[data-ny27-day="1"] .leaderCard,
+html.dark[data-ny27-day="1"] .apkSpotCard,
+html.dark[data-ny27-day="1"] .apkTrophyCard,
+html.dark[data-ny27-day="1"] .surfaceCard,
+html.dark[data-ny27-day="1"] .panelCard,
+html.dark[data-ny27-day="1"] .profileCard,
+html.dark[data-ny27-day="1"] .apkAdminCatCard,
+html.dark[data-ny27-day="1"] .rdmApkPubCard,
+html.dark[data-ny27-day="1"] .sheetCard,
+html.dark[data-ny27-day="1"] .emptyState,
+html.dark[data-ny27-day="1"] .emptyBox,
+html.dark[data-ny27-day="1"] .apkEmptyCard {
+  border-color: rgba(212, 175, 55, 0.26) !important;
+  border-top: 2.5px solid #D4AF37 !important;
+  box-shadow: 0 14px 28px -18px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(245, 230, 184, 0.14) !important;
+}
+
+.apkAdminCatCard::before,
+.apkAdminCatCard[data-admin-tone]::before {
+  background: linear-gradient(90deg, #9E7314 0%, #F5E6B8 30%, #D4AF37 55%, #B0821B 80%, #9E7314 100%) !important;
+}
+
+.emptyState,
+.emptyBox,
+.apkEmptyCard {
+  border: 1px solid rgba(212, 175, 55, 0.40) !important;
+  border-top: 2.5px solid #D4AF37 !important;
+  background-color: #FCF8EE !important;
+  background-image:
+    radial-gradient(240px 100px at 50% 0%, rgba(212, 175, 55, 0.15), transparent 70%),
+    linear-gradient(180deg, rgba(255, 253, 248, 0.96) 0%, rgba(249, 242, 224, 0.92) 100%) !important;
+  color: #5C4312 !important;
+}
+
+html.dark .emptyState,
+html.dark .emptyBox,
+html.dark .apkEmptyCard {
+  background-color: #131119 !important;
+  background-image:
+    radial-gradient(240px 100px at 50% 0%, rgba(212, 175, 55, 0.15), transparent 70%),
+    linear-gradient(180deg, rgba(22, 19, 28, 0.94) 0%, rgba(12, 11, 17, 0.96) 100%) !important;
+  color: rgba(245, 232, 198, 0.90) !important;
+}
+
+/* 4. APK Leader & Player Profile avatars -> gold crest ring */
+.leaderCard img:not(.is-crest),
+.apkSpotCard img,
+.fullProfileAvatar,
+.playerDetailAvatar,
+.profileAvatar {
+  border: 3px solid #D4AF37 !important;
+  box-shadow: 0 0 0 3px rgba(245, 230, 184, 0.48), 0 10px 22px -8px rgba(124, 81, 7, 0.48) !important;
+}
+
+/* 5. APK Player Profile & Spotlight secondary button -> royal champagne ivory beside gold primary */
+html body .profileCardActions .btnSecondary,
+html body #btnDetailPlayerPortal,
+html body .detailActions .btnSecondary,
+html body .playerHeroActions .btnSecondary,
+html body #btnDetailPlayerLogin {
+  background: linear-gradient(180deg, #FFFDF8 0%, #F7EDD2 100%) !important;
+  background-image: linear-gradient(180deg, #FFFDF8 0%, #F7EDD2 100%) !important;
+  color: #5C3D06 !important;
+  border-color: rgba(212, 175, 55, 0.56) !important;
+  box-shadow: 0 6px 14px -10px rgba(124, 81, 7, 0.30) !important;
+}
+
+html.dark body .profileCardActions .btnSecondary,
+html.dark body #btnDetailPlayerPortal,
+html.dark body .detailActions .btnSecondary,
+html.dark body .playerHeroActions .btnSecondary,
+html.dark body #btnDetailPlayerLogin {
+  background: rgba(255, 248, 224, 0.12) !important;
+  background-image: none !important;
+  color: #F5E6B8 !important;
+  border-color: rgba(212, 175, 55, 0.46) !important;
+}
+
+/* 6. APK Dropdowns, Search & Active Chips */
+.apkHubSelectWrap,
+.searchBoxWrap {
+  border-color: rgba(212, 175, 55, 0.36) !important;
+  box-shadow: 0 6px 16px -12px rgba(124, 81, 7, 0.24) !important;
+}
+
+/* 7. Keep #rdmApkNY2027Stage & animations identically visible behind EVERY APK screen, drawer & sheet */
+html[data-ny27-day="1"] .appShell,
+html[data-ny27-day="1"] .appViewport,
+html[data-ny27-day="1"] .publicMain,
+html[data-ny27-day="1"] .pageView,
+html[data-ny27-day="1"] .appMain {
+  background: transparent !important;
+}
+
+html[data-ny27-day="1"]:not(.dark) .rdmApkNY2027Stage {
+  background: #FCF8F0;
+}
+html.dark[data-ny27-day="1"] .rdmApkNY2027Stage,
+html[data-ny27-day="1"][data-theme="floodlight"] .rdmApkNY2027Stage {
+  background: #070709;
+}
+
+html[data-ny27-day="1"] .sheetOverlay,
+html[data-ny27-day="1"] .sheetCard {
+  background: transparent !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-ny27-day="1"]:not(.dark) .sheetPanel,
+html[data-ny27-day="1"]:not(.dark) .modalCard {
+  background:
+    radial-gradient(ellipse 68% 40% at 50% -8%, rgba(212, 175, 55, 0.20) 0%, rgba(244, 232, 202, 0.10) 46%, transparent 74%),
+    linear-gradient(162deg, rgba(255, 253, 249, 0.88) 0%, rgba(252, 248, 240, 0.84) 100%) !important;
+  backdrop-filter: blur(14px) saturate(122%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(122%) !important;
+}
+
+html.dark[data-ny27-day="1"] .sheetPanel,
+html.dark[data-ny27-day="1"] .modalCard,
+html[data-ny27-day="1"][data-theme="floodlight"] .sheetPanel,
+html[data-ny27-day="1"][data-theme="floodlight"] .modalCard {
+  background:
+    linear-gradient(180deg, rgba(14, 14, 20, 0.88) 0%, rgba(9, 9, 14, 0.90) 100%) !important;
+  backdrop-filter: blur(14px) saturate(128%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(128%) !important;
+}
+
+html[data-ny27-day="1"]:not(.dark) .drawerPanel {
+  background:
+    radial-gradient(ellipse 80% 35% at 50% 0%, rgba(212, 175, 55, 0.20), transparent 72%),
+    linear-gradient(180deg, rgba(255, 253, 249, 0.90) 0%, rgba(246, 237, 214, 0.88) 100%) !important;
+  backdrop-filter: blur(16px) saturate(125%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(125%) !important;
+}
+
+html.dark[data-ny27-day="1"] .drawerPanel,
+html[data-ny27-day="1"][data-theme="floodlight"] .drawerPanel {
+  background:
+    radial-gradient(ellipse 80% 35% at 50% 0%, rgba(212, 175, 55, 0.16), transparent 72%),
+    linear-gradient(180deg, rgba(12, 12, 16, 0.90) 0%, rgba(7, 7, 10, 0.92) 100%) !important;
+  backdrop-filter: blur(18px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(135%) !important;
+}
+
+body:has(.sheetOverlay) .rdmApkNY2027Stage {
+  z-index: 1605 !important;
+  opacity: 1 !important;
+}
+body:has(.sheetOverlay) .sheetOverlay {
+  z-index: 1620 !important;
+}
+body:has(.drawerOverlay.open) .drawerPanel {
+  z-index: 1450 !important;
+}
+
+
+
+
+/* =====================================================================
+   v70.0.73 — APK ROYAL CHAMPAGNE-GOLD UNIFIED MASTER OVERRIDE
+   1. Plain-text kickers (NO badge box, NO leading dot)
+   2. Bottom pill dock & top bar in royal champagne-gold (kill rainbow/blue)
+   3. Royal obsidian + champagne-gold Hero banner & KPI icons
+   4. Uniform 36px centered buttons across ALL APK screens
+   5. APK Admin 2-per-row buttons + full gold Ops Desk & module cards
+   ===================================================================== */
+
+/* 1. Plain-text Kickers (Remove pill background, border & leading dot) */
+html body .sectionKicker,
+html body .apkPageBanner .sectionKicker,
+html body .apkAdminCatCard .sectionKicker,
+html body .rdmAdminOpsKicker,
+html body .apkQuickKicker {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  display: inline-block !important;
+  font-size: 0.66rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase !important;
+  color: #8C600E !important;
+  line-height: 1.25 !important;
+}
+html body .sectionKicker::before,
+html body .sectionKicker::after,
+html body .apkPageBanner .sectionKicker::before,
+html body .apkAdminCatCard .sectionKicker::before,
+html body .rdmAdminOpsKicker::before,
+html body .apkQuickKicker::before {
+  display: none !important;
+  content: none !important;
+}
+html.dark body .sectionKicker,
+html.dark body .apkAdminCatCard .sectionKicker,
+html.dark body .rdmAdminOpsKicker,
+html.dark body .apkQuickKicker,
+html body .apkPageBanner .sectionKicker {
+  color: #F0D58A !important;
+}
+
+/* 2. Bottom Floating Pill Nav Dock — Royal Champagne-Gold (Kill rainbow border & blue active pills) */
+html body .bottomNav {
+  border: 1.25px solid rgba(212, 175, 55, 0.50) !important;
+  background: linear-gradient(180deg, rgba(255, 253, 249, 0.94) 0%, rgba(248, 240, 220, 0.92) 100%) !important;
+  box-shadow: 0 14px 30px -12px rgba(124, 81, 7, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+}
+html.dark body .bottomNav {
+  border: 1.25px solid rgba(212, 175, 55, 0.44) !important;
+  background: linear-gradient(180deg, rgba(16, 14, 11, 0.94) 0%, rgba(9, 8, 7, 0.95) 100%) !important;
+  box-shadow: 0 16px 34px -12px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(245, 230, 184, 0.16) !important;
+}
+html body .navTabBtn {
+  color: #6B5326 !important;
+}
+html.dark body .navTabBtn {
+  color: rgba(245, 230, 184, 0.72) !important;
+}
+html body .navTabBtn.active,
+html body .navTabBtn.active[data-public-tab] {
+  background: linear-gradient(135deg, #D4AF37 0%, #B0821B 52%, #8C600E 100%) !important;
+  color: #FFFDF8 !important;
+  border: 0 !important;
+  box-shadow: 0 6px 14px -4px rgba(124, 83, 10, 0.52), inset 0 1px 0 rgba(255, 249, 228, 0.48) !important;
+}
+html.dark body .navTabBtn.active,
+html.dark body .navTabBtn.active[data-public-tab] {
+  background: linear-gradient(135deg, #F5E6B8 0%, #D4AF37 52%, #A97D19 100%) !important;
+  color: #171104 !important;
+  box-shadow: 0 6px 16px -4px rgba(212, 175, 55, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.56) !important;
+}
+html body .navTabBtn.active svg,
+html body .navTabBtn.active span {
+  color: #FFFDF8 !important;
+}
+html.dark body .navTabBtn.active svg,
+html.dark body .navTabBtn.active span {
+  color: #171104 !important;
+}
+html body .navTabBtn.active .navIconPill {
+  background: transparent !important;
+}
+
+/* Top Bar active links & theme icon button */
+html body .topBar .topNavLink.active {
+  background: linear-gradient(135deg, #D4AF37 0%, #B0821B 55%, #8C600E 100%) !important;
+  color: #FFFDF8 !important;
+}
+html body .topBar .topThemeBtn,
+html body .topBar .topAlertBtn,
+html body .topBar .menuCircleBtn {
+  border-color: rgba(212, 175, 55, 0.44) !important;
+  color: #7C5107 !important;
+  background: linear-gradient(180deg, #FFFDF8 0%, #F7ECD2 100%) !important;
+}
+html.dark body .topBar .topThemeBtn,
+html.dark body .topBar .topAlertBtn,
+html.dark body .topBar .menuCircleBtn {
+  border-color: rgba(212, 175, 55, 0.40) !important;
+  color: #F5E6B8 !important;
+  background: rgba(212, 175, 55, 0.14) !important;
+}
+
+/* 3. APK Hero Banner & KPI Icon Boxes — Royal Obsidian & Champagne-Gold */
+html body .heroBannerCard {
+  background:
+    radial-gradient(ellipse 85% 70% at 88% 12%, rgba(212, 175, 55, 0.28), transparent 58%),
+    radial-gradient(ellipse 70% 70% at 8% 92%, rgba(169, 125, 25, 0.20), transparent 60%),
+    linear-gradient(145deg, #161108 0%, #241908 50%, #0D0A06 100%) !important;
+  border: 1px solid rgba(212, 175, 55, 0.50) !important;
+  box-shadow: 0 22px 46px -20px rgba(60, 38, 4, 0.62), inset 0 1px 0 rgba(245, 230, 184, 0.28) !important;
+}
+html body .heroBannerCard .heroGhostBtn,
+html body .heroBannerCard .heroSecondaryBtn {
+  background: rgba(212, 175, 55, 0.16) !important;
+  border: 1px solid rgba(245, 230, 184, 0.48) !important;
+  color: #FFF8E6 !important;
+}
+html body .kpiStripGrid > .kpiCardBtn .kpiIconBox,
+html body .kpiStripGrid > .kpiCardBtn:nth-child(n) .kpiIconBox,
+html body .apkQuickTile .apkQuickIcon {
+  background: linear-gradient(135deg, #D4AF37 0%, #B0821B 52%, #8C600E 100%) !important;
+  color: #FFFDF8 !important;
+  border: 1px solid rgba(245, 230, 184, 0.52) !important;
+  box-shadow: 0 8px 16px -8px rgba(124, 83, 10, 0.50) !important;
+}
+html body .kpiStripGrid > .kpiCardBtn .kpiIconBox svg,
+html body .apkQuickTile .apkQuickIcon svg {
+  color: #FFFDF8 !important;
+}
+
+/* 4. Uniform 36px Centered Buttons Across ALL APK Screens */
+html body .btnPrimary,
+html body .btnSecondary,
+html body .btnGhost,
+html body .heroPrimaryBtn,
+html body .heroSecondaryBtn,
+html body .heroGhostBtn,
+html body .adminActionGrid button,
+html body .equalBtnGrid button {
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  padding: 0 14px !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  line-height: 1 !important;
+  box-sizing: border-box !important;
+  gap: 6px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+html body .btnSecondary {
+  background: linear-gradient(180deg, #FFFDF8 0%, #F7ECD2 100%) !important;
+  color: #5C3D06 !important;
+  border: 1px solid rgba(212, 175, 55, 0.50) !important;
+  box-shadow: 0 5px 14px -10px rgba(124, 81, 7, 0.28) !important;
+}
+html.dark body .btnSecondary {
+  background: rgba(212, 175, 55, 0.14) !important;
+  color: #F5E6B8 !important;
+  border: 1px solid rgba(212, 175, 55, 0.42) !important;
+}
+
+/* 5. APK Admin — 2 Buttons Per Row & Full Royal Champagne-Gold Upgrade */
+html body .adminActionGrid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  width: 100% !important;
+}
+html body .adminActionGrid > button {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+html body .adminActionGrid > :last-child:nth-child(odd) {
+  grid-column: 1 / -1 !important;
+}
+html body .apkAdminCatCard,
+html body .apkAdminCatCard[data-admin-tone] {
+  --am-a: #B0821B !important;
+  --am-b: #D4AF37 !important;
+  --am-bg: rgba(212, 175, 55, 0.14) !important;
+  --am-ink: #7C5107 !important;
+  --am-soft: rgba(212, 175, 55, 0.42) !important;
+  border: 1px solid rgba(212, 175, 55, 0.34) !important;
+  border-top: 3px solid #D4AF37 !important;
+}
+html body .apkAdminCatCard .btnPrimary.is-soft {
+  background: linear-gradient(180deg, #FFFDF8 0%, #F7ECD2 100%) !important;
+  color: #5C3D06 !important;
+  border: 1px solid rgba(212, 175, 55, 0.52) !important;
+}
+html.dark body .apkAdminCatCard .btnPrimary.is-soft {
+  background: rgba(212, 175, 55, 0.14) !important;
+  color: #F5E6B8 !important;
+  border: 1px solid rgba(212, 175, 55, 0.40) !important;
+}
+html body .rdmApkOpsCard .rdmOpsStatsStrip {
+  margin-top: 12px !important;
+}
+html body .rdmApkOpsCard .rdmOpsStat,
+html body .rdmApkOpsCard .rdmOpsStat.is-green,
+html body .rdmApkOpsCard .rdmOpsStat.is-blue,
+html body .rdmApkOpsCard .rdmOpsStat.is-violet,
+html body .rdmApkOpsCard .rdmOpsStat.is-amber {
+  border: 1px solid rgba(212, 175, 55, 0.34) !important;
+  border-top: 2.5px solid #D4AF37 !important;
+}
+html body .rdmApkOpsGrid button,
+html body .rdmApkOpsGrid button[data-apk-tool] {
+  --ops-fg: #8C600E !important;
+  --ops-bg: rgba(212, 175, 55, 0.16) !important;
+  --ops-bd: rgba(212, 175, 55, 0.36) !important;
+  border-left: 3.5px solid #D4AF37 !important;
+}
+html.dark body .rdmApkOpsGrid button,
+html.dark body .rdmApkOpsGrid button[data-apk-tool] {
+  --ops-fg: #F5E6B8 !important;
+  --ops-bg: rgba(212, 175, 55, 0.18) !important;
+  --ops-bd: rgba(212, 175, 55, 0.36) !important;
+}
+
+/* v70.0.74 — APK uniform 36px button tie-breaker & plain kickers */
+html[data-ny27-day="1"] body .btnPrimary,
+html[data-ny27-day="1"] body .btnSecondary,
+html[data-ny27-day="1"] body .btnGhost,
+html[data-ny27-day="1"] body .heroBannerCard .heroPrimaryBtn,
+html[data-ny27-day="1"] body .heroBannerCard .heroGhostBtn,
+html[data-ny27-day="1"] body .heroBannerCard .heroSecondaryBtn,
+html[data-ny27-day="1"] body .adminActionGrid button,
+html[data-ny27-day="1"] body .equalBtnGrid button,
+html[data-ny27-day="1"] body .apkAdminCatCard .btnPrimary,
+html[data-ny27-day="1"] body .apkAdminCatCard .btnSecondary {
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  line-height: 1 !important;
+}

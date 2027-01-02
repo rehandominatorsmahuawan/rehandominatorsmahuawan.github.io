@@ -1,54 +1,63 @@
-/* RDM Official Curated Theme System — 2 Crisp Light + 2 Rich Dark Stadium Editions */
+/* RDM Official Theme System — Light, Dark & Auto (One-Tap Cycle) */
 export const THEMES = [
   {
-    id: 'royal',
-    label: 'Daylight Sapphire',
-    desc: 'Light · Crisp Porcelain & Sapphire',
+    id: 'light',
+    label: 'Light',
+    desc: 'Royal Ivory & Champagne Gold',
     dark: false,
-    statusBg: '#F4F7FC',
-    swatches: ['#F4F7FC', '#FFFFFF', '#2563EB']
+    statusBg: '#FCF8F0',
+    swatches: ['#FCF8F0', '#FFFFFF', '#D4AF37']
   },
   {
-    id: 'emerald',
-    label: 'Heritage Emerald',
-    desc: 'Light · Ivory Canvas, Emerald & Gold',
+    id: 'dark',
+    label: 'Dark',
+    desc: 'Royal Obsidian & Champagne Gold',
+    dark: true,
+    statusBg: '#09090D',
+    swatches: ['#09090D', '#141219', '#D4AF37']
+  },
+  {
+    id: 'auto',
+    label: 'Auto',
+    desc: 'Follows device Light / Dark mode',
     dark: false,
-    statusBg: '#F6FAF7',
-    swatches: ['#F6FAF7', '#FFFFFF', '#047857']
-  },
-  {
-    id: 'midnight',
-    label: 'Midnight Slate',
-    desc: 'Dark · Deep Navy & Floodlight Blue',
-    dark: true,
-    statusBg: '#080D19',
-    swatches: ['#080D19', '#111A2E', '#60A5FA']
-  },
-  {
-    id: 'crimson',
-    label: 'Crimson Pitch',
-    desc: 'Dark · Team Obsidian, Crimson & Gold',
-    dark: true,
-    statusBg: '#0F0A0E',
-    swatches: ['#0F0A0E', '#1B1218', '#F43F5E']
+    statusBg: '#FCF8F0',
+    swatches: ['#FCF8F0', '#09090D', '#D4AF37']
   }
 ];
 
 const DARK_LEGACY = new Set([
   'dark', 'floodlight', 'obsidian', 'midnight', 'turf-night',
-  'amethyst', 'arctic-dark', 'graphite', 'carbon', 'night'
+  'amethyst', 'arctic-dark', 'graphite', 'carbon', 'night',
+  'crimson', 'crimson-night', 'rose', 'ember'
 ]);
 
 const THEME_MAP = new Map(THEMES.map((t) => [t.id, t]));
 
 export function migrateThemeId(id) {
   const key = String(id || '').trim().toLowerCase();
-  if (key === 'emerald' || key === 'gold' || key === 'jade') return 'emerald';
-  if (key === 'crimson' || key === 'crimson-night' || key === 'rose' || key === 'ember') return 'crimson';
-  if (DARK_LEGACY.has(key)) return 'midnight';
-  return 'royal';
+  if (key === 'auto') return 'auto';
+  if (DARK_LEGACY.has(key)) return 'dark';
+  return 'light';
+}
+
+export function resolveIsDark(id) {
+  const mode = migrateThemeId(id);
+  if (mode === 'auto') {
+    try { return window.matchMedia('(prefers-color-scheme: dark)').matches; } catch { return false; }
+  }
+  return mode === 'dark';
 }
 
 export function getThemeInfo(id) {
-  return THEME_MAP.get(migrateThemeId(id)) || THEMES[0];
+  const mode = migrateThemeId(id);
+  if (mode === 'auto') {
+    const isDark = resolveIsDark('auto');
+    return {
+      ...THEME_MAP.get('auto'),
+      dark: isDark,
+      statusBg: isDark ? '#09090D' : '#FCF8F0'
+    };
+  }
+  return THEME_MAP.get(mode) || THEMES[0];
 }

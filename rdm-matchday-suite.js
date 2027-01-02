@@ -545,12 +545,26 @@
       window.rdmQr?.drawQrOnCanvas?.(ctx, 'https://rehandominatorsmahuawan.github.io/', 478, 1030, 124, { fg: '#0F172A', bg: '#FFFFFF', quietModules: 2 });
     } catch (_) {}
 
-    ctx.fillStyle = '#E2E8F0';
+    const curYear = new Date().getFullYear();
+    const seasonRange = `2024–${String(curYear).slice(-2)}`;
+
+    // Decorated gold corner brackets
+    ctx.strokeStyle = 'rgba(245, 196, 81, 0.55)';
+    ctx.lineWidth = 3;
+    const cl = 38, cp = 36;
+    ctx.beginPath();
+    ctx.moveTo(cp, cp + cl); ctx.lineTo(cp, cp); ctx.lineTo(cp + cl, cp);
+    ctx.moveTo(1080 - cp - cl, cp); ctx.lineTo(1080 - cp, cp); ctx.lineTo(1080 - cp, cp + cl);
+    ctx.moveTo(cp, 1350 - cp - cl); ctx.lineTo(cp, 1350 - cp); ctx.lineTo(cp + cl, 1350 - cp);
+    ctx.moveTo(1080 - cp - cl, 1350 - cp); ctx.lineTo(1080 - cp, 1350 - cp); ctx.lineTo(1080 - cp, 1350 - cp - cl);
+    ctx.stroke();
+
+    ctx.fillStyle = '#FDE68A';
     ctx.font = '700 24px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText(String(footer || 'REHAN DOMINATORS MAHUAWAN'), 540, 1218);
-    ctx.fillStyle = '#94A3B8';
-    ctx.font = '600 20px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('Mahuawan, Gopalganj, Bihar · One Team · One Dream', 540, 1258);
+    ctx.fillText(String(footer || `REHAN DOMINATORS MAHUAWAN · ${curYear}`), 540, 1218);
+    ctx.fillStyle = '#CBD5E1';
+    ctx.font = '600 19px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(`Season ${seasonRange} · Mahuawan, Gopalganj, Bihar`, 540, 1258);
 
     const blob = await new Promise(res => { try { c.toBlob(res, 'image/png'); } catch { res(null); } });
     if (blob && typeof File === 'function' && navigator.share && navigator.canShare) {

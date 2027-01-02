@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <script>(function(){try{window.addEventListener('error',function(ev){if(ev&&ev.message==='Script error.'&&!ev.filename&&!ev.lineno){ev.preventDefault();if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();}},true);var _prev=window.onerror;window.onerror=function(m,s,l,c,e){if(m==='Script error.'&&!s&&!l)return true;return typeof _prev==='function'?_prev.apply(this,arguments):false;};}catch(e){}})();</script>
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=0.65, minimum-scale=0.5, maximum-scale=3, viewport-fit=cover">
   <title>Rehan Dominators Mahuawan | Portals Hub, Admin &amp; Player Profiles</title>
   <meta name="description" content="Central access hub for Rehan Dominators Mahuawan (RDM) — open the Public Website, Admin Workspace, or any of the 17 password-protected Player Profile portals.">
   <meta name="robots" content="noindex, nofollow">
@@ -16,7 +16,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=70.0.27">
+  <link rel="stylesheet" href="style.css?v=70.0.74">
+  <script>(function(){try{var _d=new Date(),_y=_d.getFullYear(),_m=_d.getMonth();document.documentElement.dataset.ny27Day='1';document.documentElement.dataset.ny27Year=String(_y);document.documentElement.dataset.ny27Phase=_m===0?'newyear':(_m===11?'farewell':'year');}catch(e){}})();</script>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="REHAN DOMINATORS MAHUAWAN">
   <meta property="og:title" content="REHAN DOMINATORS MAHUAWAN | Portals Hub">
@@ -104,7 +105,7 @@
     <section class="portalsSection" id="corePortals" aria-label="Core Website &amp; Admin Portals">
       <div class="sectionHead">
         <div>
-          <span>01. Core Access</span>
+          <span>Core Access</span>
           <h2>Public Website &amp; Admin Control</h2>
           <p>Direct separation between public team showcase and password-gated administration</p>
         </div>
@@ -150,7 +151,7 @@
     <section class="portalsSection" aria-label="Player Profile Portals">
       <div class="sectionHead">
         <div>
-          <span>02. Squad Self-Service</span>
+          <span>Squad Self-Service</span>
           <h2>Player Profile Portals (17)</h2>
           <p>Password required on open — unlocking lets each player update photo, bio, jersey number, socials, and match availability</p>
         </div>
@@ -204,7 +205,9 @@
       <a href="./">Public Website</a>
       <a href="./?portal=admin&amp;from=hub">Admin Panel</a>
       <a href="#playerPortalsGrid">Player Portals</a>
+      <span>© 2024–<span id="rdmPortalYear">2027</span> RDM</span>
     </nav>
+    <script>(function(){try{var e=document.getElementById('rdmPortalYear');if(e)e.textContent=String(new Date().getFullYear());}catch(_){}})();</script>
   </footer>
 
   <div id="toast"></div>
@@ -412,14 +415,15 @@
         if (control && toggle && menu) {
           if (e.target === toggle || toggle.contains(e.target)) {
             e.stopPropagation();
-            if (typeof window.rdmOpenThemeSheet === 'function') {
-              menu.hidden = true;
-              toggle.setAttribute('aria-expanded', 'false');
-              window.rdmOpenThemeSheet();
+            menu.hidden = true;
+            toggle.setAttribute('aria-expanded', 'false');
+            if (typeof window.rdmCycleTheme === 'function') {
+              window.rdmCycleTheme();
               return;
             }
-            menu.hidden = !menu.hidden;
-            toggle.setAttribute('aria-expanded', String(!menu.hidden));
+            var order = ['light', 'dark', 'auto'];
+            var cur = mode();
+            choose(order[(order.indexOf(cur) + 1) % order.length]);
             return;
           }
           if (!control.contains(e.target)) {
@@ -440,6 +444,7 @@
       renderPlayers();
     })();
   </script>
-  <script defer src="rdm-v6901.js?v=39.0.0"></script>
+  <script defer src="rdm-v6901.js?v=39.0.2"></script>
+  <script src="rdm-desk-decor.js?v=2027.7.0" defer></script>
 </body>
 </html>

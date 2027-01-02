@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark" data-ny27-day="1">
 <head>
   <meta charset="utf-8">
-  <script>(function(){try{window.addEventListener('error',function(ev){if(ev&&ev.message==='Script error.'&&!ev.filename&&!ev.lineno){ev.preventDefault();if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();}},true);var _prev=window.onerror;window.onerror=function(m,s,l,c,e){if(m==='Script error.'&&!s&&!l)return true;return typeof _prev==='function'?_prev.apply(this,arguments):false;};}catch(e){}})();</script>
+  <script>(function(){try{window.addEventListener('error',function(ev){if(ev&&ev.message==='Script error.'&&!ev.filename&&!ev.lineno){ev.preventDefault();if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();}},true);var _prev=window.onerror;window.onerror=function(m,s,l,c,e){if(m==='Script error.'&&!s&&!l)return true;return typeof _prev==='function'?_prev.apply(this,arguments):false;};var _d=new Date(),_y=_d.getFullYear(),_m=_d.getMonth();document.documentElement.dataset.ny27Day='1';document.documentElement.dataset.ny27Year=String(_y);document.documentElement.dataset.ny27Phase=_m===0?'newyear':(_m===11?'farewell':'year');}catch(e){}})();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RDM Live Preview — Website &amp; Android APK</title>
   <meta name="description" content="Side-by-side live preview of the Rehan Dominators Mahuawan Website and Android APK.">
@@ -15,8 +15,8 @@
       --line: rgba(255, 255, 255, 0.11);
       --ink: #F8FAFC;
       --muted: #94A3B8;
-      --accent: #E11D48;
-      --gold: #FBBF24;
+      --accent: #D4AF37;
+      --gold: #F5E6B8;
     }
     * { box-sizing: border-box; }
     html, body {
@@ -24,9 +24,9 @@
       padding: 0;
       min-height: 100%;
       background:
-        radial-gradient(circle at 12% 10%, rgba(225, 29, 72, 0.14), transparent 36%),
-        radial-gradient(circle at 88% 12%, rgba(251, 191, 36, 0.12), transparent 34%),
-        radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+        radial-gradient(circle at 12% 10%, rgba(212, 175, 55, 0.18), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(245, 230, 184, 0.14), transparent 34%),
+        radial-gradient(rgba(212, 175, 55, 0.075) 1px, transparent 1px),
         var(--bg);
       background-size: auto, auto, 26px 26px, auto;
       color: var(--ink);
@@ -44,8 +44,8 @@
       background: rgba(9, 12, 20, 0.86);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border-bottom: 1px solid rgba(251, 191, 36, 0.22);
-      box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.72);
+      border-bottom: 2px solid rgba(212, 175, 55, 0.42);
+      box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.72), inset 0 -1px 0 rgba(245, 230, 184, 0.18);
       flex-wrap: wrap;
     }
     .brand {
@@ -103,8 +103,9 @@
       transition: background-color 0.16s ease, color 0.16s ease;
     }
     .seg button.active {
-      background: #FFFFFF;
-      color: #0B0F19;
+      background: linear-gradient(135deg, #D4AF37 0%, #B0821B 52%, #7C530A 100%);
+      color: #FFFDF8;
+      box-shadow: inset 0 1px 0 rgba(255, 249, 228, 0.45);
     }
     .actBtn {
       border: 1px solid var(--line);
@@ -138,10 +139,11 @@
       flex-direction: column;
       min-width: 0;
       background: var(--panel);
-      border: 1px solid rgba(251, 191, 36, 0.20);
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      border-top: 2.5px solid #D4AF37;
       border-radius: 22px;
       overflow: hidden;
-      box-shadow: 0 28px 64px -26px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(254, 243, 199, 0.10);
+      box-shadow: 0 28px 64px -26px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(245, 230, 184, 0.16);
     }
     .paneHead {
       display: flex;
@@ -228,6 +230,39 @@
       }
       iframe { min-height: 68vh; }
     }
+    /* Exact matching Gala background & animated overlay */
+    .topbar, .stage { position: relative; z-index: 2; }
+    .topbar { z-index: 20; background: rgba(9, 12, 20, 0.72) !important; }
+    .pane { background: rgba(15, 19, 29, 0.78) !important; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    @keyframes ny27BeamSwayLeft { 0%, 100% { transform: rotate(-16deg) translateX(-3%); opacity: 0.65; } 50% { transform: rotate(-7deg) translateX(4%); opacity: 0.96; } }
+    @keyframes ny27BeamSwayRight { 0%, 100% { transform: rotate(16deg) translateX(3%); opacity: 0.62; } 50% { transform: rotate(7deg) translateX(-4%); opacity: 0.94; } }
+    @keyframes ny27BeamSwayInner { 0%, 100% { transform: rotate(-8deg); opacity: 0.36; } 50% { transform: rotate(9deg); opacity: 0.72; } }
+    @keyframes ny27GlowBreath { 0%, 100% { opacity: 0.85; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
+    @keyframes ny27CornerTwinkle { 0%, 100% { opacity: 0.58; transform: scale(1); } 50% { opacity: 0.96; transform: scale(1.03); } }
+    @keyframes ny27GalaFloat { 0%, 100% { transform: scale(1.02) translate3d(0, 0, 0); } 50% { transform: scale(1.055) translate3d(0, -0.7%, 0); } }
+    .rdmNY2027Stage { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; user-select: none; }
+    .rdmNY2027Overlay { position: fixed; inset: 0; z-index: 9999; overflow: hidden; pointer-events: none; user-select: none; opacity: 0.58; }
+    .rdmNY2027Stage .ny27Canvas, .rdmNY2027Overlay .ny27Canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+    .rdmNY2027Stage .ny27GalaBgImg { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; pointer-events: none; z-index: -2; opacity: 0.92; filter: saturate(1.08) contrast(1.06) brightness(0.92); animation: ny27GalaFloat 28s ease-in-out infinite; }
+    .rdmNY2027Stage .ny27GalaScrim { position: fixed; inset: 0; pointer-events: none; z-index: -1; background: radial-gradient(ellipse 68% 58% at 50% 52%, rgba(6, 6, 9, 0.54) 0%, rgba(6, 6, 9, 0.24) 70%, transparent 100%), radial-gradient(ellipse 54% 28% at 50% 0%, rgba(212, 175, 55, 0.14) 0%, transparent 72%), linear-gradient(180deg, rgba(6, 6, 9, 0.22) 0%, rgba(8, 8, 12, 0.34) 56%, rgba(4, 4, 6, 0.62) 100%); }
+    .rdmNY2027Stage .ny27Beam { position: fixed; top: -18vh; width: 30vw; min-width: 220px; max-width: 480px; height: 125vh; pointer-events: none; filter: blur(28px); transform-origin: top center; }
+    .rdmNY2027Stage .ny27Beam.is-left { left: -6vw; background: linear-gradient(180deg, rgba(245, 201, 107, 0.28) 0%, rgba(245, 158, 11, 0.10) 44%, transparent 84%); animation: ny27BeamSwayLeft 13s ease-in-out infinite; }
+    .rdmNY2027Stage .ny27Beam.is-left-inner { left: 16vw; width: 22vw; background: linear-gradient(180deg, rgba(56, 189, 248, 0.14) 0%, rgba(245, 201, 107, 0.08) 46%, transparent 80%); animation: ny27BeamSwayInner 17s ease-in-out infinite; }
+    .rdmNY2027Stage .ny27Beam.is-right { right: -6vw; background: linear-gradient(180deg, rgba(225, 29, 72, 0.22) 0%, rgba(245, 201, 107, 0.10) 44%, transparent 84%); animation: ny27BeamSwayRight 15s ease-in-out infinite; }
+    .rdmNY2027Stage .ny27Beam.is-right-inner { right: 16vw; width: 22vw; background: linear-gradient(180deg, rgba(192, 132, 252, 0.14) 0%, rgba(251, 113, 133, 0.08) 46%, transparent 80%); animation: ny27BeamSwayInner 19s ease-in-out infinite reverse; }
+    .rdmNY2027Stage .ny27Glow { position: absolute; border-radius: 9999px; filter: blur(92px); pointer-events: none; animation: ny27GlowBreath 10s ease-in-out infinite; }
+    .rdmNY2027Stage .ny27Glow.is-gold { top: -130px; right: -90px; width: 480px; height: 480px; background: radial-gradient(circle, rgba(245, 201, 107, 0.34) 0%, rgba(217, 119, 6, 0.14) 46%, transparent 74%); }
+    .rdmNY2027Stage .ny27Glow.is-crimson { bottom: -120px; left: -100px; width: 450px; height: 450px; background: radial-gradient(circle, rgba(225, 29, 72, 0.22) 0%, rgba(245, 158, 11, 0.09) 48%, transparent 74%); animation-delay: -3.2s; }
+    .rdmNY2027Stage .ny27Glow.is-amber { top: 34vh; left: -140px; width: 380px; height: 380px; background: radial-gradient(circle, rgba(245, 158, 11, 0.18) 0%, rgba(255, 232, 163, 0.08) 50%, transparent 75%); animation-delay: -6.2s; }
+    .rdmNY2027Stage .ny27Glow.is-rose { bottom: 18vh; right: -130px; width: 380px; height: 380px; background: radial-gradient(circle, rgba(192, 132, 252, 0.16) 0%, rgba(251, 113, 133, 0.09) 50%, transparent 75%); animation-delay: -8s; }
+    .rdmNY2027Stage .ny27Corner { position: fixed; pointer-events: none; animation: ny27CornerTwinkle 6.5s ease-in-out infinite; }
+    .rdmNY2027Stage .ny27Corner.is-tl { top: 0; left: 0; width: 195px; height: 195px; }
+    .rdmNY2027Stage .ny27Corner.is-tr { top: 0; right: 0; width: 185px; height: 185px; animation-delay: -1.8s; }
+    .rdmNY2027Stage .ny27Corner.is-bl { bottom: 0; left: 0; width: 185px; height: 185px; animation-delay: -4.2s; }
+    .rdmNY2027Stage .ny27Corner.is-br { bottom: 0; right: 0; width: 210px; height: 210px; animation-delay: -2.8s; }
+    @media (prefers-reduced-motion: reduce) {
+      .rdmNY2027Stage .ny27Beam, .rdmNY2027Stage .ny27Glow, .rdmNY2027Stage .ny27Corner, .rdmNY2027Stage .ny27GalaBgImg { animation: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -296,5 +331,6 @@
       });
     })();
   </script>
+  <script defer src="rdm-desk-decor.js?v=2027.7.0"></script>
 </body>
 </html>

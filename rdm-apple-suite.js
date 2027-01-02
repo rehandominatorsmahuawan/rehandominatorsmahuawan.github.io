@@ -27,8 +27,12 @@
 (function () {
   'use strict';
 
+  const CUR_YEAR = new Date().getFullYear();
+  const CUR_YY = String(CUR_YEAR).slice(-2);
+  const SEASON_RANGE = `2024–${CUR_YY}`;
+
   const STORE_KEY = 'RDM_APPLE_SUITE_V1';
-  const ADMIN_ONLY_TOOLS = new Set(['ledger', 'attendance', 'kits', 'scouting', 'reminder']);
+  const ADMIN_ONLY_TOOLS = new Set(['ledger', 'attendance', 'kits', 'gear', 'fines', 'scouting', 'practice', 'checklist', 'grounds', 'reminder']);
   const ui = {
     calc: { target: 128, overs: 12, runs: 64, wickets: 2, bowled: 36 },
     remLang: 'HI',
@@ -41,6 +45,7 @@
   }
   function saveStore(o) {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(o)); } catch {}
+    try { refreshAdminOpsCard(); } catch {}
   }
   function getData() {
     const s = load();
@@ -51,8 +56,34 @@
       ],
       attendance: {},
       kits: {},
+      gear: [
+        { item: 'Match Tennis Balls', qty: 6, cond: 'Good' },
+        { item: 'Kashmir Willow Bats', qty: 3, cond: 'Match Ready' },
+        { item: 'Wooden Stumps Set', qty: 1, cond: 'Good' },
+        { item: 'White Grip Tape', qty: 4, cond: 'Low Stock' },
+        { item: 'First-Aid Spray & Bandage', qty: 1, cond: 'Good' }
+      ],
+      fines: [
+        { date: '2026-12-10', player: 'Late Arrival Pool', kind: 'FINE', reason: 'Practice 15+ min late', amt: 50 }
+      ],
       scouting: [
         { team: 'Mahuawan Lions XI', danger: 'Aggressive powerplay openers', plan: 'Hard length early, yorkers at death' }
+      ],
+      practice: [
+        { date: 'Sunday', time: '6:30 AM', venue: 'Mahuawan Ground', focus: 'Powerplay batting & death yorkers' },
+        { date: 'Wednesday', time: '4:30 PM', venue: 'Mahuawan Ground', focus: 'High-catch fielding & relay throws' }
+      ],
+      checklist: [
+        { text: 'Match tennis balls (min 4)', done: true },
+        { text: 'Stumps, bails & boundary cones', done: true },
+        { text: 'First-aid kit & ORS water', done: false },
+        { text: 'Toss coin & scorebook / scorer phone', done: true },
+        { text: 'Full team jersey check', done: false },
+        { text: 'Confirm Playing XI 30 min pre-toss', done: false }
+      ],
+      grounds: [
+        { name: 'Mahuawan Home Ground', pitch: 'Hard mat / tennis bounce', phone: '', note: 'Reporting point near main gate' },
+        { name: 'Gopalganj Stadium', pitch: 'Even turf · fast outfield', phone: '', note: 'Arrive 45 min early for parking' }
       ],
       matchMeta: {},
       ...s
@@ -293,9 +324,9 @@
       ctx.fillStyle = '#F8FAFC';
       ctx.font = `800 19px ${sans}`;
       ctx.fillText('OFFICIAL PLAYER PASS', 136, 84);
-      ctx.fillStyle = 'rgba(253, 230, 138, 0.85)';
+      ctx.fillStyle = 'rgba(253, 230, 138, 0.88)';
       ctx.font = `600 12.5px ${mono}`;
-      ctx.fillText('SEASON 2024–26  ·  2× MPL CHAMPIONS', 136, 105);
+      ctx.fillText(`SEASON ${SEASON_RANGE}  ·  ${CUR_YEAR} EDITION`, 136, 105);
 
       ctx.textAlign = 'right';
       ctx.fillStyle = '#FDE68A';
@@ -523,7 +554,7 @@
       ctx.fillText('rehandominatorsmahuawan.github.io', 70, 628);
 
       // Decorative vertical verification barcode bottom-right
-      const seedStr = `${p.id}${code}RDM2026`;
+      const seedStr = `${p.id}${code}RDM${CUR_YEAR}`;
       let bx = 816;
       for (let i = 0; i < 34; i++) {
         const ch = seedStr.charCodeAt(i % seedStr.length);
@@ -535,14 +566,14 @@
       ctx.fillStyle = 'rgba(248, 250, 252, 0.56)';
       ctx.textAlign = 'right';
       ctx.font = `700 11.5px ${mono}`;
-      ctx.fillText(`AUTH · ${p.id} · ${code}`, 1010, 628);
+      ctx.fillText(`AUTH · ${p.id} · ${code} · ${CUR_YEAR}`, 1010, 628);
       ctx.textAlign = 'left';
 
       const a = document.createElement('a');
-      a.download = `RDM-Pass-${p.id}.png`;
+      a.download = `RDM-Pass-${p.id}-${CUR_YEAR}.png`;
       a.href = c.toDataURL('image/png');
       a.click();
-      notify(`${p.name} Championship ID Card downloaded!`);
+      notify(`${p.name} ${CUR_YEAR} Championship ID Card downloaded!`);
     });
   }
 
@@ -1419,13 +1450,23 @@
       setTrack(ctx, 0);
     });
 
-    // 17. Clean Footer Branding
+    // 17. Decorated Gold Corner Frame & Dynamic Footer Branding
     ctx.save();
+    ctx.strokeStyle = 'rgba(245, 196, 81, 0.52)';
+    ctx.lineWidth = 3;
+    const cl = 34, cp = 28;
+    ctx.beginPath();
+    ctx.moveTo(cp, cp + cl); ctx.lineTo(cp, cp); ctx.lineTo(cp + cl, cp);
+    ctx.moveTo(1080 - cp - cl, cp); ctx.lineTo(1080 - cp, cp); ctx.lineTo(1080 - cp, cp + cl);
+    ctx.moveTo(cp, 1350 - cp - cl); ctx.lineTo(cp, 1350 - cp); ctx.lineTo(cp + cl, 1350 - cp);
+    ctx.moveTo(1080 - cp - cl, 1350 - cp); ctx.lineTo(1080 - cp, 1350 - cp); ctx.lineTo(1080 - cp, 1350 - cp - cl);
+    ctx.stroke();
+
     ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
-    const footerBrand = 'rehandominatorsmahuawan.github.io  ·  @itsrehandominatorsmahuawan';
-    setTrack(ctx, 0.6);
-    fitCanvasText(ctx, footerBrand, 920, 17, 13, 600, SANS);
+    ctx.fillStyle = 'rgba(253, 230, 138, 0.88)';
+    const footerBrand = `SEASON ${SEASON_RANGE}  ·  rehandominatorsmahuawan.github.io  ·  @itsrehandominatorsmahuawan`;
+    setTrack(ctx, 0.5);
+    fitCanvasText(ctx, footerBrand, 960, 16, 12, 600, SANS);
     ctx.fillText(footerBrand, 540, 1283);
     setTrack(ctx, 0);
     ctx.restore();
@@ -1439,10 +1480,10 @@
         loadOppLogo(resolvedOpp, oppImg => {
           renderAppleMatchPoster(c, match, themeId, logo, oppImg);
           const a = document.createElement('a');
-          a.download = `RDM-Match-Poster-${themeId}.png`;
+          a.download = `RDM-Match-Poster-${themeId}-${CUR_YEAR}.png`;
           a.href = c.toDataURL('image/png');
           a.click();
-          notify('Match Poster PNG downloaded!');
+          notify(`${CUR_YEAR} Match Poster PNG downloaded!`);
         });
       });
     });
@@ -1614,9 +1655,14 @@
       poster: 'Match Result Poster',
       ledger: 'Match Fee & Expense Tracker',
       attendance: 'Practice & Match Attendance',
-      reminder: 'WhatsApp Match Reminder',
       kits: 'Jersey & Kit Size Sheet',
+      gear: 'Team Gear Inventory',
+      fines: "Captain's Fines & Awards",
       scouting: 'Opponent Scouting Notes',
+      practice: 'Practice Schedule',
+      checklist: 'Matchday Checklist',
+      grounds: 'Grounds & Contacts',
+      reminder: 'WhatsApp Match Reminder',
       challenge: 'Challenge RDM'
     };
     titleEl.textContent = titles[toolId] || 'Team Tool';
@@ -1926,6 +1972,130 @@
           { name: 'plan', label: 'Winning Plan', type: 'text', value: '' }
         ], async d => { s.scouting.unshift({ team: d.team || 'Opponent', danger: d.danger || '—', plan: d.plan || '—' }); saveStore(s); openToolScreen('scouting'); });
       });
+    } else if (toolId === 'gear') {
+      const totalPcs = s.gear.reduce((a, g) => a + (+g.qty || 0), 0);
+      body.innerHTML = `<div class="rdmAppleCard">
+        <div class="rdmAppleStatGrid3">
+          <div><span>Items</span><strong>${s.gear.length}</strong></div>
+          <div><span>Total Qty</span><strong>${totalPcs}</strong></div>
+          <div><span>Low Stock</span><strong>${s.gear.filter(g => (+g.qty || 0) <= 1 || /low/i.test(g.cond || '')).length}</strong></div>
+        </div>
+        <div class="rdmAppleList">
+          ${s.gear.map((g, i) => `<div class="rdmAppleRow">
+            <div><strong>${esc(g.item)}</strong><small>${esc(g.cond || 'Good')}</small></div>
+            <div class="rdmQtyStep">
+              <button type="button" class="tinyBtn" data-gdec="${i}" aria-label="Decrease">−</button>
+              <strong>${+g.qty || 0}</strong>
+              <button type="button" class="tinyBtn" data-ginc="${i}" aria-label="Increase">+</button>
+            </div>
+            <button type="button" class="tinyBtn" data-gdel="${i}" aria-label="Remove">×</button>
+          </div>`).join('')}
+        </div>
+        <button type="button" class="primary wide" id="rdmAddGearBtn">+ Add Gear Item</button>
+      </div>`;
+      body.querySelectorAll('[data-gdec]').forEach(b => b.onclick = () => { const i = +b.dataset.gdec; s.gear[i].qty = Math.max(0, (+s.gear[i].qty || 0) - 1); saveStore(s); openToolScreen('gear'); });
+      body.querySelectorAll('[data-ginc]').forEach(b => b.onclick = () => { const i = +b.dataset.ginc; s.gear[i].qty = (+s.gear[i].qty || 0) + 1; saveStore(s); openToolScreen('gear'); });
+      body.querySelectorAll('[data-gdel]').forEach(b => b.onclick = () => { s.gear.splice(+b.dataset.gdel, 1); saveStore(s); openToolScreen('gear'); });
+      body.querySelector('#rdmAddGearBtn')?.addEventListener('click', () => {
+        window.rdmUnifiedModal?.('Add Team Gear', [
+          { name: 'item', label: 'Equipment Name', type: 'text', value: '' },
+          { name: 'qty', label: 'Quantity', type: 'number', value: '1' },
+          { name: 'cond', label: 'Condition (Good / Low Stock)', type: 'text', value: 'Good' }
+        ], async d => { s.gear.unshift({ item: d.item || 'Equipment', qty: Math.max(0, +d.qty || 1), cond: d.cond || 'Good' }); saveStore(s); openToolScreen('gear'); });
+      });
+    } else if (toolId === 'fines') {
+      const fineTot = s.fines.filter(x => x.kind !== 'AWARD').reduce((a, b) => a + (+b.amt || 0), 0);
+      const awardTot = s.fines.filter(x => x.kind === 'AWARD').reduce((a, b) => a + (+b.amt || 0), 0);
+      body.innerHTML = `<div class="rdmAppleCard">
+        <div class="rdmAppleStatGrid3">
+          <div><span>Fines</span><strong>₹${fineTot}</strong></div>
+          <div><span>Awards</span><strong>₹${awardTot}</strong></div>
+          <div><span>Entries</span><strong>${s.fines.length}</strong></div>
+        </div>
+        <div class="rdmAppleList">
+          ${s.fines.map((x, i) => `<div class="rdmAppleRow"><div><strong>${esc(x.player)}</strong><small>${esc(x.reason)} · ${esc(x.date)}</small></div><span class="${x.kind === 'AWARD' ? 'is-pos' : 'is-neg'}">${x.kind === 'AWARD' ? '★ ' : ''}₹${+x.amt || 0}</span><button type="button" class="tinyBtn" data-fdel="${i}">×</button></div>`).join('')}
+        </div>
+        <button type="button" class="primary wide" id="rdmAddFineBtn">+ Add Fine / Award</button>
+      </div>`;
+      body.querySelectorAll('[data-fdel]').forEach(b => b.onclick = () => { s.fines.splice(+b.dataset.fdel, 1); saveStore(s); openToolScreen('fines'); });
+      body.querySelector('#rdmAddFineBtn')?.addEventListener('click', () => {
+        window.rdmUnifiedModal?.('Fine or Award Entry', [
+          { name: 'player', label: 'Player Name', type: 'text', value: '' },
+          { name: 'reason', label: 'Reason (e.g. Late arrival / Best catch)', type: 'text', value: '' },
+          { name: 'kind', label: 'Type (FINE or AWARD)', type: 'text', value: 'FINE' },
+          { name: 'amt', label: 'Amount (₹)', type: 'number', value: '50' }
+        ], async d => { s.fines.unshift({ date: new Date().toISOString().slice(0, 10), player: d.player || 'Squad', reason: d.reason || 'Matchday note', kind: String(d.kind).toUpperCase() === 'AWARD' ? 'AWARD' : 'FINE', amt: +d.amt || 0 }); saveStore(s); openToolScreen('fines'); });
+      });
+    } else if (toolId === 'practice') {
+      body.innerHTML = `<div class="rdmAppleCard">
+        <div class="rdmAppleList">
+          ${s.practice.map((p, i) => {
+            const wa = `🏏 RDM Practice Session\n📅 ${p.date} · ${p.time}\n📍 ${p.venue}\n🎯 Focus: ${p.focus}\nAll players report on time!`;
+            return `<div class="rdmAppleRow rdmOpsToolRow">
+              <div><strong>${esc(p.date)} · ${esc(p.time)}</strong><small>${esc(p.venue)} — ${esc(p.focus)}</small></div>
+              <a class="tinyBtn" href="https://wa.me/?text=${encodeURIComponent(wa)}" target="_blank" rel="noopener">WA</a>
+              <button type="button" class="tinyBtn" data-pdel="${i}">×</button>
+            </div>`;
+          }).join('')}
+        </div>
+        <button type="button" class="primary wide" id="rdmAddPracBtn">+ Add Practice Session</button>
+      </div>`;
+      body.querySelectorAll('[data-pdel]').forEach(b => b.onclick = () => { s.practice.splice(+b.dataset.pdel, 1); saveStore(s); openToolScreen('practice'); });
+      body.querySelector('#rdmAddPracBtn')?.addEventListener('click', () => {
+        window.rdmUnifiedModal?.('Add Practice Session', [
+          { name: 'date', label: 'Day / Date', type: 'text', value: 'Sunday' },
+          { name: 'time', label: 'Time', type: 'text', value: '6:30 AM' },
+          { name: 'venue', label: 'Ground', type: 'text', value: 'Mahuawan Ground' },
+          { name: 'focus', label: 'Drill / Focus', type: 'text', value: 'Batting nets & catching' }
+        ], async d => { s.practice.unshift({ date: d.date || 'TBA', time: d.time || '6:30 AM', venue: d.venue || 'Mahuawan Ground', focus: d.focus || 'Match prep' }); saveStore(s); openToolScreen('practice'); });
+      });
+    } else if (toolId === 'checklist') {
+      const done = s.checklist.filter(x => x.done).length;
+      const tot = s.checklist.length || 1;
+      const pct = Math.round((done / tot) * 100);
+      body.innerHTML = `<div class="rdmAppleCard">
+        <div class="rdmCheckMeta"><strong>${done} of ${s.checklist.length} ready</strong><span>${pct}%</span></div>
+        <div class="rdmCheckBar"><span style="width:${pct}%"></span></div>
+        <div class="rdmAppleList">
+          ${s.checklist.map((x, i) => `<div class="rdmAppleRow rdmCheckRow${x.done ? ' is-done' : ''}">
+            <button type="button" class="rdmCheckToggle" data-ctog="${i}">${x.done ? '✓' : ''}</button>
+            <div data-ctog="${i}" style="cursor:pointer"><strong>${esc(x.text)}</strong></div>
+            <button type="button" class="tinyBtn" data-cdel="${i}">×</button>
+          </div>`).join('')}
+        </div>
+        <div class="rdmAppleBtnRow">
+          <button type="button" class="primary" id="rdmAddCheckBtn">+ Add Task</button>
+          <button type="button" class="secondary" id="rdmResetCheckBtn">Reset All</button>
+        </div>
+      </div>`;
+      body.querySelectorAll('[data-ctog]').forEach(el => el.onclick = () => { const i = +el.dataset.ctog; s.checklist[i].done = !s.checklist[i].done; saveStore(s); openToolScreen('checklist'); });
+      body.querySelectorAll('[data-cdel]').forEach(b => b.onclick = () => { s.checklist.splice(+b.dataset.cdel, 1); saveStore(s); openToolScreen('checklist'); });
+      body.querySelector('#rdmResetCheckBtn')?.addEventListener('click', () => { s.checklist.forEach(x => { x.done = false; }); saveStore(s); openToolScreen('checklist'); });
+      body.querySelector('#rdmAddCheckBtn')?.addEventListener('click', () => {
+        window.rdmUnifiedModal?.('Add Checklist Item', [
+          { name: 'text', label: 'Task / Gear Check', type: 'text', value: '' }
+        ], async d => { if (d.text) { s.checklist.push({ text: d.text, done: false }); saveStore(s); openToolScreen('checklist'); } });
+      });
+    } else if (toolId === 'grounds') {
+      body.innerHTML = `<div class="rdmAppleCard">
+        <div class="rdmAppleList">
+          ${s.grounds.map((g, i) => `<div class="rdmAppleRow rdmOpsToolRow">
+            <div><strong>${esc(g.name)}</strong><small>${esc(g.pitch)}${g.note ? ' · ' + esc(g.note) : ''}</small></div>
+            ${g.phone ? `<a class="tinyBtn" href="tel:${esc(g.phone)}">Call</a>` : `<a class="tinyBtn" href="https://maps.google.com/?q=${encodeURIComponent(g.name)}" target="_blank" rel="noopener">Map</a>`}
+            <button type="button" class="tinyBtn" data-grdel="${i}">×</button>
+          </div>`).join('')}
+        </div>
+        <button type="button" class="primary wide" id="rdmAddGroundBtn">+ Add Ground / Contact</button>
+      </div>`;
+      body.querySelectorAll('[data-grdel]').forEach(b => b.onclick = () => { s.grounds.splice(+b.dataset.grdel, 1); saveStore(s); openToolScreen('grounds'); });
+      body.querySelector('#rdmAddGroundBtn')?.addEventListener('click', () => {
+        window.rdmUnifiedModal?.('Add Ground / Emergency Contact', [
+          { name: 'name', label: 'Ground or Contact Name', type: 'text', value: '' },
+          { name: 'pitch', label: 'Pitch / Role', type: 'text', value: 'Tennis mat' },
+          { name: 'phone', label: 'Phone (optional)', type: 'text', value: '' },
+          { name: 'note', label: 'Quick Note', type: 'text', value: '' }
+        ], async d => { s.grounds.unshift({ name: d.name || 'Ground', pitch: d.pitch || '—', phone: d.phone || '', note: d.note || '' }); saveStore(s); openToolScreen('grounds'); });
+      });
     } else if (toolId === 'reminder') {
       const toMathBoldItalic = str => String(str || '').replace(/[A-Za-z]/g, ch => {
         const c = ch.charCodeAt(0);
@@ -2188,7 +2358,107 @@
     actions.appendChild(btn);
   }
 
-  // 3) Admin-Only Team Operations inside #adminBody (never shown when locked or public)
+  // 3) Decorated Admin-Only Team Operations Desk inside #adminBody (10 real tools + live KPI strip)
+  function buildAdminOpsInnerHtml() {
+    const s = getData();
+    const inc = s.ledger.filter(x => x.type === 'IN').reduce((a, b) => a + (+b.amt || 0), 0);
+    const out = s.ledger.filter(x => x.type === 'OUT').reduce((a, b) => a + (+b.amt || 0), 0);
+    const bal = inc - out;
+    const totalAtt = Object.values(s.attendance || {}).reduce((a, b) => a + (+b || 0), 0);
+    const pendingKits = getPlayers().filter(p => /pend/i.test((s.kits[p.id] || {}).status || '')).length;
+    const totalGear = s.gear.reduce((a, g) => a + (+g.qty || 0), 0);
+    const fineSum = s.fines.filter(x => x.kind !== 'AWARD').reduce((a, b) => a + (+b.amt || 0), 0);
+    const checkDone = s.checklist.filter(x => x.done).length;
+    const checkTot = s.checklist.length;
+    const balLabel = `${bal < 0 ? '-' : ''}₹${Math.abs(bal)}`;
+    const balShort = `${bal < 0 ? '-' : ''}₹${Math.abs(bal) >= 1000 ? (Math.abs(bal) / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : Math.abs(bal)}`;
+
+    return `
+      <div class="rdmAdminOpsHead">
+        <div class="rdmOpsHeadMain">
+          <div class="rdmOpsCrest" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <div class="rdmOpsHeadText">
+            <span class="rdmAdminOpsKicker">Admin Only · 10 Live Tools</span>
+            <strong>Team Operations Desk</strong>
+            <small class="rdmOpsHeadSub">Finance, gear, matchday prep &amp; captain controls</small>
+          </div>
+        </div>
+        <div class="rdmOpsStatsStrip">
+          <div class="rdmOpsStat is-green"><span>Balance</span><strong>${balShort}</strong></div>
+          <div class="rdmOpsStat is-blue"><span>Sessions</span><strong>${totalAtt}</strong></div>
+          <div class="rdmOpsStat is-violet"><span>Gear Pcs</span><strong>${totalGear}</strong></div>
+          <div class="rdmOpsStat is-amber"><span>Ready</span><strong>${checkDone}/${checkTot}</strong></div>
+        </div>
+      </div>
+      <div class="rdmOpsGroupLabel"><span>Finance &amp; Logistics</span><small>5 tools</small></div>
+      <div class="rdmAdminOpsGrid">
+        <button type="button" data-admintool="ledger">
+          <span class="rdmOpsIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+          <span class="rdmOpsText"><strong>Fee Ledger</strong><small>Income &amp; match expenses</small></span>
+          <span class="rdmOpsBadge">${balLabel}</span>
+        </button>
+        <button type="button" data-admintool="attendance">
+          <span class="rdmOpsIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+          <span class="rdmOpsText"><strong>Attendance</strong><small>Practice &amp; matchday count</small></span>
+          <span class="rdmOpsBadge">${totalAtt}</span>
+        </button>
+        <button type="button" data-admintool="kits">
+          <span class="rdmOpsIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg></span>
+          <span class="rdmOpsText"><strong>Kit Sizes</strong><small>Jersey inventory &amp; status</small></span>
+          <span class="rdmOpsBadge">${pendingKits ? pendingKits + ' due' : getPlayers().length}</span>
+        </button>
+        <button type="button" data-admintool="gear">
+          <span class="rdmOpsIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span>
+          <span class="rdmOpsText"><strong>Gear Inventory</strong><small>Bats, balls, stumps &amp; tape</small></span>
+          <span class="rdmOpsBadge">${totalGear} pcs</span>
+        </button>
+        <button type="button" data-admintool="fines">
+          <span class="rdmOpsIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg></span>
+          <span class="rdmOpsText"><strong>Fines &amp; Awards</strong><small>Late fines &amp; match bonuses</small></span>
+          <span class="rdmOpsBadge">₹${fineSum}</span>
+        </button>
+      </div>
+      <div class="rdmOpsGroupLabel is-match"><span>Matchday &amp; Comms</span><small>5 tools</small></div>
+      <div class="rdmAdminOpsGrid">
+        <button type="button" data-admintool="scouting">
+          <span class="rdmOpsIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span>
+          <span class="rdmOpsText"><strong>Scouting Notes</strong><small>Private opponent strategy</small></span>
+          <span class="rdmOpsBadge">${s.scouting.length}</span>
+        </button>
+        <button type="button" data-admintool="practice">
+          <span class="rdmOpsIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+          <span class="rdmOpsText"><strong>Practice Schedule</strong><small>Nets, drills &amp; WhatsApp alert</small></span>
+          <span class="rdmOpsBadge">${s.practice.length}</span>
+        </button>
+        <button type="button" data-admintool="checklist">
+          <span class="rdmOpsIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><polyline points="3 6 4 7 6 5"/><polyline points="3 12 4 13 6 11"/><polyline points="3 18 4 19 6 17"/></svg></span>
+          <span class="rdmOpsText"><strong>Matchday Checklist</strong><small>Kit, toss &amp; pre-match checks</small></span>
+          <span class="rdmOpsBadge">${checkDone}/${checkTot}</span>
+        </button>
+        <button type="button" data-admintool="grounds">
+          <span class="rdmOpsIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+          <span class="rdmOpsText"><strong>Grounds &amp; Contacts</strong><small>Venues, pitch notes &amp; maps</small></span>
+          <span class="rdmOpsBadge">${s.grounds.length}</span>
+        </button>
+        <button type="button" data-admintool="reminder">
+          <span class="rdmOpsIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+          <span class="rdmOpsText"><strong>WA Reminder</strong><small>Hinglish / English / Hindi</small></span>
+          <span class="rdmOpsBadge">Live</span>
+        </button>
+      </div>
+    `;
+  }
+  function bindAdminOpsCard(card) {
+    card.querySelectorAll('[data-admintool]').forEach(b => b.onclick = () => openToolScreen(b.dataset.admintool));
+  }
+  function refreshAdminOpsCard() {
+    const card = document.getElementById('rdmAdminOpsCard');
+    if (!card) return;
+    card.innerHTML = buildAdminOpsInnerHtml();
+    bindAdminOpsCard(card);
+  }
   function mountAdminOpsCard() {
     const adminBody = document.getElementById('adminBody');
     if (!adminBody) return;
@@ -2201,68 +2471,120 @@
     const card = document.createElement('section');
     card.id = 'rdmAdminOpsCard';
     card.className = 'rdmAppleCard rdmAdminOpsCard';
-    card.innerHTML = `
-      <div class="rdmAdminOpsHead">
-        <span class="rdmAdminOpsKicker">Admin Only</span>
-        <strong>Team Operations Desk</strong>
-      </div>
-      <div class="rdmAdminOpsGrid">
-        <button type="button" data-admintool="ledger">
-          <span class="rdmOpsIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
-          <span class="rdmOpsText"><strong>Fee Ledger</strong><small>Income &amp; match expenses</small></span>
-        </button>
-        <button type="button" data-admintool="attendance">
-          <span class="rdmOpsIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
-          <span class="rdmOpsText"><strong>Attendance</strong><small>Practice &amp; matchday count</small></span>
-        </button>
-        <button type="button" data-admintool="kits">
-          <span class="rdmOpsIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg></span>
-          <span class="rdmOpsText"><strong>Kit Sizes</strong><small>Jersey inventory &amp; status</small></span>
-        </button>
-        <button type="button" data-admintool="scouting">
-          <span class="rdmOpsIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span>
-          <span class="rdmOpsText"><strong>Scouting Notes</strong><small>Private opponent strategy</small></span>
-        </button>
-        <button type="button" data-admintool="reminder">
-          <span class="rdmOpsIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
-          <span class="rdmOpsText"><strong>WA Reminder</strong><small>Hinglish / English message</small></span>
-        </button>
-      </div>
-    `;
+    card.innerHTML = buildAdminOpsInnerHtml();
     adminBody.prepend(card);
-    card.querySelectorAll('[data-admintool]').forEach(b => b.onclick = () => openToolScreen(b.dataset.admintool));
+    bindAdminOpsCard(card);
   }
 
-  // 4) Clean Mobile Drawer Quick Section (kept OUT of pinned .rdmDrawerFoot! Public tools ONLY — Admin Tools stay inside Admin Portal)
+  // 4) Richly decorated Mobile Drawer Quick Section (public tools + useful daily shortcuts)
   function syncDrawerQuickLinks() {
     const nav = document.getElementById('nav');
     const foot = nav?.querySelector('.rdmDrawerFoot');
     if (!nav || !foot) return;
 
+    const D = getD();
+    const pCount = Array.isArray(D.players) ? D.players.length : 0;
+    const mCount = Array.isArray(D.matches) ? D.matches.length : 0;
+    const tList = Array.isArray(D.trophies) ? D.trophies : (Array.isArray(D.honours) ? D.honours : []);
+    const tCount = tList.length;
+    const sig = `${pCount}-${mCount}-${tCount}`;
+
     let wrap = document.getElementById('rdmDrawerQuickWrap');
-    if (wrap && wrap.dataset.authState === 'public-only') return;
+    if (wrap && wrap.dataset.authState === sig) return;
     if (wrap) wrap.remove();
 
     wrap = document.createElement('div');
     wrap.id = 'rdmDrawerQuickWrap';
     wrap.className = 'rdmDrawerQuickSection';
-    wrap.dataset.authState = 'public-only';
+    wrap.dataset.authState = sig;
 
-    const pubLinks = [
-      ['calc', 'RRR Calculator'],
-      ['poster', 'Match Poster PNG'],
-      ['challenge', 'Challenge RDM']
-    ];
+    const ic = {
+      calc: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="16" x2="16" y2="16"/></svg>',
+      poster: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>',
+      compare: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      challenge: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+      search: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+      alerts: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+      share: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>',
+      whatsapp: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
+      theme: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-3.8 3.5 3.5 0 0 1 2-3.2A10 10 0 0 0 12 2Z"/></svg>',
+      maps: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+      star: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
+    };
 
-    const renderRow = ([id, lbl]) =>
-      `<button type="button" class="rdmDrawerRowLink" data-dtool="${id}"><span>${esc(lbl)}</span><span class="rdmDrawerRowChev" aria-hidden="true">›</span></button>`;
+    const closeDrawer = () => document.getElementById('rdmDrawerCloseBtn')?.click();
+
+    const row = (attr, id, title, sub, tone) =>
+      `<button type="button" class="rdmDrawerRowLink rdmDrawerRichRow is-${tone}" ${attr}="${id}">
+        <span class="rdmDrawerTile" aria-hidden="true">${ic[id] || ic.star}</span>
+        <span class="rdmDrawerCopy"><strong>${esc(title)}</strong><small>${esc(sub)}</small></span>
+        <span class="rdmDrawerRowChev" aria-hidden="true">›</span>
+      </button>`;
+
+    const snapHtml = (pCount > 0 || mCount > 0 || tCount > 0) ? `
+      <div class="rdmDrawerSnap" aria-label="Team snapshot">
+        <div class="rdmDrawerSnapCell"><strong>${pCount}</strong><span>Players</span></div>
+        <div class="rdmDrawerSnapCell"><strong>${mCount}</strong><span>Matches</span></div>
+        <div class="rdmDrawerSnapCell"><strong>${tCount}</strong><span>Trophies</span></div>
+      </div>
+    ` : '';
 
     wrap.innerHTML = `
-      <span class="rdmDrawerGroupTitle">Quick Tools</span>
-      ${pubLinks.map(renderRow).join('')}
+      ${snapHtml}
+      <span class="rdmDrawerGroupTitle">Matchday Tools</span>
+      ${row('data-dtool', 'calc', 'RRR Calculator', 'Target & required chase rate', 'blue')}
+      ${row('data-dtool', 'poster', 'Match Poster PNG', 'HD 1080×1350 share card', 'violet')}
+      ${row('data-dutil', 'compare', 'Compare Players', 'Side-by-side team stats', 'amber')}
+      ${row('data-dtool', 'challenge', 'Challenge RDM', 'Book a friendly fixture', 'green')}
+      <span class="rdmDrawerGroupTitle rdmDrawerGroupGap">Useful Shortcuts</span>
+      ${row('data-dutil', 'search', 'Search Team', 'Find players, matches & stats', 'indigo')}
+      ${row('data-dutil', 'alerts', 'Team Alerts', 'Notices & matchday updates', 'rose')}
+      ${row('data-dutil', 'share', 'Share Team Link', 'Send official website link', 'teal')}
+      ${row('data-dutil', 'whatsapp', 'WhatsApp Captain', 'Direct match booking chat', 'green')}
+      ${row('data-dutil', 'theme', 'Theme & Colors', 'Switch light, dark & accents', 'purple')}
+      ${row('data-dutil', 'maps', 'Home Ground Maps', 'Mahuawan, Gopalganj', 'sky')}
     `;
+
     nav.insertBefore(wrap, foot);
-    wrap.querySelectorAll('[data-dtool]').forEach(b => b.onclick = () => openToolScreen(b.dataset.dtool));
+    wrap.querySelectorAll('[data-dtool]').forEach(b => b.onclick = () => {
+      closeDrawer();
+      openToolScreen(b.dataset.dtool);
+    });
+    wrap.querySelectorAll('[data-dutil]').forEach(b => b.onclick = () => {
+      const act = b.dataset.dutil;
+      closeDrawer();
+      if (act === 'compare') {
+        window.openPlayerComparison?.();
+      } else if (act === 'search') {
+        openSpotlight();
+      } else if (act === 'alerts') {
+        document.getElementById('topWebsiteAlertBtn')?.click();
+      } else if (act === 'theme') {
+        document.getElementById('topWebsiteThemeBtn')?.click();
+      } else if (act === 'whatsapp') {
+        const msg = 'Hello Captain! Contacting Rehan Dominators Mahuawan (RDM) for match info.';
+        const a = document.createElement('a');
+        a.href = `https://wa.me/918521254605?text=${encodeURIComponent(msg)}`;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.click();
+      } else if (act === 'maps') {
+        const a = document.createElement('a');
+        a.href = 'https://www.google.com/maps/search/?api=1&query=Mahuawan+Gopalganj+Bihar';
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.click();
+      } else if (act === 'share') {
+        const shareUrl = `${window.location.origin}/`;
+        if (navigator.share) {
+          navigator.share({ title: 'Rehan Dominators Mahuawan (RDM)', text: 'Official cricket team website for RDM Mahuawan', url: shareUrl }).catch(() => {});
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareUrl).then(() => window.toast?.('Website link copied')).catch(() => window.toast?.('Copy link from address bar'));
+        } else {
+          window.toast?.('Copy link from address bar');
+        }
+      }
+    });
   }
 
   // ---------- #6, #7, #8, #9, #10 ENRICH FULL-SCREEN PLAYER PROFILE ONLY ----------
@@ -2442,10 +2764,168 @@
     card.querySelector('#rdmPortalWalletBtn')?.addEventListener('click', () => downloadApplePlayerCard(p.id));
   }
 
+  // Decorated Public Website Home additions (real data + real working public tools)
+  function mountPublicHomeExtras() {
+    const home = document.getElementById('home');
+    if (!home) return;
+    let wrap = document.getElementById('rdmPubExtras');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'rdmPubExtras';
+      home.appendChild(wrap);
+    }
+    const players = getPlayers();
+    const total = Math.max(1, players.length);
+    const batCount = players.filter(p => /batsman|batter/i.test(p.role || '')).length;
+    const allCount = players.filter(p => /all[-\s]?rounder/i.test(p.role || '')).length;
+    const wkCount = players.filter(p => /wicket[-\s]?keeper|\bwk\b/i.test(p.role || '')).length;
+    const gallery = Array.isArray(getD().gallery) ? getD().gallery.slice(0, 4) : [];
+    const newsArr = Array.isArray(getD().news) ? getD().news : [];
+    const updArr = Array.isArray(getD().updates) ? getD().updates : [];
+    const feedItems = [
+      ...newsArr.slice(0, 3).map(x => ({ kind: 'News', go: 'news', title: x.title || x.headline || 'Team News', text: x.text || x.body || '', date: x.date || '' })),
+      ...updArr.slice(0, 2).map(x => ({ kind: 'Update', go: 'updates', title: x.title || 'Official Update', text: x.text || '', date: x.date || '' }))
+    ].slice(0, 4);
+
+    const jumpSquadRole = role => {
+      window.go?.('squad');
+      setTimeout(() => {
+        const sel = document.getElementById('squadRoleSelect');
+        if (sel) {
+          sel.value = role;
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }, 80);
+    };
+
+    wrap.innerHTML = `
+      <section class="rdmPubCard is-toolkit" aria-label="Fan and Matchday Toolkit">
+        <div class="rdmPubHead">
+          <div>
+            <span>Interactive Utilities</span>
+            <h3>Fan &amp; Matchday Toolkit</h3>
+          </div>
+          <button type="button" class="rdmPubHeadLink" data-pub-go="matches">Match Centre ›</button>
+        </div>
+        <div class="rdmPubToolGrid">
+          <button type="button" class="rdmPubToolBtn is-blue" data-pub-tool="calc">
+            <span class="rdmPubToolIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8.01" y2="11"/><line x1="12" y1="11" x2="12.01" y2="11"/><line x1="16" y1="11" x2="16.01" y2="11"/><line x1="8" y1="15" x2="8.01" y2="15"/><line x1="12" y1="15" x2="12.01" y2="15"/><line x1="16" y1="15" x2="16.01" y2="15"/></svg></span>
+            <strong>RRR Calculator</strong>
+            <small>Live target &amp; chase rate</small>
+          </button>
+          <button type="button" class="rdmPubToolBtn is-violet" data-pub-tool="poster">
+            <span class="rdmPubToolIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span>
+            <strong>Match Poster PNG</strong>
+            <small>Download HD share card</small>
+          </button>
+          <button type="button" class="rdmPubToolBtn is-green" data-pub-tool="challenge">
+            <span class="rdmPubToolIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+            <strong>Challenge RDM</strong>
+            <small>Book a friendly fixture</small>
+          </button>
+          <button type="button" class="rdmPubToolBtn is-amber" data-pub-compare="1">
+            <span class="rdmPubToolIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+            <strong>Compare Players</strong>
+            <small>Side-by-side team stats</small>
+          </button>
+        </div>
+      </section>
+
+      <section class="rdmPubCard is-roles" aria-label="Squad Role Breakdown">
+        <div class="rdmPubHead">
+          <div>
+            <span>Team Depth · ${players.length} Players</span>
+            <h3>Squad Composition</h3>
+          </div>
+          <button type="button" class="rdmPubHeadLink" data-pub-role="ALL">View All ›</button>
+        </div>
+        <div class="rdmPubRoleList">
+          <button type="button" class="rdmPubRoleRow is-bat" data-pub-role="BATSMAN">
+            <div class="rdmPubRoleTop"><strong>Batsmen</strong><span>${batCount} ${batCount === 1 ? 'player' : 'players'}</span></div>
+            <div class="rdmPubRoleTrack"><i style="width:${Math.round((batCount / total) * 100)}%"></i></div>
+          </button>
+          <button type="button" class="rdmPubRoleRow is-all" data-pub-role="ALL-ROUNDER">
+            <div class="rdmPubRoleTop"><strong>All-Rounders</strong><span>${allCount} ${allCount === 1 ? 'player' : 'players'}</span></div>
+            <div class="rdmPubRoleTrack"><i style="width:${Math.round((allCount / total) * 100)}%"></i></div>
+          </button>
+          <button type="button" class="rdmPubRoleRow is-wk" data-pub-role="WICKET-KEEPER">
+            <div class="rdmPubRoleTop"><strong>Wicket-Keepers</strong><span>${wkCount} ${wkCount === 1 ? 'player' : 'players'}</span></div>
+            <div class="rdmPubRoleTrack"><i style="width:${Math.max(8, Math.round((wkCount / total) * 100))}%"></i></div>
+          </button>
+        </div>
+      </section>
+
+      <section class="rdmPubCard is-ground" aria-label="Home Ground and Matchday Guide">
+        <div class="rdmPubHead">
+          <div>
+            <span>Matchday Guide</span>
+            <h3>Home Ground &amp; Playing Info</h3>
+          </div>
+          <button type="button" class="rdmPubHeadLink" data-pub-go="socials">Contact ›</button>
+        </div>
+        <div class="rdmPubGroundGrid">
+          <div class="rdmPubGroundCell"><span>Home Ground</span><strong>Mahuawan, Gopalganj</strong></div>
+          <div class="rdmPubGroundCell"><span>Reporting Time</span><strong>30 Min Pre-Toss</strong></div>
+          <div class="rdmPubGroundCell"><span>Formats</span><strong>T10 · T12 · T20</strong></div>
+          <div class="rdmPubGroundCell"><span>Team Colours</span><strong>Crimson &amp; Slate</strong></div>
+        </div>
+        <div class="rdmPubGroundActions">
+          <button type="button" class="primary" data-pub-tool="challenge">Challenge Captain</button>
+          <a class="secondary" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;" href="https://maps.google.com/?q=Mahuawan+Gopalganj+Bihar" target="_blank" rel="noopener">Open Maps</a>
+        </div>
+      </section>
+
+      ${gallery.length ? `
+        <section class="rdmPubCard is-gallery" aria-label="Recent Gallery Highlights">
+          <div class="rdmPubHead">
+            <div>
+              <span>Media Archive</span>
+              <h3>Recent Gallery Highlights</h3>
+            </div>
+            <button type="button" class="rdmPubHeadLink" data-pub-go="gallery">Full Gallery ›</button>
+          </div>
+          <div class="rdmPubGalGrid">
+            ${gallery.map(g => {
+              const src = g.url || g.image || g.src || '';
+              if (!src) return '';
+              return `<button type="button" class="rdmPubGalTile" data-pub-go="gallery"><img src="${esc(src)}" alt="${esc(g.caption || 'RDM Memory')}" loading="lazy" referrerpolicy="no-referrer"><span>${esc(g.caption || g.album || 'RDM Moment')}</span></button>`;
+            }).join('')}
+          </div>
+        </section>
+      ` : ''}
+
+      ${feedItems.length ? `
+        <section class="rdmPubCard is-feed" aria-label="Latest News and Updates">
+          <div class="rdmPubHead">
+            <div>
+              <span>Team Desk</span>
+              <h3>Latest Dispatches &amp; Updates</h3>
+            </div>
+            <button type="button" class="rdmPubHeadLink" data-pub-go="news">All News ›</button>
+          </div>
+          <div class="rdmPubFeedList">
+            ${feedItems.map(item => `
+              <button type="button" class="rdmPubFeedRow" data-pub-go="${esc(item.go)}">
+                <div><strong>${esc(item.title)}</strong><small>${esc(item.kind)}${item.text ? ' · ' + esc(String(item.text).slice(0, 68)) : ''}</small></div>
+                ${item.date ? `<time>${esc(item.date)}</time>` : ''}
+              </button>
+            `).join('')}
+          </div>
+        </section>
+      ` : ''}
+    `;
+
+    wrap.querySelectorAll('[data-pub-go]').forEach(b => b.onclick = () => window.go?.(b.dataset.pubGo));
+    wrap.querySelectorAll('[data-pub-tool]').forEach(b => b.onclick = () => openToolScreen(b.dataset.pubTool));
+    wrap.querySelectorAll('[data-pub-compare]').forEach(b => b.onclick = () => window.openPlayerComparison?.());
+    wrap.querySelectorAll('[data-pub-role]').forEach(b => b.onclick = () => jumpSquadRole(b.dataset.pubRole));
+  }
+
   function syncRoleAwareUI() {
     mountMatchCentreTools();
     mountContactChallengeBtn();
     mountAdminOpsCard();
+    mountPublicHomeExtras();
     syncDrawerQuickLinks();
     enhancePlayerPortalProfile();
   }

@@ -212,7 +212,7 @@
     return `
       <div class="homeDeskHeader">
         <div>
-          <span class="sectionKicker">03. Team Intelligence</span>
+          <span class="sectionKicker">Team Intelligence</span>
           <h2>Season Form, Role Depth &amp; Leaders</h2>
         </div>
         <button type="button" class="tinyBtn" data-go="records">Full Records ›</button>
@@ -317,7 +317,7 @@
     return `
       <div class="homeDeskHeader rdmTrophyHead">
         <div>
-          <span class="sectionKicker">04. Silverware</span>
+          <span class="sectionKicker">Silverware</span>
           <h2>Trophy Cabinet</h2>
         </div>
       </div>
@@ -347,6 +347,26 @@
   }
 
   function buildEraTimeline() {
+    const curYear = new Date().getFullYear();
+    const curYy = String(curYear).slice(-2);
+    const activeNode = curYear > 2026 ? `
+        <div class="rdmEraNode">
+          <span class="rdmEraYear">2026</span>
+          <strong>Silver Finalist Era</strong>
+          <small>Reached championship final &amp; launched digital pro platform with silent-sync APK.</small>
+        </div>
+        <div class="rdmEraNode is-active">
+          <span class="rdmEraYear">${curYear}</span>
+          <strong>Season 2024–${curYy} Live</strong>
+          <small>Active campaign, live analytics, upgraded posters, tools &amp; full team hub.</small>
+        </div>
+    ` : `
+        <div class="rdmEraNode is-active">
+          <span class="rdmEraYear">2026</span>
+          <strong>Digital Pro Platform</strong>
+          <small>Live match scoring, career analytics, player portals &amp; silent-sync Android APK.</small>
+        </div>
+    `;
     return `
       <div class="rdmEraTimeline" aria-label="Team journey timeline">
         <div class="rdmEraNode">
@@ -359,11 +379,7 @@
           <strong>Back-to-Back Reign</strong>
           <small>Core 17-man squad defended the Mahuawan Premier League championship crown.</small>
         </div>
-        <div class="rdmEraNode is-active">
-          <span class="rdmEraYear">2026</span>
-          <strong>Digital Pro Platform</strong>
-          <small>Live match scoring, career analytics, player portals &amp; silent-sync Android APK.</small>
-        </div>
+        ${activeNode}
       </div>
     `;
   }

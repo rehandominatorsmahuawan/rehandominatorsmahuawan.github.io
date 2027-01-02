@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <script>(function(){try{window.addEventListener('error',function(ev){if(ev&&ev.message==='Script error.'&&!ev.filename&&!ev.lineno){ev.preventDefault();if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();}},true);var _prev=window.onerror;window.onerror=function(m,s,l,c,e){if(m==='Script error.'&&!s&&!l)return true;return typeof _prev==='function'?_prev.apply(this,arguments):false;};}catch(e){}})();</script>
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=0.65, minimum-scale=0.5, maximum-scale=3, viewport-fit=cover" id="rdmViewportMeta">
   <title>REHAN DOMINATORS MAHUAWAN | Official Cricket Team, Gopalganj Bihar</title>
   <meta name="description" content="Official team portal of REHAN DOMINATORS MAHUAWAN (RDM) from Mahuawan, Gopalganj, Bihar. Explore the 17-player squad, match centre, career records, tournaments, honours, gallery, and live team updates.">
   <meta name="keywords" content="REHAN DOMINATORS MAHUAWAN, Rehan Dominators Mahuawan, RDM Mahuawan, RDM Cricket Team, Mahuawan Cricket Team, Gopalganj Cricket Team, Bihar Cricket Team, Rehan Akhtar, RDM Official">
@@ -43,6 +43,8 @@
     if(!isAdmin&&!pName)return;
     var role=isAdmin?'admin':'player';
     document.documentElement.dataset.rdmPortal=role;
+    var vpMeta=document.getElementById('rdmViewportMeta');
+    if(vpMeta)vpMeta.setAttribute('content','width=device-width, initial-scale=0.65, minimum-scale=0.5, maximum-scale=3, viewport-fit=cover');
     var appName=isAdmin?'RDM Admin Panel':(pName+' · RDM Profile');
     var first=(pName.split(' ')[0]||'Player').slice(0,7);
     var shortName=(isAdmin?'RDM Admin':(first+' RDM')).slice(0,12);
@@ -90,8 +92,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=70.0.53">
-  <script>(function(){try{if(window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true)document.documentElement.classList.add('rdm-standalone');var _d=new Date(),_y=_d.getFullYear(),_m=_d.getMonth(),_day=_d.getDate();if((_y===2026&&_m===11&&_day===31)||(_y===2027&&_m===0&&_day===1)){document.documentElement.dataset.ny27Day='1';}else{delete document.documentElement.dataset.ny27Day;}}catch(e){}})();</script>
+  <link rel="stylesheet" href="style.css?v=70.0.74">
+  <script>(function(){try{if(window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true)document.documentElement.classList.add('rdm-standalone');var _d=new Date(),_y=_d.getFullYear(),_m=_d.getMonth();document.documentElement.dataset.ny27Day='1';document.documentElement.dataset.ny27Year=String(_y);document.documentElement.dataset.ny27Phase=_m===0?'newyear':(_m===11?'farewell':'year');}catch(e){}})();</script>
 
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_IN">
@@ -156,7 +158,7 @@
     ]
   }
   </script>
-  <script>(function(){try{var raw=(localStorage.getItem('rdm-theme')||'light').trim().toLowerCase();var DARK=/^(dark|floodlight|obsidian|midnight|turf-night|amethyst|ember|arctic-dark|graphite|crimson-night)$/;var m=raw;if(raw==='auto')m='auto';else if(raw==='emerald'||raw==='gold'||raw==='jade')m='emerald';else if(raw==='crimson'||raw==='crimson-night'||raw==='rose'||raw==='ember')m='crimson';else if(DARK.test(raw))m='dark';else m='light';var d=m==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):m;var isDark=(d==='dark'||d==='crimson');document.documentElement.dataset.rdmThemeMode=m;document.documentElement.dataset.rdmTheme=d;document.documentElement.dataset.rdmScheme=isDark?'dark':'light';document.documentElement.classList.toggle('dark',isDark);}catch(e){document.documentElement.dataset.rdmThemeMode='light';document.documentElement.dataset.rdmTheme='light';document.documentElement.dataset.rdmScheme='light';document.documentElement.classList.remove('dark');}})();</script>
+  <script>(function(){try{var raw=(localStorage.getItem('rdm-theme')||'light').trim().toLowerCase();var DARK=/^(dark|floodlight|obsidian|midnight|turf-night|amethyst|ember|arctic-dark|graphite|crimson|crimson-night|rose)$/;var m=raw==='auto'?'auto':(DARK.test(raw)?'dark':'light');var d=m==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):m;var isDark=(d==='dark');document.documentElement.dataset.rdmThemeMode=m;document.documentElement.dataset.rdmTheme=d;document.documentElement.dataset.rdmScheme=isDark?'dark':'light';document.documentElement.classList.toggle('dark',isDark);}catch(e){document.documentElement.dataset.rdmThemeMode='light';document.documentElement.dataset.rdmTheme='light';document.documentElement.dataset.rdmScheme='light';document.documentElement.classList.remove('dark');}})();</script>
 </head>
 <body>
   <header class="top">
@@ -300,7 +302,7 @@
       <section class="homeSectionBlock" aria-label="Explore Team Portal">
         <div class="homeDeskHeader">
           <div>
-            <span class="sectionKicker">01. Team Hub</span>
+            <span class="sectionKicker">Team Hub</span>
             <h2>Explore RDM Portal</h2>
           </div>
           <a class="tinyBtn" href="portals.html">Open Portals Directory ›</a>
@@ -392,7 +394,7 @@
       <section class="homeSectionBlock" aria-label="Matchday Desk and Performance Highlights">
         <div class="homeDeskHeader">
           <div>
-            <span class="sectionKicker">02. Matchday Desk</span>
+            <span class="sectionKicker">Matchday Desk</span>
             <h2>Schedule, Live Score &amp; Standout Performers</h2>
           </div>
           <button type="button" class="tinyBtn" data-go="matches">Open Match Centre ›</button>
@@ -420,7 +422,7 @@
 
       <section class="clubChronicleBand" aria-label="Team Identity and Craft">
         <div class="clubChronicleCopy">
-          <span class="sectionKicker">05. Team Identity</span>
+          <span class="sectionKicker">Team Identity</span>
           <h2>Forged in Mahuawan, United on Every Pitch</h2>
           <p>Founded in 2024 in Mahuawan, Gopalganj, Bihar, Rehan Dominators Mahuawan (RDM) brings together local pace bowlers, strike batters, and sharp fielders into one disciplined squad synced across Web and Android APK.</p>
 
@@ -452,7 +454,7 @@
       <section class="clubBottomBand" aria-label="Leadership and Direct Channels">
         <div class="homeLeadership">
           <div class="leadTitle">
-            <span>07. On-Field Command</span>
+            <span>On-Field Command</span>
             <h2>Team Captaincy</h2>
           </div>
           <div class="leadGrid">
@@ -481,7 +483,7 @@
 
         <div class="clubDirectoryCard">
           <div class="leadTitle">
-            <span>08. Direct Access &amp; App</span>
+            <span>Direct Access &amp; App</span>
             <h2>Connect &amp; Mobile App</h2>
           </div>
           <div class="clubDirectoryGrid">
@@ -505,7 +507,7 @@
     <section class="page" id="squad">
       <div class="sectionHead">
         <div>
-          <span>01. Team Roster</span>
+          <span>Team Roster</span>
           <h2>Official Squad — Rehan Dominators Mahuawan</h2>
           <p>17 registered players · Tap any card for complete career stats and profile details</p>
         </div>
@@ -543,7 +545,7 @@
     <section class="page" id="matches">
       <div class="sectionHead">
         <div>
-          <span>02. Match Centre</span>
+          <span>Match Centre</span>
           <h2>Upcoming Fixtures &amp; Results</h2>
         </div>
         <div class="sectionActionRow">
@@ -568,7 +570,7 @@
     <section class="page" id="records">
       <div class="sectionHead">
         <div>
-          <span>03. Team Almanac</span>
+          <span>Team Almanac</span>
           <h2>Season Leaderboards</h2>
         </div>
       </div>
@@ -672,7 +674,7 @@
     <section class="page" id="tournaments">
       <div class="sectionHead">
         <div>
-          <span>04. Competitions</span>
+          <span>Competitions</span>
           <h2>Tournaments</h2>
         </div>
         <button id="addTournament" class="primary adminOnly">+ Add Tournament</button>
@@ -739,7 +741,7 @@
     <section class="page" id="lineup">
       <div class="sectionHead">
         <div>
-          <span>05. Matchday Selection</span>
+          <span>Matchday Selection</span>
           <h2>Playing XI</h2>
         </div>
         <button id="addLineup" class="primary adminOnly">+ Publish XI</button>
@@ -761,7 +763,7 @@
     <section class="page" id="honours">
       <div class="sectionHead">
         <div>
-          <span>06. Team Silverware</span>
+          <span>Team Silverware</span>
           <h2>Trophy Cabinet</h2>
         </div>
         <button class="primary adminOnly" data-add="honour">+ Add Honour</button>
@@ -772,7 +774,7 @@
     <section class="page" id="socials">
       <div class="sectionHead">
         <div>
-          <span>07. Connect</span>
+          <span>Connect</span>
           <h2>Official Channels &amp; Contact</h2>
           <p>Direct team desk with Captain Rehan Akhtar and official RDM social channels</p>
         </div>
@@ -795,7 +797,7 @@
     <section class="page" id="gallery">
       <div class="sectionHead">
         <div>
-          <span>08. Photo Archive</span>
+          <span>Photo Archive</span>
           <h2>Team Gallery</h2>
         </div>
         <button class="primary adminOnly" data-add="gallery">+ Add Photo</button>
@@ -808,7 +810,7 @@
     <section class="page" id="news">
       <div class="sectionHead">
         <div>
-          <span>09. Team Desk</span>
+          <span>Team Desk</span>
           <h2>Team News &amp; Notices</h2>
         </div>
         <button class="primary adminOnly" data-add="news">+ Add News</button>
@@ -819,7 +821,7 @@
     <section class="page" id="updates">
       <div class="sectionHead">
         <div>
-          <span>10. Announcements</span>
+          <span>Announcements</span>
           <h2>Official Updates</h2>
           <p>Website · Social Media · Android App</p>
         </div>
@@ -831,7 +833,7 @@
     <section class="page" id="download">
       <div class="sectionHead">
         <div>
-          <span>11. Mobile &amp; Desktop</span>
+          <span>Mobile &amp; Desktop</span>
           <h2>Download RDM App</h2>
           <p>Install the auto-updating Android APK (v1.3.1) or add the Progressive Web App directly</p>
         </div>
@@ -913,9 +915,10 @@
       </nav>
     </div>
     <div class="rdmFooterBottom">
-      <span>© 2026–2027 Rehan Dominators Mahuawan</span>
-      <span>Official Team Website</span>
+      <span>© 2024–<span id="rdmFooterYear">2027</span> Rehan Dominators Mahuawan</span>
+      <span>Official Team Website · Season 2024–<span id="rdmFooterYy">27</span></span>
     </div>
+    <script>(function(){try{var y=new Date().getFullYear();var el=document.getElementById('rdmFooterYear');var ey=document.getElementById('rdmFooterYy');if(el)el.textContent=String(y);if(ey)ey.textContent=String(y).slice(-2);}catch(e){}})();</script>
   </footer>
 
   <div class="modal" id="editor">
@@ -963,7 +966,7 @@
   <script defer src="admin-auth-email.js?v=38.0.1"></script>
   <script defer src="assets/d3.min.js?v=38.0.0"></script>
   <script defer src="live-score.js?v=38.0.0"></script>
-  <script defer src="v6.js?v=38.0.19"></script>
+  <script defer src="v6.js?v=38.0.21"></script>
   <script defer src="gallery-v686.js?v=38.0.6"></script>
   <script defer src="updates.js?v=38.0.0"></script>
   <script defer src="forms-v6821.js?v=38.9.6"></script>
@@ -972,13 +975,11 @@
     var control=document.getElementById('themeControl'),toggle=document.getElementById('themeToggle'),toggleLabel=document.getElementById('themeToggleLabel'),menu=document.getElementById('themeMenu');
     var mq=window.matchMedia('(prefers-color-scheme: dark)');
     var DARK=/^(dark|floodlight|obsidian|midnight|turf-night|amethyst|ember|arctic-dark|graphite)$/;
-    var labels={auto:'Auto',light:'Sapphire',emerald:'Emerald',dark:'Midnight',crimson:'Crimson'};
+    var labels={auto:'Auto',light:'Light',dark:'Dark'};
     function normalize(m){
       m=String(m||'').trim().toLowerCase();
       if(m==='auto')return 'auto';
-      if(m==='emerald'||m==='gold'||m==='jade')return 'emerald';
-      if(m==='crimson'||m==='crimson-night'||m==='rose'||m==='ember')return 'crimson';
-      if(DARK.test(m))return 'dark';
+      if(m==='crimson'||m==='crimson-night'||m==='rose'||m==='ember'||DARK.test(m))return 'dark';
       return 'light';
     }
     function mode(){return normalize(localStorage.getItem('rdm-theme')||'light')}
@@ -987,14 +988,14 @@
       m=normalize(m);
       try{localStorage.setItem('rdm-theme',m)}catch(e){}
       var d=resolved(m);
-      var isDark=(d==='dark'||d==='crimson');
+      var isDark=(d==='dark');
       document.documentElement.dataset.rdmThemeMode=m;
       document.documentElement.dataset.rdmTheme=d;
       document.documentElement.dataset.rdmScheme=isDark?'dark':'light';
       document.documentElement.classList.toggle('dark',isDark);
       if(toggle){
-        if(toggleLabel)toggleLabel.textContent='Theme: '+(labels[m]||'Sapphire');
-        else toggle.textContent='Theme: '+(labels[m]||'Sapphire');
+        if(toggleLabel)toggleLabel.textContent='Theme: '+(labels[m]||'Light');
+        else toggle.textContent='Theme: '+(labels[m]||'Light');
         toggle.setAttribute('aria-label','Theme: '+m);
       }
       document.querySelectorAll('[data-theme-mode]').forEach(function(b){
@@ -1047,14 +1048,15 @@
       if(control&&toggle&&menu){
         if(e.target===toggle||toggle.contains(e.target)){
           e.stopPropagation();
-          if(typeof window.rdmOpenThemeSheet==='function'){
-            menu.hidden=true;
-            toggle.setAttribute('aria-expanded','false');
-            window.rdmOpenThemeSheet();
+          menu.hidden=true;
+          toggle.setAttribute('aria-expanded','false');
+          if(typeof window.rdmCycleTheme==='function'){
+            window.rdmCycleTheme();
             return;
           }
-          menu.hidden=!menu.hidden;
-          toggle.setAttribute('aria-expanded',String(!menu.hidden));
+          var order=['light','dark','auto'];
+          var cur=mode();
+          choose(order[(order.indexOf(cur)+1)%order.length]);
           return;
         }
         if(!control.contains(e.target)){
@@ -1122,14 +1124,14 @@
     }
   })();</script>
 
-  <script defer src="rdm-v6901.js?v=39.0.1"></script>
+  <script defer src="rdm-v6901.js?v=39.0.2"></script>
   <script defer src="rdm-v6902.js?v=38.0.0"></script>
   <script defer src="rdm-global-mini.js?v=38.0.0"></script>
   <script defer src="premium-select.js?v=38.0.3"></script>
   <script defer src="rdm-pwa.js?v=38.0.0"></script>
-  <script defer src="rdm-matchday-suite.js?v=38.0.3"></script>
-  <script defer src="rdm-apple-suite.js?v=40.0.1"></script>
-  <script defer src="rdm-pro-redesign.js?v=1.8.1"></script>
-  <script defer src="rdm-desk-decor.js?v=2027.5.0"></script>
+  <script defer src="rdm-matchday-suite.js?v=38.0.4"></script>
+  <script defer src="rdm-apple-suite.js?v=40.0.8"></script>
+  <script defer src="rdm-pro-redesign.js?v=1.8.2"></script>
+  <script defer src="rdm-desk-decor.js?v=2027.7.0"></script>
 </body>
 </html>
